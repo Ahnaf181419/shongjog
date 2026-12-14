@@ -87,6 +87,37 @@ Future<void> main() async {
   } catch (e) {
     debugPrint('Connectivity init failed: $e');
   }
+  // Network-dependent boot (Firebase, auth, remote key, notifications,
+  // broadcasts, device registry, model auto-select) runs BEHIND the first
+  // frame, not in front of it. The awaited chain used to hold main()
+  // hostage before runApp() — on flaky rural 2G that is seconds to
+  // tens-of-seconds of black screen, on precisely the networks this app
+  // targets. The splash (1.6s) covers most of the work; every step is
+  // non-fatal and the offline core never depended on any of them.
+  unawaited(_initBackendServices());
+
+  // Deliberately NOT `dart:io`'s Platform.isAndroid. That compiles fine for
+  // web but throws `Unsupported operation: Platform._operatingSystem` at
+  // runtime — and because this check sits outside the try/catch below, the
+  // throw aborted main() before runApp(), leaving the web build stuck on the
+  // #89CFF0 HTML splash forever. defaultTargetPlatform is web-safe, and the
+  // kIsWeb guard keeps it honest: on web it reports the host OS, which can
+  // legitimately be `android` in a mobile browser where this plugin has no
+  // implementation.
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    try {
+      await FlutterDisplayMode.setHighRefreshRate();
+    } catch (e) {
+      debugPrint('FlutterDisplayMode failed: $e');
+    }
+  }
+  runApp(const ShongjogApp());
+}
+
+/// Network-dependent boot chain — everything here used to run awaited in
+/// `main()` before `runApp()`. Order is preserved exactly; only the timing
+/// moved. Each step stays individually non-fatal.
+Future<void> _initBackendServices() async {
   // Firestore backend for the admin panel (campaigns, broadcasts, safety
   // reports) — cross-device sync so an admin on one phone can see data
   // submitted on another. Anonymous auth only, no PII beyond what the
@@ -112,10 +143,11 @@ Future<void> main() async {
   // Pull the cloud-AI key from Firestore into the device's secure store, so
   // the published APK can ship with NO key compiled into it (a --dart-define
   // key is a plaintext literal in libapp.so — one `grep` recovers it from a
-  // public download). Awaited, not fire-and-forget: ChatScreen reads the
-  // stored key when it builds, and on a first launch that happens seconds
-  // from now. One small doc read, served from Firestore's offline cache on
-  // every launch after the first.
+  // public download). Runs in this background task rather than awaited in
+  // main(): the tier order runs on-device Gemma FIRST even when online, so
+  // a key landing a few seconds after launch only delays the first
+  // cloud-tier *fallback* — never the primary path. One small doc read,
+  // served from Firestore's offline cache on every launch after the first.
   try {
     await remoteKeyService.syncOrRevoke();
   } catch (e) {
@@ -212,20 +244,4 @@ Future<void> main() async {
       debugPrint('[warmup] embedder load failed (non-fatal): $e');
     }
   }));
-  // Deliberately NOT `dart:io`'s Platform.isAndroid. That compiles fine for
-  // web but throws `Unsupported operation: Platform._operatingSystem` at
-  // runtime — and because this check sits outside the try/catch below, the
-  // throw aborted main() before runApp(), leaving the web build stuck on the
-  // #89CFF0 HTML splash forever. defaultTargetPlatform is web-safe, and the
-  // kIsWeb guard keeps it honest: on web it reports the host OS, which can
-  // legitimately be `android` in a mobile browser where this plugin has no
-  // implementation.
-  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-    try {
-      await FlutterDisplayMode.setHighRefreshRate();
-    } catch (e) {
-      debugPrint('FlutterDisplayMode failed: $e');
-    }
-  }
-  runApp(const ShongjogApp());
 }
