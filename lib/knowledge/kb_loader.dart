@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart' show debugPrint, kReleaseMode;
 import 'package:flutter/services.dart' show rootBundle;
 
@@ -38,9 +39,46 @@ class KnowledgeBase {
     try {
       final raw = await rootBundle.load('assets/kb/vectors.bin');
       final vectors = raw.buffer.asFloat32List();
+
+      // The corpus and the vectors live in DIFFERENT asset directories
+      // (assets/data/ and assets/kb/), so they can be changed independently —
+      // editing the corpus without re-running tools/build_kb.py leaves
+      // vectors[i] describing a chunk that is no longer chunks[i].
+      //
+      // BruteForceRetriever derives its dimension as vectors.length ~/
+      // chunks.length, so a mismatch does not throw: it silently produces a
+      // wrong dimension and scores every query against misaligned rows. Its
+      // own dimension assert is debug-only, so a release build would answer
+      // emergency questions from the wrong passages with no error anywhere.
+      //
+      // meta.json is the build manifest for exactly this pair; honour it.
+      final meta = jsonDecode(
+        await rootBundle.loadString('assets/kb/meta.json'),
+      ) as Map<String, dynamic>;
+      final expectedChunks = meta['num_chunks'] as int?;
+      final dim = meta['embedding_dim'] as int?;
+
+      if (expectedChunks != null && expectedChunks != chunks.length) {
+        throw StateError(
+          'KB mismatch: meta.json records $expectedChunks chunks but '
+          'assets/data/corpus.json holds ${chunks.length}. '
+          'Re-run tools/build_kb.py.',
+        );
+      }
+      if (dim != null && vectors.length != chunks.length * dim) {
+        throw StateError(
+          'KB mismatch: vectors.bin holds ${vectors.length} floats, expected '
+          '${chunks.length} x $dim = ${chunks.length * dim}. '
+          'Re-run tools/build_kb.py.',
+        );
+      }
+
       cosine = BruteForceRetriever(chunks: chunks, vectors: vectors);
     } catch (e) {
-      if (!kReleaseMode) debugPrint('KB: vectors.bin not found, keyword-only mode: $e');
+      // Degrading to keyword-only is correct and already the documented
+      // behaviour when vectors.bin is absent. A MISALIGNED index degrades the
+      // same way rather than answering from the wrong chunk.
+      if (!kReleaseMode) debugPrint('KB: cosine retriever unavailable — $e');
     }
 
     return KnowledgeBase(

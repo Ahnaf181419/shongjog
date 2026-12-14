@@ -52,7 +52,11 @@ voice — directly addresses a recurring, high-stakes, real-world failure.
 Shongjog is a **Flutter mobile app with Gemma 4 running fully on-device.** The user asks
 an emergency question in Bangla — by voice or text — and the app:
 
-1. Understands the question (Vosk-Bangla speech-to-text, fully offline).
+1. Understands the question (speech-to-text). NOTE: the offline Vosk path is
+   still a stub — `vosk_flutter` 0.1.2 ships `compileSdk 33`, which AGP 9.x
+   rejects — so this currently runs through the platform recogniser, which
+   needs a network on many Android builds. See `docs/architecture.md` §Voice
+   in. Voice input is the one part of the offline thesis not yet delivered.
 2. Retrieves the most relevant, **verified** emergency guidance from an on-device
    knowledge base (RAG via EmbeddingGemma 300M).
 3. Uses **Gemma 4 E2B** to generate a clear, grounded, step-by-step answer in simple

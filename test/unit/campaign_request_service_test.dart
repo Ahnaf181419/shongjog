@@ -162,4 +162,53 @@ void main() {
       expect(svc.approvedRequests.length, 1);
     });
   });
+
+  group('toJson — firestore.rules create contract', () {
+    // firestore.rules rejects a create carrying an `adminNotes` or
+    // `reviewedAt` key at all, and Firestore counts a key explicitly set to
+    // null as PRESENT. Emitting them unconditionally denied every submission
+    // while the client still showed success, so no admin ever saw a request.
+    test('omits adminNotes and reviewedAt entirely when unset', () {
+      final req = CampaignRequest(
+        id: 'c1',
+        userId: 'u1',
+        userName: 'রহিমা',
+        userPhone: '01700000000',
+        type: CampaignType.foodDonation,
+        latitude: 23.8,
+        longitude: 90.4,
+        address: 'ঢাকা',
+        landmark: '',
+        description: '',
+        timestamp: DateTime.utc(2026, 9, 15),
+      );
+      final json = req.toJson();
+      expect(json.containsKey('adminNotes'), isFalse,
+          reason: 'a null adminNotes key is still a present field to Firestore');
+      expect(json.containsKey('reviewedAt'), isFalse);
+      expect(json['status'], CampaignStatus.pending.index);
+    });
+
+    test('includes them once an admin has actually reviewed', () {
+      final req = CampaignRequest(
+        id: 'c2',
+        userId: 'u1',
+        userName: 'রহিমা',
+        userPhone: '01700000000',
+        type: CampaignType.foodDonation,
+        latitude: 23.8,
+        longitude: 90.4,
+        address: 'ঢাকা',
+        landmark: '',
+        description: '',
+        timestamp: DateTime.utc(2026, 9, 15),
+        status: CampaignStatus.approved,
+        adminNotes: 'ok',
+        reviewedAt: DateTime.utc(2026, 9, 16),
+      );
+      final json = req.toJson();
+      expect(json['adminNotes'], 'ok');
+      expect(json['reviewedAt'], isNotNull);
+    });
+  });
 }

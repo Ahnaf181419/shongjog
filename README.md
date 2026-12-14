@@ -1,6 +1,6 @@
 # Shongjog (সংযোগ)
 
-![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter) ![Dart](https://img.shields.io/badge/Dart-%5E3.12.0-0175C2?logo=dart) ![Android](https://img.shields.io/badge/Android-arm64--v8a-3DDC84?logo=android) ![Tests](https://img.shields.io/badge/tests-878%20passing-brightgreen) ![Gemma](https://img.shields.io/badge/Gemma%204-on--device-4285F4?logo=google)
+![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter) ![Dart](https://img.shields.io/badge/Dart-%5E3.12.0-0175C2?logo=dart) ![Android](https://img.shields.io/badge/Android-arm64--v8a-3DDC84?logo=android) ![Tests](https://img.shields.io/badge/tests-972%20passing-brightgreen) ![Gemma](https://img.shields.io/badge/Gemma%204-on--device-4285F4?logo=google)
 
 *"it works when the internet doesn't."*
 
@@ -52,7 +52,7 @@ Every on-device module falls back to a deterministic result rather than an error
 
 - **Offline RAG** — 48 verified Bangla chunks across 22 topics, each tagged to a named source (WHO, BDRCS, CDC, MoDMR, IFRC, UNICEF, BMD). Keyword retrieval primary; brute-force cosine over bundled 768-dim L2-normalized fp32 vectors as a second path.
 - **Voice-first** — Bangla STT with locale resolution and failure classification; Bangla TTS (bn-BD, bn-IN fallback), opt-in auto-read.
-- **Bilingual** — Bangla-first with a complete English locale (834 strings) behind a toggle.
+- **Bilingual** — Bangla-first with a complete English locale (835 strings) behind a toggle.
 - **Shelter map** — 263 bundled shelter locations, GPS ranking, cached tiles, OSRM turn-by-turn routing, Nominatim/Overpass search. No Google Maps dependency.
 - **Mesh comms** — text, images, video, voice notes and **full-duplex 8 kHz voice calls** over `nearby_connections` (P2P_CLUSTER) with a GMS-free Wi-Fi Direct fallback. Multi-hop SOS relay: LRU dedup over 256 ids, 5-hop cap, 1-hour TTL.
 - **Triage wizard** — pure-Dart decision tree to 8 terminal first-aid routes. No model, cannot hallucinate.
@@ -89,7 +89,7 @@ flutter run -d <arm64-device-id> --release
 
 **A fresh clone will not compile without this step.** `android/app/build.gradle.kts` applies the `com.google.gms.google-services` plugin, which needs `android/app/google-services.json` at build time. That file is **gitignored** — it is per-developer and never committed.
 
-1. Create a Firebase project, add an Android app with applicationId **`dev.frostflux.shongjog`**.
+1. Create a Firebase project, add an Android app with applicationId **`dev.hackathon.shongjog`**.
 2. Download `google-services.json` into `android/app/`.
 3. Enable **Anonymous** sign-in (Authentication → Sign-in method).
 4. Create a **Firestore** database.
@@ -127,12 +127,12 @@ flutter build appbundle --release      # Play Store bundle
 
 ```bash
 flutter analyze                        # must report "No issues found!"
-flutter test                           # 878 pass, 1 intentional skip
+flutter test                           # 972 pass, 0 skipped
 flutter test test/unit/                # unit only
 flutter test test/widget/              # widget only
 ```
 
-**100 test files.** Coverage includes WCAG contrast ratios, 1.5× text scaling, Bangla numeral conversion, STT locale resolution, admin layout under stress, mesh path-traversal resistance, mesh link stability, Firestore access control, and the tier-fallback chain.
+**119 test files.** Coverage includes WCAG contrast ratios, 1.5× text scaling, Bangla numeral conversion, STT locale resolution, admin layout under stress, mesh path-traversal resistance, mesh link stability, Firestore access control, and the tier-fallback chain.
 
 ---
 

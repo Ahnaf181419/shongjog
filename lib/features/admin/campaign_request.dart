@@ -84,8 +84,15 @@ class CampaignRequest {
         'description': description,
         'timestamp': timestamp.toIso8601String(),
         'status': status.index,
-        'adminNotes': adminNotes,
-        'reviewedAt': reviewedAt?.toIso8601String(),
+        // Emitted ONLY when set. `firestore.rules` rejects a create carrying
+        // an `adminNotes` or `reviewedAt` key at all — and Firestore counts a
+        // key explicitly set to null as present, not absent. Writing them
+        // unconditionally denied every single submission, and the
+        // PERMISSION_DENIED was swallowed below, so the submitter saw a
+        // success snackbar while no admin ever received the request.
+        // Same conditional shape as SafetyReport.toJson.
+        if (adminNotes != null) 'adminNotes': adminNotes,
+        if (reviewedAt != null) 'reviewedAt': reviewedAt!.toIso8601String(),
       };
 
   factory CampaignRequest.fromJson(Map<String, dynamic> json) => CampaignRequest(

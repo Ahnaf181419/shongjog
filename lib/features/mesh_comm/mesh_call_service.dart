@@ -64,7 +64,7 @@ enum CallState { idle, ringing, active, ended }
 class MeshCallService {
   static const _audioPrefix = 'CALL_AUDIO:';
   static const _signalPrefix = 'CALL_SIG:';
-  static const _audioChannel = MethodChannel('com.example.shongjog/audio_track');
+  static const _audioChannel = MethodChannel('dev.hackathon.shongjog/audio_track');
 
   final AudioRecorder _recorder = AudioRecorder();
 

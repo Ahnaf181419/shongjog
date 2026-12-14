@@ -1,0 +1,2342 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shongjog (সংযোগ) — Adaptive Emergency Cockpit (Bespoke Redesign)</title>
+  
+  <!-- Authentic Typography: Anek Bangla (Bangla), Plus Jakarta Sans (UI), Space Mono (Telemetry) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ==========================================================================
+       DESIGN SYSTEM & TOKENS — Tactical Humanitarian Instrument
+       Zero generic AI tropes: No fluffy pastel cards, no arbitrary gradients.
+       ========================================================================== */
+    :root {
+      /* Brand Color Hierarchy */
+      --brand-navy-950: #030712;
+      --brand-navy-900: #070D1C;
+      --brand-navy-850: #0B1326;
+      --brand-navy-800: #101B35;
+      --brand-navy-700: #192648;
+      
+      --ocean-600: #0284C7;
+      --ocean-500: #0EA5E9;
+      --ocean-400: #38BDF8;
+      --ocean-surface: rgba(14, 165, 233, 0.08);
+      --ocean-border: rgba(56, 189, 248, 0.22);
+      
+      /* Life-Safety Emergency Spectrum (Strictly Functional) */
+      --danger-crimson: #DC2626;
+      --danger-bright: #EF4444;
+      --danger-surface: rgba(220, 38, 38, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.35);
+      
+      --warning-amber: #D97706;
+      --warning-bright: #F59E0B;
+      --warning-surface: rgba(217, 119, 6, 0.12);
+      --warning-border: rgba(245, 158, 11, 0.3);
+      
+      --success-emerald: #059669;
+      --success-bright: #10B981;
+      --success-surface: rgba(16, 185, 129, 0.12);
+      --success-border: rgba(16, 185, 129, 0.3);
+      
+      /* Surface & Structure Inks */
+      --surface-canvas: var(--brand-navy-900);
+      --surface-dock: var(--brand-navy-850);
+      --surface-plate: var(--brand-navy-800);
+      --surface-raised: #152243;
+      
+      --tactical-border: rgba(255, 255, 255, 0.09);
+      --tactical-border-subtle: rgba(255, 255, 255, 0.05);
+      
+      --text-white: #FFFFFF;
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-tertiary: #64748B;
+      
+      /* Typography */
+      --font-bangla: 'Anek Bangla', system-ui, sans-serif;
+      --font-latin: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-telemetry: 'Space Mono', monospace;
+      
+      /* Radii: Precise, non-pill architectural curves */
+      --rad-sm: 8px;
+      --rad-md: 14px;
+      --rad-lg: 18px;
+      --rad-full: 9999px;
+    }
+
+    [data-theme="light"] {
+      --brand-navy-950: #CBD5E1;
+      --brand-navy-900: #F1F5F9;
+      --brand-navy-850: #FFFFFF;
+      --brand-navy-800: #F8FAFC;
+      --brand-navy-700: #E2E8F0;
+      
+      --ocean-surface: rgba(2, 132, 199, 0.06);
+      --ocean-border: rgba(2, 132, 199, 0.25);
+      
+      --danger-surface: rgba(220, 38, 38, 0.08);
+      --danger-border: rgba(220, 38, 38, 0.3);
+      
+      --surface-canvas: #EEF2F6;
+      --surface-dock: #FFFFFF;
+      --surface-plate: #F8FAFC;
+      --surface-raised: #FFFFFF;
+      
+      --tactical-border: rgba(0, 0, 0, 0.1);
+      --tactical-border-subtle: rgba(0, 0, 0, 0.05);
+      
+      --text-white: #0F172A;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-tertiary: #94A3B8;
+    }
+
+    /* Baseline Reset */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--brand-navy-950);
+      background-image: 
+        radial-gradient(ellipse at 50% 0%, rgba(14, 165, 233, 0.07) 0%, transparent 60%),
+        linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+      color: var(--text-primary);
+      font-family: var(--font-bangla), var(--font-latin);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    /* Studio Header */
+    .studio-navbar {
+      width: 100%;
+      background: rgba(7, 13, 28, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--tactical-border);
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 500;
+    }
+
+    [data-theme="light"] .studio-navbar {
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .studio-brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .studio-seal {
+      width: 38px;
+      height: 38px;
+      background: var(--ocean-600);
+      border-radius: var(--rad-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.4);
+    }
+
+    .studio-brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag-tactical {
+      font-size: 10px;
+      font-family: var(--font-telemetry);
+      text-transform: uppercase;
+      padding: 2px 6px;
+      background: var(--ocean-surface);
+      border: 1px solid var(--ocean-border);
+      color: var(--ocean-400);
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .studio-subtext {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .studio-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tactical-segmented {
+      display: flex;
+      background: var(--surface-dock);
+      border: 1px solid var(--tactical-border);
+      border-radius: var(--rad-sm);
+      padding: 2px;
+    }
+
+    .seg-button {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-latin), var(--font-bangla);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .seg-button:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-button.active {
+      background: var(--ocean-600);
+      color: #FFFFFF;
+    }
+
+    /* Main Showcase Workbench */
+    .showcase-workbench {
+      width: 100%;
+      max-width: 1280px;
+      padding: 32px 20px 80px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+    }
+
+    /* Operational Scenario Simulator Deck */
+    .scenario-control-deck {
+      width: 100%;
+      max-width: 820px;
+      background: var(--surface-dock);
+      border: 1px solid var(--tactical-border);
+      border-radius: var(--rad-lg);
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .deck-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .deck-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .telemetry-radar-indicator {
+      width: 10px;
+      height: 10px;
+      background: var(--success-bright);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--success-bright);
+      animation: pulseRadar 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseRadar {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .deck-heading {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-white);
+      letter-spacing: -0.2px;
+    }
+
+    .deck-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* 3-State Simulator Switcher */
+    .scenario-switcher-tray {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      background: var(--surface-plate);
+      padding: 4px;
+      border-radius: var(--rad-md);
+      border: 1px solid var(--tactical-border);
+    }
+
+    .scenario-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      padding: 10px 14px;
+      border-radius: var(--rad-sm);
+      font-size: 13px;
+      font-weight: 700;
+      font-family: var(--font-bangla), var(--font-latin);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .scenario-tab:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .scenario-tab.active-peacetime {
+      background: var(--ocean-600);
+      color: #FFFFFF;
+      border-color: var(--ocean-400);
+    }
+
+    .scenario-tab.active-cyclone {
+      background: var(--danger-crimson);
+      color: #FFFFFF;
+      border-color: var(--danger-bright);
+      animation: alertGlow 2.5s infinite;
+    }
+
+    .scenario-tab.active-mesh {
+      background: #7C3AED;
+      color: #FFFFFF;
+      border-color: #A78BFA;
+    }
+
+    @keyframes alertGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(220, 38, 38, 0.4); }
+      50% { box-shadow: 0 0 24px rgba(239, 68, 68, 0.8); }
+    }
+
+    /* ==========================================================================
+       SMARTPHONE CHASSIS & BEZEL
+       Engineered to feel like a high-end, rugged tactical field terminal.
+       ========================================================================== */
+    .phone-stage-wrapper {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .terminal-chassis {
+      width: 408px;
+      height: 860px;
+      background: var(--surface-canvas);
+      border-radius: 48px;
+      border: 12px solid #1E293B;
+      box-shadow: 
+        0 0 0 1px rgba(255, 255, 255, 0.1),
+        0 30px 80px -20px rgba(0, 0, 0, 0.8),
+        0 0 50px rgba(14, 165, 233, 0.08);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    [data-theme="light"] .terminal-chassis {
+      border-color: #CBD5E1;
+      box-shadow: 
+        0 0 0 1px rgba(0, 0, 0, 0.08),
+        0 30px 80px -20px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Dynamic Sensor Island */
+    .hardware-island {
+      width: 110px;
+      height: 26px;
+      background: #000000;
+      border-radius: 20px;
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+    }
+
+    .island-camera-optic {
+      width: 11px;
+      height: 11px;
+      background: #111827;
+      border-radius: 50%;
+      border: 1px solid #374151;
+      position: relative;
+    }
+
+    .island-camera-optic::after {
+      content: '';
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: #1E3A8A;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+    }
+
+    .island-sensor-led {
+      width: 7px;
+      height: 7px;
+      background: var(--success-bright);
+      border-radius: 50%;
+      opacity: 0.75;
+    }
+
+    /* Terminal Status Bar */
+    .terminal-status-strip {
+      height: 46px;
+      padding: 0 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: var(--font-telemetry);
+      color: var(--text-primary);
+      z-index: 100;
+      user-select: none;
+    }
+
+    .status-right-telemetry {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Screen Body Surface (Scrollable) */
+    .cockpit-screen-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 16px 86px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: none;
+    }
+    .cockpit-screen-body::-webkit-scrollbar { display: none; }
+
+    /* ==========================================================================
+       SECTION 1: TACTICAL COCKPIT HEADER
+       Identity, exact GPS with elevation, and verified local AI diagnostics.
+       ========================================================================== */
+    .cockpit-header-slab {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0 2px 0;
+    }
+
+    .operator-identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .operator-badge-avatar {
+      width: 40px;
+      height: 40px;
+      background: var(--surface-plate);
+      border: 1.5px solid var(--tactical-border);
+      border-radius: var(--rad-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ocean-400);
+      font-weight: 800;
+      font-size: 16px;
+      position: relative;
+    }
+
+    .badge-verified-pip {
+      position: absolute;
+      bottom: -3px;
+      right: -3px;
+      width: 12px;
+      height: 12px;
+      background: var(--success-bright);
+      border-radius: 50%;
+      border: 2px solid var(--surface-canvas);
+    }
+
+    .operator-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+
+    .operator-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-white);
+    }
+
+    .operator-telemetry-stamp {
+      font-size: 11px;
+      font-family: var(--font-telemetry);
+      color: var(--ocean-400);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .header-action-trio {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tactical-tool-btn {
+      width: 36px;
+      height: 36px;
+      background: var(--surface-plate);
+      border: 1px solid var(--tactical-border);
+      border-radius: var(--rad-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+
+    .tactical-tool-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--ocean-border);
+    }
+
+    .badge-alert-counter {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: var(--danger-crimson);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-family: var(--font-telemetry);
+      font-weight: 800;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--surface-canvas);
+    }
+
+    /* Diagnostics HUD Strip */
+    .system-health-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .health-pill {
+      background: var(--surface-plate);
+      border: 1px solid var(--tactical-border);
+      border-radius: var(--rad-sm);
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      color: var(--text-secondary);
+    }
+
+    .health-pill strong {
+      color: var(--text-primary);
+      font-family: var(--font-telemetry);
+      font-weight: 700;
+    }
+
+    .dot-pulse-green {
+      width: 7px;
+      height: 7px;
+      background: var(--success-bright);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--success-bright);
+    }
+
+    .dot-pulse-blue {
+      width: 7px;
+      height: 7px;
+      background: var(--ocean-400);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--ocean-400);
+    }
+
+    /* ==========================================================================
+       DYNAMIC OPERATIONAL SURFACE (NO CARDS-SLOP)
+       Mode 1: Peacetime Resilience Status Board
+       Mode 2: Great Danger Cyclone Signal 8 Evacuation Cockpit
+       Mode 3: Monsoon Inundation & Off-Grid Mesh Relay
+       ========================================================================== */
+
+    /* ─── SCENARIO 1: PEACETIME RESILIENCE BOARD ─── */
+    .peacetime-board-slab {
+      background: var(--surface-dock);
+      border: 1px solid var(--tactical-border);
+      border-radius: var(--rad-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .board-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .board-section-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-white);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .readiness-score-stamp {
+      font-size: 12px;
+      font-family: var(--font-telemetry);
+      font-weight: 700;
+      color: var(--success-bright);
+      background: var(--success-surface);
+      border: 1px solid var(--success-border);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .readiness-progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .readiness-progress-fill {
+      height: 100%;
+      width: 75%;
+      background: linear-gradient(90deg, var(--ocean-600), var(--ocean-400));
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .interactive-checklist-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .checklist-row-item {
+      background: var(--surface-plate);
+      border: 1px solid var(--tactical-border);
+      border-radius: var(--rad-sm);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .checklist-row-item:hover {
+      background: var(--surface-raised);
+      border-color: var(--tactical-border);
+    }
+
+    .checklist-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tactical-checkbox {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1.5px solid var(--text-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .checklist-row-item.checked .tactical-checkbox {
+      background: var(--success-bright);
+      border-color: var(--success-bright);
+      color: #FFFFFF;
+    }
+
+    .checklist-row-item.checked {
+      color: var(--text-primary);
+    }
+
+    .checklist-qty-tag {
+      font-size: 11px;
+      font-family: var(--font-telemetry);
+      color: var(--text-tertiary);
+    }
+
+    /* ─── SCENARIO 2: CRISIS SIGNAL 8 ALERT COCKPIT ─── */
+    .crisis-cockpit-slab {
+      background: linear-gradient(180deg, var(--danger-surface) 0%, var(--surface-dock) 100%);
+      border: 1.5px solid var(--danger-border);
+      border-radius: var(--rad-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+      animation: alertSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes alertSlideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .crisis-top-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--danger-border);
+      padding-bottom: 10px;
+    }
+
+    .official-signal-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--danger-crimson);
+      color: #FFFFFF;
+      padding: 4px 10px;
+      border-radius: var(--rad-sm);
+      font-family: var(--font-telemetry);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .official-bulletin-source {
+      font-size: 11px;
+      font-family: var(--font-telemetry);
+      color: #FCA5A5;
+      font-weight: 700;
+    }
+
+    .crisis-headline-text {
+      font-size: 17px;
+      font-weight: 900;
+      color: #FFF1F2;
+      line-height: 1.35;
+    }
+
+    /* Disaster Telemetry Matrix */
+    .disaster-telemetry-matrix {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--rad-sm);
+      padding: 8px;
+      gap: 6px;
+    }
+
+    .matrix-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 4px 6px;
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .matrix-cell:last-child { border-right: none; }
+
+    .matrix-label {
+      font-size: 10px;
+      font-family: var(--font-telemetry);
+      text-transform: uppercase;
+      color: #FCA5A5;
+      font-weight: 700;
+    }
+
+    .matrix-value {
+      font-size: 15px;
+      font-family: var(--font-telemetry);
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .matrix-unit {
+      font-size: 10px;
+      font-weight: 400;
+      color: #FCA5A5;
+    }
+
+    /* Evacuation Action Module */
+    .evacuation-target-module {
+      background: var(--surface-plate);
+      border: 1.5px solid var(--success-border);
+      border-radius: var(--rad-md);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .evacuation-target-module:hover {
+      background: var(--surface-raised);
+      border-color: var(--success-bright);
+    }
+
+    .shelter-emblem-box {
+      width: 44px;
+      height: 44px;
+      background: var(--success-surface);
+      border: 1px solid var(--success-border);
+      border-radius: var(--rad-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--success-bright);
+      flex-shrink: 0;
+    }
+
+    .shelter-info-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .shelter-name-bold {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-white);
+    }
+
+    .shelter-metrics-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .shelter-dist-highlight {
+      font-family: var(--font-telemetry);
+      font-weight: 800;
+      color: var(--success-bright);
+    }
+
+    .shelter-capacity-pill {
+      font-size: 10px;
+      font-family: var(--font-telemetry);
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success-bright);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .btn-action-navigate {
+      background: var(--success-bright);
+      color: #FFFFFF;
+      border: none;
+      padding: 8px 14px;
+      border-radius: var(--rad-sm);
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+    }
+
+    /* ─── SCENARIO 3: FLASH FLOOD & MESH STATE ─── */
+    .mesh-flood-slab {
+      background: linear-gradient(180deg, rgba(124, 58, 237, 0.15) 0%, var(--surface-dock) 100%);
+      border: 1.5px solid rgba(167, 139, 250, 0.35);
+      border-radius: var(--rad-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: alertSlideIn 0.3s ease;
+    }
+
+    .flood-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .flood-status-pill {
+      background: #7C3AED;
+      color: white;
+      font-family: var(--font-telemetry);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: var(--rad-sm);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .water-gauge-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .water-station-box {
+      background: var(--surface-plate);
+      border: 1px solid var(--tactical-border);
+      border-radius: var(--rad-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .station-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .station-level {
+      font-size: 15px;
+      font-family: var(--font-telemetry);
+      font-weight: 800;
+      color: #F87171;
+    }
+
+    .station-danger-tag {
+      font-size: 10px;
+      color: #FCA5A5;
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       SECTION 3: HEAVY-DUTY INDUSTRIAL SLIDE-TO-SOS 999
+       Physical spring action, anti-slip knurled grip, stamped coordinates.
+       ========================================================================== */
+    .tactical-sos-tray {
+      background: var(--surface-dock);
+      border: 1.5px solid var(--danger-border);
+      border-radius: var(--rad-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sos-label-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sos-title-mark {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #FEE2E2;
+    }
+
+    .sos-dispatch-stamp {
+      font-size: 10px;
+      font-family: var(--font-telemetry);
+      color: var(--danger-bright);
+      background: var(--danger-surface);
+      border: 1px solid var(--danger-border);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .industrial-slider-track {
+      height: 54px;
+      background: #020617;
+      border: 1.5px solid rgba(220, 38, 38, 0.45);
+      border-radius: 27px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 4px;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .slider-hazard-stripes {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      background-image: repeating-linear-gradient(
+        45deg,
+        rgba(220, 38, 38, 0.05),
+        rgba(220, 38, 38, 0.05) 12px,
+        transparent 12px,
+        transparent 24px
+      );
+      pointer-events: none;
+    }
+
+    .tactile-knurl-thumb {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #EF4444, #B91C1C);
+      border: 2px solid #FCA5A5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.7);
+      cursor: grab;
+      position: absolute;
+      left: 4px;
+      z-index: 10;
+      touch-action: none;
+      transition: left 0.06s ease;
+    }
+
+    .tactile-knurl-thumb:active {
+      cursor: grabbing;
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.9);
+    }
+
+    .slider-hint-text {
+      width: 100%;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #FCA5A5;
+      padding-left: 42px;
+      pointer-events: none;
+      letter-spacing: 0.3px;
+    }
+
+    /* ==========================================================================
+       SECTION 4: TACTICAL ACTION DECK (DUO COUPLING)
+       Offline Field Triage (0-Model) & Safety Beacon Transmitter.
+       ========================================================================== */
+    .tactical-action-deck {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .tactical-card-unit {
+      background: var(--surface-dock);
+      border: 1px solid var(--tactical-border);
+      border-radius: var(--rad-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .tactical-card-unit:hover {
+      background: var(--surface-plate);
+      border-color: var(--ocean-border);
+      transform: translateY(-2px);
+    }
+
+    .card-top-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tactical-unit-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--rad-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-box-triage {
+      background: var(--danger-surface);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-bright);
+    }
+
+    .icon-box-beacon {
+      background: var(--ocean-surface);
+      border: 1px solid var(--ocean-border);
+      color: var(--ocean-400);
+    }
+
+    .card-title-heavy {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-white);
+    }
+
+    .card-desc-fine {
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    /* ==========================================================================
+       SECTION 5: ATMOSPHERIC TELEMETRY CONSOLE
+       Calibrated Barometer, Wind Vector, and Tide Telemetry.
+       ========================================================================== */
+    .atmospheric-telemetry-slab {
+      background: var(--surface-dock);
+      border: 1px solid var(--tactical-border);
+      border-radius: var(--rad-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .atmo-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .atmo-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-white);
+    }
+
+    .atmo-source-stamp {
+      font-size: 10px;
+      font-family: var(--font-telemetry);
+      color: var(--text-tertiary);
+    }
+
+    .atmo-readout-flex {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .atmo-primary-num {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .atmo-temp-display {
+      font-size: 32px;
+      font-family: var(--font-telemetry);
+      font-weight: 800;
+      color: var(--text-white);
+      line-height: 1;
+    }
+
+    .atmo-temp-unit {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ocean-400);
+    }
+
+    .atmo-conditions-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .atmo-status-highlight {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--warning-bright);
+    }
+
+    .atmo-details-line {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-family: var(--font-latin), var(--font-bangla);
+    }
+
+    /* Barometric Trend Vector Sparkline */
+    .barometric-sparkline-svg {
+      width: 70px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       SECTION 6: PEER-TO-PEER MESH TELEMETRY
+       Direct Device-to-Device ad-hoc relay.
+       ========================================================================== */
+    .mesh-relay-bar {
+      background: var(--surface-dock);
+      border: 1px solid var(--tactical-border);
+      border-radius: var(--rad-md);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mesh-relay-bar:hover {
+      background: var(--surface-plate);
+      border-color: var(--tactical-border);
+    }
+
+    .mesh-unit-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mesh-icon-pod {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--rad-sm);
+      background: rgba(124, 58, 237, 0.15);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #C4B5FD;
+    }
+
+    .mesh-text-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .mesh-headline {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-white);
+    }
+
+    .mesh-subheadline {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .mesh-peers-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-family: var(--font-telemetry);
+      font-weight: 700;
+      color: #C4B5FD;
+    }
+
+    /* ==========================================================================
+       SECTION 7: BESPOKE TACTICAL BOTTOM NAVIGATION (ZERO EMOJI)
+       1.8px crisp vector stroke glyphs specifically engineered for Shongjog.
+       ========================================================================== */
+    .tactical-dock-nav {
+      height: 64px;
+      background: rgba(7, 13, 28, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--tactical-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 8px;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 300;
+    }
+
+    [data-theme="light"] .tactical-dock-nav {
+      background: rgba(255, 255, 255, 0.96);
+    }
+
+    .nav-station-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 12px;
+      border-radius: var(--rad-sm);
+      color: var(--text-tertiary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .nav-station-item:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-station-item.active-station {
+      color: var(--ocean-400);
+    }
+
+    .nav-station-item.active-station::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      width: 24px;
+      height: 2px;
+      background: var(--ocean-400);
+      border-radius: 1px;
+      box-shadow: 0 0 8px var(--ocean-400);
+    }
+
+    .nav-vector-glyph {
+      width: 22px;
+      height: 22px;
+    }
+
+    .nav-station-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1px;
+    }
+
+    .hardware-gesture-bar {
+      width: 128px;
+      height: 4px;
+      background: var(--text-tertiary);
+      border-radius: 2px;
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* Architectural Deep-Dive Grid */
+    .specs-matrix-section {
+      width: 100%;
+      max-width: 960px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .specs-dossier-card {
+      background: var(--surface-dock);
+      border: 1px solid var(--tactical-border);
+      border-radius: var(--rad-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .specs-dossier-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ocean-400);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .specs-dossier-body {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* Modal for SOS Trigger & Shelter Details */
+    .tactical-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .tactical-modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface-dock);
+      border: 1.5px solid var(--tactical-border);
+      border-radius: var(--rad-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes modalPop {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-headline {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-white);
+    }
+
+    .modal-close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-payload-block {
+      background: var(--surface-plate);
+      border: 1px solid var(--tactical-border);
+      border-radius: var(--rad-sm);
+      padding: 12px;
+      font-family: var(--font-telemetry);
+      font-size: 12px;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .btn-modal-confirm {
+      background: var(--danger-crimson);
+      color: #FFFFFF;
+      border: none;
+      padding: 12px;
+      border-radius: var(--rad-sm);
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Studio Master Bar -->
+  <header class="studio-navbar">
+    <div class="studio-brand-group">
+      <div class="studio-seal">
+        <!-- Bespoke Reticle Crest SVG -->
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </div>
+      <div>
+        <div class="studio-brand-title">
+          <span>SHONGJOG COCKPIT</span>
+          <span class="tag-tactical">EVOLVED CONCEPT A</span>
+        </div>
+        <div class="studio-subtext" data-i18n="studioSubtitle">State-Adaptive Life-Safety Dashboard • Pure Bespoke Geometry</div>
+      </div>
+    </div>
+
+    <!-- Controls Toolbar -->
+    <div class="studio-controls">
+      <!-- Language Selector -->
+      <div class="tactical-segmented">
+        <button class="seg-button active" id="btnLangBn" onclick="switchLanguage('bn')">বাংলা</button>
+        <button class="seg-button" id="btnLangEn" onclick="switchLanguage('en')">English</button>
+      </div>
+
+      <!-- Theme Selector -->
+      <div class="tactical-segmented">
+        <button class="seg-button active" id="btnThemeDark" onclick="switchTheme('dark')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="seg-button" id="btnThemeLight" onclick="switchTheme('light')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Showcase Stage -->
+  <main class="showcase-workbench">
+
+    <!-- Scenario Simulator Hub (3 Realistic Disaster States) -->
+    <div class="scenario-control-deck">
+      <div class="deck-top-row">
+        <div class="deck-title-wrap">
+          <div class="telemetry-radar-indicator"></div>
+          <div>
+            <div class="deck-heading" data-i18n="simHeading">রিয়েল-টাইম পরিস্থিতি সিমুলেটর (Live State Adapter)</div>
+            <div class="deck-desc" data-i18n="simSub">নিচের দৃশ্যপটগুলো নির্বাচন করে দেখুন দুর্যোগের তীব্রতার সাথে ককপিট কীভাবে পরিবর্তিত হয়।</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 State Toggles -->
+      <div class="scenario-switcher-tray">
+        <button class="scenario-tab active-peacetime" id="tabPeace" onclick="setScenario('peace')">
+          <!-- Calm Shield Beacon SVG -->
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+          <span data-i18n="tabPeaceText">১. স্বাভাবিক প্রস্তুতি</span>
+        </button>
+
+        <button class="scenario-tab" id="tabCyclone" onclick="setScenario('cyclone')">
+          <!-- BMD Cyclone Warning Double Flag SVG -->
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 2v20M4 4h14l-4 5 4 5H4"/>
+            <circle cx="17" cy="18" r="3"/>
+          </svg>
+          <span data-i18n="tabCycloneText">২. মহাবিপদ সংকেত ৮</span>
+        </button>
+
+        <button class="scenario-tab" id="tabMesh" onclick="setScenario('mesh')">
+          <!-- Off-Grid Mesh Relay Node SVG -->
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <circle cx="5" cy="6" r="2"/>
+            <circle cx="19" cy="6" r="2"/>
+            <circle cx="6" cy="18" r="2"/>
+            <circle cx="18" cy="18" r="2"/>
+            <path d="M7 7l3.5 3.5M17 7l-3.5 3.5M7 17l3.5-3.5M17 17l-3.5-3.5"/>
+          </svg>
+          <span data-i18n="tabMeshText">৩. অফ-গ্রিড মেশ ও বন্যা</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Phone Chassis Device Canvas -->
+    <div class="phone-stage-wrapper">
+      <div class="terminal-chassis">
+        
+        <!-- Hardware Island -->
+        <div class="hardware-island">
+          <div class="island-camera-optic"></div>
+          <div class="island-sensor-led"></div>
+        </div>
+
+        <!-- Terminal Status Bar -->
+        <div class="terminal-status-strip">
+          <span>09:41</span>
+          <div class="status-right-telemetry">
+            <!-- Custom Cell Bars SVG -->
+            <svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor">
+              <rect x="0" y="9" width="2.5" height="3" rx="0.5"/>
+              <rect x="4" y="6" width="2.5" height="6" rx="0.5"/>
+              <rect x="8" y="3" width="2.5" height="9" rx="0.5"/>
+              <rect x="12" y="0" width="2.5" height="12" rx="0.5"/>
+            </svg>
+            <!-- Custom Battery SVG -->
+            <svg width="20" height="10" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="1" y="1" width="18" height="10" rx="2"/>
+              <path d="M21 4v4"/>
+              <rect x="3" y="3" width="12" height="6" fill="currentColor" rx="1"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Main Screen Body -->
+        <div class="cockpit-screen-body">
+
+          <!-- 1. Tactical Header Block -->
+          <div class="cockpit-header-slab">
+            <div class="operator-identity">
+              <div class="operator-badge-avatar">
+                <span>আ</span>
+                <div class="badge-verified-pip"></div>
+              </div>
+              <div class="operator-meta">
+                <div class="operator-name" data-i18n="userName">আহনাফ শাফিন</div>
+                <div class="operator-telemetry-stamp">
+                  <!-- Reticle Crosshair SVG -->
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+                  <span>22.3384° N, 91.8317° E • +6m</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="header-action-trio">
+              <!-- Broadcast Feed Button -->
+              <div class="tactical-tool-btn" title="Emergency Broadcasts">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+                <div class="badge-alert-counter">১</div>
+              </div>
+              <!-- Settings / Profile Button -->
+              <div class="tactical-tool-btn" title="Settings">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Systems Diagnostics Telemetry Strip -->
+          <div class="system-health-strip">
+            <div class="health-pill">
+              <div class="dot-pulse-green"></div>
+              <span>RAG: <strong>৪৮টি প্রটোকল</strong></span>
+            </div>
+            <div class="health-pill">
+              <div class="dot-pulse-blue"></div>
+              <span>Engine: <strong>Gemma 4 (Local)</strong></span>
+            </div>
+            <div class="health-pill">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--ocean-400)" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>GPS: <strong>ফিক্সড (±৪মি)</strong></span>
+            </div>
+          </div>
+
+          <!-- 3. DYNAMIC OPERATIONAL SURFACE -->
+
+          <!-- (A) PEACETIME RESILIENCE BOARD -->
+          <div id="surfacePeacetime" class="peacetime-board-slab">
+            <div class="board-header-row">
+              <div class="board-section-title">
+                <!-- Family Shelter Emblem SVG -->
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ocean-400)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/>
+                  <path d="M9 21v-7a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v7"/>
+                </svg>
+                <span data-i18n="prepBoardTitle">পারিবারিক প্রস্তুতি সূচক</span>
+              </div>
+              <div class="readiness-score-stamp" id="readinessScoreTag">৭৫% সম্পন্ন</div>
+            </div>
+
+            <!-- Progress Track -->
+            <div class="readiness-progress-track">
+              <div class="readiness-progress-fill" id="readinessProgressBar"></div>
+            </div>
+
+            <!-- Interactive Checklist -->
+            <div class="interactive-checklist-grid">
+              <!-- Item 1 -->
+              <div class="checklist-row-item checked" onclick="toggleCheckItem(this)">
+                <div class="checklist-item-left">
+                  <div class="tactical-checkbox">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+                  </div>
+                  <span data-i18n="chkWater">বিশুদ্ধ খাবার পানি সংরক্ষিত</span>
+                </div>
+                <span class="checklist-qty-tag">১২ লিটার</span>
+              </div>
+
+              <!-- Item 2 -->
+              <div class="checklist-row-item checked" onclick="toggleCheckItem(this)">
+                <div class="checklist-item-left">
+                  <div class="tactical-checkbox">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+                  </div>
+                  <span data-i18n="chkFood">শুকনো খাবার ও শিশু খাদ্য</span>
+                </div>
+                <span class="checklist-qty-tag">৩ দিনের রসদ</span>
+              </div>
+
+              <!-- Item 3 -->
+              <div class="checklist-row-item checked" onclick="toggleCheckItem(this)">
+                <div class="checklist-item-left">
+                  <div class="tactical-checkbox">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+                  </div>
+                  <span data-i18n="chkMedical">ফার্স্ট এইড কিট ও ওআরএস</span>
+                </div>
+                <span class="checklist-qty-tag">ভেরিফাইড</span>
+              </div>
+
+              <!-- Item 4 -->
+              <div class="checklist-row-item" onclick="toggleCheckItem(this)">
+                <div class="checklist-item-left">
+                  <div class="tactical-checkbox">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+                  </div>
+                  <span data-i18n="chkPower">পাওয়ার ব্যাংক ও টর্চলাইট ফুল চার্জ</span>
+                </div>
+                <span class="checklist-qty-tag" style="color: var(--warning-bright);">বাকি আছে</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- (B) CRISIS SIGNAL 8 COCKPIT SLAB (Hidden in peacetime) -->
+          <div id="surfaceCrisis" class="crisis-cockpit-slab" style="display: none;">
+            <div class="crisis-top-banner">
+              <div class="official-signal-badge">
+                <!-- Cyclone Warning Double Cone SVG -->
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="12 2 2 11 22 11 12 2"/>
+                  <polygon points="12 13 2 22 22 22 12 13"/>
+                </svg>
+                <span>BMD SIGNAL 8</span>
+              </div>
+              <span class="official-bulletin-source">SPECIAL BULLETIN #14</span>
+            </div>
+
+            <div class="crisis-headline-text" data-i18n="cycloneAlertHeadline">
+              ঘূর্ণিঝড় 'রেমাল' উপকূলের ১৫০ কিমির মধ্যে। অবিলম্বে আশ্রয়কেন্দ্রে পৌঁছান!
+            </div>
+
+            <!-- Threat Matrix -->
+            <div class="disaster-telemetry-matrix">
+              <div class="matrix-cell">
+                <span class="matrix-label" data-i18n="lblPeakWind">সর্বোচ্চ বাতাস</span>
+                <span class="matrix-value">১২৫ <span class="matrix-unit">km/h</span></span>
+              </div>
+              <div class="matrix-cell">
+                <span class="matrix-label" data-i18n="lblSurge">জলোচ্ছ্বাস</span>
+                <span class="matrix-value">+৩.৮ <span class="matrix-unit">মিটার</span></span>
+              </div>
+              <div class="matrix-cell">
+                <span class="matrix-label" data-i18n="lblEta">আঘাত হানবে</span>
+                <span class="matrix-value">~৩.২ <span class="matrix-unit">ঘণ্টা</span></span>
+              </div>
+            </div>
+
+            <!-- Direct Evacuation Card -->
+            <div class="evacuation-target-module" onclick="openShelterModal()">
+              <div class="shelter-emblem-box">
+                <!-- Reinforced High-Plinth Cyclone Shelter SVG -->
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 18h20M4 18v-7l8-5 8 5v7M10 18v-4h4v4"/>
+                  <path d="M7 21v-3M17 21v-3M12 21v-3"/>
+                </svg>
+              </div>
+              <div class="shelter-info-column">
+                <div class="shelter-name-bold" data-i18n="shelterNamePrimary">পাহাড়তলী বহুমুখী আশ্রয়কেন্দ্র ১৭</div>
+                <div class="shelter-metrics-row">
+                  <span class="shelter-dist-highlight">১.৮ কিমি দূরে</span>
+                  <span>• উচ্চতা: +১৪মি</span>
+                  <span class="shelter-capacity-pill">৪৫০/৮০০ সিট ফাঁকা</span>
+                </div>
+              </div>
+              <button class="btn-action-navigate" onclick="event.stopPropagation(); alert('আশ্রয়কেন্দ্রে সরাসরি নেভিগেশন চালু হচ্ছে...');">
+                <!-- Navigation Vector Arrow SVG -->
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                <span data-i18n="btnRoute">পথনির্দেশ</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- (C) FLASH FLOOD & MESH SLAB (Hidden by default) -->
+          <div id="surfaceMesh" class="mesh-flood-slab" style="display: none;">
+            <div class="flood-header-row">
+              <div class="flood-status-pill">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                <span>SURMA RIVER FLOOD ALERT</span>
+              </div>
+              <span style="font-size: 11px; font-family: var(--font-telemetry); color: #C4B5FD;">BWDB LIVE SENSOR</span>
+            </div>
+
+            <div class="water-gauge-grid">
+              <div class="water-station-box">
+                <span class="station-name">সুরমা নদী (সিলেট পয়েন্ট)</span>
+                <span class="station-level">১১.৩৫ মি <span style="font-size:11px; font-weight:400;">(বিপৎসীমার +৮৫ সেমি)</span></span>
+                <span class="station-danger-tag">গতি: বৃদ্ধি পাচ্ছে ↑</span>
+              </div>
+              <div class="water-station-box">
+                <span class="station-name">কুশিয়ারা (শেওলা পয়েন্ট)</span>
+                <span class="station-level">১৩.৮০ মি <span style="font-size:11px; font-weight:400;">(বিপৎসীমার +৪৫ সেমি)</span></span>
+                <span class="station-danger-tag">গতি: স্থিতিশীল →</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Tactile Slide-to-SOS 999 Dialer -->
+          <div class="tactical-sos-tray">
+            <div class="sos-label-bar">
+              <div class="sos-title-mark">
+                <!-- Emergency Siren / Alert Wave SVG -->
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--danger-bright)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <span data-i18n="sosBarTitle">জরুরি ৯৯৯ এসওএস ডায়াল</span>
+              </div>
+              <span class="sos-dispatch-stamp">GPS & MEDICAL STAMP</span>
+            </div>
+
+            <div class="industrial-slider-track" id="sosSliderTrack">
+              <div class="slider-hazard-stripes"></div>
+              <div class="tactile-knurl-thumb" id="sosSliderThumb">
+                <!-- Industrial Knurled Chevrons & Phone SVG -->
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                </svg>
+              </div>
+              <div class="slider-hint-text" data-i18n="sliderHint">কল করতে ডানে টানুন ➔</div>
+            </div>
+          </div>
+
+          <!-- 5. Tactical Action Duo (Triage & Safe Beacon) -->
+          <div class="tactical-action-deck">
+            <!-- Offline Triage -->
+            <div class="tactical-card-unit" onclick="alert('অফলাইন ফার্স্ট এইড ও ট্রায়াজ গাইড চালু হচ্ছে (০-মডেল)');">
+              <div class="card-top-indicator">
+                <div class="tactical-unit-icon icon-box-triage">
+                  <!-- Paramedic STaRT Cross SVG -->
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 4v16M4 12h16"/>
+                    <circle cx="12" cy="12" r="9"/>
+                  </svg>
+                </div>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+              </div>
+              <div>
+                <div class="card-title-heavy" data-i18n="triageTitle">জরুরি ট্রায়াজ</div>
+                <div class="card-desc-fine" data-i18n="triageDesc">সিপিআর, সাপে কাটা ও রক্তপাত বন্ধ (০-মডেল)</div>
+              </div>
+            </div>
+
+            <!-- Safety Beacon -->
+            <div class="tactical-card-unit" onclick="alert('নিরাপত্তা বীকন সক্রিয় করা হয়েছে: এসএমএস ও মেশে জিপিএস পাঠানো হচ্ছে।');">
+              <div class="card-top-indicator">
+                <div class="tactical-unit-icon icon-box-beacon">
+                  <!-- Radio Wave Beacon SVG -->
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2a10 10 0 0 0-7 17.07M12 2a10 10 0 0 1 7 17.07"/>
+                    <path d="M12 6a6 6 0 0 0-4.24 10.24M12 6a6 6 0 0 1 4.24 10.24"/>
+                    <circle cx="12" cy="14" r="2"/>
+                    <line x1="12" y1="16" x2="12" y2="22"/>
+                  </svg>
+                </div>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+              </div>
+              <div>
+                <div class="card-title-heavy" data-i18n="beaconTitle">নিরাপত্তা বীকন</div>
+                <div class="card-desc-fine" data-i18n="beaconDesc">'আমি নিরাপদ' জিপিএস স্ট্যাম্প সম্প্রচার করুন</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. Atmospheric Telemetry Console -->
+          <div class="atmospheric-telemetry-slab">
+            <div class="atmo-header-bar">
+              <div class="atmo-title-group">
+                <!-- Barometric Vortex SVG -->
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ocean-400)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                </svg>
+                <span data-i18n="atmoTitle">বায়ুমণ্ডলীয় চাপ ও আবহাওয়া</span>
+              </div>
+              <span class="atmo-source-stamp">OPEN-METEO LIVE</span>
+            </div>
+
+            <div class="atmo-readout-flex">
+              <div class="atmo-primary-num">
+                <span class="atmo-temp-display">৩২</span>
+                <span class="atmo-temp-unit">°C</span>
+              </div>
+              <div class="atmo-conditions-col">
+                <div class="atmo-status-highlight" id="pressureStatusText" data-i18n="pressureDrop">চাপ নিম্নমুখী • ৯৯৮ hPa (ঝড়ের শঙ্কা)</div>
+                <div class="atmo-details-line" data-i18n="weatherSpecs">বাতাস: ৬২ km/h • আর্দ্রতা: ৮৪% • বৃষ্টি: ৪২ মিমি</div>
+              </div>
+
+              <!-- Barometric Isobar Sparkline SVG -->
+              <svg class="barometric-sparkline-svg" viewBox="0 0 80 32" fill="none">
+                <path d="M2 8 C 20 8, 30 18, 45 22 C 60 26, 70 28, 78 30" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="78" cy="30" r="3" fill="#F59E0B"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 7. Peer-to-Peer Mesh Telemetry -->
+          <div class="mesh-relay-bar" onclick="setScenario('mesh')">
+            <div class="mesh-unit-left">
+              <div class="mesh-icon-pod">
+                <!-- Multi-Hop Mesh Topology SVG -->
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M12 2v7M12 15v7M2 12h7M15 12h7"/>
+                  <circle cx="12" cy="2" r="1"/>
+                  <circle cx="12" cy="22" r="1"/>
+                  <circle cx="2" cy="12" r="1"/>
+                  <circle cx="22" cy="12" r="1"/>
+                </svg>
+              </div>
+              <div class="mesh-text-group">
+                <div class="mesh-headline" data-i18n="meshBarHeadline">অফ-গ্রিড পি২পি মেশ নেটওয়ার্ক</div>
+                <div class="mesh-subheadline" data-i18n="meshBarSub">ইন্টারনেটবিহীন সরাসরি ডিভাইস রিলে সক্রিয়</div>
+              </div>
+            </div>
+            <div class="mesh-peers-indicator">
+              <span style="display:inline-block; width:6px; height:6px; background:#A78BFA; border-radius:50%;"></span>
+              <span data-i18n="meshPeerCount">৪টি পিয়ার সংযুক্ত</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 8. Bespoke Tactical Bottom Navigation (ZERO EMOJI) -->
+        <nav class="tactical-dock-nav">
+          <!-- 1. Home / Cockpit -->
+          <div class="nav-station-item active-station">
+            <svg class="nav-vector-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>
+              <circle cx="12" cy="12" r="2"/>
+            </svg>
+            <span class="nav-station-title" data-i18n="navHome">ককপিট</span>
+          </div>
+
+          <!-- 2. AI Neural Assistant -->
+          <div class="nav-station-item">
+            <svg class="nav-vector-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a4 4 0 0 1 4 4c0 1.5-.8 2.8-2 3.5v1.5a2 2 0 0 1-2 2h0a2 2 0 0 1-2-2V9.5C8.8 8.8 8 7.5 8 6a4 4 0 0 1 4-4z"/>
+              <path d="M9 15v1a3 3 0 0 0 6 0v-1"/>
+              <path d="M12 19v3"/>
+            </svg>
+            <span class="nav-station-title" data-i18n="navAi">এআই চ্যাট</span>
+          </div>
+
+          <!-- 3. Tactical Multi-Tool -->
+          <div class="nav-station-item">
+            <svg class="nav-vector-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+            </svg>
+            <span class="nav-station-title" data-i18n="navTools">টুলস</span>
+          </div>
+
+          <!-- 4. Protocol Dossier Cards -->
+          <div class="nav-station-item">
+            <svg class="nav-vector-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <path d="M7 8h10M7 12h6"/>
+              <path d="M16 16v-4h4"/>
+            </svg>
+            <span class="nav-station-title" data-i18n="navCards">কার্ড</span>
+          </div>
+
+          <!-- 5. High-Ground Shelters -->
+          <div class="nav-station-item">
+            <svg class="nav-vector-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 18h20M4 18v-7l8-5 8 5v7M10 18v-4h4v4"/>
+            </svg>
+            <span class="nav-station-title" data-i18n="navShelters">আশ্রয়</span>
+          </div>
+        </nav>
+
+        <!-- Touch Gesture Line -->
+        <div class="hardware-gesture-bar"></div>
+      </div>
+    </div>
+
+    <!-- Architectural Deep-Dive Dossier -->
+    <div class="specs-matrix-section">
+      <div class="specs-dossier-card">
+        <div class="specs-dossier-title">
+          <!-- State Transition Vector SVG -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Dual-State Cognitive Ergonomics
+        </div>
+        <div class="specs-dossier-body">
+          In peacetime, cognitive load is kept low, emphasizing family preparedness drills, dry ration inventory, and barometric baseline trends. When BMD Signal 8 or sudden offline disaster triggers, the entire cockpit shifts into immediate life-safety evacuation mode—prioritizing nearest high-ground shelter coordinates, capacity telemetry, and a spring-loaded SOS 999 slide dialer.
+        </div>
+      </div>
+
+      <div class="specs-dossier-card">
+        <div class="specs-dossier-title">
+          <!-- Zero AI-Slop Geometry SVG -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></svg>
+          Elimination of AI-Slop & Bespoke Glyph Craft
+        </div>
+        <div class="specs-dossier-body">
+          All generic floating pastel cards, emoji placeholders, and standard SaaS icons were eliminated. Replaced with precision-crafted, 1.8px-stroke humanitarian vector glyphs (Bangladesh Meteorological Department cyclone warning signals, STaRT triage crosses, high-plinth cyclone shelter blueprints, and tactile industrial knurling).
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Interactive Shelter Dossier Modal -->
+  <div class="tactical-modal-overlay" id="shelterModal">
+    <div class="tactical-modal-box">
+      <div class="modal-title-bar">
+        <div class="modal-headline" data-i18n="modalShelterTitle">পাহাড়তলী বহুমুখী আশ্রয়কেন্দ্র ১৭</div>
+        <button class="modal-close-btn" onclick="closeShelterModal()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-payload-block">
+        <div><strong>অবস্থান:</strong> পাহাড়তলী, চট্টগ্রাম (১.৮ কিমি উত্তর-পশ্চিম)</div>
+        <div><strong>সমুদ্রপৃষ্ঠ থেকে উচ্চতা:</strong> +১৪.২ মিটার (জলোচ্ছ্বাস-মুক্ত)</div>
+        <div><strong>ধারণক্ষমতা:</strong> ৮০০ জন (বর্তমান উপস্থিতি: ৩৫০ জন)</div>
+        <div><strong>সুযোগ-সুবিধা:</strong> গভীর নলকূপ, সোলার জেনারেটর, নারী ও শিশু আলাদা উইং</div>
+      </div>
+
+      <button class="btn-modal-confirm" style="background: var(--success-bright);" onclick="alert('দিকনির্দেশনা ম্যাপ চালু করা হচ্ছে...'); closeShelterModal();" data-i18n="modalStartRoute">
+        সরাসরি হাঁটার পথনির্দেশ শুরু করুন (১.৮ কিমি)
+      </button>
+    </div>
+  </div>
+
+  <!-- Interactive SOS Confirmation Modal -->
+  <div class="tactical-modal-overlay" id="sosModal">
+    <div class="tactical-modal-box" style="border-color: var(--danger-bright);">
+      <div class="modal-title-bar">
+        <div class="modal-headline" style="color: #F87171;" data-i18n="modalSosTitle">জরুরি ৯৯৯ এসওএস ডায়াল নিশ্চিতকরণ</div>
+        <button class="modal-close-btn" onclick="closeSosModal()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-payload-block">
+        <div><strong>ডিউটি কন্ট্রোল:</strong> বাংলাদেশ জাতীয় জরুরি সেবা ৯৯৯</div>
+        <div><strong>জিপিএস স্থানাঙ্ক:</strong> 22.3384° N, 91.8317° E (±৪ মিটার)</div>
+        <div><strong>মেডিকেল রেকর্ড:</strong> রক্তগ্রুপ B+, পরিবারের সদস্য ৪ জন</div>
+        <div><strong>এসএমএস ও মেশ ব্যাকআপ:</strong> অটো-ডিসপ্যাচ কিউতে যুক্ত</div>
+      </div>
+
+      <button class="btn-modal-confirm" onclick="triggerSosCall()" data-i18n="modalSosConfirm">
+        এখনই ৯৯৯ নম্বরে ভয়েস কল করুন
+      </button>
+    </div>
+  </div>
+
+  <!-- Internationalization & Interactive Logic -->
+  <script>
+    const i18n = {
+      bn: {
+        studioSubtitle: "অভিযোজিত জরুরি ককপিট • খাঁটি টেকটিক্যাল নকশা",
+        simHeading: "রিয়েল-টাইম পরিস্থিতি সিমুলেটর (Live State Adapter)",
+        simSub: "নিচের দৃশ্যপটগুলো নির্বাচন করে দেখুন দুর্যোগের তীব্রতার সাথে ককপিট কীভাবে পরিবর্তিত হয়।",
+        tabPeaceText: "১. স্বাভাবিক প্রস্তুতি",
+        tabCycloneText: "২. মহাবিপদ সংকেত ৮",
+        tabMeshText: "৩. অফ-গ্রিড মেশ ও বন্যা",
+        userName: "আহনাফ শাফিন",
+        prepBoardTitle: "পারিবারিক প্রস্তুতি সূচক",
+        chkWater: "বিশুদ্ধ খাবার পানি সংরক্ষিত",
+        chkFood: "শুকনো খাবার ও শিশু খাদ্য",
+        chkMedical: "ফার্স্ট এইড কিট ও ওআরএস",
+        chkPower: "পাওয়ার ব্যাংক ও টর্চলাইট ফুল চার্জ",
+        cycloneAlertHeadline: "ঘূর্ণিঝড় 'রেমাল' উপকূলের ১৫০ কিমির মধ্যে। অবিলম্বে আশ্রয়কেন্দ্রে পৌঁছান!",
+        lblPeakWind: "সর্বোচ্চ বাতাস",
+        lblSurge: "জলোচ্ছ্বাস",
+        lblEta: "আঘাত হানবে",
+        shelterNamePrimary: "পাহাড়তলী বহুমুখী আশ্রয়কেন্দ্র ১৭",
+        btnRoute: "পথনির্দেশ",
+        sosBarTitle: "জরুরি ৯৯৯ এসওএস ডায়াল",
+        sliderHint: "কল করতে ডানে টানুন ➔",
+        triageTitle: "জরুরি ট্রায়াজ",
+        triageDesc: "সিপিআর, সাপে কাটা ও রক্তপাত বন্ধ (০-মডেল)",
+        beaconTitle: "নিরাপত্তা বীকন",
+        beaconDesc: "'আমি নিরাপদ' জিপিএস স্ট্যাম্প সম্প্রচার করুন",
+        atmoTitle: "বায়ুমণ্ডলীয় চাপ ও আবহাওয়া",
+        pressureDrop: "চাপ নিম্নমুখী • ৯৯৮ hPa (ঝড়ের শঙ্কা)",
+        weatherSpecs: "বাতাস: ৬২ km/h • আর্দ্রতা: ৮৪% • বৃষ্টি: ৪২ মিমি",
+        meshBarHeadline: "অফ-গ্রিড পি২পি মেশ নেটওয়ার্ক",
+        meshBarSub: "ইন্টারনেটবিহীন সরাসরি ডিভাইস রিলে সক্রিয়",
+        meshPeerCount: "৪টি পিয়ার সংযুক্ত",
+        navHome: "ককপিট",
+        navAi: "এআই চ্যাট",
+        navTools: "টুলস",
+        navCards: "কার্ড",
+        navShelters: "আশ্রয়",
+        modalShelterTitle: "পাহাড়তলী বহুমুখী আশ্রয়কেন্দ্র ১৭",
+        modalStartRoute: "সরাসরি হাঁটার পথনির্দেশ শুরু করুন (১.৮ কিমি)",
+        modalSosTitle: "জরুরি ৯৯৯ এসওএস ডায়াল নিশ্চিতকরণ",
+        modalSosConfirm: "এখনই ৯৯৯ নম্বরে ভয়েস কল করুন"
+      },
+      en: {
+        studioSubtitle: "Adaptive Emergency Cockpit • Pure Bespoke Geometry",
+        simHeading: "Real-Time Crisis Scenario Simulator",
+        simSub: "Select scenarios below to watch the cockpit transform with disaster severity.",
+        tabPeaceText: "1. Normal Readiness",
+        tabCycloneText: "2. Danger Signal 8",
+        tabMeshText: "3. Off-Grid Flood Mesh",
+        userName: "Ahnaf Shafin",
+        prepBoardTitle: "Family Readiness Index",
+        chkWater: "Clean drinking water stocked",
+        chkFood: "Dry rations & infant nutrition",
+        chkMedical: "First-aid kit & ORS verified",
+        chkPower: "Power bank & torch charged",
+        cycloneAlertHeadline: "Cyclone Remal within 150 km of coast. Evacuate to shelter immediately!",
+        lblPeakWind: "Peak Gust",
+        lblSurge: "Storm Surge",
+        lblEta: "Landfall ETA",
+        shelterNamePrimary: "Pahartali Multipurpose Shelter 17",
+        btnRoute: "Route",
+        sosBarTitle: "Emergency 999 SOS Dial",
+        sliderHint: "Slide right to trigger SOS ➔",
+        triageTitle: "Field Triage",
+        triageDesc: "CPR, snakebite, bleeding control (0-Model)",
+        beaconTitle: "Safety Beacon",
+        beaconDesc: "Broadcast GPS 'I Am Safe' report",
+        atmoTitle: "Atmospheric Telemetry & Radar",
+        pressureDrop: "Pressure Dropping • 998 hPa (Storm Imminent)",
+        weatherSpecs: "Wind: 62 km/h • Humidity: 84% • Rain: 42 mm",
+        meshBarHeadline: "Off-Grid P2P Mesh Network",
+        meshBarSub: "Device-to-device ad-hoc relay active",
+        meshPeerCount: "4 Peers Connected",
+        navHome: "Cockpit",
+        navAi: "AI Chat",
+        navTools: "Tools",
+        navCards: "Cards",
+        navShelters: "Shelters",
+        modalShelterTitle: "Pahartali Multipurpose Shelter 17",
+        modalStartRoute: "Start Walking Directions (1.8 km)",
+        modalSosTitle: "Emergency 999 SOS Dispatch Confirmation",
+        modalSosConfirm: "Dial 999 National Emergency Voice Line"
+      }
+    };
+
+    let activeLang = 'bn';
+    let currentScenario = 'peace';
+
+    function switchLanguage(lang) {
+      activeLang = lang;
+      document.getElementById('btnLangBn').classList.toggle('active', lang === 'bn');
+      document.getElementById('btnLangEn').classList.toggle('active', lang === 'en');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang] && i18n[lang][key]) {
+          el.innerText = i18n[lang][key];
+        }
+      });
+      updateChecklistScore();
+    }
+
+    function switchTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('btnThemeDark').classList.toggle('active', theme === 'dark');
+      document.getElementById('btnThemeLight').classList.toggle('active', theme === 'light');
+    }
+
+    function setScenario(scen) {
+      currentScenario = scen;
+      const sPeace = document.getElementById('surfacePeacetime');
+      const sCrisis = document.getElementById('surfaceCrisis');
+      const sMesh = document.getElementById('surfaceMesh');
+      const tPeace = document.getElementById('tabPeace');
+      const tCyclone = document.getElementById('tabCyclone');
+      const tMesh = document.getElementById('tabMesh');
+
+      // Reset tabs
+      tPeace.className = 'scenario-tab';
+      tCyclone.className = 'scenario-tab';
+      tMesh.className = 'scenario-tab';
+
+      // Reset surfaces
+      sPeace.style.display = 'none';
+      sCrisis.style.display = 'none';
+      sMesh.style.display = 'none';
+
+      if (scen === 'cyclone') {
+        sCrisis.style.display = 'flex';
+        tCyclone.className = 'scenario-tab active-cyclone';
+        document.getElementById('pressureStatusText').innerText = activeLang === 'bn' 
+          ? 'তীব্র চাপ পতন • ৯৮৮ hPa (মহাবিপদ সংকেত)' 
+          : 'Rapid Pressure Drop • 988 hPa (Signal 8)';
+      } else if (scen === 'mesh') {
+        sMesh.style.display = 'flex';
+        tMesh.className = 'scenario-tab active-mesh';
+        document.getElementById('pressureStatusText').innerText = activeLang === 'bn' 
+          ? 'অতিভারী বর্ষণ • প্লাবিত সুরমা অববাহিকা' 
+          : 'Torrential Inundation • Surma Basin Flooding';
+      } else {
+        sPeace.style.display = 'flex';
+        tPeace.className = 'scenario-tab active-peacetime';
+        document.getElementById('pressureStatusText').innerText = activeLang === 'bn' 
+          ? 'চাপ স্থিতিশীল • ১০১২ hPa (শান্তিকালীন)' 
+          : 'Pressure Steady • 1012 hPa (Peacetime)';
+      }
+    }
+
+    // Dynamic Checklist Calculation
+    function toggleCheckItem(el) {
+      el.classList.toggle('checked');
+      updateChecklistScore();
+    }
+
+    function updateChecklistScore() {
+      const allItems = document.querySelectorAll('.checklist-row-item');
+      const checkedItems = document.querySelectorAll('.checklist-row-item.checked');
+      const pct = Math.round((checkedItems.length / allItems.length) * 100);
+      
+      const bar = document.getElementById('readinessProgressBar');
+      const tag = document.getElementById('readinessScoreTag');
+      
+      bar.style.width = pct + '%';
+      tag.innerText = activeLang === 'bn' ? `${toBanglaNum(pct)}% সম্পন্ন` : `${pct}% Ready`;
+      
+      if (pct === 100) {
+        tag.style.color = 'var(--success-bright)';
+        tag.style.borderColor = 'var(--success-bright)';
+      } else {
+        tag.style.color = 'var(--ocean-400)';
+        tag.style.borderColor = 'var(--ocean-border)';
+      }
+    }
+
+    function toBanglaNum(n) {
+      const bnDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+      return n.toString().split('').map(d => bnDigits[d] || d).join('');
+    }
+
+    // Interactive Slider Handler with Physics Resistance
+    const track = document.getElementById('sosSliderTrack');
+    const thumb = document.getElementById('sosSliderThumb');
+    let isDragging = false;
+    let startX = 0;
+
+    thumb.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      startX = e.clientX;
+    });
+
+    thumb.addEventListener('touchstart', (e) => {
+      isDragging = true;
+      startX = e.touches[0].clientX;
+    });
+
+    window.addEventListener('mousemove', handleSosDrag);
+    window.addEventListener('touchmove', (e) => {
+      if (!isDragging) return;
+      handleSosDrag(e.touches[0]);
+    });
+
+    function handleSosDrag(e) {
+      if (!isDragging) return;
+      const trackRect = track.getBoundingClientRect();
+      const maxOffset = trackRect.width - thumb.offsetWidth - 8;
+      let curX = (e.clientX || e.pageX) - trackRect.left - (thumb.offsetWidth / 2);
+
+      if (curX < 4) curX = 4;
+      if (curX > maxOffset) {
+        curX = maxOffset;
+        isDragging = false;
+        thumb.style.left = '4px';
+        openSosModal();
+        return;
+      }
+      thumb.style.left = curX + 'px';
+    }
+
+    window.addEventListener('mouseup', () => {
+      if (isDragging) {
+        isDragging = false;
+        thumb.style.left = '4px';
+      }
+    });
+
+    window.addEventListener('touchend', () => {
+      if (isDragging) {
+        isDragging = false;
+        thumb.style.left = '4px';
+      }
+    });
+
+    // Modals
+    function openShelterModal() {
+      document.getElementById('shelterModal').style.display = 'flex';
+    }
+    function closeShelterModal() {
+      document.getElementById('shelterModal').style.display = 'none';
+    }
+
+    function openSosModal() {
+      document.getElementById('sosModal').style.display = 'flex';
+    }
+    function closeSosModal() {
+      document.getElementById('sosModal').style.display = 'none';
+    }
+    function triggerSosCall() {
+      closeSosModal();
+      alert(activeLang === 'bn' ? 'জরুরি ৯৯৯ সংযোগ স্থাপন করা হচ্ছে...' : 'Initiating emergency 999 voice bridge...');
+    }
+  </script>
+</body>
+</html>

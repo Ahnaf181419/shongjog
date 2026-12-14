@@ -18,7 +18,7 @@ void main() {
     const attacks = <String>[
       'model_e2b.litertlm',
       '../model_e2b.litertlm',
-      '../../../../data/data/dev.frostflux.shongjog/shared_prefs/x.xml',
+      '../../../../data/data/dev.hackathon.shongjog/shared_prefs/x.xml',
       r'..\..\windows\style.exe',
       '/absolute/path/payload.sh',
       '..',

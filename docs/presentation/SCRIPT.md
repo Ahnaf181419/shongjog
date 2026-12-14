@@ -290,7 +290,13 @@ are on the slide.*
 
 ### Slide 17 · What we're not claiming — 40 s
 
-> Six things we're not claiming.
+> Seven things we're not claiming.
+>
+> Voice input is not offline yet. The offline speech engine is written and
+> wired, but the plugin ships an Android build setting our toolchain rejects,
+> so speech recognition currently goes through the platform recogniser — which
+> needs a network on many phones. Everything *after* the question is offline;
+> the question itself, by voice, is not. Typed input is fully offline.
 >
 > Retrieval is our weakest link. The corpus is a demonstration corpus, not
 > national coverage — deliberately, because every chunk is hand-verified against

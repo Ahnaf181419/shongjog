@@ -661,11 +661,26 @@ class ModelManager extends ChangeNotifier implements LocalLlm {
         return session.lastRawResponse;
       }
       return null;
+    } on TimeoutException catch (e) {
+      // Same recovery contract as [generate]. A timeout means the native
+      // engine is wedged, so the handle is dropped: keeping it would hand the
+      // same stuck engine to the next caller, including ordinary chat. The
+      // close is fired unawaited because it can itself block on the running
+      // inference.
+      debugPrint('[ModelManager/generateStructured] timed out: $e');
+      unawaited(_closeQuietly(session));
+      _model = null;
+      _initFuture = null;
+      return null;
     } catch (e) {
       debugPrint('[ModelManager/generateStructured] failed: $e');
       return null;
     } finally {
-      await session.close();
+      // Bounded close, never a bare `await session.close()` — see
+      // [_closeQuietly]: an unbounded close silently converts
+      // kGenerationTimeout back into an indefinite wait, which is exactly the
+      // hang this method is reached from (the SOS composer's AI extraction).
+      await _closeQuietly(session);
     }
   }
 

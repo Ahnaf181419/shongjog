@@ -1,4 +1,4 @@
-package dev.frostflux.shongjog
+package dev.hackathon.shongjog
 
 import android.media.AudioAttributes
 import android.media.AudioFormat

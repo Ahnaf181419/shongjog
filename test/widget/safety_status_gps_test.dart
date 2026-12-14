@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/core/connectivity_provider.dart';
+import 'package:shongjog/core/pending_sms_service.dart';
+import 'package:shongjog/core/sms_queue_store.dart';
 import 'package:shongjog/features/safe_beacon/safety_status_screen.dart';
 
 import 'test_app.dart';
@@ -21,6 +23,11 @@ void main() {
   // state shows an indeterminate spinner, which never settles.
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+    // The app-wide queue persists to the app documents directory, which
+    // path_provider resolves through a JNI call that never returns under
+    // `flutter test` — the first persist would hang the test instead of
+    // failing it. An in-memory store keeps the queue logic identical.
+    pendingSmsService.useStore(MemorySmsQueueStore());
   });
 
   tearDown(() {
@@ -33,7 +40,7 @@ void main() {
       (tester) async {
     final sent = <Map<String, dynamic>>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('com.example.shongjog/sms'),
+      const MethodChannel('dev.hackathon.shongjog/sms'),
       (call) async {
         if (call.method == 'sendSms') {
           sent.add(Map<String, dynamic>.from(call.arguments as Map));
@@ -44,7 +51,7 @@ void main() {
     );
     addTearDown(() {
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        const MethodChannel('com.example.shongjog/sms'),
+        const MethodChannel('dev.hackathon.shongjog/sms'),
         null,
       );
     });

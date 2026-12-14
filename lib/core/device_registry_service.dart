@@ -131,6 +131,24 @@ class DeviceRegistryService extends ChangeNotifier {
     if (_initialized) return;
     _initialized = true;
     await registerSelf();
+    // NOTE: the roster stream is deliberately NOT started here. Every install
+    // calls initialize() at boot, and this collection carries every user's
+    // real name plus the admin-role flag — subscribing unconditionally meant
+    // each device downloaded and held the entire roster. `firestore.rules`
+    // now allows read only for self-or-admin, so the roster is fetched by
+    // [refreshSubscription], which the admin panel calls on login, exactly
+    // like campaignRequestService and safetyStatusService already do.
+    _heartbeat = Timer.periodic(heartbeatInterval, (_) => registerSelf());
+  }
+
+  /// (Re)subscribe to the roster. Called when this device claims or releases
+  /// the admin role; a non-admin device holds only its own heartbeat.
+  ///
+  /// Safe to call repeatedly — the previous subscription is cancelled first.
+  void refreshSubscription() {
+    if (!_initialized) return;
+    _sub?.cancel();
+    _sub = null;
     try {
       _sub = _firestore.collection(_collection).snapshots().listen((snap) {
         for (final doc in snap.docs) {
@@ -138,12 +156,15 @@ class DeviceRegistryService extends ChangeNotifier {
         }
         notifyListeners();
       }, onError: (e) {
-        debugPrint('DeviceRegistryService: stream failed: $e');
+        // A non-admin device is expected to be denied here; that is the rule
+        // working, not a failure. Drop whatever roster we may still hold.
+        debugPrint('DeviceRegistryService: roster stream closed: $e');
+        _byUid.clear();
+        notifyListeners();
       });
     } catch (e) {
       debugPrint('DeviceRegistryService: subscribe failed: $e');
     }
-    _heartbeat = Timer.periodic(heartbeatInterval, (_) => registerSelf());
   }
 
   /// Write this device's row. Uses `merge` so it never clobbers the

@@ -17,7 +17,7 @@ void main() {
       (tester) async {
     final sent = <Map<String, dynamic>>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('com.example.shongjog/sms'),
+      const MethodChannel('dev.hackathon.shongjog/sms'),
       (call) async {
         if (call.method == 'sendSms') {
           sent.add(Map<String, dynamic>.from(call.arguments as Map));
@@ -28,7 +28,7 @@ void main() {
     );
     addTearDown(() {
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        const MethodChannel('com.example.shongjog/sms'),
+        const MethodChannel('dev.hackathon.shongjog/sms'),
         null,
       );
     });
@@ -61,12 +61,12 @@ void main() {
       'send button surfaces a failure message when the SMS channel fails',
       (tester) async {
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('com.example.shongjog/sms'),
+      const MethodChannel('dev.hackathon.shongjog/sms'),
       (call) async => false, // platform reports failure
     );
     addTearDown(() {
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        const MethodChannel('com.example.shongjog/sms'),
+        const MethodChannel('dev.hackathon.shongjog/sms'),
         null,
       );
     });

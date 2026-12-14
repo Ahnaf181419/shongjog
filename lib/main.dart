@@ -24,6 +24,7 @@ import 'core/model_manager.dart';
 import 'core/remote_key_service.dart';
 import 'features/admin/campaign_request.dart';
 import 'features/safe_beacon/safety_status_service.dart';
+import 'core/pending_sms_service.dart';
 
 /// Global key for the root [ScaffoldMessenger]. Lets background operations
 /// (e.g. model download completion) show snackbars without a valid
@@ -138,6 +139,9 @@ Future<void> main() async {
   // app — not just the Bluetooth peers within mesh range of the admin.
   try {
     await deviceRegistryService.initialize();
+    // Restore any emergency SMS queued while offline in a previous session.
+    // Unawaited: it reads a file and must not block first paint.
+    unawaited(pendingSmsService.initialize());
   } catch (e) {
     debugPrint('DeviceRegistryService init failed: $e');
   }

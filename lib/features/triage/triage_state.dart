@@ -60,8 +60,8 @@ class TriageState {
     final h = d.inHours;
     final m = d.inMinutes.remainder(60);
     final s = d.inSeconds.remainder(60);
-    String p(int n) => _bn(n).padLeft(2, '০');
-    return '${_bn(h)}:${p(m)}:${p(s)}';
+    String p(int n) => banglaNumber(n).padLeft(2, '০');
+    return '${banglaNumber(h)}:${p(m)}:${p(s)}';
   }
 
   /// Locale-aware timer — Latin digits in en mode, Bengali in bn mode.
@@ -89,8 +89,8 @@ class TriageState {
       final routeText = route == null
           ? _ongoingLabel(l10n)
           : _routeNameBnL10n(route!, _fallbackL10n());
-      return 'প্রশ্ন: ${_bn(answers.length)} '
-          '(হ্যাঁ ${_bn(yes)} / না ${_bn(no)}) | '
+      return 'প্রশ্ন: ${banglaNumber(answers.length)} '
+          '(হ্যাঁ ${banglaNumber(yes)} / না ${banglaNumber(no)}) | '
           'সময়: $since | অবস্থা: $routeText';
     }
     final routeText = route == null
@@ -120,8 +120,8 @@ class TriageState {
           : _routeNameBnL10n(route!, _fallbackL10n());
       return 'ট্রায়াজ: $routeText\n'
           'সময়: $since\n'
-          'প্রশ্ন: ${_bn(answers.length)} '
-          '(হ্যাঁ ${_bn(yes)} / না ${_bn(no)})';
+          'প্রশ্ন: ${banglaNumber(answers.length)} '
+          '(হ্যাঁ ${banglaNumber(yes)} / না ${banglaNumber(no)})';
     }
     final routeText = route == null
         ? l10n.triageStateUnknown
@@ -178,10 +178,6 @@ class TriageState {
     }
   }
 
-  static String _bn(int n) {
-    const digits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
-    return n.toString().split('').map((d) => digits[int.parse(d)]).join();
-  }
 }
 
   String _ongoingLabel(AppLocalizations? l10n) =>

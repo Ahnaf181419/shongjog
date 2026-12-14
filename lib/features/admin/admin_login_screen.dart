@@ -9,6 +9,7 @@ import '../../app/theme.dart';
 import '../../core/firebase_auth_service.dart';
 import '../safe_beacon/safety_status_service.dart';
 import 'campaign_request.dart';
+import '../../core/device_registry_service.dart';
 
 /// SHA-256 digests of the admin credentials.
 ///
@@ -91,6 +92,9 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
       // neither of which a non-admin subscription returns.
       campaignRequestService.refreshSubscription();
       safetyStatusService.refreshSubscription();
+      // The device roster is admin-read-only in firestore.rules, so it is
+      // subscribed on claim and dropped on release like the other two.
+      deviceRegistryService.refreshSubscription();
       if (!mounted) return;
       // Navigate to Admin Panel and remove Login screen from history
       Navigator.pushReplacementNamed(context, AppRoutes.adminPanel);

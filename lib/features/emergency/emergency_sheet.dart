@@ -153,6 +153,11 @@ class _EmergencySheetState extends State<EmergencySheet> {
                     left: 4 + (_dragProgress * maxDrag),
                     top: 4,
                     child: GestureDetector(
+                      // Keyed so a widget test can drive the real drag rather
+                      // than guessing at GestureDetector ordering. The slide
+                      // is the control that dials 999 and had no behavioural
+                      // test until plan 008.
+                      key: const Key('emergencySlideKnob'),
                       onHorizontalDragUpdate: (d) {
                         final prev = _dragProgress;
                         setLocalState(() {

@@ -8,10 +8,9 @@ import '../../core/bangla_numerals.dart';
 import '../../core/connectivity_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../contacts/contacts_repository.dart';
-import '../emergency/emergency_actions.dart';
 import '../mesh_comm/mesh_service.dart';
 import 'safety_status_service.dart';
-import 'sms_queue.dart';
+import '../../core/pending_sms_service.dart';
 import '../../app/theme.dart';
 import '../../core/firebase_auth_service.dart';
 
@@ -30,31 +29,13 @@ class SafetyStatusScreen extends StatefulWidget {
 }
 
 class _SafetyStatusScreenState extends State<SafetyStatusScreen> {
-  late final SmsQueue _queue;
   bool _sending = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _queue = SmsQueue(_sendOne);
-    connectivityProvider.addListener(_onConnectivityChanged);
-  }
-
-  @override
-  void dispose() {
-    connectivityProvider.removeListener(_onConnectivityChanged);
-    super.dispose();
-  }
-
-  Future<bool> _sendOne(String body, String phone) async {
-    return EmergencyActions.sendSmsTo(phone, body);
-  }
-
-  Future<void> _onConnectivityChanged() async {
-    if (connectivityProvider.isOnline && _queue.pending > 0) {
-      await _queue.drain();
-    }
-  }
+  // The queue is owned by [pendingSmsService] for the app's lifetime, not by
+  // this screen. It used to be created here in initState() with the
+  // connectivity listener torn down in dispose(), so the "will be notified
+  // when the connection returns" promise only held while this screen stayed
+  // mounted — navigating away silently dropped every queued emergency SMS.
 
   Future<({String name, String phone, String userId})> _readProfile() async {
     // Capture the localized default BEFORE the await (lint:
@@ -243,10 +224,10 @@ class _SafetyStatusScreenState extends State<SafetyStatusScreen> {
         .toSet()
         .toList();
     for (final p in phones) {
-      _queue.enqueue(body, p);
+      await pendingSmsService.enqueue(body, p);
     }
     if (connectivityProvider.isOnline) {
-      final sent = await _queue.drain();
+      final sent = await pendingSmsService.drain();
       return (sent: sent, pending: phones.length - sent);
     }
     return (sent: 0, pending: phones.length);

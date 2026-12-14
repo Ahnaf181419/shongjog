@@ -42,6 +42,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       // Narrow the live queries back down as soon as the role is gone.
       campaignRequestService.refreshSubscription();
       safetyStatusService.refreshSubscription();
+      // The device roster is admin-read-only in firestore.rules, so it is
+      // subscribed on claim and dropped on release like the other two.
+      deviceRegistryService.refreshSubscription();
     }));
     Navigator.of(context).pop();
   }

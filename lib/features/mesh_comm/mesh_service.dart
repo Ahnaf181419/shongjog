@@ -793,6 +793,7 @@ class MeshService {
         senderName: selfName,
         text: text,
         type: MessageType.text,
+        recipientId: targetEndpointId,
       ));
     }
     return delivered;
@@ -890,12 +891,14 @@ class MeshService {
     }
 
     final sendPath = localPath ?? filePath;
+    var delivered = false;
     for (final peer in _peers.values) {
       if (peer.status == PeerStatus.connected) {
         if (targetEndpointId == null || peer.endpointId == targetEndpointId) {
           try {
             final filePayloadId =
                 Nearby().sendFilePayload(peer.endpointId, sendPath);
+            delivered = true;
             filePayloadId.then((payloadId) {
               final hint = utf8.encode('voice:$payloadId:$basename');
               Nearby().sendBytesPayload(
@@ -907,6 +910,12 @@ class MeshService {
         }
       }
     }
+    // Same contract as sendMessage's H7 FIX: only show the "sent" bubble when
+    // a payload actually went to a connected peer. Every peer can be
+    // reconnecting at send time, which is a normal mesh-radio state — echoing
+    // unconditionally told the user their voice note had been delivered when
+    // it never left the device.
+    if (!delivered) return null;
     final selfName = userName.startsWith(kMeshPeerPrefix)
         ? userName.substring(kMeshPeerPrefix.length)
         : userName;
@@ -916,6 +925,7 @@ class MeshService {
       text: '',
       type: MessageType.voice,
       filePath: sendPath,
+      recipientId: targetEndpointId,
     ));
     // Clean up the temp recording after a short delay. The persisted copy
     // in app-private storage is what the sender's bubble points to.
@@ -959,12 +969,14 @@ class MeshService {
     }
 
     final sendPath = localPath ?? filePath;
+    var delivered = false;
     for (final peer in _peers.values) {
       if (peer.status == PeerStatus.connected) {
         if (targetEndpointId == null || peer.endpointId == targetEndpointId) {
           try {
             final filePayloadId =
                 Nearby().sendFilePayload(peer.endpointId, sendPath);
+            delivered = true;
             filePayloadId.then((payloadId) {
               // hint: "media:<id>:<basename>:<type>"
               final hint = utf8.encode(
@@ -981,6 +993,9 @@ class MeshService {
       }
     }
 
+    // As in sendMessage/sendVoiceMessage: no "sent" bubble unless a payload
+    // actually reached a connected peer.
+    if (!delivered) return null;
     final selfName = userName.startsWith(kMeshPeerPrefix)
         ? userName.substring(kMeshPeerPrefix.length)
         : userName;
@@ -989,6 +1004,7 @@ class MeshService {
       senderName: selfName,
       text: '',
       type: type,
+      recipientId: targetEndpointId,
       filePath: sendPath,
     ));
     return sendPath;

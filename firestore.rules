@@ -104,8 +104,17 @@ service cloud.firestore {
 
     // Bootstrap doc for the client-asserted admin role. Self-writable only
     // — see the auth-model note above for why this is nominal, not secure.
+    // READ is self-or-admin, not any-signed-in. Auth here is ANONYMOUS, so
+    // `isSignedIn()` alone means "anyone who installed the APK" — and this
+    // collection carries each user's self-entered real name plus the `role`
+    // field that identifies which uid currently holds admin. That made the
+    // whole roster enumerable by every install, the same shape this file
+    // already closed on `campaigns` and `safety_reports`.
+    //
+    // `isAdmin()` uses rules-`get()`, which is not itself subject to this
+    // read rule, so the admin bootstrap path still resolves.
     match /users/{uid} {
-      allow read: if isSignedIn();
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
       allow write: if isSignedIn() && request.auth.uid == uid;
     }
 

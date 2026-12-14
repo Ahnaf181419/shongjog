@@ -1,4 +1,4 @@
-package dev.frostflux.shongjog
+package dev.hackathon.shongjog
 
 import android.telephony.SmsManager
 import io.flutter.embedding.android.FlutterActivity
@@ -7,8 +7,8 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
 
-    private val SMS_CHANNEL = "com.example.shongjog/sms"
-    private val AUDIO_CHANNEL = "com.example.shongjog/audio_track"
+    private val SMS_CHANNEL = "dev.hackathon.shongjog/sms"
+    private val AUDIO_CHANNEL = "dev.hackathon.shongjog/audio_track"
 
     private lateinit var audioPlugin: AudioTrackPlugin
 
