@@ -31,6 +31,17 @@ void main() {
     });
   });
 
+  group('generateSituationSummary', () {
+    // Empty reports must resolve to the fallback BEFORE any model probe —
+    // the empty-state screen calls this on every build.
+    test('empty reports resolve to fallback without model access',
+        () async {
+      final summary =
+          await generateSituationSummary(const [], s: bnStrings, locale: 'bn');
+      expect(summary, contains('পরিস্থিতি'));
+    });
+  });
+
   group('fallbackSituationSummary', () {
     test('returns a useful summary for any reports list', () {
       final summary = fallbackSituationSummary([
