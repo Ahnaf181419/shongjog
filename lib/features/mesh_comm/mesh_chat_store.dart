@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'mesh_models.dart';
@@ -71,6 +72,10 @@ class MeshChatMessage {
 class MeshChatStore {
   static const _dirName = 'mesh_chat';
 
+  /// Cap on persisted messages per peer: bounds file size and the full
+  /// rewrite we do on every save (see ChatStore.maxPersistedMessages).
+  static const int maxPersistedMessages = 200;
+
   /// Sanitize a string for use as a filename.
   String _sanitize(String id) => id.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
 
@@ -100,7 +105,10 @@ class MeshChatStore {
         return list
             .map((e) => MeshChatMessage.fromJson(e as Map<String, dynamic>))
             .toList();
-      } catch (_) {
+      } catch (e) {
+        // A corrupt file must not silently masquerade as "no history": back
+        // it up for recovery, then start fresh so the user isn't blocked.
+        await _backupCorrupt(f, e);
         return [];
       }
     }
@@ -116,7 +124,10 @@ class MeshChatStore {
           return list
               .map((e) => MeshChatMessage.fromJson(e as Map<String, dynamic>))
               .toList();
-        } catch (_) {
+        } catch (e) {
+          // Migration can fail mid-way with the corrupt file already moved
+          // to the new name: preserve it there, don't drop it silently.
+          await _backupCorrupt(f, e);
           // Fall through to empty.
         }
       }
@@ -125,13 +136,46 @@ class MeshChatStore {
     return [];
   }
 
-  /// Persist the full message list for a peer by display name (atomic overwrite).
+  /// Rename [f] to `<name>.corrupt` so a crash mid-write stays recoverable
+  /// and the next save can't overwrite the evidence. No-op if [f] is gone.
+  Future<void> _backupCorrupt(File f, Object error) async {
+    try {
+      if (await f.exists()) {
+        await f.rename('${f.path}.corrupt');
+        debugPrint(
+          '[MeshChatStore] unreadable history preserved as ${f.path}.corrupt ($error)',
+        );
+      }
+    } catch (_) {}
+  }
+
+  /// Persist the full message list for a peer by display name. Only the most
+  /// recent [maxPersistedMessages] are kept. The write goes to a temp file
+  /// first and is renamed over the target, so a crash mid-write leaves either
+  /// the old complete history or the new one — never a truncated file that
+  /// load() would treat as empty.
   Future<void> save(String displayName, List<MeshChatMessage> messages) async {
     try {
       final f = await _fileForKey(displayName);
-      final raw = jsonEncode(messages.map((m) => m.toJson()).toList());
-      await f.writeAsString(raw);
-    } catch (_) {}
+      // Oldest-first list: the newest messages are at the end.
+      final kept = messages.length > maxPersistedMessages
+          ? messages.sublist(messages.length - maxPersistedMessages)
+          : messages;
+      final raw = jsonEncode(kept.map((m) => m.toJson()).toList());
+      final tmp = File('${f.path}.tmp');
+      await tmp.writeAsString(raw);
+      try {
+        await tmp.rename(f.path);
+      } catch (e) {
+        // Rename failed: remove the tmp debris, leave the old file intact.
+        try {
+          if (await tmp.exists()) await tmp.delete();
+        } catch (_) {}
+        debugPrint('[MeshChatStore] rename failed: $e');
+      }
+    } catch (e) {
+      debugPrint('[MeshChatStore] save failed: $e');
+    }
   }
 
   /// Append a single message to the store for a peer by display name.

@@ -40,6 +40,11 @@ class ChatMessage {
 class ChatStore {
   static const _fileName = 'chat_history.json';
 
+  /// Cap on persisted messages: history grows without bound otherwise, and
+  /// every save is a full rewrite — 200 keeps the file and RAM footprint of a
+  /// life-safety app predictable on low-end devices.
+  static const int maxPersistedMessages = 200;
+
   @visibleForTesting
   Future<File> fileForTesting() async => _file();
 
@@ -58,17 +63,53 @@ class ChatStore {
       return list
           .map((e) => ChatMessage.fromJson(e as Map<String, dynamic>))
           .toList();
-    } catch (_) {
+    } catch (e) {
+      // A corrupt file must not silently masquerade as "no history": back it
+      // up for recovery, then start fresh so the user isn't blocked.
+      await _backupCorrupt(e);
       return [];
     }
   }
 
+  /// Rename the history file to `<name>.corrupt` so a crash mid-write stays
+  /// recoverable and the next save can't overwrite the evidence.
+  Future<void> _backupCorrupt(Object error) async {
+    try {
+      final f = await _file();
+      if (await f.exists()) {
+        await f.rename('${f.path}.corrupt');
+        debugPrint(
+          '[ChatStore] unreadable history preserved as ${f.path}.corrupt ($error)',
+        );
+      }
+    } catch (_) {}
+  }
+
   /// Append [messages] to the store. Pass the full list to persist atomically.
+  ///
+  /// Only the most recent [maxPersistedMessages] are kept. The write goes to
+  /// a temp file first and is renamed over the target, so a crash mid-write
+  /// leaves either the old complete history or the new one — never a
+  /// truncated file that load() would treat as empty.
   Future<void> save(List<ChatMessage> messages) async {
     try {
       final f = await _file();
-      final raw = jsonEncode(messages.map((m) => m.toJson()).toList());
-      await f.writeAsString(raw);
+      // Oldest-first list: the newest messages are at the end.
+      final kept = messages.length > maxPersistedMessages
+          ? messages.sublist(messages.length - maxPersistedMessages)
+          : messages;
+      final raw = jsonEncode(kept.map((m) => m.toJson()).toList());
+      final tmp = File('${f.path}.tmp');
+      await tmp.writeAsString(raw);
+      try {
+        await tmp.rename(f.path);
+      } catch (e) {
+        // Rename failed: remove the tmp debris, leave the old file intact.
+        try {
+          if (await tmp.exists()) await tmp.delete();
+        } catch (_) {}
+        debugPrint("[Catch] chat_store rename: $e");
+      }
     } catch (e) { debugPrint("[Catch] chat_store: $e"); }
   }
 
