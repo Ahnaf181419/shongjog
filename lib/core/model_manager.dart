@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:path_provider/path_provider.dart';
@@ -299,47 +300,41 @@ class ModelManager extends ChangeNotifier implements LocalLlm {
     _setState(v, ModelState.downloading);
     _setProgress(v, 0.0);
 
-    final client = HttpClient()
-      ..connectionTimeout = const Duration(seconds: 30)
-      ..idleTimeout = const Duration(seconds: 60);
+    // background_downloader (WorkManager on Android) instead of the old
+    // foreground HttpClient loop: a 2.47 GB pull must survive backgrounding,
+    // screen lock and Android's 9-minute WorkManager cycle. `allowPause`
+    // auto-resumes across those cycles; `retries` covers transient
+    // failures. The plugin was already declared in pubspec — it was simply
+    // never used.
+    final task = DownloadTask(
+      url: rec.downloadUrl,
+      filename: 'model_${v.name}.litertlm',
+      baseDirectory: BaseDirectory.applicationDocuments,
+      updates: Updates.statusAndProgress,
+      retries: 3,
+      allowPause: true,
+    );
+
     try {
-      var existingBytes = 0;
-      if (await f.exists()) {
-        existingBytes = await f.length();
+      // A partial file left by the old foreground downloader cannot be
+      // Range-resumed by this engine — its resume state lives in its own
+      // task database, not in raw file length. Delete the stale partial so
+      // the task starts clean; retries/pause handle everything from here.
+      if (await f.exists() &&
+          await f.length() < (rec.sizeBytes * _sizeTolerance).round()) {
+        await f.delete();
       }
-
-      final req = await client.getUrl(Uri.parse(rec.downloadUrl));
-      if (existingBytes > 0) {
-        req.headers.set(HttpHeaders.rangeHeader, 'bytes=$existingBytes-');
-      }
-
-      final resp = await req.close();
-
-      var received = 0;
-      IOSink sink;
-      if (existingBytes > 0 && resp.statusCode == 206) {
-        received = existingBytes;
-        sink = f.openWrite(mode: FileMode.append);
-      } else {
-        received = 0;
-        sink = f.openWrite(mode: FileMode.write);
-      }
-
-      final expectedTotal = resp.statusCode == 206
-          ? (resp.contentLength > 0 ? resp.contentLength + existingBytes : 0)
-          : (resp.contentLength > 0 ? resp.contentLength : 0);
 
       var lastNotifyTime = DateTime.fromMillisecondsSinceEpoch(0);
       var lastNotifiedPercent = -1;
 
-      await for (final chunk in resp) {
-        sink.add(chunk);
-        received += chunk.length;
-        if (expectedTotal > 0) {
-          final fraction = (received / expectedTotal).clamp(0.0, 1.0);
+      final result = await FileDownloader().download(
+        task,
+        onProgress: (fraction) {
+          // Negative progress = indeterminate length; nothing to show.
+          if (fraction < 0 || fraction > 1) return;
           _setProgress(v, fraction);
           if (onProgress != null) onProgress(fraction);
-
           final now = DateTime.now();
           final currentPercent = (fraction * 100).floor();
           if (now.difference(lastNotifyTime) >= const Duration(seconds: 1) ||
@@ -348,26 +343,27 @@ class ModelManager extends ChangeNotifier implements LocalLlm {
             lastNotifiedPercent = currentPercent;
             notifyListeners();
           }
-        }
-      }
-      await sink.flush();
-      await sink.close();
+        },
+      );
 
-      if (received >= (rec.sizeBytes * _sizeTolerance).round()) {
+      // Belt-and-braces on top of TaskStatus.complete: verify the file
+      // actually landed at full size (guards server-side truncation).
+      if (result.status == TaskStatus.complete &&
+          await f.exists() &&
+          await f.length() >= (rec.sizeBytes * _sizeTolerance).round()) {
         _setProgress(v, null);
         _setState(v, ModelState.ready);
         await _activate(v);
       } else {
         _setProgress(v, null);
         _setState(v, ModelState.failed);
-        throw Exception('Download incomplete: $received bytes (expected ~${rec.sizeBytes})');
+        throw Exception(
+            'Download incomplete: ${result.status}, file ${await f.exists() ? await f.length() : 0} bytes (expected ~${rec.sizeBytes})');
       }
     } catch (e) {
       _setProgress(v, null);
       _setState(v, ModelState.failed);
       rethrow;
-    } finally {
-      client.close();
     }
   }
 

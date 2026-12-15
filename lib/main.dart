@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
+import 'package:background_downloader/background_downloader.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'core/locale_controller.dart';
 import 'core/prompt_cache_warmer.dart';
@@ -160,6 +161,15 @@ Future<void> _initBackendServices() async {
     await localNotificationService.initialize();
   } catch (e) {
     debugPrint('LocalNotificationService init failed: $e');
+  }
+  // Reconcile in-flight model downloads that completed or were killed while
+  // the app was suspended or swiped away: WorkManager may have finished the
+  // 2.47 GB pull natively, and rescheduleKilledTasks re-enqueues interrupted
+  // ones. ModelManager's on-disk size check picks the result up from there.
+  try {
+    await FileDownloader().start(autoCleanDatabase: true);
+  } catch (e) {
+    debugPrint('FileDownloader start failed: $e');
   }
   try {
     await adminBroadcastService.initialize();

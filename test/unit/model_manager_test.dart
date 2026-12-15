@@ -181,7 +181,8 @@ void main() {
 
   // ════════════════════════════════════════════════════════════════
   //  Single-flight: concurrent ensureModel() calls must share one
-  //  download future so two IOSinks don't corrupt the model file.
+  //  download future so two concurrent WorkManager tasks never write
+  //  the same model file.
   // ════════════════════════════════════════════════════════════════
   group('ModelManager single-flight ensureModel', () {
     test(
