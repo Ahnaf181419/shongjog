@@ -66,6 +66,11 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
   // ChatScreen / HomeScreen and lets [dispose] just dispose.
   late final AnimationController _pulse;
 
+  /// Whether [_pulse] has been (conditionally) started. The repeat start
+  /// lives in [didChangeDependencies], not the initState cascade, so the
+  /// system reduced-motion preference can veto it before it ever ticks.
+  bool _pulseStarted = false;
+
   StreamSubscription<bool>? _connSub;
   double _currentZoom = 11.0;
 
@@ -79,7 +84,7 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
     _pulse = AnimationController(
       vsync: this,
       duration: ShelterConstants.pulseDuration,
-    )..repeat(reverse: true);
+    );
     _vm.addListener(_onVmChanged);
     campaignRequestService.addListener(_onCampaignChanged);
     _connSub = ConnectivityHelper.onConnectivityChanged.listen(_vm.setOnline);
@@ -89,6 +94,22 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
     // Kick off async init (load shelters + GPS). Done without awaiting
     // because the VM populates state and notifies.
     _vm.init();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_pulseStarted) {
+      // Respect the system reduced-motion preference (design.md §5.5:
+      // reduced motion is mandatory — the pulse is the map's one piece
+      // of liveliness, so under reduced motion the marker rests at the
+      // min-alpha ring + solid dot and never ticks). Same pattern as
+      // HomeScreen's _OfflineDot.
+      if (!MediaQuery.of(context).disableAnimations) {
+        _pulse.repeat(reverse: true);
+      }
+      _pulseStarted = true;
+    }
   }
 
   @override

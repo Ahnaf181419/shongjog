@@ -177,7 +177,16 @@ class _MainShellState extends State<MainShell> {
   int _index = 0;
   final Map<int, Widget> _tabCache = {};
 
-  void _goToTab(int i) => setState(() => _index = i);
+  /// Tabs mount on first VISIT, not on first shell frame. Eager mounting
+  /// made ChatScreen's bootstrap (Keystore, STT IPC, KB load) and
+  /// ShelterMapScreen's GPS permission dialog fire from an invisible tab
+  /// while the user looked at Home.
+  final Set<int> _visited = {0};
+
+  void _goToTab(int i) => setState(() {
+        _visited.add(i);
+        _index = i;
+      });
 
   /// Shared tap handler for both real touch (via [InkWell] below) and
   /// screen-reader activation (via the [Semantics.onTap] above).
@@ -361,10 +370,19 @@ class _MainShellState extends State<MainShell> {
         body: Stack(
           children: [
             for (int i = 0; i < 5; i++)
-              Offstage(
-                offstage: _index != i,
-                child: _buildTab(i),
-              ),
+              if (_visited.contains(i))
+                Offstage(
+                  offstage: _index != i,
+                  // WHY: Offstage skips paint but NOT tickers — the
+                  // AnimationControllers inside hidden tabs (status dot,
+                  // map pulse, glow tile) kept scheduling frames forever.
+                  // TickerMode mutes them so a backgrounded tab costs
+                  // nothing per frame.
+                  child: TickerMode(
+                    enabled: _index == i,
+                    child: _buildTab(i),
+                  ),
+                ),
           ],
         ),
         bottomNavigationBar: _buildFloatingNavBar(context),

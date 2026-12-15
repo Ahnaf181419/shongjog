@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shongjog/core/connectivity_provider.dart';
 import 'package:shongjog/core/device_capability.dart';
 import 'package:shongjog/core/model_manager.dart';
+import 'package:shongjog/features/home/air_quality_card.dart';
 import 'package:shongjog/features/home/home_screen.dart';
 import 'package:shongjog/features/weather/weather_card.dart';
 import 'package:shongjog/main.dart';
@@ -11,13 +12,25 @@ import 'package:shongjog/l10n/app_localizations.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  Widget wrapHome({ValueChanged<int>? onNavigateToTab}) {
+  Widget wrapHome({
+    ValueChanged<int>? onNavigateToTab,
+    bool reduceMotion = false,
+  }) {
     return MaterialApp(
       locale: const Locale('bn'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       scaffoldMessengerKey: scaffoldMessengerKey,
-      home: HomeScreen(onNavigateToTab: onNavigateToTab),
+      // reduceMotion overrides MediaQuery.disableAnimations for the whole
+      // subtree — the flag design.md §5.5 says every animation must respect.
+      home: reduceMotion
+          ? Builder(
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(disableAnimations: true),
+                child: HomeScreen(onNavigateToTab: onNavigateToTab),
+              ),
+            )
+          : HomeScreen(onNavigateToTab: onNavigateToTab),
       routes: {
         '/settings': (_) => const Scaffold(body: Center(child: Text('Settings'))),
         '/emergency-contacts': (_) =>
@@ -133,6 +146,31 @@ void main() {
       // Every state label contains 'আবহাওয়া' for consistency.
       final hasBangla = find.textContaining('আবহাওয়া').evaluate().isNotEmpty;
       expect(hasBangla, isTrue);
+    });
+
+    testWidgets('mounts the air quality card', (tester) async {
+      await tester.pumpWidget(wrapHome());
+      await pumpOnce(tester);
+      // Offline (the test default) collapses the card to a SizedBox, but
+      // the widget must be mounted — it was fully implemented (with a
+      // service test) yet never referenced before this.
+      expect(find.byType(AirQualityCard), findsOneWidget);
+    });
+
+    testWidgets('infinite animations fall silent under reduced motion',
+        (tester) async {
+      await tester.pumpWidget(wrapHome(reduceMotion: true));
+      await pumpOnce(tester);
+      // The glow tile and the offline dot must not have started their
+      // repeating controllers: nothing may be scheduling frames.
+      expect(tester.binding.transientCallbackCount, 0);
+
+      // Sanity-check the probe itself: with motion enabled the same tree
+      // does tick (the glow runs by design), so a 0 above means the gate
+      // works — not that the animations vanished.
+      await tester.pumpWidget(wrapHome());
+      await pumpOnce(tester);
+      expect(tester.binding.transientCallbackCount, greaterThan(0));
     });
 
   });

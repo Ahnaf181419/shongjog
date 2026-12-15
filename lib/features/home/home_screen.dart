@@ -13,6 +13,7 @@ import '../../core/model_manager.dart';
 import '../../main.dart';
 import '../profile/profile_screen.dart';
 import '../weather/weather_card.dart';
+import 'air_quality_card.dart';
 import 'live_hazards_card.dart';
 import 'marine_card.dart';
 import '../../core/bangla_numerals.dart';
@@ -20,8 +21,8 @@ import '../../core/bangla_numerals.dart';
 /// Home tab — context-first dashboard.
 ///
 /// Layout: status strip → weather card (today + 3-day strip) → live
-/// hazards → marine card → 2-up emergency triad (triage / safety; 999
-/// lives in the AppBar now) → tip.
+/// hazards → marine card → air quality → 2-up emergency triad (triage /
+/// safety; 999 lives in the AppBar now) → tip.
 ///
 /// Per AGENTS.md, the 999 entry point is always reachable via the
 /// persistent AppBar pill, even when the body content scrolls past.
@@ -67,6 +68,10 @@ class HomeScreen extends StatelessWidget {
                 _OfflineMessageTile(),
                 const SizedBox(height: 8),
                 const MarineCard(),
+                const SizedBox(height: 8),
+                // ── Air quality (PM2.5) — same optional-network contract as
+                //   weather/marine: collapses when offline.
+                const AirQualityCard(),
                 const SizedBox(height: 8),
                 // ── 2 emergency tiles (cards / shelter). The 999 entry point
                 //   lives in the AppBar pill — always reachable while scrolling.
@@ -428,8 +433,8 @@ class _OfflineDotState extends State<_OfflineDot>
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_started) {
-      // Respect the system reduced-motion preference. The dot still renders
-      // at full alpha when motion is disabled — only the breathing stops.
+      // Respect the system reduced-motion preference. The dot rests at
+      // the dim end of its breathing range — only the pulsing stops.
       if (!MediaQuery.of(context).disableAnimations) {
         _c.repeat(reverse: true);
       }
@@ -445,18 +450,22 @@ class _OfflineDotState extends State<_OfflineDot>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (_, _) {
-        return Container(
-          width: 10,
-          height: 10,
-          decoration: BoxDecoration(
-            color: widget.color.withValues(alpha: 0.5 + 0.5 * _c.value),
-            shape: BoxShape.circle,
-          ),
-        );
-      },
+    return RepaintBoundary(
+      // WHY: without this boundary the pulse repaints the whole status
+      // strip — the ListView only isolates the strip as one child.
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (_, _) {
+          return Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(
+              color: widget.color.withValues(alpha: 0.5 + 0.5 * _c.value),
+              shape: BoxShape.circle,
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -764,6 +773,7 @@ class _OfflineMessageTile extends StatefulWidget {
 class _OfflineMessageTileState extends State<_OfflineMessageTile> with SingleTickerProviderStateMixin {
   late final AnimationController _glowController;
   late final Animation<double> _glowAnimation;
+  bool _glowStarted = false;
 
   @override
   void initState() {
@@ -771,10 +781,26 @@ class _OfflineMessageTileState extends State<_OfflineMessageTile> with SingleTic
     _glowController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 2),
-    )..repeat(reverse: true);
+    );
     _glowAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _glowController, curve: Curves.easeInOut),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_glowStarted) {
+      // Respect the system reduced-motion preference (design.md §5.5:
+      // reduced motion is mandatory — ambient glow becomes static
+      // fill). With animations disabled the tile renders its resting
+      // state — plain card border, no glow — and the controller never
+      // ticks. Same pattern as _OfflineDot above.
+      if (!MediaQuery.of(context).disableAnimations) {
+        _glowController.repeat(reverse: true);
+      }
+      _glowStarted = true;
+    }
   }
 
   @override
@@ -808,7 +834,11 @@ class _OfflineMessageTileState extends State<_OfflineMessageTile> with SingleTic
               width: 1.5,
             ),
           ),
-          child: child,
+          // The static content rides in its own layer, so each glow
+          // frame re-records only the border/shadow decoration — not the
+          // tile's text and icons. (The ListView's per-child boundary
+          // already keeps that repaint off the rest of the screen.)
+          child: RepaintBoundary(child: child),
         );
       },
       child: Material(

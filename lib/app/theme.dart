@@ -83,6 +83,26 @@ class ShongjogTheme {
   static const Color dangerInk = Color(0xFF991B1B); // red-800
   static const Color dangerInkDark = Color(0xFFFCA5A5); // red-300
 
+  // ─── Semantic CONTAINERS (ColorScheme tertiary / errorContainer) ──
+  //
+  // Solid -100 / -900 steps for the ColorScheme's tertiary and error
+  // containers — the same construction as [tonalFill]/[tonalFillDark]
+  // (sky-100 / sky-900), one hue family per semantic tone: green carries
+  // "safe", red carries "alert".
+  //
+  // WHY they exist: the theme used to leave those scheme roles undefined,
+  // and Flutter fills undefined roles with baseline Material violet — so
+  // the "আমি ঠিক আছি" tile rendered off-brand on the most-seen screen.
+  // Mapping the roles onto the existing token families keeps every
+  // container on-brand. Measured against the ink steps above:
+  // successInk on green-100 6.5:1, dangerInk on red-100 6.8:1,
+  // successInkDark on green-900 6.5:1, dangerInkDark on red-900 5.3:1 —
+  // all past the 4.5:1 AAA body-text floor.
+  static const Color successContainer = Color(0xFFDCFCE7); // green-100
+  static const Color successContainerDark = Color(0xFF14532D); // green-900
+  static const Color alertContainer = Color(0xFFFEE2E2); // red-100
+  static const Color alertContainerDark = Color(0xFF7F1D1D); // red-900
+
   /// Info ink. Deliberately a step darker than [ocean]: the brand primary is
   /// 5.93:1 flat but only 4.37:1 once it sits on a 15% tint of itself, so it
   /// cannot double as its own chip label. Same locked hue (~205°).
@@ -408,11 +428,27 @@ class ShongjogTheme {
       // dark enough to read on it restores the middle step.
       secondaryContainer: isLight ? tonalFill : tonalFillDark,
       onSecondaryContainer: isLight ? infoInk : infoInkDark,
+      // tertiary carries the SUCCESS family — the "আমি ঠিক আছি" (I'm
+      // safe) tile is semantically safe=green, and these roles were
+      // previously undefined, so Flutter's baseline violet leaked onto
+      // the most-seen screen. onTertiary is ink, not white: white on
+      // the success fill measures 3.30:1 while ink measures 5.42:1 (see
+      // [onToneFill]), and slate-900 wins on the bright dark-mode fill
+      // as well.
+      tertiary: isLight ? success : successBright,
+      onTertiary: ink,
+      tertiaryContainer: isLight ? successContainer : successContainerDark,
+      onTertiaryContainer: isLight ? successInk : successInkDark,
       surface: surfaceColor,
       onSurface: textPrimary,
       surfaceContainerHighest: isLight ? surfaceDim : surfaceDimDark,
       error: errorColor,
       onError: onPrimaryColor,
+      // Same leak on the alert side: undefined errorContainer /
+      // onErrorContainer fell back to baseline pink instead of the alert
+      // family the triage tile and error chips semantically are.
+      errorContainer: isLight ? alertContainer : alertContainerDark,
+      onErrorContainer: isLight ? dangerInk : dangerInkDark,
       outline: isLight ? inkMuted : inkMutedDark,
       outlineVariant: borderColor,
     );
