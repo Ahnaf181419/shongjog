@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -5119,6 +5116,198 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'{warning} — {phone} নম্বরে কল করুন'**
   String emergencyGpsFallbackNotice(String warning, String phone);
+
+  /// No description provided for @threatLevelPeace.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্বাভাবিক'**
+  String get threatLevelPeace;
+
+  /// No description provided for @threatLevelWatch.
+  ///
+  /// In bn, this message translates to:
+  /// **'সতর্ক সংকেত'**
+  String get threatLevelWatch;
+
+  /// No description provided for @threatLevelWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিপদ সংকেত'**
+  String get threatLevelWarning;
+
+  /// No description provided for @threatLevelCrisis.
+  ///
+  /// In bn, this message translates to:
+  /// **'মহাবিপদ সংকেত'**
+  String get threatLevelCrisis;
+
+  /// No description provided for @threatBannerWatch.
+  ///
+  /// In bn, this message translates to:
+  /// **'দুর্যোগের আভাস রয়েছে — প্রস্তুতি সম্পন্ন করুন'**
+  String get threatBannerWatch;
+
+  /// No description provided for @threatBannerWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিপদ সংকেত জারি — আশ্রয়কেন্দ্রের দূরত্ব দেখে রাখুন'**
+  String get threatBannerWarning;
+
+  /// No description provided for @threatBannerCrisis.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনই নিরাপদ স্থানে যান'**
+  String get threatBannerCrisis;
+
+  /// No description provided for @crisisModeTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'জরুরি অবস্থা'**
+  String get crisisModeTitle;
+
+  /// No description provided for @crisisActionHelp.
+  ///
+  /// In bn, this message translates to:
+  /// **'সাহায্য চাই'**
+  String get crisisActionHelp;
+
+  /// No description provided for @crisisActionImSafe.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমি ঠিক আছি'**
+  String get crisisActionImSafe;
+
+  /// No description provided for @crisisActionShelter.
+  ///
+  /// In bn, this message translates to:
+  /// **'আশ্রয়'**
+  String get crisisActionShelter;
+
+  /// No description provided for @crisisNearestShelter.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিকটস্থ আশ্রয়: {distance}'**
+  String crisisNearestShelter(String distance);
+
+  /// No description provided for @crisisTapToAct.
+  ///
+  /// In bn, this message translates to:
+  /// **'বড় বোতামে চাপ দিন'**
+  String get crisisTapToAct;
+
+  /// No description provided for @householdCardTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার পরিবার'**
+  String get householdCardTitle;
+
+  /// No description provided for @householdMembersCount.
+  ///
+  /// In bn, this message translates to:
+  /// **'{count} জন সদস্য'**
+  String householdMembersCount(String count);
+
+  /// No description provided for @householdNeedsHelpCount.
+  ///
+  /// In bn, this message translates to:
+  /// **'{count} জনকে সাহায্য নিয়ে যেতে হবে'**
+  String householdNeedsHelpCount(String count);
+
+  /// No description provided for @householdSetupTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবারের তথ্য দিন'**
+  String get householdSetupTitle;
+
+  /// No description provided for @householdSetupDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'জরুরি সময়ে এক চাপে সবাইকে খবর দিন'**
+  String get householdSetupDesc;
+
+  /// No description provided for @householdCheckIn.
+  ///
+  /// In bn, this message translates to:
+  /// **'সবাইকে জানান: আমি ঠিক আছি'**
+  String get householdCheckIn;
+
+  /// No description provided for @householdCheckInSent.
+  ///
+  /// In bn, this message translates to:
+  /// **'{count} জনকে জানানো হয়েছে'**
+  String householdCheckInSent(String count);
+
+  /// No description provided for @householdCheckInQueued.
+  ///
+  /// In bn, this message translates to:
+  /// **'অফলাইন — নেট ফিরলে পাঠানো হবে'**
+  String get householdCheckInQueued;
+
+  /// No description provided for @householdLastCheckIn.
+  ///
+  /// In bn, this message translates to:
+  /// **'{name} — {time} এ ঠিক আছে'**
+  String householdLastCheckIn(String name, String time);
+
+  /// No description provided for @householdEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো কোনো সদস্য যোগ করা হয়নি'**
+  String get householdEmpty;
+
+  /// No description provided for @householdMemberAdd.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য যোগ করুন'**
+  String get householdMemberAdd;
+
+  /// No description provided for @householdMemberName.
+  ///
+  /// In bn, this message translates to:
+  /// **'নাম'**
+  String get householdMemberName;
+
+  /// No description provided for @householdMemberRelation.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পর্ক'**
+  String get householdMemberRelation;
+
+  /// No description provided for @householdMemberAge.
+  ///
+  /// In bn, this message translates to:
+  /// **'বয়স'**
+  String get householdMemberAge;
+
+  /// No description provided for @householdMemberNeedsHelp.
+  ///
+  /// In bn, this message translates to:
+  /// **'চলাচলে সাহায্য লাগে'**
+  String get householdMemberNeedsHelp;
+
+  /// No description provided for @householdMemberBloodGroup.
+  ///
+  /// In bn, this message translates to:
+  /// **'রক্তের গ্রুপ'**
+  String get householdMemberBloodGroup;
+
+  /// No description provided for @householdMemberMedicalNotes.
+  ///
+  /// In bn, this message translates to:
+  /// **'চিকিৎসা সংক্রান্ত তথ্য'**
+  String get householdMemberMedicalNotes;
+
+  /// No description provided for @householdMemberSave.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংরক্ষণ করুন'**
+  String get householdMemberSave;
+
+  /// No description provided for @householdMemberRemove.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য বাদ দিন'**
+  String get householdMemberRemove;
 }
 
 class _AppLocalizationsDelegate

@@ -1191,5 +1191,75 @@
         "type": "String"
       }
     }
-  }
+  },
+  "threatLevelPeace": "Normal",
+  "threatLevelWatch": "Cautionary signal",
+  "threatLevelWarning": "Danger signal",
+  "threatLevelCrisis": "Great danger signal",
+  "threatBannerWatch": "Hazard activity detected — finish your preparations",
+  "threatBannerWarning": "Danger signal issued — note your nearest shelter",
+  "threatBannerCrisis": "Move to safety now",
+  "crisisModeTitle": "Emergency",
+  "crisisActionHelp": "I need help",
+  "crisisActionImSafe": "I'm safe",
+  "crisisActionShelter": "Shelter",
+  "crisisNearestShelter": "Nearest shelter: {distance}",
+  "@crisisNearestShelter": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "crisisTapToAct": "Tap the large buttons",
+  "householdCardTitle": "My household",
+  "householdMembersCount": "{count} members",
+  "@householdMembersCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "householdNeedsHelpCount": "{count} need help moving",
+  "@householdNeedsHelpCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "householdSetupTitle": "Add your household",
+  "householdSetupDesc": "Reach everyone in your family with one tap in an emergency",
+  "householdCheckIn": "Tell everyone: I'm safe",
+  "householdCheckInSent": "Notified {count} people",
+  "@householdCheckInSent": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "householdCheckInQueued": "Offline — will send when back online",
+  "householdLastCheckIn": "{name} — safe at {time}",
+  "@householdLastCheckIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "householdEmpty": "No members added yet",
+  "householdMemberAdd": "Add member",
+  "householdMemberName": "Name",
+  "householdMemberRelation": "Relation",
+  "householdMemberAge": "Age",
+  "householdMemberNeedsHelp": "Needs help moving",
+  "householdMemberBloodGroup": "Blood group",
+  "householdMemberMedicalNotes": "Medical notes",
+  "householdMemberSave": "Save",
+  "householdMemberRemove": "Remove member"
 }

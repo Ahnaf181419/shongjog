@@ -2694,4 +2694,112 @@ class AppLocalizationsBn extends AppLocalizations {
   String emergencyGpsFallbackNotice(String warning, String phone) {
     return '$warning — $phone নম্বরে কল করুন';
   }
+
+  @override
+  String get threatLevelPeace => 'স্বাভাবিক';
+
+  @override
+  String get threatLevelWatch => 'সতর্ক সংকেত';
+
+  @override
+  String get threatLevelWarning => 'বিপদ সংকেত';
+
+  @override
+  String get threatLevelCrisis => 'মহাবিপদ সংকেত';
+
+  @override
+  String get threatBannerWatch =>
+      'দুর্যোগের আভাস রয়েছে — প্রস্তুতি সম্পন্ন করুন';
+
+  @override
+  String get threatBannerWarning =>
+      'বিপদ সংকেত জারি — আশ্রয়কেন্দ্রের দূরত্ব দেখে রাখুন';
+
+  @override
+  String get threatBannerCrisis => 'এখনই নিরাপদ স্থানে যান';
+
+  @override
+  String get crisisModeTitle => 'জরুরি অবস্থা';
+
+  @override
+  String get crisisActionHelp => 'সাহায্য চাই';
+
+  @override
+  String get crisisActionImSafe => 'আমি ঠিক আছি';
+
+  @override
+  String get crisisActionShelter => 'আশ্রয়';
+
+  @override
+  String crisisNearestShelter(String distance) {
+    return 'নিকটস্থ আশ্রয়: $distance';
+  }
+
+  @override
+  String get crisisTapToAct => 'বড় বোতামে চাপ দিন';
+
+  @override
+  String get householdCardTitle => 'আমার পরিবার';
+
+  @override
+  String householdMembersCount(String count) {
+    return '$count জন সদস্য';
+  }
+
+  @override
+  String householdNeedsHelpCount(String count) {
+    return '$count জনকে সাহায্য নিয়ে যেতে হবে';
+  }
+
+  @override
+  String get householdSetupTitle => 'পরিবারের তথ্য দিন';
+
+  @override
+  String get householdSetupDesc => 'জরুরি সময়ে এক চাপে সবাইকে খবর দিন';
+
+  @override
+  String get householdCheckIn => 'সবাইকে জানান: আমি ঠিক আছি';
+
+  @override
+  String householdCheckInSent(String count) {
+    return '$count জনকে জানানো হয়েছে';
+  }
+
+  @override
+  String get householdCheckInQueued => 'অফলাইন — নেট ফিরলে পাঠানো হবে';
+
+  @override
+  String householdLastCheckIn(String name, String time) {
+    return '$name — $time এ ঠিক আছে';
+  }
+
+  @override
+  String get householdEmpty => 'এখনো কোনো সদস্য যোগ করা হয়নি';
+
+  @override
+  String get householdMemberAdd => 'সদস্য যোগ করুন';
+
+  @override
+  String get householdMemberName => 'নাম';
+
+  @override
+  String get householdMemberRelation => 'সম্পর্ক';
+
+  @override
+  String get householdMemberAge => 'বয়স';
+
+  @override
+  String get householdMemberNeedsHelp => 'চলাচলে সাহায্য লাগে';
+
+  @override
+  String get householdMemberBloodGroup => 'রক্তের গ্রুপ';
+
+  @override
+  String get householdMemberMedicalNotes => 'চিকিৎসা সংক্রান্ত তথ্য';
+
+  @override
+  String get householdMemberSave => 'সংরক্ষণ করুন';
+
+  @override
+  String get householdMemberRemove => 'সদস্য বাদ দিন';
 }

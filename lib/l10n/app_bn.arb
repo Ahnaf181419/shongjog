@@ -1191,5 +1191,75 @@
         "type": "String"
       }
     }
-  }
+  },
+  "threatLevelPeace": "স্বাভাবিক",
+  "threatLevelWatch": "সতর্ক সংকেত",
+  "threatLevelWarning": "বিপদ সংকেত",
+  "threatLevelCrisis": "মহাবিপদ সংকেত",
+  "threatBannerWatch": "দুর্যোগের আভাস রয়েছে — প্রস্তুতি সম্পন্ন করুন",
+  "threatBannerWarning": "বিপদ সংকেত জারি — আশ্রয়কেন্দ্রের দূরত্ব দেখে রাখুন",
+  "threatBannerCrisis": "এখনই নিরাপদ স্থানে যান",
+  "crisisModeTitle": "জরুরি অবস্থা",
+  "crisisActionHelp": "সাহায্য চাই",
+  "crisisActionImSafe": "আমি ঠিক আছি",
+  "crisisActionShelter": "আশ্রয়",
+  "crisisNearestShelter": "নিকটস্থ আশ্রয়: {distance}",
+  "@crisisNearestShelter": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "crisisTapToAct": "বড় বোতামে চাপ দিন",
+  "householdCardTitle": "আমার পরিবার",
+  "householdMembersCount": "{count} জন সদস্য",
+  "@householdMembersCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "householdNeedsHelpCount": "{count} জনকে সাহায্য নিয়ে যেতে হবে",
+  "@householdNeedsHelpCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "householdSetupTitle": "পরিবারের তথ্য দিন",
+  "householdSetupDesc": "জরুরি সময়ে এক চাপে সবাইকে খবর দিন",
+  "householdCheckIn": "সবাইকে জানান: আমি ঠিক আছি",
+  "householdCheckInSent": "{count} জনকে জানানো হয়েছে",
+  "@householdCheckInSent": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "householdCheckInQueued": "অফলাইন — নেট ফিরলে পাঠানো হবে",
+  "householdLastCheckIn": "{name} — {time} এ ঠিক আছে",
+  "@householdLastCheckIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "householdEmpty": "এখনো কোনো সদস্য যোগ করা হয়নি",
+  "householdMemberAdd": "সদস্য যোগ করুন",
+  "householdMemberName": "নাম",
+  "householdMemberRelation": "সম্পর্ক",
+  "householdMemberAge": "বয়স",
+  "householdMemberNeedsHelp": "চলাচলে সাহায্য লাগে",
+  "householdMemberBloodGroup": "রক্তের গ্রুপ",
+  "householdMemberMedicalNotes": "চিকিৎসা সংক্রান্ত তথ্য",
+  "householdMemberSave": "সংরক্ষণ করুন",
+  "householdMemberRemove": "সদস্য বাদ দিন"
 }

@@ -2691,4 +2691,113 @@ class AppLocalizationsEn extends AppLocalizations {
   String emergencyGpsFallbackNotice(String warning, String phone) {
     return '$warning — call $phone';
   }
+
+  @override
+  String get threatLevelPeace => 'Normal';
+
+  @override
+  String get threatLevelWatch => 'Cautionary signal';
+
+  @override
+  String get threatLevelWarning => 'Danger signal';
+
+  @override
+  String get threatLevelCrisis => 'Great danger signal';
+
+  @override
+  String get threatBannerWatch =>
+      'Hazard activity detected — finish your preparations';
+
+  @override
+  String get threatBannerWarning =>
+      'Danger signal issued — note your nearest shelter';
+
+  @override
+  String get threatBannerCrisis => 'Move to safety now';
+
+  @override
+  String get crisisModeTitle => 'Emergency';
+
+  @override
+  String get crisisActionHelp => 'I need help';
+
+  @override
+  String get crisisActionImSafe => 'I\'m safe';
+
+  @override
+  String get crisisActionShelter => 'Shelter';
+
+  @override
+  String crisisNearestShelter(String distance) {
+    return 'Nearest shelter: $distance';
+  }
+
+  @override
+  String get crisisTapToAct => 'Tap the large buttons';
+
+  @override
+  String get householdCardTitle => 'My household';
+
+  @override
+  String householdMembersCount(String count) {
+    return '$count members';
+  }
+
+  @override
+  String householdNeedsHelpCount(String count) {
+    return '$count need help moving';
+  }
+
+  @override
+  String get householdSetupTitle => 'Add your household';
+
+  @override
+  String get householdSetupDesc =>
+      'Reach everyone in your family with one tap in an emergency';
+
+  @override
+  String get householdCheckIn => 'Tell everyone: I\'m safe';
+
+  @override
+  String householdCheckInSent(String count) {
+    return 'Notified $count people';
+  }
+
+  @override
+  String get householdCheckInQueued => 'Offline — will send when back online';
+
+  @override
+  String householdLastCheckIn(String name, String time) {
+    return '$name — safe at $time';
+  }
+
+  @override
+  String get householdEmpty => 'No members added yet';
+
+  @override
+  String get householdMemberAdd => 'Add member';
+
+  @override
+  String get householdMemberName => 'Name';
+
+  @override
+  String get householdMemberRelation => 'Relation';
+
+  @override
+  String get householdMemberAge => 'Age';
+
+  @override
+  String get householdMemberNeedsHelp => 'Needs help moving';
+
+  @override
+  String get householdMemberBloodGroup => 'Blood group';
+
+  @override
+  String get householdMemberMedicalNotes => 'Medical notes';
+
+  @override
+  String get householdMemberSave => 'Save';
+
+  @override
+  String get householdMemberRemove => 'Remove member';
 }
