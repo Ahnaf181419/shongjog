@@ -2800,4 +2800,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get householdMemberRemove => 'Remove member';
+
+  @override
+  String answerSourceWith(String source) {
+    return 'Source: $source';
+  }
+
+  @override
+  String get answerShare => 'Share';
 }

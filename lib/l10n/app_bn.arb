@@ -1261,5 +1261,14 @@
   "householdMemberBloodGroup": "রক্তের গ্রুপ",
   "householdMemberMedicalNotes": "চিকিৎসা সংক্রান্ত তথ্য",
   "householdMemberSave": "সংরক্ষণ করুন",
-  "householdMemberRemove": "সদস্য বাদ দিন"
+  "householdMemberRemove": "সদস্য বাদ দিন",
+  "answerSourceWith": "সূত্র: {source}",
+  "@answerSourceWith": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "answerShare": "শেয়ার করুন"
 }

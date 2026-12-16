@@ -5308,6 +5308,18 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'সদস্য বাদ দিন'**
   String get householdMemberRemove;
+
+  /// No description provided for @answerSourceWith.
+  ///
+  /// In bn, this message translates to:
+  /// **'সূত্র: {source}'**
+  String answerSourceWith(String source);
+
+  /// No description provided for @answerShare.
+  ///
+  /// In bn, this message translates to:
+  /// **'শেয়ার করুন'**
+  String get answerShare;
 }
 
 class _AppLocalizationsDelegate

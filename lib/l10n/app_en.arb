@@ -1261,5 +1261,14 @@
   "householdMemberBloodGroup": "Blood group",
   "householdMemberMedicalNotes": "Medical notes",
   "householdMemberSave": "Save",
-  "householdMemberRemove": "Remove member"
+  "householdMemberRemove": "Remove member",
+  "answerSourceWith": "Source: {source}",
+  "@answerSourceWith": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "answerShare": "Share"
 }

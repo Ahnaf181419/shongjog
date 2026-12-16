@@ -2802,4 +2802,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get householdMemberRemove => 'সদস্য বাদ দিন';
+
+  @override
+  String answerSourceWith(String source) {
+    return 'সূত্র: $source';
+  }
+
+  @override
+  String get answerShare => 'শেয়ার করুন';
 }
