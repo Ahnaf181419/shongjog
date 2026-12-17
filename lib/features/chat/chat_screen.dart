@@ -57,11 +57,17 @@ class _Msg {
   final bool isError;
   bool animate;
   final GenerationPath? path;
+
+  /// Provenance of the answer (top retrieval hit's source, e.g. "WHO") —
+  /// rendered as the source badge on the answer card. Ephemeral: never
+  /// persisted (ChatStore stays text-only), so restored messages are null.
+  final String? source;
   _Msg(this.text, this.isUser,
       {this.isThinking = false,
       this.isError = false,
       this.animate = false,
-      this.path});
+      this.path,
+      this.source});
 }
 
 class _ChatScreenState extends State<ChatScreen> {
@@ -88,6 +94,7 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _sttReady = false;
   String? _lastQuery;
   GenerationPath? _lastPath;
+  String? _lastSource;
 
   /// Cached result of `modelManager.isAnyOnDisk()` evaluated once at
   /// first app-bar build. Used so the chat-screen status chip can
@@ -468,10 +475,13 @@ class _ChatScreenState extends State<ChatScreen> {
         onPath: (path) {
           _lastPath = path;
         },
+        onSource: (source) {
+          _lastSource = source;
+        },
       );
       if (!mounted) return;
       setState(() => _messages[0] = _Msg(answer, false,
-          animate: true, path: _lastPath));
+          animate: true, path: _lastPath, source: _lastSource));
       HapticService.success();
       _sound.chime();
       if (_autoRead) _tts.speak(answer);
@@ -743,6 +753,7 @@ class _ChatScreenState extends State<ChatScreen> {
           isUser: m.isUser,
           animate: m.animate,
           path: m.path,
+          source: m.source,
           onSpeak: m.isUser || m.isThinking ? null : () => _tts.speak(m.text),
           onAnimateComplete: m.animate && !m.isUser
               ? () => _markAnimated(i)

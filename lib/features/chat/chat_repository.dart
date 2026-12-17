@@ -72,10 +72,18 @@ class ChatRepository {
   /// to the UI. It gracefully falls back through the tiers.
   ///
   /// [history] is the prior conversation turns (oldest first).
+  ///
+  /// [onSource] receives the provenance of the answer — the `source` of the
+  /// top retrieval hit (e.g. "WHO") that grounded the prompt (corpus/device)
+  /// or supplied the retrieval context to the cloud prompt. Null when the
+  /// answer has no grounded provenance (canned fallback, empty retrieval,
+  /// shelter tool path). Called exactly once, just before the answer is
+  /// returned, mirroring [onPath].
   Future<String> ask(Locale? locale,
     String userQuery, {
     List<ChatTurn> history = const [],
     void Function(GenerationPath path)? onPath,
+    void Function(String? source)? onSource,
   }) async {
     // ── Option 1: conversational shelter search ─────────────────────
     // If the query looks shelter-shaped AND we have shelters + a user
@@ -93,6 +101,7 @@ class ChatRepository {
         final shelterAnswer = await _tryShelterToolPath(userQuery, locale: locale);
         if (shelterAnswer != null) {
           if (onPath != null) onPath(GenerationPath.device);
+          if (onSource != null) onSource(null);
           return shelterAnswer;
         }
       } catch (e) {
@@ -102,6 +111,10 @@ class ChatRepository {
 
     final localeCode = locale?.languageCode ?? 'bn';
     final hits = await _retrieve(userQuery, localeCode: localeCode);
+    // Provenance of whichever tier ends up answering: the source of the
+    // chunk that grounded the prompt / the corpus answer itself. Null when
+    // retrieval found nothing (cloud/device may still answer ungrounded).
+    final topSource = hits.isEmpty ? null : hits.first.chunk.source;
 
     // Persona bundle — load once per `ask()`. Source of truth for the
     // chat-tier chain's prompt text lives in assets/prompts/persona.json
@@ -128,6 +141,7 @@ class ChatRepository {
         );
         debugPrint('[ChatRepo/Tier1] cloud path success len=${answer.length}');
         if (onPath != null) onPath(GenerationPath.cloud);
+        if (onSource != null) onSource(topSource);
         return answer;
       } catch (e, st) {
         debugPrint('[ChatRepo/Tier1] cloud path FAILED: $e');
@@ -189,6 +203,7 @@ class ChatRepository {
           } else {
             debugPrint('[ChatRepo/Tier2] device path success len=${answer.length} (raw ${rawAnswer.length})');
             if (onPath != null) onPath(GenerationPath.device);
+            if (onSource != null) onSource(topSource);
             return answer;
           }
         }
@@ -204,11 +219,13 @@ class ChatRepository {
     // TIER 3: RAG corpus (always available)
     if (hits.isNotEmpty) {
       if (onPath != null) onPath(GenerationPath.corpus);
+      if (onSource != null) onSource(hits.first.chunk.source);
       return hits.first.chunk.displayText(localeCode);
     }
 
     // Absolute fallback — localized via ARB.
     if (onPath != null) onPath(GenerationPath.canned);
+    if (onSource != null) onSource(null);
     final code = locale?.languageCode ?? 'bn';
     final l10n = await AppLocalizations.delegate.load(Locale(code));
     return l10n.chatNoAnswer;
