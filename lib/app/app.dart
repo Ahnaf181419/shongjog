@@ -56,6 +56,50 @@ class ShongjogApp extends StatelessWidget {
   /// chosen that, and nothing here should override it upward.
   static const double maxTextScale = 1.5;
 
+  /// The named-route table (§ router.dart [AppRoutes]). `static final`, not
+  /// const, because entries are closures; [TriageWizardScreen] closes over
+  /// the app-local [_TriageTtsBridge].
+  static final Map<String, WidgetBuilder> _namedRoutes = {
+    AppRoutes.settings: (_) => const SettingsScreen(),
+    AppRoutes.emergencyContacts: (_) => const EmergencyContactsScreen(),
+    AppRoutes.about: (_) => const AboutScreen(),
+    AppRoutes.meshRadar: (_) => const MeshRadarScreen(),
+    AppRoutes.triage: (_) => TriageWizardScreen(
+          tts: _TriageTtsBridge(),
+        ),
+    AppRoutes.safeBeacon: (_) => const SafetyStatusScreen(),
+    AppRoutes.directory: (_) => const DirectoryScreen(),
+    AppRoutes.sosComposer: (_) => const SosComposerScreen(),
+    AppRoutes.adminLogin: (_) => const AdminLoginScreen(),
+    AppRoutes.adminPanel: (_) => const AdminPanelScreen(),
+    AppRoutes.adminDashboard: (_) => const AdminDashboardPage(),
+    AppRoutes.adminUsers: (_) => const AdminUsersPage(),
+    AppRoutes.adminCampaigns: (_) => const AdminCampaignsPage(),
+    AppRoutes.adminBroadcast: (_) => const AdminBroadcastPage(),
+    AppRoutes.adminDangerList: (_) => const AdminDangerListPage(),
+    AppRoutes.notifications: (_) => const NotificationsScreen(),
+    AppRoutes.profile: (_) => const ProfileScreen(),
+    AppRoutes.planner: (_) => const PlannerScreen(),
+    AppRoutes.kit: (_) => const KitScreen(),
+    AppRoutes.risk: (_) => const RiskScreen(),
+    AppRoutes.damageScanner: (_) => const DamageScannerScreen(),
+    AppRoutes.situationSummary: (_) => const SituationSummaryScreen(),
+    AppRoutes.quickCardDetail: (ctx) {
+      final cardId = ModalRoute.of(ctx)?.settings.arguments;
+      return QuickCardDetailScreen(
+        cardId: cardId is String ? cardId : '',
+      );
+    },
+  };
+
+  /// Resolves a named route onto the shared fade-through [AppPageRoute].
+  /// Returns null for unknown names so [onUnknownRoute] takes over.
+  static Route<dynamic>? _namedRoute(RouteSettings settings) {
+    final builder = _namedRoutes[settings.name];
+    if (builder == null) return null;
+    return AppPageRoute<void>(builder: builder, settings: settings);
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -80,40 +124,13 @@ class ShongjogApp extends StatelessWidget {
             );
           },
           home: const _SplashBoot(),
-          routes: {
-            AppRoutes.settings: (_) => const SettingsScreen(),
-            AppRoutes.emergencyContacts: (_) =>
-                const EmergencyContactsScreen(),
-            AppRoutes.about: (_) => const AboutScreen(),
-            AppRoutes.meshRadar: (_) => const MeshRadarScreen(),
-            AppRoutes.triage: (_) => TriageWizardScreen(
-                  tts: _TriageTtsBridge(),
-                ),
-            AppRoutes.safeBeacon: (_) => const SafetyStatusScreen(),
-            AppRoutes.directory: (_) => const DirectoryScreen(),
-            AppRoutes.sosComposer: (_) => const SosComposerScreen(),
-            AppRoutes.adminLogin: (_) => const AdminLoginScreen(),
-            AppRoutes.adminPanel: (_) => const AdminPanelScreen(),
-            AppRoutes.adminDashboard: (_) => const AdminDashboardPage(),
-            AppRoutes.adminUsers: (_) => const AdminUsersPage(),
-            AppRoutes.adminCampaigns: (_) => const AdminCampaignsPage(),
-            AppRoutes.adminBroadcast: (_) => const AdminBroadcastPage(),
-            AppRoutes.adminDangerList: (_) => const AdminDangerListPage(),
-            AppRoutes.notifications: (_) => const NotificationsScreen(),
-            AppRoutes.profile: (_) => const ProfileScreen(),
-            AppRoutes.planner: (_) => const PlannerScreen(),
-            AppRoutes.kit: (_) => const KitScreen(),
-            AppRoutes.risk: (_) => const RiskScreen(),
-            AppRoutes.damageScanner: (_) => const DamageScannerScreen(),
-            AppRoutes.situationSummary: (_) =>
-                const SituationSummaryScreen(),
-            AppRoutes.quickCardDetail: (ctx) {
-              final cardId = ModalRoute.of(ctx)?.settings.arguments;
-              return QuickCardDetailScreen(
-                cardId: cardId is String ? cardId : '',
-              );
-            },
-          },
+          // Named routes go through onGenerateRoute — not the `routes` map —
+          // because MaterialApp wraps map entries in MaterialPageRoute
+          // (slide-from-right on iOS, fade-upward elsewhere). Returning an
+          // [AppPageRoute] here puts every named destination on the shared
+          // fade-through transition instead. Unknown names fall through to
+          // [onUnknownRoute].
+          onGenerateRoute: _namedRoute,
           onUnknownRoute: (settings) => MaterialPageRoute(
             builder: (ctx) => Scaffold(
               appBar: AppBar(

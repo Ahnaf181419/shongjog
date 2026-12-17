@@ -144,6 +144,45 @@ class ShongjogTheme {
   static const double radius = 16.0;
   static const double radiusLg = 20.0;
 
+  // ─── Motion (interruptible, calm) ─────────────────────────
+  //
+  // docs/design.md §1: "Motion is restrained — fades and small shifts,
+  // never bounce or elastic." Three durations cover every case in the app;
+  // anything past durSlow is a design review, not a token. Reduced motion
+  // is honoured per call site via MediaQuery.disableAnimations (see
+  // AppPageRoute in router.dart for the page-level example) — never by
+  // retuning these values.
+  //
+  // 150/250/350, not design.md §5.5's 180/240: the BLAST plan §4.1's round
+  // numbers on the same scale, so sheets, cards and pages share one rhythm
+  // with the sheet's 400ms splash crossfade at the top of the family.
+  static const Duration durFast = Duration(milliseconds: 150); // taps, chips, icon swaps
+  static const Duration durBase = Duration(milliseconds: 250); // cards, sheets, page fades
+  static const Duration durSlow = Duration(milliseconds: 350); // hero moments, full-screen
+
+  /// One decelerating curve family — everything enters fast and settles
+  /// slow, so the app answers instantly without ever feeling playful.
+  /// [curveEmphasis] is for what the user is waiting on (page transitions);
+  /// [curveStandard] is the workhorse for entrances.
+  static const Curve curveEmphasis = Cubic(0.2, 0, 0, 1);
+  static const Curve curveStandard = Curves.easeOutCubic;
+
+  // ─── Spacing (4-based scale) ──────────────────────────────
+  //
+  // The scale behind every gap the app paints. Exists so the ~350
+  // magic-number SizedBoxes can migrate to tokens over time without any
+  // visual change — the values were already 4-multiples in practice.
+  // Tight pairs (4/8) for icon↔label and within-list rhythm; 16 is the
+  // standard screen padding; 24+ separates sections, never widgets.
+  static const double space1 = 4.0; // icon↔label, within-chip
+  static const double space2 = 8.0; // tight list rhythm, chip padding
+  static const double space3 = 12.0; // dense card internals
+  static const double space4 = 16.0; // standard screen padding
+  static const double space5 = 24.0; // between sections
+  static const double space6 = 32.0; // hero padding, sheet gutters
+  static const double space7 = 48.0; // section→CTA breathing room
+  static const double space8 = 64.0; // splash/empty-state air
+
   // ─── Helpers for custom widgets ───────────────────────────
 
   /// Body text color that adapts to the current theme.
