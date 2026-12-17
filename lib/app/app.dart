@@ -30,6 +30,7 @@ import '../features/planner/planner_screen.dart';
 import '../features/planner/kit_screen.dart';
 import '../features/planner/risk_screen.dart';
 import '../features/profile/profile_screen.dart';
+import '../features/household/household_member_editor_screen.dart';
 import '../features/splash/splash_screen.dart';
 import '../main.dart';
 import 'main_shell.dart';
@@ -88,6 +89,14 @@ class ShongjogApp extends StatelessWidget {
       final cardId = ModalRoute.of(ctx)?.settings.arguments;
       return QuickCardDetailScreen(
         cardId: cardId is String ? cardId : '',
+      );
+    },
+    AppRoutes.householdMemberEditor: (ctx) {
+      // Same argument shape as quickCardDetail: the editor reads its
+      // optional member index (edit mode) from the route settings.
+      final index = ModalRoute.of(ctx)?.settings.arguments;
+      return HouseholdMemberEditorScreen(
+        memberIndex: index is int ? index : null,
       );
     },
   };

@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'household_check_in.dart';
 import 'household_models.dart';
 
 /// SharedPreferences-backed persistence for the Phase 2 household
@@ -66,5 +69,51 @@ class HouseholdStore {
     list[index] = m;
     await save(
         HouseholdProfile(members: list, homeDistrictId: p.homeDistrictId));
+  }
+
+  // ── Check-in timestamps (§2.2 "আমি ঠিক আছি") ────────────────────
+  //
+  // `name → last known "ঠিক আছে" time`, kept under its own key rather
+  // than inside the profile blob so the profile's persisted shape — and
+  // every existing test on it — stays byte-identical. Keyed by member
+  // NAME (members have no stable id); see `checkInsFromReports` in
+  // household_check_in.dart for how a report is matched to a member.
+  static const _checkInKey = 'pref_household_checkins';
+
+  /// Whole-map read. Any failure → an empty map (never throws).
+  static Future<Map<String, DateTime>> loadCheckIns() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_checkInKey);
+      if (raw == null || raw.isEmpty) return {};
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) return {};
+      final out = <String, DateTime>{};
+      decoded.forEach((name, value) {
+        final ts = value is String ? DateTime.tryParse(value) : null;
+        if (ts != null) out[name] = ts;
+      });
+      return out;
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// Merge-write: an update only moves a member's timestamp forward
+  /// ([mergeCheckIns]), so a stale report can never regress the card.
+  static Future<void> recordCheckIns(Map<String, DateTime> updates) async {
+    if (updates.isEmpty) return;
+    try {
+      final merged = mergeCheckIns(await loadCheckIns(), updates);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _checkInKey,
+        jsonEncode(
+          merged.map((k, v) => MapEntry(k, v.toIso8601String())),
+        ),
+      );
+    } catch (_) {
+      // Silent no-op — same reasoning as save(): never throw at the UI.
+    }
   }
 }

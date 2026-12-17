@@ -28,6 +28,7 @@ class AppRoutes {
   static const damageScanner = '/damage-scanner';
   static const situationSummary = '/situation-summary';
   static const quickCardDetail = '/quick-card-detail';
+  static const householdMemberEditor = '/household-member-editor';
 }
 
 /// Push a named route only if the current route is not already that route.
