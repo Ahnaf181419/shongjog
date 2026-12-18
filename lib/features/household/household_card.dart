@@ -202,7 +202,8 @@ class _HouseholdCardState extends State<HouseholdCard> {
         CheckInOutcome.queued => l10n.householdCheckInQueued,
         CheckInOutcome.noRecipients => l10n.safetyNoContacts,
       };
-      HapticService.success();
+      // A soft double-tick: the check-in is a confirmation, not an alarm.
+      unawaited(HapticService.checkInSent());
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(content),

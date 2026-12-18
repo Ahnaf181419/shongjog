@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/theme.dart';
+import '../../core/haptics.dart';
 import '../../l10n/app_localizations.dart';
 import 'emergency_actions.dart';
 import 'sos_sms_template.dart';
@@ -228,7 +231,14 @@ class _EmergencySheetState extends State<EmergencySheet> {
 
   Future<void> _confirmDial() async {
     try {
-      HapticFeedback.heavyImpact();
+      // The reserved strongest pattern: a confirmed 999 dial is the single
+      // event in this app allowed to use it (importance-frequency rule —
+      // a pattern used often stops meaning anything).
+      //
+      // NOT awaited: the haptic is feedback, the dial is the action. A
+      // pattern that takes 120ms must never sit between a finger and a
+      // rescue call — fire it and dial immediately.
+      unawaited(HapticService.sosConfirm());
       await EmergencyActions.dial(EmergencyActions.police);
     } catch (e) {
       debugPrint('EmergencySheet: dial failed: $e');
