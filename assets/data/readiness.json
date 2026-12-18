@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "bn": {
+    "title": "ঘূর্ণিঝড় মৌসুমের প্রস্তুতি",
+    "seasonActive": "ঘূর্ণিঝড় মৌসুম চলছে",
+    "seasonAhead": "ঝড়ের মৌসুম আসার আগেই প্রস্তুত হোন",
+    "items": [
+      {
+        "id": "water",
+        "title": "৩ দিনের পানি জমা রাখুন",
+        "why": "জনপ্রতি দিনে অন্তত ৩ লিটার — ঝড়ের পর নলকূপের পানি দূষিত হতে পারে।"
+      },
+      {
+        "id": "dry_food",
+        "title": "শুকনো খাবার মজুত রাখুন",
+        "why": "চিঁড়া, মুড়ি, ডাল, বিস্কুট — রান্না ছাড়াই খাওয়া যায়, বিদ্যুৎ না থাকলেও।"
+      },
+      {
+        "id": "documents",
+        "title": "কাগজপত্র জলরোধী ব্যাগে রাখুন",
+        "why": "জাতীয় পরিচয়পত্র, জন্মনিবন্ধন, জমির দলিল — ভিজে গেলে পুনরুদ্ধার প্রায় অসম্ভব।"
+      },
+      {
+        "id": "torch",
+        "title": "টর্চ ও বাড়তি ব্যাটারি রাখুন",
+        "why": "বিদ্যুৎ চলে গেলে মোমবাতির বদলে টর্চ ব্যবহার করুন — আগুনের ঝুঁকি কমে।"
+      },
+      {
+        "id": "radio",
+        "title": "রেডিও সেট প্রস্তুত রাখুন",
+        "why": "নেট না থাকলে আবহাওয়া অফিসের সতর্কতা শোনার একমাত্র উপায় রেডিও।"
+      },
+      {
+        "id": "first_aid",
+        "title": "প্রাথমিক চিকিৎসার বক্স সাজান",
+        "why": "অ্যান্টিসেপটিক, গজ, ব্যান্ডেজ, প্যারাসিটামল — হাসপাতাল দূরে থাকলে দরকার হবে।"
+      },
+      {
+        "id": "ors",
+        "title": "ORS প্যাকেট মজুত রাখুন",
+        "why": "ঝড়ের পর ডায়রিয়া বাড়ে, আর ডায়রিয়া হলে ORS-ই প্রথম চিকিৎসা।"
+      },
+      {
+        "id": "cash",
+        "title": "নগদ টাকা সঙ্গে রাখুন",
+        "why": "ঝড়ের পর ব্যাংক, এটিএম ও মোবাইল ব্যাংকিং বন্ধ থাকতে পারে।"
+      },
+      {
+        "id": "phone_numbers",
+        "title": "জরুরি নম্বর কাগজে লিখে রাখুন",
+        "why": "ফোনের চার্জ শেষ হলে বা ফোন হারিয়ে গেলে কাগজের তালিকাই ভরসা।"
+      },
+      {
+        "id": "medicines",
+        "title": "বয়স্ক ও শিশুর ওষুধ হাতে রাখুন",
+        "why": "নিয়মিত ওষুধ অন্তত ৭ দিনের মতো থাকতে হবে — ঝড়ের পর ফার্মেসি বন্ধ থাকতে পারে।"
+      },
+      {
+        "id": "shelter_route",
+        "title": "আশ্রয়কেন্দ্রের পথ জেনে রাখুন",
+        "why": "নিকটস্থ কেন্দ্র কোথায় ও কীভাবে যাবেন — রাতে আলো ছাড়াই হাঁটতে হতে পারে।"
+      },
+      {
+        "id": "livestock",
+        "title": "পশু ও পোষা প্রাণীর পরিকল্পনা করুন",
+        "why": "পশুকে উঁচু জায়গায় সরানোর পথ আগেই ঠিক করুন; খাবার ও পানিও জমা রাখুন।"
+      }
+    ]
+  },
+  "en": {
+    "title": "Cyclone-season readiness",
+    "seasonActive": "Cyclone season is on",
+    "seasonAhead": "Get ready before the storm season",
+    "items": [
+      {
+        "id": "water",
+        "title": "Store 3 days of water",
+        "why": "At least 3 litres per person per day — tube-well water can be contaminated after a storm."
+      },
+      {
+        "id": "dry_food",
+        "title": "Stock dry food",
+        "why": "Flattened rice, puffed rice, lentils, biscuits — ready to eat without cooking when the power is out."
+      },
+      {
+        "id": "documents",
+        "title": "Keep documents in a waterproof bag",
+        "why": "National ID, birth certificate, land deeds — almost impossible to recover once soaked."
+      },
+      {
+        "id": "torch",
+        "title": "Keep a torch and spare batteries",
+        "why": "Use a torch instead of candles in a power cut — it lowers the risk of fire."
+      },
+      {
+        "id": "radio",
+        "title": "Keep a radio ready",
+        "why": "With the network down, radio is the only way to hear the weather office's warnings."
+      },
+      {
+        "id": "first_aid",
+        "title": "Assemble a first-aid box",
+        "why": "Antiseptic, gauze, bandage, paracetamol — needed when the hospital is far away."
+      },
+      {
+        "id": "ors",
+        "title": "Stock ORS packets",
+        "why": "Diarrhoea rises after a storm, and ORS is the first treatment for it."
+      },
+      {
+        "id": "cash",
+        "title": "Keep cash in hand",
+        "why": "Banks, ATMs and mobile money can all be closed after a storm."
+      },
+      {
+        "id": "phone_numbers",
+        "title": "Write emergency numbers on paper",
+        "why": "If the phone dies or is lost, a written list is all you have."
+      },
+      {
+        "id": "medicines",
+        "title": "Keep medicines for the elderly and infants",
+        "why": "Daily medicines should cover at least 7 days — pharmacies can be shut after a storm."
+      },
+      {
+        "id": "shelter_route",
+        "title": "Know the route to the shelter",
+        "why": "Where the nearest centre is and how to get there — you may have to walk at night without light."
+      },
+      {
+        "id": "livestock",
+        "title": "Plan for livestock and pets",
+        "why": "Decide in advance where to move animals to higher ground, and stock their feed and water."
+      }
+    ]
+  }
+}

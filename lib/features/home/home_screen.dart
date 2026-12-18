@@ -17,6 +17,7 @@ import '../../core/threat_state_service.dart';
 import '../../main.dart';
 import '../profile/profile_screen.dart';
 import '../household/household_card.dart';
+import '../readiness/readiness_card.dart';
 import '../voice/tts_service.dart';
 import '../weather/weather_card.dart';
 import 'air_quality_card.dart';
@@ -139,6 +140,11 @@ class _HomeDashboard extends StatelessWidget {
         //   the household graph is the app's daily-return anchor, so it
         //   earns the first scroll position after the threat banner.
         const HouseholdCard(),
+        const SizedBox(height: 8),
+        // ── Seasonal readiness: the seasonal/episodic retention loop.
+        //   A progress ring, not a daily streak — there is no daily payoff
+        //   in an emergency app, and streak death causes abandonment.
+        const ReadinessCard(),
         const SizedBox(height: 8),
         // ── Weather card sits at the top: today's weather + 3-day strip.
         //   Optional network feature — degrades to a tap-to-load affordance.
