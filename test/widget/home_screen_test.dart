@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/core/connectivity_provider.dart';
 import 'package:shongjog/core/device_capability.dart';
 import 'package:shongjog/core/model_manager.dart';
+import 'package:shongjog/core/threat_state_service.dart';
 import 'package:shongjog/features/home/air_quality_card.dart';
+import 'package:shongjog/features/home/crisis_mode.dart';
 import 'package:shongjog/features/home/home_screen.dart';
+import 'package:shongjog/features/home/live_hazards_card.dart';
+import 'package:shongjog/features/home/marine_card.dart';
+import 'package:shongjog/features/home/threat_adapters.dart';
+import 'package:shongjog/features/home/threat_banner.dart';
 import 'package:shongjog/features/weather/weather_card.dart';
 import 'package:shongjog/main.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
@@ -35,6 +42,8 @@ void main() {
         '/settings': (_) => const Scaffold(body: Center(child: Text('Settings'))),
         '/emergency-contacts': (_) =>
             const Scaffold(body: Center(child: Text('Contacts'))),
+        '/safe-beacon': (_) =>
+            const Scaffold(body: Center(child: Text('SafeBeacon'))),
       },
     );
   }
@@ -246,6 +255,164 @@ void main() {
 
       expect(find.byType(SnackBar), findsOneWidget);
       expect(find.textContaining('প্রস্তুত'), findsWidgets);
+    });
+  });
+
+  // ════════════════════════════════════════════════════════════════
+  //  Cockpit — Home goes state-adaptive around threatStateService.
+  //  Levels are forced through the service's real update() API (the
+  //  same path the feed adapters take), so these tests exercise the
+  //  real evaluator, not a test-only back door.
+  // ════════════════════════════════════════════════════════════════
+  group('HomeScreen Cockpit (threat state)', () {
+    setUp(() {
+      WeatherCard.debugSkipGps = true;
+      // Mocked prefs so the TTS announce gate resolves deterministically
+      // (auto-read off) instead of hitting a missing plugin channel.
+      SharedPreferences.setMockInitialValues({});
+      // Offline keeps the cockpit's own fetch pass silent, so the
+      // forced levels below are the only input.
+      connectivityProvider.debugSetOnline(false);
+    });
+
+    tearDown(() {
+      WeatherCard.debugSkipGps = false;
+      threatStateService.reset();
+      nearestShelterKm.value = null;
+    });
+
+    testWidgets('peace: no banner, exactly the familiar dashboard',
+        (tester) async {
+      await tester.pumpWidget(wrapHome());
+      await pumpOnce(tester);
+      // Every card of today's home is still mounted…
+      expect(find.byType(WeatherCard), findsOneWidget);
+      expect(find.byType(LiveHazardsCard), findsOneWidget);
+      expect(find.byType(MarineCard), findsOneWidget);
+      expect(find.byType(AirQualityCard), findsOneWidget);
+      expect(find.text('ট্রায়াজ উইজার্ড'), findsOneWidget);
+      expect(find.text('আমার অবস্থা জানান'), findsOneWidget);
+      // …and no cockpit surface appeared.
+      expect(find.byType(ThreatBanner), findsNothing);
+    });
+
+    testWidgets('watch: banner strip renders with the watch label, '
+        'dashboard intact', (tester) async {
+      await tester.pumpWidget(wrapHome());
+      await pumpOnce(tester);
+      // A live low-severity regional signal → watch, via the real path.
+      threatStateService.update(hazards: const [
+        HazardSignal(
+          source: HazardSource.eonet,
+          type: HazardType.flood,
+          severity: SignalSeverity.unknown,
+          isActive: true,
+        ),
+      ]);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.byType(ThreatBanner), findsOneWidget);
+      expect(
+        find.text('দুর্যোগের আভাস রয়েছে — প্রস্তুতি সম্পন্ন করুন'),
+        findsOneWidget,
+      );
+      // Watch only ADDS the strip — the rest of home is untouched.
+      expect(find.byType(WeatherCard), findsOneWidget);
+      expect(find.byType(LiveHazardsCard), findsOneWidget);
+    });
+
+    testWidgets('warning: banner renders with the warning label',
+        (tester) async {
+      await tester.pumpWidget(wrapHome());
+      await pumpOnce(tester);
+      // Cyclonic-storm wind → warning, via the real path.
+      threatStateService.update(
+        weather: const WeatherSignal(windKph: 70),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.byType(ThreatBanner), findsOneWidget);
+      expect(
+        find.text('বিপদ সংকেত জারি — আশ্রয়কেন্দ্রের দূরত্ব দেখে রাখুন'),
+        findsOneWidget,
+      );
+      // Shelter distance line omits itself without a GPS fix.
+      expect(find.textContaining('নিকটস্থ আশ্রয়'), findsNothing);
+    });
+
+    testWidgets('crisis: three giant targets, everything else REMOVED',
+        (tester) async {
+      var tab = -1;
+      await tester.pumpWidget(wrapHome(onNavigateToTab: (i) => tab = i));
+      await pumpOnce(tester);
+      // A crisis-flagged broadcast → crisis, via the real path.
+      threatStateService.update(
+        broadcast: const BroadcastSignal(isCrisis: true),
+      );
+      await tester.pump();
+      // Pump past the AnimatedSwitcher fade (durBase 250ms) so the
+      // outgoing dashboard is gone — without pumpAndSettle, the
+      // breathing dot ticks forever by design.
+      for (var i = 0; i < 7; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+
+      expect(find.text('জরুরি অবস্থা'), findsOneWidget);
+      expect(find.text('সাহায্য চাই'), findsOneWidget);
+      expect(find.text('আমি ঠিক আছি'), findsOneWidget);
+      expect(find.text('আশ্রয়'), findsOneWidget);
+      // Radical subtraction: no card survives into crisis mode.
+      expect(find.byType(WeatherCard), findsNothing);
+      expect(find.byType(LiveHazardsCard), findsNothing);
+      expect(find.byType(MarineCard), findsNothing);
+      expect(find.byType(AirQualityCard), findsNothing);
+      expect(find.byType(ThreatBanner), findsNothing);
+      expect(find.text('ট্রায়াজ উইজার্ড'), findsNothing);
+
+      // Tap targets are giant: all three are well past the 96dp minimum
+      // (itself double the 48dp accessibility floor).
+      final targets = find.descendant(
+        of: find.byType(CrisisMode),
+        matching: find.byType(InkWell),
+      );
+      expect(targets, findsNWidgets(3));
+      for (final element in targets.evaluate()) {
+        final size = tester.getSize(
+          find.byWidgetPredicate((w) => identical(w, element.widget)),
+        );
+        expect(size.height, greaterThanOrEqualTo(96));
+        expect(size.width, greaterThan(200));
+      }
+
+      // Shelter target switches to the shelter tab (index 4).
+      await tester.tap(find.text('আশ্রয়'));
+      await tester.pump();
+      expect(tab, 4);
+
+      // I'm-safe target routes to the existing safe-beacon screen.
+      await tester.tap(find.text('আমি ঠিক আছি'));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(find.text('SafeBeacon'), findsOneWidget);
+    });
+
+    testWidgets('crisis: nearest shelter line appears with Bangla '
+        'numerals when distance is known', (tester) async {
+      await tester.pumpWidget(wrapHome());
+      await pumpOnce(tester);
+      nearestShelterKm.value = 2.4;
+      threatStateService.update(
+        broadcast: const BroadcastSignal(isCrisis: true),
+      );
+      await tester.pump();
+      for (var i = 0; i < 7; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+
+      expect(find.text('নিকটস্থ আশ্রয়: ২.৪ কিমি'), findsOneWidget);
     });
   });
 }

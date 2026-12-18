@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
 import 'dart:io';
+
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/main_shell.dart';
 import '../../l10n/app_localizations.dart';
@@ -10,19 +13,29 @@ import '../../core/connectivity_provider.dart';
 import '../../core/device_capability.dart';
 import '../../core/haptics.dart';
 import '../../core/model_manager.dart';
+import '../../core/threat_state_service.dart';
 import '../../main.dart';
 import '../profile/profile_screen.dart';
+import '../household/household_card.dart';
+import '../voice/tts_service.dart';
 import '../weather/weather_card.dart';
 import 'air_quality_card.dart';
+import 'crisis_mode.dart';
 import 'live_hazards_card.dart';
 import 'marine_card.dart';
+import 'threat_adapters.dart';
+import 'threat_banner.dart';
 import '../../core/bangla_numerals.dart';
 
-/// Home tab — context-first dashboard.
+/// Home tab — the Cockpit (master plan PHASE 1): context-first
+/// dashboard at peace, banner strip at watch/warning, three giant
+/// targets at crisis.
 ///
-/// Layout: status strip → weather card (today + 3-day strip) → live
-/// hazards → marine card → air quality → 2-up emergency triad (triage /
-/// safety; 999 lives in the AppBar now) → tip.
+/// peace layout: status strip → weather card (today + 3-day strip) →
+/// live hazards → marine card → air quality → 2-up emergency triad
+/// (triage / safety; 999 lives in the AppBar now) → tip. In peace
+/// this is exactly the pre-Cockpit home — familiarity is the
+/// anti-panic feature, so peace must never visually change.
 ///
 /// Per AGENTS.md, the 999 entry point is always reachable via the
 /// persistent AppBar pill, even when the body content scrolls past.
@@ -53,38 +66,200 @@ class HomeScreen extends StatelessWidget {
         children: [
           _ModelDownloadBanner(),
           _DownloadCompletionListener(),
+          // Invisible driver: feeds the Cockpit and announces rises.
+          const _ThreatCockpitListener(),
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
-              children: [
-                _StatusStrip(),
-                const SizedBox(height: 10),
-                // ── Weather card sits at the top: today's weather + 3-day strip.
-                //   Optional network feature — degrades to a tap-to-load affordance.
-                const WeatherCard(),
-                const SizedBox(height: 8),
-                const LiveHazardsCard(),
-                const SizedBox(height: 8),
-                _OfflineMessageTile(),
-                const SizedBox(height: 8),
-                const MarineCard(),
-                const SizedBox(height: 8),
-                // ── Air quality (PM2.5) — same optional-network contract as
-                //   weather/marine: collapses when offline.
-                const AirQualityCard(),
-                const SizedBox(height: 8),
-                // ── 2 emergency tiles (cards / shelter). The 999 entry point
-                //   lives in the AppBar pill — always reachable while scrolling.
-                _EmergencyTriad(),
-                const SizedBox(height: 12),
-                _TipCard(),
-              ],
+            // The whole home surface reorganises around the threat
+            // level: dashboard at peace/watch/warning, crisis targets
+            // at crisis. Fade only, durBase, interruptible — never
+            // slide-in-your-face (design.md §1).
+            child: ListenableBuilder(
+              listenable: threatStateService,
+              builder: (context, _) {
+                final level = threatStateService.level;
+                return AnimatedSwitcher(
+                  duration: MediaQuery.of(context).disableAnimations
+                      ? Duration.zero
+                      : ShongjogTheme.durBase,
+                  child: level == ThreatLevel.crisis
+                      ? CrisisMode(
+                          key: const ValueKey('cockpit-crisis'),
+                          onNavigateToTab: onNavigateToTab,
+                        )
+                      : _HomeDashboard(
+                          key: const ValueKey('cockpit-dashboard'),
+                          level: level,
+                        ),
+                );
+              },
             ),
           ),
         ],
       ),
     );
   }
+}
+
+// ════════════════════════════════════════════════════════════════
+//  Home dashboard — the peace surface (+ banner at watch/warning)
+// ════════════════════════════════════════════════════════════════
+
+/// Today's dashboard. At peace this is byte-for-byte the familiar
+/// home; at watch/warning a banner strip fades in directly under the
+/// status strip. Crisis never reaches this widget — the top-level
+/// switcher has already swapped the whole body.
+class _HomeDashboard extends StatelessWidget {
+  const _HomeDashboard({super.key, required this.level});
+
+  final ThreatLevel level;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+      children: [
+        _StatusStrip(),
+        const SizedBox(height: 10),
+        // ── Threat banner (watch/warning only). Peace renders nothing
+        //   here — the zero-size child keeps the layout identical.
+        AnimatedSwitcher(
+          duration: MediaQuery.of(context).disableAnimations
+              ? Duration.zero
+              : ShongjogTheme.durBase,
+          child: level == ThreatLevel.peace
+              ? const SizedBox.shrink(key: ValueKey('no-threat-banner'))
+              : ThreatBanner(
+                  key: ValueKey('threat-banner-$level'),
+                  level: level,
+                ),
+        ),
+        if (level != ThreatLevel.peace) const SizedBox(height: 8),
+        // ── Household card ("আমার পরিবার") sits ABOVE the environment
+        //   cards: the home is organized people-first, context-second —
+        //   the household graph is the app's daily-return anchor, so it
+        //   earns the first scroll position after the threat banner.
+        const HouseholdCard(),
+        const SizedBox(height: 8),
+        // ── Weather card sits at the top: today's weather + 3-day strip.
+        //   Optional network feature — degrades to a tap-to-load affordance.
+        const WeatherCard(),
+        const SizedBox(height: 8),
+        const LiveHazardsCard(),
+        const SizedBox(height: 8),
+        _OfflineMessageTile(),
+        const SizedBox(height: 8),
+        const MarineCard(),
+        const SizedBox(height: 8),
+        // ── Air quality (PM2.5) — same optional-network contract as
+        //   weather/marine: collapses when offline.
+        const AirQualityCard(),
+        const SizedBox(height: 8),
+        // ── 2 emergency tiles (cards / shelter). The 999 entry point
+        //   lives in the AppBar pill — always reachable while scrolling.
+        _EmergencyTriad(),
+        const SizedBox(height: 12),
+        _TipCard(),
+      ],
+    );
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+//  Threat cockpit listener — feed wiring + voice announce
+// ════════════════════════════════════════════════════════════════
+
+/// Invisible widget that keeps the Cockpit alive while Home is
+/// mounted:
+///
+///  - on mount (post-frame) and whenever the network returns — the
+///    same triggers the individual cards use — it runs one fetch pass
+///    through [updateThreatState], so `threatStateService` reflects
+///    real feeds, weather, and broadcasts.
+///  - when the level RISES, it speaks the banner text over TTS, gated
+///    on `pref_auto_read` exactly the way chat/triage gate it
+///    (app.dart's TriageTtsBridge: read the pref, default false,
+///    speak only when opted in). Fire-and-forget and wrapped in
+///    try/catch — a TTS failure must never surface in the UI, let
+///    alone block layout. De-escalation stays silent: a calmer screen
+///    needs no alarm.
+class _ThreatCockpitListener extends StatefulWidget {
+  const _ThreatCockpitListener();
+
+  @override
+  State<_ThreatCockpitListener> createState() =>
+      _ThreatCockpitListenerState();
+}
+
+class _ThreatCockpitListenerState extends State<_ThreatCockpitListener> {
+  /// One TTS engine for the cockpit voice, configured lazily on the
+  /// first actual announcement.
+  static final TtsService _tts = TtsService();
+
+  ThreatLevel _previous = ThreatLevel.peace;
+  bool _wasOnline = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _previous = threatStateService.level;
+    _wasOnline = connectivityProvider.isOnline;
+    threatStateService.addListener(_onThreatChanged);
+    connectivityProvider.addListener(_onConnectivityChanged);
+    // Defer the fetch pass so the first paint completes before I/O —
+    // same pattern as the weather card.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshThreat());
+  }
+
+  @override
+  void dispose() {
+    threatStateService.removeListener(_onThreatChanged);
+    connectivityProvider.removeListener(_onConnectivityChanged);
+    super.dispose();
+  }
+
+  /// Auto-refresh when the network returns — the cards' trigger.
+  void _onConnectivityChanged() {
+    final now = connectivityProvider.isOnline;
+    if (now && !_wasOnline) _refreshThreat();
+    _wasOnline = now;
+  }
+
+  Future<void> _refreshThreat() async {
+    await updateThreatState(isOnline: connectivityProvider.isOnline);
+  }
+
+  void _onThreatChanged() {
+    if (!mounted) return;
+    final level = threatStateService.level;
+    final rose = level.index > _previous.index;
+    _previous = level;
+    if (!rose) return;
+    // Resolve the announcement text BEFORE any await — never use
+    // context across an async gap.
+    final l10n = AppLocalizations.of(context);
+    final text = switch (level) {
+      ThreatLevel.watch => l10n.threatBannerWatch,
+      ThreatLevel.warning => l10n.threatBannerWarning,
+      ThreatLevel.crisis => l10n.threatBannerCrisis,
+      ThreatLevel.peace => '',
+    };
+    if (text.isEmpty) return;
+    unawaited(_speakIfAutoRead(text));
+  }
+
+  Future<void> _speakIfAutoRead(String text) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool('pref_auto_read') ?? false) {
+        await _tts.speak(text);
+      }
+    } catch (e) {
+      debugPrint('[Cockpit] TTS announce failed: $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 // ════════════════════════════════════════════════════════════════
