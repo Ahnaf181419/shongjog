@@ -1,0 +1,38 @@
+{
+  "bn": {
+    "locationLabel": "এলাকার নাম",
+    "locationHint": "যেমন: মিরপুর ১০",
+    "locationRequired": "এলাকার নাম লিখুন",
+    "mapPrompt": "মানচিত্রে অবস্থান বেছে নিন",
+    "mapSelected": "অবস্থান নির্বাচিত",
+    "descriptionLabel": "বিবরণ",
+    "descriptionHint": "সংক্ষেপে লিখুন কী ঘটেছে",
+    "descriptionRequired": "একটি বিবরণ লিখুন",
+    "typeRequired": "ক্ষয়ক্ষতির ধরন বেছে নিন",
+    "injuredInvalid": "আহতের সংখ্যা লিখুন",
+    "statusRejected": "প্রত্যাখ্যাত",
+    "submitFailed": "রিপোর্ট পাঠানো যায়নি — আবার চেষ্টা করুন",
+    "approveConfirmTitle": "রিপোর্টটি অনুমোদন করবেন?",
+    "approveConfirmBody": "অনুমোদিত রিপোর্ট সমন্বয়ক প্যানেলে দেখা যাবে।",
+    "rejectConfirmTitle": "রিপোর্টটি বাতিল করবেন?",
+    "rejectConfirmBody": "রিপোর্টটি তালিকায় থাকবে, বাতিল হিসেবে চিহ্নিত হয়ে।"
+  },
+  "en": {
+    "locationLabel": "Area name",
+    "locationHint": "e.g. Mirpur 10",
+    "locationRequired": "Write the area name",
+    "mapPrompt": "Pick the location on the map",
+    "mapSelected": "Location selected",
+    "descriptionLabel": "Description",
+    "descriptionHint": "Briefly write what happened",
+    "descriptionRequired": "Write a description",
+    "typeRequired": "Choose the damage type",
+    "injuredInvalid": "Enter the number of injured",
+    "statusRejected": "Rejected",
+    "submitFailed": "Could not send the report — try again",
+    "approveConfirmTitle": "Approve this report?",
+    "approveConfirmBody": "Approved reports appear in the coordinator panel.",
+    "rejectConfirmTitle": "Reject this report?",
+    "rejectConfirmBody": "The report stays in the list, marked rejected."
+  }
+}

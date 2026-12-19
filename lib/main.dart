@@ -17,6 +17,7 @@ import 'package:image_picker_platform_interface/image_picker_platform_interface.
 import 'app/app.dart';
 import 'core/admin_broadcast_service.dart';
 import 'core/connectivity_provider.dart';
+import 'core/community_report_service.dart';
 import 'core/device_registry_service.dart';
 import 'core/embedder_service.dart';
 import 'core/firebase_auth_service.dart';
@@ -196,6 +197,13 @@ Future<void> _initBackendServices() async {
     safetyStatusService.initialize();
   } catch (e) {
     debugPrint('SafetyStatusService init failed: $e');
+  }
+  // Community damage reports (Phase 5): the pending count on the
+  // coordinator dashboard must be live before an admin opens it.
+  try {
+    await communityReportService.initialize();
+  } catch (e) {
+    debugPrint('CommunityReportService init failed: $e');
   }
   try {
     await modelManager.autoSelectBestModel();

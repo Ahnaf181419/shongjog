@@ -12,6 +12,8 @@ import '../features/emergency/directory_screen.dart';
 import '../features/triage/triage_tts.dart';
 import '../features/voice/tts_service.dart';
 import '../features/emergency/sos_composer_screen.dart';
+import '../features/community/community_report_screen.dart';
+import '../features/community/community_reports_list.dart';
 import '../features/medical_card/medical_card_screen.dart';
 import '../features/mesh_comm/mesh_radar_screen.dart';
 import '../features/mesh_comm/mesh_call_service.dart';
@@ -101,6 +103,8 @@ class ShongjogApp extends StatelessWidget {
       );
     },
     AppRoutes.medicalCard: (ctx) => const MedicalCardScreen(),
+    AppRoutes.communityReport: (ctx) => const CommunityReportScreen(),
+    AppRoutes.communityReports: (ctx) => const CommunityReportsList(),
   };
 
   /// Resolves a named route onto the shared fade-through [AppPageRoute].

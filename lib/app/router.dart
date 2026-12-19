@@ -33,6 +33,11 @@ class AppRoutes {
   /// The emergency medical card — household blood groups and medical
   /// notes a responder can read or receive over SMS.
   static const medicalCard = '/medical-card';
+
+  /// Community layer (Phase 5) — file a damage report, and see the
+  /// reports you filed.
+  static const communityReport = '/community-report';
+  static const communityReports = '/community-reports';
 }
 
 /// Push a named route only if the current route is not already that route.
