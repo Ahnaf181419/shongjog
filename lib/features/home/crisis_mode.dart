@@ -64,6 +64,11 @@ class CrisisMode extends StatelessWidget {
                 const SizedBox(height: ShongjogTheme.space5),
                 _CrisisTarget(
                   label: l10n.crisisActionHelp,
+                  // WHAT it is + WHERE it goes — the visible word alone
+                  // ("সাহায্য চাই") tells a screen reader nothing about
+                  // the destination.
+                  semanticsLabel: '${l10n.crisisActionHelp} — '
+                      '${l10n.emergencyContacts}: ${l10n.emergencyContactsDesc}',
                   icon: Icons.phone_in_talk_rounded,
                   tone: SemanticTone.danger,
                   onTap: () {
@@ -76,6 +81,8 @@ class CrisisMode extends StatelessWidget {
                 const SizedBox(height: ShongjogTheme.space3),
                 _CrisisTarget(
                   label: l10n.crisisActionImSafe,
+                  semanticsLabel: '${l10n.crisisActionImSafe} — '
+                      '${l10n.safetyStatusTitle}: ${l10n.imSafeDesc}',
                   icon: Icons.shield_rounded,
                   tone: SemanticTone.success,
                   onTap: () {
@@ -86,6 +93,7 @@ class CrisisMode extends StatelessWidget {
                 const SizedBox(height: ShongjogTheme.space3),
                 _CrisisTarget(
                   label: l10n.crisisActionShelter,
+                  semanticsLabel: '${l10n.crisisActionShelter} — ${l10n.shelterTitle}',
                   icon: Icons.night_shelter_rounded,
                   tone: SemanticTone.info,
                   onTap: () {
@@ -126,12 +134,17 @@ class CrisisMode extends StatelessWidget {
 class _CrisisTarget extends StatelessWidget {
   const _CrisisTarget({
     required this.label,
+    required this.semanticsLabel,
     required this.icon,
     required this.tone,
     required this.onTap,
   });
 
   final String label;
+
+  /// What the target does and where it leads. Announced in place of the
+  /// visible word — see the [Semantics] wrapper in [build].
+  final String semanticsLabel;
   final IconData icon;
   final SemanticTone tone;
   final VoidCallback onTap;
@@ -141,37 +154,50 @@ class _CrisisTarget extends StatelessWidget {
     // onToneFill picks the measured foreground for a solid fill (ink
     // on green, white on red) instead of defaulting to white.
     final fg = ShongjogTheme.onToneFill(context, tone);
-    return Material(
-      color: ShongjogTheme.toneFill(context, tone),
-      borderRadius: BorderRadius.circular(ShongjogTheme.radius),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 96),
-          alignment: Alignment.center,
-          padding:
-              const EdgeInsets.symmetric(horizontal: ShongjogTheme.space4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 36, color: fg),
-              const SizedBox(width: ShongjogTheme.space3),
-              // No maxLines/ellipsis: at accessibility text scales the
-              // target grows taller, it never truncates the one word
-              // a frightened user must be able to read.
-              Flexible(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w700,
-                    height: 1.2,
-                    color: fg,
+    // The main_shell pattern (audit F13): [Semantics.onTap] alone is
+    // accessibility-only (TalkBack double-tap), so the inner [InkWell]
+    // keeps handling sighted taps — both surfaces run the same callback.
+    // [ExcludeSemantics] drops the visible word so TalkBack announces the
+    // richer label once, not twice.
+    return Semantics(
+      button: true,
+      enabled: true,
+      label: semanticsLabel,
+      onTap: onTap,
+      child: ExcludeSemantics(
+        child: Material(
+          color: ShongjogTheme.toneFill(context, tone),
+          borderRadius: BorderRadius.circular(ShongjogTheme.radius),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 96),
+              alignment: Alignment.center,
+              padding:
+                  const EdgeInsets.symmetric(horizontal: ShongjogTheme.space4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 36, color: fg),
+                  const SizedBox(width: ShongjogTheme.space3),
+                  // No maxLines/ellipsis: at accessibility text scales the
+                  // target grows taller, it never truncates the one word
+                  // a frightened user must be able to read.
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
+                        color: fg,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

@@ -2872,4 +2872,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get medicalCardSubtitle => 'রক্তের গ্রুপ ও চিকিৎসা তথ্য';
+
+  @override
+  String get sosSendButton => 'SOS পাঠান';
 }

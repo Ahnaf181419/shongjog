@@ -58,7 +58,12 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(width: 4),
           IconButton(
             tooltip: AppLocalizations.of(context).settingsTitle,
-            icon: const Icon(Icons.settings_rounded),
+            // Icon-only button: the tooltip is a tooltip, not a name —
+            // the semantic label is what TalkBack reads.
+            icon: Icon(
+              Icons.settings_rounded,
+              semanticLabel: AppLocalizations.of(context).settingsTitle,
+            ),
             onPressed: () => pushNamedSafe(context, AppRoutes.settings),
           ),
         ],
@@ -297,8 +302,18 @@ class _ProfileTitleState extends State<_ProfileTitle> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final hasPhoto = _profile.hasPhoto;
+    final l10n = AppLocalizations.of(context);
+    // The AppBar title is a tap target that opens the profile screen.
+    // Without a name set it renders only an avatar icon — an unlabelled
+    // button. The label names it and says where it goes.
+    final label = _profile.name.isNotEmpty
+        ? '${_profile.name} — ${l10n.profileTitle}'
+        : l10n.profileTitle;
 
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      enabled: true,
+      label: label,
       onTap: () async {
         await pushNamedSafe(context, AppRoutes.profile);
         if (mounted) {
@@ -306,64 +321,75 @@ class _ProfileTitleState extends State<_ProfileTitle> {
           if (mounted) setState(() => _profile = updated);
         }
       },
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: cs.primary.withValues(alpha: 0.12),
-              border: Border.all(
-                color: cs.primary.withValues(alpha: 0.2),
-                width: 1,
-              ),
-            ),
-            child: ClipOval(
-              child: hasPhoto
-                  ? Image.file(
-                      File(_profile.photoPath!),
-                      width: 32,
-                      height: 32,
-                      fit: BoxFit.cover,
-                    )
-                  : Center(
-                      child: _profile.initial.isNotEmpty
-                          ? Text(
-                              _profile.initial,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: cs.primary,
-                              ),
-                            )
-                          : Icon(
-                              Icons.person_rounded,
-                              size: 18,
-                              color: cs.primary.withValues(alpha: 0.6),
-                            ),
-                    ),
-            ),
-          ),
-          if (_profile.name.isNotEmpty) ...[
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                _profile.name,
-                overflow: TextOverflow.ellipsis,
-                maxLines: 1,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  fontFamily: ShongjogTheme.fontFamily,
-                  fontFamilyFallback: ShongjogTheme.fontFallback,
-                  color: cs.onSurface,
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          onTap: () async {
+            await pushNamedSafe(context, AppRoutes.profile);
+            if (mounted) {
+              final updated = await UserProfileData.load();
+              if (mounted) setState(() => _profile = updated);
+            }
+          },
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: cs.primary.withValues(alpha: 0.12),
+                  border: Border.all(
+                    color: cs.primary.withValues(alpha: 0.2),
+                    width: 1,
+                  ),
+                ),
+                child: ClipOval(
+                  child: hasPhoto
+                      ? Image.file(
+                          File(_profile.photoPath!),
+                          width: 32,
+                          height: 32,
+                          fit: BoxFit.cover,
+                        )
+                      : Center(
+                          child: _profile.initial.isNotEmpty
+                              ? Text(
+                                  _profile.initial,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: cs.primary,
+                                  ),
+                                )
+                              : Icon(
+                                  Icons.person_rounded,
+                                  size: 18,
+                                  color: cs.primary.withValues(alpha: 0.6),
+                                ),
+                        ),
                 ),
               ),
-            ),
-          ],
-        ],
+              if (_profile.name.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    _profile.name,
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: ShongjogTheme.fontFamily,
+                      fontFamilyFallback: ShongjogTheme.fontFallback,
+                      color: cs.onSurface,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -382,35 +408,50 @@ class _EmergencyCallPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 0),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => pushNamedSafe(context, AppRoutes.emergencyContacts),
-          borderRadius: BorderRadius.circular(ShongjogTheme.radiusSm),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: ShongjogTheme.emergencyPill(context),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.phone_in_talk_rounded,
-                  size: 16,
-                  color: cs.onError,
+    final l10n = AppLocalizations.of(context);
+    // main_shell pattern (audit F13): [Semantics.onTap] alone is
+    // accessibility-only, so the inner [InkWell] keeps handling sighted
+    // taps. [ExcludeSemantics] stops TalkBack reading the visible word
+    // twice — the label below replaces it and adds the destination.
+    return Semantics(
+      button: true,
+      enabled: true,
+      label: '${l10n.emergencyCall} — ${l10n.emergencyContacts}: '
+          '${l10n.emergencyContactsDesc}',
+      onTap: () => pushNamedSafe(context, AppRoutes.emergencyContacts),
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 0),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => pushNamedSafe(context, AppRoutes.emergencyContacts),
+              borderRadius: BorderRadius.circular(ShongjogTheme.radiusSm),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: ShongjogTheme.emergencyPill(context),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.phone_in_talk_rounded,
+                      size: 16,
+                      color: cs.onError,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      l10n.emergencyCall,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: cs.onError,
+                        height: 1.2,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 6),
-                Text(
-                    AppLocalizations.of(context).emergencyCall,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: cs.onError,
-                    height: 1.2,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -457,7 +498,12 @@ class _NotificationBellState extends State<_NotificationBell> {
       children: [
         IconButton(
           tooltip: AppLocalizations.of(context).notificationsTooltip,
-          icon: const Icon(Icons.notifications_rounded),
+          // Icon-only button — the semantic label is the name TalkBack
+          // reads (a tooltip is not).
+          icon: Icon(
+            Icons.notifications_rounded,
+            semanticLabel: AppLocalizations.of(context).notificationsTooltip,
+          ),
           onPressed: () => pushNamedSafe(context, AppRoutes.notifications),
         ),
         if (count > 0)
@@ -519,21 +565,35 @@ class _StatusStripState extends State<_StatusStrip> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final isOnline = connectivityProvider.isOnline;
-    return Row(
-      children: [
-        _StatusChip(
-          leading: isOnline
-              ? _LiveDot(color: cs.primary)
-              : _OfflineDot(color: cs.primary),
-          label: isOnline ? AppLocalizations.of(context).statusOnline : AppLocalizations.of(context).statusOffline,
+    final onlineLabel = isOnline
+        ? AppLocalizations.of(context).statusOnline
+        : AppLocalizations.of(context).statusOffline;
+    final dataLabel = AppLocalizations.of(context).dataReady;
+    // One merged node: a screen reader hears the app's state in a single
+    // announcement ("অনলাইনে চলছে, তথ্য প্রস্তুত") instead of two bare
+    // chips. [ExcludeSemantics] keeps the visible words from being read
+    // a second time.
+    return Semantics(
+      container: true,
+      label: '$onlineLabel, $dataLabel',
+      child: ExcludeSemantics(
+        child: Row(
+          children: [
+            _StatusChip(
+              leading: isOnline
+                  ? _LiveDot(color: cs.primary)
+                  : _OfflineDot(color: cs.primary),
+              label: onlineLabel,
+            ),
+            const SizedBox(width: 8),
+            _StatusChip(
+              leading: Icon(Icons.check_circle_rounded,
+                  size: 14, color: ShongjogTheme.success),
+              label: dataLabel,
+            ),
+          ],
         ),
-        const SizedBox(width: 8),
-        _StatusChip(
-          leading: Icon(Icons.check_circle_rounded,
-              size: 14, color: ShongjogTheme.success),
-          label: AppLocalizations.of(context).dataReady,
-        ),
-      ],
+      ),
     );
   }
 }
@@ -695,44 +755,58 @@ class _DirectoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(ShongjogTheme.radius),
-        child: Container(
-          decoration: ShongjogTheme.cardDecoration(context),
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Icon(Icons.contact_phone_rounded, color: cs.primary, size: 28),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppLocalizations.of(context).emergencyNumbers,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: cs.onSurface,
-                      ),
+    final l10n = AppLocalizations.of(context);
+    // main_shell pattern (audit F13): the label names the tile AND its
+    // destination; [ExcludeSemantics] keeps TalkBack from reading the
+    // visible title + subtitle twice. The [InkWell] still handles sighted
+    // taps — [Semantics.onTap] alone would not.
+    return Semantics(
+      button: true,
+      enabled: true,
+      label: '${l10n.emergencyNumbers} — ${l10n.emergencyDirectoryDesc}',
+      onTap: onTap,
+      child: ExcludeSemantics(
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(ShongjogTheme.radius),
+            child: Container(
+              decoration: ShongjogTheme.cardDecoration(context),
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Icon(Icons.contact_phone_rounded,
+                      color: cs.primary, size: 28),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.emergencyNumbers,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: cs.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.emergencyDirectoryDesc,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      AppLocalizations.of(context).emergencyDirectoryDesc,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                  Icon(Icons.arrow_forward_ios_rounded,
+                      size: 14, color: cs.onSurfaceVariant),
+                ],
               ),
-              Icon(Icons.arrow_forward_ios_rounded,
-                  size: 14, color: cs.onSurfaceVariant),
-            ],
+            ),
           ),
         ),
       ),
@@ -747,50 +821,60 @@ class _SafeBeaconTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(ShongjogTheme.radius),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 60),
-          decoration: BoxDecoration(
-            color: cs.tertiaryContainer,
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      enabled: true,
+      label: '${l10n.imSafe} — ${l10n.imSafeDesc}',
+      onTap: onTap,
+      child: ExcludeSemantics(
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
             borderRadius: BorderRadius.circular(ShongjogTheme.radius),
-            border: Border.all(color: cs.tertiary, width: 1),
-          ),
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Icon(Icons.shield_rounded,
-                  color: cs.onTertiaryContainer, size: 28),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppLocalizations.of(context).imSafe,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: cs.onTertiaryContainer,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      AppLocalizations.of(context).imSafeDesc,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: cs.onTertiaryContainer.withValues(alpha: 0.8),
-                      ),
-                    ),
-                  ],
-                ),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 60),
+              decoration: BoxDecoration(
+                color: cs.tertiaryContainer,
+                borderRadius: BorderRadius.circular(ShongjogTheme.radius),
+                border: Border.all(color: cs.tertiary, width: 1),
               ),
-              Icon(Icons.arrow_forward_ios_rounded,
-                  size: 14, color: cs.onTertiaryContainer),
-            ],
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Icon(Icons.shield_rounded,
+                      color: cs.onTertiaryContainer, size: 28),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.imSafe,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: cs.onTertiaryContainer,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.imSafeDesc,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color:
+                                cs.onTertiaryContainer.withValues(alpha: 0.8),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.arrow_forward_ios_rounded,
+                      size: 14, color: cs.onTertiaryContainer),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -829,55 +913,64 @@ class _TipCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final tips = _tipsFor(l10n);
     final tipIndex = DateTime.now().day % tips.length;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: cs.primary.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(ShongjogTheme.radius),
-        border: Border.all(
-          color: cs.primary.withValues(alpha: 0.14),
+    // One named node for the card ("আজকের পরামর্শ") with the tip body
+    // merged into it. The heading text itself is excluded so TalkBack
+    // does not read the same words twice.
+    return Semantics(
+      container: true,
+      label: l10n.todaysTip,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: cs.primary.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(ShongjogTheme.radius),
+          border: Border.all(
+            color: cs.primary.withValues(alpha: 0.14),
+          ),
         ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: cs.primary.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(ShongjogTheme.radiusSm),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: cs.primary.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(ShongjogTheme.radiusSm),
+              ),
+              child: Icon(Icons.lightbulb_rounded,
+                  color: cs.primary, size: 22),
             ),
-            child: Icon(Icons.lightbulb_rounded,
-                color: cs.primary, size: 22),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.todaysTip,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: cs.primary,
-                    height: 1.2,
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ExcludeSemantics(
+                    child: Text(
+                      l10n.todaysTip,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: cs.primary,
+                        height: 1.2,
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  tips[tipIndex],
-                  style: TextStyle(
-                    fontSize: ShongjogTheme.bodyFloor,
-                    height: 1.5,
-                    color: cs.onSurface,
+                  const SizedBox(height: 6),
+                  Text(
+                    tips[tipIndex],
+                    style: TextStyle(
+                      fontSize: ShongjogTheme.bodyFloor,
+                      height: 1.5,
+                      color: cs.onSurface,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -890,50 +983,59 @@ class _TriageTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(ShongjogTheme.radius),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 60),
-          decoration: BoxDecoration(
-            color: cs.errorContainer,
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      enabled: true,
+      label: '${l10n.triageWizard} — ${l10n.homePromoCardsSubtitle}',
+      onTap: onTap,
+      child: ExcludeSemantics(
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
             borderRadius: BorderRadius.circular(ShongjogTheme.radius),
-            border: Border.all(color: cs.error, width: 1),
-          ),
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Icon(Icons.medical_services_rounded,
-                  color: cs.onErrorContainer, size: 28),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppLocalizations.of(context).triageWizard,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: cs.onErrorContainer,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      AppLocalizations.of(context).homePromoCardsSubtitle,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: cs.onErrorContainer.withValues(alpha: 0.8),
-                      ),
-                    ),
-                  ],
-                ),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 60),
+              decoration: BoxDecoration(
+                color: cs.errorContainer,
+                borderRadius: BorderRadius.circular(ShongjogTheme.radius),
+                border: Border.all(color: cs.error, width: 1),
               ),
-              Icon(Icons.arrow_forward_ios_rounded,
-                  size: 14, color: cs.onErrorContainer),
-            ],
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Icon(Icons.medical_services_rounded,
+                      color: cs.onErrorContainer, size: 28),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.triageWizard,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: cs.onErrorContainer,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.homePromoCardsSubtitle,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: cs.onErrorContainer.withValues(alpha: 0.8),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.arrow_forward_ios_rounded,
+                      size: 14, color: cs.onErrorContainer),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -993,84 +1095,100 @@ class _OfflineMessageTileState extends State<_OfflineMessageTile> with SingleTic
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return AnimatedBuilder(
-      animation: _glowAnimation,
-      builder: (context, child) {
-        final baseDecoration = ShongjogTheme.cardDecoration(context);
-        return Container(
-          decoration: BoxDecoration(
-            color: baseDecoration.color,
-            borderRadius: BorderRadius.circular(ShongjogTheme.radius),
-            boxShadow: [
-              if (baseDecoration.boxShadow != null)
-                ...baseDecoration.boxShadow!,
-              BoxShadow(
-                color: cs.primary.withValues(alpha: 0.3 * _glowAnimation.value),
-                blurRadius: 16,
-                spreadRadius: 2,
-              ),
-            ],
-            border: Border.all(
-              color: cs.primary.withValues(alpha: 0.2 + 0.4 * _glowAnimation.value),
-              width: 1.5,
-            ),
-          ),
-          // The static content rides in its own layer, so each glow
-          // frame re-records only the border/shadow decoration — not the
-          // tile's text and icons. (The ListView's per-child boundary
-          // already keeps that repaint off the rest of the screen.)
-          child: RepaintBoundary(child: child),
-        );
+    final l10n = AppLocalizations.of(context);
+    // main_shell pattern (audit F13): named + destination label, and the
+    // inner [InkWell] keeps handling sighted taps.
+    return Semantics(
+      button: true,
+      enabled: true,
+      label: '${l10n.offlineMessage} — ${l10n.offlineMessageDesc}',
+      onTap: () {
+        HapticService.lightTap();
+        pushNamedSafe(context, AppRoutes.meshRadar);
       },
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            HapticService.lightTap();
-            pushNamedSafe(context, AppRoutes.meshRadar);
-          },
-          borderRadius: BorderRadius.circular(ShongjogTheme.radius),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: ShongjogTheme.iconBadge(context),
-                  child: Icon(Icons.wifi_tethering_rounded,
-                      color: cs.primary, size: 22),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        AppLocalizations.of(context).offlineMessage,
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
-                          color: cs.onSurface,
-                          height: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        AppLocalizations.of(context).offlineMessageDesc,
-                        style: TextStyle(
-                          fontSize: 14,
-                          height: 1.4,
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+      child: ExcludeSemantics(
+        child: AnimatedBuilder(
+          animation: _glowAnimation,
+          builder: (context, child) {
+            final baseDecoration = ShongjogTheme.cardDecoration(context);
+            return Container(
+              decoration: BoxDecoration(
+                color: baseDecoration.color,
+                borderRadius: BorderRadius.circular(ShongjogTheme.radius),
+                boxShadow: [
+                  if (baseDecoration.boxShadow != null)
+                    ...baseDecoration.boxShadow!,
+                  BoxShadow(
+                    color: cs.primary.withValues(alpha: 0.3 * _glowAnimation.value),
+                    blurRadius: 16,
+                    spreadRadius: 2,
                   ),
+                ],
+                border: Border.all(
+                  color: cs.primary
+                      .withValues(alpha: 0.2 + 0.4 * _glowAnimation.value),
+                  width: 1.5,
                 ),
-                Icon(Icons.arrow_forward_rounded,
-                    color: cs.onSurfaceVariant, size: 22),
-              ],
+              ),
+              // The static content rides in its own layer, so each glow
+              // frame re-records only the border/shadow decoration — not the
+              // tile's text and icons. (The ListView's per-child boundary
+              // already keeps that repaint off the rest of the screen.)
+              child: RepaintBoundary(child: child),
+            );
+          },
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () {
+                HapticService.lightTap();
+                pushNamedSafe(context, AppRoutes.meshRadar);
+              },
+              borderRadius: BorderRadius.circular(ShongjogTheme.radius),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: ShongjogTheme.iconBadge(context),
+                      child: Icon(Icons.wifi_tethering_rounded,
+                          color: cs.primary, size: 22),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            l10n.offlineMessage,
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                              color: cs.onSurface,
+                              height: 1.2,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            l10n.offlineMessageDesc,
+                            style: TextStyle(
+                              fontSize: 14,
+                              height: 1.4,
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.arrow_forward_rounded,
+                        color: cs.onSurfaceVariant, size: 22),
+                  ],
+                ),
+              ),
             ),
           ),
         ),

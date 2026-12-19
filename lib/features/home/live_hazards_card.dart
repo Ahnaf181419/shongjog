@@ -123,44 +123,63 @@ class _LiveHazardsCardState extends State<LiveHazardsCard> {
 
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.crisis_alert_rounded, size: 20, color: cs.primary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l10n.hazardsCardHeader,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: cs.onSurface,
+    // One named node per card: TalkBack announces "সতর্কতা" plus the
+    // alerts in a single stop. The heading text is excluded so the same
+    // words are not read twice.
+    return Semantics(
+      container: true,
+      label: l10n.hazardsCardHeader,
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.crisis_alert_rounded,
+                      size: 20, color: cs.primary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: ExcludeSemantics(
+                      child: Text(
+                        l10n.hazardsCardHeader,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: cs.onSurface,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-                if (!_loading)
-                  InkWell(
-                    onTap: _load,
-                    borderRadius: BorderRadius.circular(ShongjogTheme.radiusLg),
-                    child: Padding(
-                      padding: const EdgeInsets.all(4),
-                      child: Icon(Icons.refresh_rounded,
-                          size: 16, color: cs.onSurfaceVariant),
+                  if (!_loading)
+                    Semantics(
+                      button: true,
+                      enabled: true,
+                      label: l10n.chatRetry,
+                      onTap: _load,
+                      child: ExcludeSemantics(
+                        child: InkWell(
+                          onTap: _load,
+                          borderRadius:
+                              BorderRadius.circular(ShongjogTheme.radiusLg),
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Icon(Icons.refresh_rounded,
+                                size: 16, color: cs.onSurfaceVariant),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            _buildBody(context),
-          ],
+                ],
+              ),
+              const SizedBox(height: 8),
+              _buildBody(context),
+            ],
+          ),
         ),
       ),
     );

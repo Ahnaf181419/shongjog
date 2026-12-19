@@ -45,7 +45,7 @@ void main() {
     );
     await tester.pump();
 
-    final sendButton = find.text('৯৯৯ কল করুন');
+    final sendButton = find.text('SOS পাঠান');
     expect(sendButton, findsOneWidget);
     await tester.tap(sendButton, warnIfMissed: false);
     await tester.pumpAndSettle();
@@ -75,7 +75,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'অগ্নিকাণ্ড');
     await tester.pump();
 
-    await tester.tap(find.text('৯৯৯ কল করুন'), warnIfMissed: false);
+    await tester.tap(find.text('SOS পাঠান'), warnIfMissed: false);
     await tester.pumpAndSettle();
 
     // The user must be told the report did NOT go out.

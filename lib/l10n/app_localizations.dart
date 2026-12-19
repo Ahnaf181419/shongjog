@@ -5440,6 +5440,12 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'রক্তের গ্রুপ ও চিকিৎসা তথ্য'**
   String get medicalCardSubtitle;
+
+  /// No description provided for @sosSendButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'SOS পাঠান'**
+  String get sosSendButton;
 }
 
 class _AppLocalizationsDelegate

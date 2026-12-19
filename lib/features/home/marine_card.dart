@@ -131,55 +131,74 @@ class _MarineCardState extends State<MarineCard> {
     if (!_coastal) return const SizedBox.shrink();
 
     final cs = Theme.of(context).colorScheme;
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.waves_rounded,
-                    size: 20, color: cs.primary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    AppLocalizations.of(context).marineTitle,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: cs.onSurface,
-                    ),
-                  ),
-                ),
-                if (_reference != null)
-                  Text(
-                    _reference!.label(context),
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: cs.onSurfaceVariant,
-                    ),
-                  ),
-                if (!_loading) ...[
+    final l10n = AppLocalizations.of(context);
+    // One named node per card: TalkBack announces "সমুদ্রের উত্তালতা" plus
+    // the forecast in a single stop. The heading text is excluded so the
+    // same words are not read twice.
+    return Semantics(
+      container: true,
+      label: l10n.marineTitle,
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.waves_rounded,
+                      size: 20, color: cs.primary),
                   const SizedBox(width: 8),
-                  InkWell(
-                    onTap: _load,
-                    borderRadius: BorderRadius.circular(ShongjogTheme.radiusLg),
-                    child: Padding(
-                      padding: const EdgeInsets.all(4),
-                      child: Icon(Icons.refresh_rounded,
-                          size: 16, color: cs.onSurfaceVariant),
+                  Expanded(
+                    child: ExcludeSemantics(
+                      child: Text(
+                        l10n.marineTitle,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: cs.onSurface,
+                        ),
+                      ),
                     ),
                   ),
+                  if (_reference != null)
+                    Text(
+                      _reference!.label(context),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  if (!_loading) ...[
+                    const SizedBox(width: 8),
+                    Semantics(
+                      button: true,
+                      enabled: true,
+                      label: l10n.chatRetry,
+                      onTap: _load,
+                      child: ExcludeSemantics(
+                        child: InkWell(
+                          onTap: _load,
+                          borderRadius:
+                              BorderRadius.circular(ShongjogTheme.radiusLg),
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Icon(Icons.refresh_rounded,
+                                size: 16, color: cs.onSurfaceVariant),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
-            ),
-            const SizedBox(height: 8),
-            _buildBody(context),
-          ],
+              ),
+              const SizedBox(height: 8),
+              _buildBody(context),
+            ],
+          ),
         ),
       ),
     );

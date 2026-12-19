@@ -303,7 +303,13 @@ class _ShelterSearchPanelState extends State<ShelterSearchPanel> {
                   hintText: l10n.shelterSearchHint,
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: IconButton(
-                    icon: const Icon(Icons.close_rounded),
+                    // Icon-only button — without a tooltip TalkBack
+                    // announces a nameless "button".
+                    tooltip: l10n.cancel,
+                    icon: Icon(
+                      Icons.close_rounded,
+                      semanticLabel: l10n.cancel,
+                    ),
                     onPressed: widget.onClose,
                   ),
                 ),

@@ -278,28 +278,40 @@ class _SafetyStatusScreenState extends State<SafetyStatusScreen> {
               // — DANGER button (red, top priority) —
               SizedBox(
                 width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _sending ? null : _sendDanger,
-                  style: FilledButton.styleFrom(
-                    backgroundColor:
-                ShongjogTheme.toneFill(context, SemanticTone.danger),
-                    foregroundColor:
-                        ShongjogTheme.onToneFill(context, SemanticTone.danger),
-                    minimumSize: const Size.fromHeight(120),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(ShongjogTheme.radiusLg)),
-                    textStyle: const TextStyle(
-                        fontSize: 22, fontWeight: FontWeight.w700),
+                // main_shell pattern (audit F13): the label names the
+                // action AND where it leads (the danger-type picker).
+                // The inner button keeps handling sighted taps.
+                child: Semantics(
+                  button: true,
+                  enabled: !_sending,
+                  label: '${l10n.safetyDangerButton} — ${l10n.dangerTypePickerSubtitle}',
+                  onTap: _sending ? null : _sendDanger,
+                  child: ExcludeSemantics(
+                    child: FilledButton.icon(
+                      onPressed: _sending ? null : _sendDanger,
+                      style: FilledButton.styleFrom(
+                        backgroundColor:
+                            ShongjogTheme.toneFill(context, SemanticTone.danger),
+                        foregroundColor:
+                            ShongjogTheme.onToneFill(context, SemanticTone.danger),
+                        minimumSize: const Size.fromHeight(120),
+                        shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(ShongjogTheme.radiusLg)),
+                        textStyle: const TextStyle(
+                            fontSize: 22, fontWeight: FontWeight.w700),
+                      ),
+                      icon: _sending
+                          ? SizedBox(
+                              height: 24, width: 24,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: ShongjogTheme.onToneFill(
+                                      context, SemanticTone.danger)))
+                          : const Icon(Icons.warning_rounded, size: 32),
+                      label: Text(l10n.safetyDangerButton),
+                    ),
                   ),
-                  icon: _sending
-                      ? SizedBox(
-                          height: 24, width: 24,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: ShongjogTheme.onToneFill(
-                                  context, SemanticTone.danger)))
-                      : const Icon(Icons.warning_rounded, size: 32),
-                  label: Text(l10n.safetyDangerButton),
                 ),
               ),
               const SizedBox(height: 16),
@@ -307,63 +319,81 @@ class _SafetyStatusScreenState extends State<SafetyStatusScreen> {
               // — SAFE button (green) —
               SizedBox(
                 width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _sending ? null : _sendSafe,
-                  style: FilledButton.styleFrom(
-                    backgroundColor:
-                ShongjogTheme.toneFill(context, SemanticTone.success),
-                    foregroundColor:
-                        ShongjogTheme.onToneFill(context, SemanticTone.success),
-                    minimumSize: const Size.fromHeight(120),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(ShongjogTheme.radiusLg)),
-                    textStyle: const TextStyle(
-                        fontSize: 22, fontWeight: FontWeight.w700),
+                child: Semantics(
+                  button: true,
+                  enabled: !_sending,
+                  label: '${l10n.safetySafeButton} — ${l10n.safetyStatusDesc}',
+                  onTap: _sending ? null : _sendSafe,
+                  child: ExcludeSemantics(
+                    child: FilledButton.icon(
+                      onPressed: _sending ? null : _sendSafe,
+                      style: FilledButton.styleFrom(
+                        backgroundColor:
+                            ShongjogTheme.toneFill(context, SemanticTone.success),
+                        foregroundColor:
+                            ShongjogTheme.onToneFill(context, SemanticTone.success),
+                        minimumSize: const Size.fromHeight(120),
+                        shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(ShongjogTheme.radiusLg)),
+                        textStyle: const TextStyle(
+                            fontSize: 22, fontWeight: FontWeight.w700),
+                      ),
+                      icon: _sending
+                          ? SizedBox(
+                              height: 24, width: 24,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: ShongjogTheme.onToneFill(
+                                      context, SemanticTone.success)))
+                          : const Icon(Icons.check_circle_rounded, size: 32),
+                      label: Text(l10n.safetySafeButton),
+                    ),
                   ),
-                  icon: _sending
-                      ? SizedBox(
-                          height: 24, width: 24,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: ShongjogTheme.onToneFill(
-                                  context, SemanticTone.success)))
-                      : const Icon(Icons.check_circle_rounded, size: 32),
-                  label: Text(l10n.safetySafeButton),
                 ),
               ),
 
               const SizedBox(height: 16),
-              // Current status indicator
+              // Current status indicator. A live region so a screen
+              // reader announces the new status when a report is sent.
               ListenableBuilder(
                 listenable: safetyStatusService,
                 builder: (context, _) {
                   final my = safetyStatusService.myReport;
                   if (my == null) {
-                    return Text(l10n.safetyStatusNone,
-                        style: TextStyle(
-                            color: cs.onSurfaceVariant, fontSize: 14));
+                    return Semantics(
+                      liveRegion: true,
+                      child: Text(l10n.safetyStatusNone,
+                          style: TextStyle(
+                              color: cs.onSurfaceVariant, fontSize: 14)),
+                    );
                   }
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        my.isDanger ? Icons.warning_rounded : Icons.check_circle_rounded,
-                        size: 16,
-                        color: ShongjogTheme.toneInk(context,
-                            my.isDanger ? SemanticTone.danger : SemanticTone.success),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        my.isDanger
-                            ? '${l10n.safetyCurrentDanger}: ${my.dangerType?.label(l10n) ?? ''}'
-                            : l10n.safetyCurrentSafe,
-                        style: TextStyle(
-                            color: ShongjogTheme.toneInk(context,
-                                my.isDanger ? SemanticTone.danger : SemanticTone.success),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500),
-                      ),
-                    ],
+                  return Semantics(
+                    liveRegion: true,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          my.isDanger
+                              ? Icons.warning_rounded
+                              : Icons.check_circle_rounded,
+                          size: 16,
+                          color: ShongjogTheme.toneInk(context,
+                              my.isDanger ? SemanticTone.danger : SemanticTone.success),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          my.isDanger
+                              ? '${l10n.safetyCurrentDanger}: ${my.dangerType?.label(l10n) ?? ''}'
+                              : l10n.safetyCurrentSafe,
+                          style: TextStyle(
+                              color: ShongjogTheme.toneInk(context,
+                                  my.isDanger ? SemanticTone.danger : SemanticTone.success),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500),
+                        ),
+                      ],
+                    ),
                   );
                 },
               ),

@@ -80,7 +80,16 @@ class _QuickCardsScreenState extends State<QuickCardsScreen> {
                 ),
                 suffixIcon: _query.isNotEmpty
                     ? IconButton(
-                        icon: Icon(Icons.clear_rounded, color: ShongjogTheme.bodySecondary(context)),
+                        // Icon-only button — without a tooltip TalkBack
+                        // announces a nameless "button".
+                        tooltip: l10n.weatherClear,
+                        icon: Icon(
+                          Icons.clear_rounded,
+                          // Icon-only button — the semantic label is the
+                          // name TalkBack reads (a tooltip is not).
+                          semanticLabel: l10n.weatherClear,
+                          color: ShongjogTheme.bodySecondary(context),
+                        ),
                         onPressed: () {
                           _searchController.clear();
                           setState(() => _query = '');
@@ -134,15 +143,30 @@ class _QuickCardsScreenState extends State<QuickCardsScreen> {
   }
 }
 
-class _CardTile extends StatelessWidget {
+class _CardTile extends StatefulWidget {
   final QuickCardEntry card;
   final void Function(String prompt) onRequestAiChat;
 
   const _CardTile({required this.card, required this.onRequestAiChat});
 
   @override
+  State<_CardTile> createState() => _CardTileState();
+}
+
+class _CardTileState extends State<_CardTile> {
+  /// Whether the card is open. The tile's accessible name depends on it:
+  /// a collapsed card announces what it covers, an open card announces
+  /// only its title (its steps are read one by one).
+  bool _expanded = false;
+
+  @override
   Widget build(BuildContext context) {
+    final card = widget.card;
     final localeName = AppLocalizations.of(context).localeName;
+    final firstStep = card.steps.isNotEmpty ? card.steps.first : '';
+    final label = !_expanded && firstStep.isNotEmpty
+        ? '${card.title} — $firstStep'
+        : card.title;
     return Container(
       decoration: BoxDecoration(
         color: ShongjogTheme.cardSurface(context),
@@ -155,6 +179,7 @@ class _CardTile extends StatelessWidget {
         child: ExpansionTile(
           shape: const Border(),
           collapsedShape: const Border(),
+          onExpansionChanged: (v) => setState(() => _expanded = v),
           leading: Container(
             width: 44,
             height: 44,
@@ -164,12 +189,20 @@ class _CardTile extends StatelessWidget {
             ),
             child: Icon(card.icon, color: card.color, size: 24),
           ),
-          title: Text(
-            card.title,
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-              color: ShongjogTheme.body(context),
+          // The title doubles as the tile's accessible name: the visible
+          // title plus (while collapsed) the first step — what the card
+          // covers. Once the card is open the steps are announced one by
+          // one, so the name drops back to the plain title.
+          title: Semantics(
+            label: label,
+            excludeSemantics: true,
+            child: Text(
+              card.title,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+                color: ShongjogTheme.body(context),
+              ),
             ),
           ),
           iconColor: ShongjogTheme.bodySecondary(context),
@@ -225,10 +258,10 @@ class _CardTile extends StatelessWidget {
                 backgroundColor: card.color.withValues(alpha: 0.08),
                 side: BorderSide(color: card.color.withValues(alpha: 0.3)),
                 onPressed: () {
-                  final firstStep =
+                  final first =
                       card.steps.isNotEmpty ? card.steps.first : '';
                   final sep = localeController.isBangla ? '। ' : '. ';
-                  onRequestAiChat('${card.title}$sep$firstStep');
+                  widget.onRequestAiChat('${card.title}$sep$first');
                 },
               ),
             ),

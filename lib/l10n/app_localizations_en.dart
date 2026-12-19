@@ -2869,4 +2869,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get medicalCardSubtitle => 'Blood group and medical details';
+
+  @override
+  String get sosSendButton => 'Send SOS';
 }

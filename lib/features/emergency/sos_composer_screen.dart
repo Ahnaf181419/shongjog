@@ -110,10 +110,19 @@ class _SosComposerScreenState extends State<SosComposerScreen> {
             controller: _inputController,
             maxLines: 3,
             decoration: InputDecoration(
-              hintText: l10n.sosDescribeHint,
+              // A label (not a hint): the hint disappears once the user
+              // types, and an unlabelled field is a dead end for a
+              // screen reader. The label sits inline while the field is
+              // empty, exactly where the hint was.
+              labelText: l10n.sosDescribeHint,
               border: const OutlineInputBorder(),
               suffixIcon: IconButton(
-                icon: const Icon(Icons.auto_fix_high_rounded),
+                icon: Icon(
+                  Icons.auto_fix_high_rounded,
+                  // Icon-only button — the semantic label is the name
+                  // TalkBack reads (a tooltip is not).
+                  semanticLabel: l10n.sosAiTooltip,
+                ),
                 tooltip: l10n.sosAiTooltip,
                 onPressed: _isProcessing ? null : _processWithAi,
               ),
@@ -170,14 +179,24 @@ class _SosComposerScreenState extends State<SosComposerScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: FilledButton.icon(
-            onPressed: _sendSos,
-            icon: const Icon(Icons.call_rounded),
-            label: Text(l10n.sosCall999Button),
-            style: FilledButton.styleFrom(
-              backgroundColor: cs.error,
-              foregroundColor: cs.onError,
-              minimumSize: const Size.fromHeight(56),
+          // main_shell pattern (audit F13): the label names the action and
+          // what it sends. The inner button keeps handling sighted taps.
+          child: Semantics(
+            button: true,
+            enabled: true,
+            label: '${l10n.sosSendButton} — ${l10n.sosReportTitle}',
+            onTap: _sendSos,
+            child: ExcludeSemantics(
+              child: FilledButton.icon(
+                onPressed: _sendSos,
+                icon: const Icon(Icons.send_rounded),
+                label: Text(l10n.sosSendButton),
+                style: FilledButton.styleFrom(
+                  backgroundColor: cs.error,
+                  foregroundColor: cs.onError,
+                  minimumSize: const Size.fromHeight(56),
+                ),
+              ),
             ),
           ),
         ),

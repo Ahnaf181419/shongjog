@@ -1290,5 +1290,6 @@
   "communityInjured": "আহত",
   "communityNoReports": "এখনো কোনো রিপোর্ট নেই",
   "onboardingReady": "আপনি প্রস্তুত",
-  "medicalCardSubtitle": "রক্তের গ্রুপ ও চিকিৎসা তথ্য"
+  "medicalCardSubtitle": "রক্তের গ্রুপ ও চিকিৎসা তথ্য",
+  "sosSendButton": "SOS পাঠান"
 }

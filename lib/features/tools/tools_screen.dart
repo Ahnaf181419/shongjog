@@ -42,12 +42,12 @@ class ToolsScreen extends StatelessWidget {
       //   track what you filed. The tiles sit last because they are for
       //   events, not for everyday use.
       _ToolEntry(
-        icon: Icons.report_problem_outlined,
+        icon: Icons.report_problem_rounded,
         label: l10n.communityReportTitle,
         route: AppRoutes.communityReport,
       ),
       _ToolEntry(
-        icon: Icons.fact_check_outlined,
+        icon: Icons.fact_check_rounded,
         label: l10n.communityMyReports,
         route: AppRoutes.communityReports,
       ),
