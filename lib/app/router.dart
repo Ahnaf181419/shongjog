@@ -29,6 +29,10 @@ class AppRoutes {
   static const situationSummary = '/situation-summary';
   static const quickCardDetail = '/quick-card-detail';
   static const householdMemberEditor = '/household-member-editor';
+
+  /// The emergency medical card — household blood groups and medical
+  /// notes a responder can read or receive over SMS.
+  static const medicalCard = '/medical-card';
 }
 
 /// Push a named route only if the current route is not already that route.

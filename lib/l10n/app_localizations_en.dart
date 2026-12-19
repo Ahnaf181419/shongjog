@@ -2808,4 +2808,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get answerShare => 'Share';
+
+  @override
+  String get onboardingSpeak => 'Speak';
+
+  @override
+  String get onboardingAreaSaved => 'Your area is saved';
+
+  @override
+  String get medicalCardTitle => 'Emergency medical card';
+
+  @override
+  String get medicalCardBloodGroup => 'Blood group';
+
+  @override
+  String get medicalCardAllergies => 'Allergies';
+
+  @override
+  String get medicalCardMedications => 'Medications';
+
+  @override
+  String get medicalCardEmergencyContact => 'Emergency contact';
+
+  @override
+  String get medicalCardAddPrompt => 'Add details';
+
+  @override
+  String get medicalCardWidgetHint =>
+      'Keep the card on your home screen — responders can read it even while your phone is locked';
+
+  @override
+  String get communityReportTitle => 'Damage report';
+
+  @override
+  String get communityReportSubmit => 'Submit report';
+
+  @override
+  String get communityMyReports => 'My reports';
+
+  @override
+  String get communityReportSent => 'Report sent — waiting for verification';
+
+  @override
+  String get communityReportPending => 'Awaiting verification';
+
+  @override
+  String get communityReportApproved => 'Approved';
+
+  @override
+  String get communityNeedHelp => 'Needs help';
+
+  @override
+  String get communityInjured => 'Injured';
+
+  @override
+  String get communityNoReports => 'No reports yet';
+
+  @override
+  String get onboardingReady => 'You\'re ready';
+
+  @override
+  String get medicalCardSubtitle => 'Blood group and medical details';
 }

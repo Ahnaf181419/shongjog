@@ -1270,5 +1270,25 @@
       }
     }
   },
-  "answerShare": "Share"
+  "answerShare": "Share",
+  "onboardingSpeak": "Speak",
+  "onboardingAreaSaved": "Your area is saved",
+  "medicalCardTitle": "Emergency medical card",
+  "medicalCardBloodGroup": "Blood group",
+  "medicalCardAllergies": "Allergies",
+  "medicalCardMedications": "Medications",
+  "medicalCardEmergencyContact": "Emergency contact",
+  "medicalCardAddPrompt": "Add details",
+  "medicalCardWidgetHint": "Keep the card on your home screen — responders can read it even while your phone is locked",
+  "communityReportTitle": "Damage report",
+  "communityReportSubmit": "Submit report",
+  "communityMyReports": "My reports",
+  "communityReportSent": "Report sent — waiting for verification",
+  "communityReportPending": "Awaiting verification",
+  "communityReportApproved": "Approved",
+  "communityNeedHelp": "Needs help",
+  "communityInjured": "Injured",
+  "communityNoReports": "No reports yet",
+  "onboardingReady": "You're ready",
+  "medicalCardSubtitle": "Blood group and medical details"
 }

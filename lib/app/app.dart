@@ -12,6 +12,7 @@ import '../features/emergency/directory_screen.dart';
 import '../features/triage/triage_tts.dart';
 import '../features/voice/tts_service.dart';
 import '../features/emergency/sos_composer_screen.dart';
+import '../features/medical_card/medical_card_screen.dart';
 import '../features/mesh_comm/mesh_radar_screen.dart';
 import '../features/mesh_comm/mesh_call_service.dart';
 import '../features/mesh_comm/mesh_service.dart';
@@ -99,6 +100,7 @@ class ShongjogApp extends StatelessWidget {
         memberIndex: index is int ? index : null,
       );
     },
+    AppRoutes.medicalCard: (ctx) => const MedicalCardScreen(),
   };
 
   /// Resolves a named route onto the shared fade-through [AppPageRoute].

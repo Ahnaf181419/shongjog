@@ -5320,6 +5320,126 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'শেয়ার করুন'**
   String get answerShare;
+
+  /// No description provided for @onboardingSpeak.
+  ///
+  /// In bn, this message translates to:
+  /// **'কথা বলুন'**
+  String get onboardingSpeak;
+
+  /// No description provided for @onboardingAreaSaved.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার এলাকা সেভ হয়েছে'**
+  String get onboardingAreaSaved;
+
+  /// No description provided for @medicalCardTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'জরুরি তথ্য কার্ড'**
+  String get medicalCardTitle;
+
+  /// No description provided for @medicalCardBloodGroup.
+  ///
+  /// In bn, this message translates to:
+  /// **'রক্তের গ্রুপ'**
+  String get medicalCardBloodGroup;
+
+  /// No description provided for @medicalCardAllergies.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যালার্জি'**
+  String get medicalCardAllergies;
+
+  /// No description provided for @medicalCardMedications.
+  ///
+  /// In bn, this message translates to:
+  /// **'ঔষধ'**
+  String get medicalCardMedications;
+
+  /// No description provided for @medicalCardEmergencyContact.
+  ///
+  /// In bn, this message translates to:
+  /// **'জরুরি যোগাযোগ'**
+  String get medicalCardEmergencyContact;
+
+  /// No description provided for @medicalCardAddPrompt.
+  ///
+  /// In bn, this message translates to:
+  /// **'তথ্য যোগ করুন'**
+  String get medicalCardAddPrompt;
+
+  /// No description provided for @medicalCardWidgetHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'কার্ডটি হোম স্ক্রিনে রাখুন — ফোন লক থাকলেও সাহায্যকারীরা দেখতে পাবেন'**
+  String get medicalCardWidgetHint;
+
+  /// No description provided for @communityReportTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'ক্ষতির রিপোর্ট'**
+  String get communityReportTitle;
+
+  /// No description provided for @communityReportSubmit.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিপোর্ট পাঠান'**
+  String get communityReportSubmit;
+
+  /// No description provided for @communityMyReports.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার রিপোর্ট'**
+  String get communityMyReports;
+
+  /// No description provided for @communityReportSent.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিপোর্ট পাঠানো হয়েছে — যাচাইয়ের জন্য অপেক্ষা করুন'**
+  String get communityReportSent;
+
+  /// No description provided for @communityReportPending.
+  ///
+  /// In bn, this message translates to:
+  /// **'যাচাইয়ের অপেক্ষায়'**
+  String get communityReportPending;
+
+  /// No description provided for @communityReportApproved.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদিত'**
+  String get communityReportApproved;
+
+  /// No description provided for @communityNeedHelp.
+  ///
+  /// In bn, this message translates to:
+  /// **'সাহায্য দরকার'**
+  String get communityNeedHelp;
+
+  /// No description provided for @communityInjured.
+  ///
+  /// In bn, this message translates to:
+  /// **'আহত'**
+  String get communityInjured;
+
+  /// No description provided for @communityNoReports.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো কোনো রিপোর্ট নেই'**
+  String get communityNoReports;
+
+  /// No description provided for @onboardingReady.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনি প্রস্তুত'**
+  String get onboardingReady;
+
+  /// No description provided for @medicalCardSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'রক্তের গ্রুপ ও চিকিৎসা তথ্য'**
+  String get medicalCardSubtitle;
 }
 
 class _AppLocalizationsDelegate

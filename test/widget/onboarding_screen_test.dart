@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/features/onboarding/onboarding_screen.dart';
@@ -33,6 +34,45 @@ void main() {
       await tester.pumpWidget(wrapOnboarding());
       await settle(tester);
       expect(find.text('সংযোগে স্বাগতম'), findsOneWidget);
+    });
+
+    testWidgets('the speak button reads the page aloud, then guidance '
+        'continues on the next page', (tester) async {
+      // Capture what actually reaches the speech engine.
+      final spoken = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('flutter_tts'),
+        (call) async {
+          if (call.method == 'speak') {
+            spoken.add('${call.arguments}');
+          }
+          return true;
+        },
+      );
+      addTearDown(() {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          const MethodChannel('flutter_tts'),
+          null,
+        );
+      });
+
+      await tester.pumpWidget(wrapOnboarding());
+      await settle(tester);
+
+      // Nothing is spoken before the user asks for it — no auto-playing
+      // audio without consent.
+      expect(spoken, isEmpty);
+
+      await tester.tap(find.text('কথা বলুন'));
+      await settle(tester);
+      expect(spoken.length, 1);
+      expect(spoken.first, contains('সংযোগে স্বাগতম'));
+
+      // Having opted in, the next page reads itself aloud.
+      await tester.tap(find.byIcon(Icons.arrow_forward_rounded));
+      await settle(tester);
+      expect(spoken.length, 2);
+      expect(spoken.last, isNot(contains('সংযোগে স্বাগতম')));
     });
 
     testWidgets('shows skip button on first page', (tester) async {

@@ -2810,4 +2810,66 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get answerShare => 'শেয়ার করুন';
+
+  @override
+  String get onboardingSpeak => 'কথা বলুন';
+
+  @override
+  String get onboardingAreaSaved => 'আপনার এলাকা সেভ হয়েছে';
+
+  @override
+  String get medicalCardTitle => 'জরুরি তথ্য কার্ড';
+
+  @override
+  String get medicalCardBloodGroup => 'রক্তের গ্রুপ';
+
+  @override
+  String get medicalCardAllergies => 'অ্যালার্জি';
+
+  @override
+  String get medicalCardMedications => 'ঔষধ';
+
+  @override
+  String get medicalCardEmergencyContact => 'জরুরি যোগাযোগ';
+
+  @override
+  String get medicalCardAddPrompt => 'তথ্য যোগ করুন';
+
+  @override
+  String get medicalCardWidgetHint =>
+      'কার্ডটি হোম স্ক্রিনে রাখুন — ফোন লক থাকলেও সাহায্যকারীরা দেখতে পাবেন';
+
+  @override
+  String get communityReportTitle => 'ক্ষতির রিপোর্ট';
+
+  @override
+  String get communityReportSubmit => 'রিপোর্ট পাঠান';
+
+  @override
+  String get communityMyReports => 'আমার রিপোর্ট';
+
+  @override
+  String get communityReportSent =>
+      'রিপোর্ট পাঠানো হয়েছে — যাচাইয়ের জন্য অপেক্ষা করুন';
+
+  @override
+  String get communityReportPending => 'যাচাইয়ের অপেক্ষায়';
+
+  @override
+  String get communityReportApproved => 'অনুমোদিত';
+
+  @override
+  String get communityNeedHelp => 'সাহায্য দরকার';
+
+  @override
+  String get communityInjured => 'আহত';
+
+  @override
+  String get communityNoReports => 'এখনো কোনো রিপোর্ট নেই';
+
+  @override
+  String get onboardingReady => 'আপনি প্রস্তুত';
+
+  @override
+  String get medicalCardSubtitle => 'রক্তের গ্রুপ ও চিকিৎসা তথ্য';
 }

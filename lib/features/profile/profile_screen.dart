@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
 
 import '../../app/theme.dart';
+import '../../app/router.dart';
 import 'district_data.dart';
 import '../../core/locale_controller.dart';
 
@@ -391,6 +392,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   items: _buildDistrictItems(),
                   onChanged: (v) => setState(() => _district = v),
+                ),
+                const SizedBox(height: 32),
+                // ── Emergency medical card ──
+                // The household's blood groups and medical notes, in one
+                // card a responder can read or receive over SMS.
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.medical_information_rounded,
+                      color: Theme.of(context).colorScheme.primary),
+                  title: Text(l10n.medicalCardTitle),
+                  subtitle: Text(l10n.medicalCardSubtitle),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => pushNamedSafe(context, AppRoutes.medicalCard),
                 ),
                 const SizedBox(height: 32),
                 // ── Save button ──

@@ -52,7 +52,18 @@ void main() {
   /// dot and breathing pulse run forever by design).
   Future<void> pumpOnce(WidgetTester tester) async {
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 16));  }
+
+  /// The home list is a lazy [ListView]: children below the fold are not
+  /// instantiated, so a card that moved further down the page is not in
+  /// the tree until it is scrolled to.
+  Future<void> scrollTo(WidgetTester tester, Finder target) async {
+    await tester.dragUntilVisible(
+      target,
+      find.byType(ListView),
+      const Offset(0, -220),
+    );
+    await tester.pump();
   }
 
   group('HomeScreen', () {
@@ -288,7 +299,10 @@ void main() {
       // Every card of today's home is still mounted…
       expect(find.byType(WeatherCard), findsOneWidget);
       expect(find.byType(LiveHazardsCard), findsOneWidget);
+      // …the two below the fold are only instantiated once scrolled to.
+      await scrollTo(tester, find.byType(MarineCard));
       expect(find.byType(MarineCard), findsOneWidget);
+      await scrollTo(tester, find.byType(AirQualityCard));
       expect(find.byType(AirQualityCard), findsOneWidget);
       expect(find.text('ট্রায়াজ উইজার্ড'), findsOneWidget);
       expect(find.text('আমার অবস্থা জানান'), findsOneWidget);

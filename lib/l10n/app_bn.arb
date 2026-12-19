@@ -1270,5 +1270,25 @@
       }
     }
   },
-  "answerShare": "শেয়ার করুন"
+  "answerShare": "শেয়ার করুন",
+  "onboardingSpeak": "কথা বলুন",
+  "onboardingAreaSaved": "আপনার এলাকা সেভ হয়েছে",
+  "medicalCardTitle": "জরুরি তথ্য কার্ড",
+  "medicalCardBloodGroup": "রক্তের গ্রুপ",
+  "medicalCardAllergies": "অ্যালার্জি",
+  "medicalCardMedications": "ঔষধ",
+  "medicalCardEmergencyContact": "জরুরি যোগাযোগ",
+  "medicalCardAddPrompt": "তথ্য যোগ করুন",
+  "medicalCardWidgetHint": "কার্ডটি হোম স্ক্রিনে রাখুন — ফোন লক থাকলেও সাহায্যকারীরা দেখতে পাবেন",
+  "communityReportTitle": "ক্ষতির রিপোর্ট",
+  "communityReportSubmit": "রিপোর্ট পাঠান",
+  "communityMyReports": "আমার রিপোর্ট",
+  "communityReportSent": "রিপোর্ট পাঠানো হয়েছে — যাচাইয়ের জন্য অপেক্ষা করুন",
+  "communityReportPending": "যাচাইয়ের অপেক্ষায়",
+  "communityReportApproved": "অনুমোদিত",
+  "communityNeedHelp": "সাহায্য দরকার",
+  "communityInjured": "আহত",
+  "communityNoReports": "এখনো কোনো রিপোর্ট নেই",
+  "onboardingReady": "আপনি প্রস্তুত",
+  "medicalCardSubtitle": "রক্তের গ্রুপ ও চিকিৎসা তথ্য"
 }
