@@ -8,6 +8,8 @@ import '../../rag/rumour_checker.dart';
 import '../../rag/types.dart';
 import '../../rag/urgency_classifier.dart';
 import '../cloud_ai/cloud_ai_service.dart';
+import '../household/household_models.dart';
+import '../household/household_store.dart';
 import '../rag/persona_loader.dart';
 import '../shelter/shelter_intent_detector.dart';
 import '../shelter/shelter_model.dart';
@@ -58,6 +60,12 @@ class ChatRepository {
   /// user's GPS as a `(lat, lon)` record, or null when unavailable.
   final Future<({double lat, double lon})?> Function()? userLocationProvider;
 
+  /// Household facts for the personalized prompt block (plan §2.3).
+  /// Defaults to the SharedPreferences store; injectable for tests. A
+  /// load failure degrades to "no block" — the offline path must never
+  /// wait on it.
+  final Future<HouseholdProfile> Function()? householdProvider;
+
   ChatRepository({
     required this.kb,
     this.model,
@@ -65,6 +73,7 @@ class ChatRepository {
     this.embedding,
     this.shelterProvider,
     this.userLocationProvider,
+    this.householdProvider,
   });
 
 
@@ -121,6 +130,10 @@ class ChatRepository {
     // via lib/features/rag/persona_loader.dart.
     final persona = await loadPersona(locale?.languageCode);
 
+    // Household facts — also once per `ask()`, feeding the personalized
+    // context block in both prompt builders.
+    final household = await _loadHousehold();
+
     // TIER 1: Cloud AI — primary when `cloudAi` is configured and the device
     // is online. We check `isOnline` here (not just key availability) so a
     // phone in airplane mode skips Cloud entirely and goes straight to
@@ -133,6 +146,7 @@ class ChatRepository {
           hits: hits,
           persona: persona,
           localeCode: localeCode,
+          household: household,
         );
         final answer = await cloudAi!.generateWithHistory(
           userMessage: userMessage,
@@ -166,6 +180,7 @@ class ChatRepository {
             history: history,
             persona: persona,
             localeCode: localeCode,
+            household: household,
           );
 
     // Adaptive thinking mode — classify urgency before generation.
@@ -229,6 +244,18 @@ class ChatRepository {
     final code = locale?.languageCode ?? 'bn';
     final l10n = await AppLocalizations.delegate.load(Locale(code));
     return l10n.chatNoAnswer;
+  }
+
+  /// Household facts for the personalized prompt block. Never throws and
+  /// never blocks: any failure means "no household context", and the
+  /// answer proceeds unpersonalized.
+  Future<HouseholdProfile?> _loadHousehold() async {
+    try {
+      return await (householdProvider ?? HouseholdStore.load)();
+    } catch (e) {
+      debugPrint('[ChatRepo/Household] load failed, answering without it: $e');
+      return null;
+    }
   }
 
   /// Retrieve relevant chunks: semantic-first when an embedder is wired,
