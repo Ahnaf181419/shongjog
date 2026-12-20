@@ -15,7 +15,8 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.44.0'
+          # Same as ci.yml: pubspec pins Dart ^3.12.0, needs Flutter 3.50.3.
+          flutter-version: '3.50.3'
           channel: stable
 
       - name: Setup Node.js
