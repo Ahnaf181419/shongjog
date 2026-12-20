@@ -197,5 +197,48 @@ service cloud.firestore {
       allow update: if isAdmin();
       allow delete: if false;
     }
+
+    // Citizen-submitted damage reports (Phase 5 — the community layer).
+    //
+    // A damage report says where the damage is and whether somebody needs
+    // help. It is written by ONE citizen and read by that citizen plus an
+    // admin — nobody else's, ever.
+    //
+    // `ownerUid` is stamped at the write site by `withOwnerUid()` and is the
+    // only field a rule can verify; `reporterUid` is the app-level
+    // attribution and must ALSO be the caller, or a device could file a
+    // report it owns in somebody else's name.
+    //
+    // On create: `status` is pinned to 'pending'. Only an admin may move it
+    // afterwards, and only to one of the two decisions — so a client cannot
+    // file a report that is already approved and walk straight past the
+    // review flow.
+    match /community_reports/{id} {
+      allow read: if isAdmin() ||
+                     (isSignedIn() &&
+                      resource.data.ownerUid == request.auth.uid);
+      allow create: if ownsIncoming()
+                    && request.resource.data.reporterUid == request.auth.uid
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.damageType is string
+                    && request.resource.data.latitude is number
+                    && request.resource.data.longitude is number
+                    && request.resource.data.needsHelp is bool
+                    && request.resource.data.injuredCount is int
+                    && sane('locationLabel', 200)
+                    && sane('description', 500);
+      allow update: if isAdmin()
+                    && request.resource.data.status in ['approved', 'rejected']
+                    && request.resource.data.diff(resource.data)
+                           .affectedKeys().hasOnly(['status']);
+      // The owner may still correct their own report while it is pending.
+      // The status must not move and the report must not change hands: the
+      // review is the coordinator's.
+      allow update: if ownsIncoming() && ownsExisting()
+                    && resource.data.status == 'pending'
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.reporterUid == request.auth.uid;
+      allow delete: if false;
+    }
   }
 }
