@@ -27,6 +27,8 @@ The person who wrote a draft must not sign it.
 
 Rejecting a row is fine. A missing passage is safer than a wrong one.
 
+A script compared the quotes with their source pages on 24 December 2026. It could not open cdc.gov, which refuses scripts, so **check the 24 CDC quotes by hand**.
+
 ## What signing means
 
 You are saying: this Bangla and English text is safe to read to someone in an emergency in Bangladesh today. It covers that exact text only. If a word changes later, it needs a new signature.
