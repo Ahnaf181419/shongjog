@@ -1,5 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shongjog/features/hazards/gdacs_service.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
 
@@ -7,9 +11,63 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('GdacsService', () {
-    test('returns null when offline', () async {
-      final result = await GdacsService.fetchBangladeshAlerts(isOnline: false);
-      expect(result, isNull);
+    String page(int count) => jsonEncode({
+          'features': [
+            for (var i = 0; i < count; i++)
+              {
+                'geometry': {'type': 'Point', 'coordinates': [90.4, 21.9]},
+                'properties': {
+                  'eventtype': 'TC',
+                  'eventid': i,
+                  'name': 'Tropical Cyclone TEST-$i',
+                  'alertlevel': 'Orange',
+                  'fromdate': '2026-05-24T00:00:00',
+                  'todate': '2026-05-26T00:00:00',
+                  'country': 'Bangladesh',
+                  'url': {'report': 'https://www.gdacs.org/report.aspx'},
+                },
+              },
+          ],
+        });
+    const rss = '<?xml version="1.0"?><rss><channel></channel></rss>';
+
+    test('three small searches replace the full feed', () async {
+      final asked = <Uri>[];
+      final body = await GdacsService.fetch(
+        client: MockClient((r) async {
+          asked.add(r.url);
+          return http.Response(page(asked.length == 1 ? 1 : 0), 200);
+        }),
+        now: DateTime.utc(2026, 5, 26),
+      );
+      expect(asked, hasLength(3));
+      final alert = GdacsService.parse(body!)!.single;
+      expect(alert.title, contains('TEST-0'));
+      expect(alert.latitude, 21.9);
+      expect(alert.longitude, 90.4);
+    });
+
+    // A search that failed, or one cut off at its 100-event limit, could be
+    // missing the one cyclone that matters.
+    for (final (name, status, count) in [
+      ('a failed search', 500, 0),
+      ('a full page', 200, 100),
+    ]) {
+      test('$name falls back to the full feed', () async {
+        final body = await GdacsService.fetch(
+          client: MockClient((r) async => r.url.path.endsWith('.xml')
+              ? http.Response(rss, 200)
+              : http.Response(page(count), status)),
+          now: DateTime.utc(2026, 5, 26),
+        );
+        expect(body, rss);
+        expect(GdacsService.parse(body!), isEmpty);
+      });
+    }
+
+    test('an unusable answer is null, never "no alerts"', () {
+      expect(GdacsService.parse('<html>busy</html>'), isNull);
+      expect(GdacsService.parse('{}'), isNull);
     });
   });
 

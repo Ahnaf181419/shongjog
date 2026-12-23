@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,6 +24,9 @@ import 'household_models.dart';
 /// a broken read must show "no household yet", never crash (plan §0:
 /// data loss and crashes are the worst bug class in a life-safety app).
 class HouseholdStore {
+  /// Ticks after every save: the household shows on two tabs at once.
+  static final changes = ValueNotifier<int>(0);
+
   static const _key = 'pref_household_profile';
 
   /// Whether the cloud assistant may be told the family's ages and health
@@ -115,6 +119,7 @@ class HouseholdStore {
   static Future<void> save(HouseholdProfile p) async {
     try {
       await _write(_key, HouseholdProfile.encode(p));
+      changes.value++;
     } catch (_) {
       // Silent no-op — same reasoning as load(): never throw at the UI.
     }

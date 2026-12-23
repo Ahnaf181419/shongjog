@@ -13,7 +13,7 @@ Shongjog runs **Google Gemma 4** locally on-device using the `flutter_gemma` (v1
 | **Context Window** | Exactly `1024` tokens | `.litertlm` requires tensor pre-allocation for 1024 tokens. Lower allocations will crash. |
 | **Output Token Cap** | `256` tokens | Enforces concise, rapid, life-critical emergency responses. |
 | **Session Lifecycle** | Ephemeral (one session per query) | Sessions allocate native Key-Value (KV) cache memory. Leaking sessions will exhaust memory. Must be closed in `finally`. |
-| **Initialization** | `FlutterGemma.initialize(inferenceEngines: [LiteRtLmEngine()])` | Must be called explicitly during startup before any model invocation. |
+| **Initialization** | `FlutterGemma.initialize(inferenceEngines: [LiteRtLmEngine()])` | Runs once, in `ensureGemma()` (`model_manager.dart`), before the first model or embedder call. Not at launch: the weights load when an AI screen opens and are released when Android runs short of memory. |
 | **Memory Tiering** | RAM-based auto selection | ≤8 GB RAM: Gemma 4 E2B (~2.47 GB download). >8 GB RAM: Gemma 4 E4B. Overridable in Settings. |
 
 ---

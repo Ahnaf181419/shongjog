@@ -194,6 +194,25 @@ void main() {
     });
   });
 
+  // Any surface role left unset is painted in Material's pale violet.
+  test('no surface falls back to the stock violet', () {
+    for (final t in [ShongjogTheme.light(), ShongjogTheme.dark()]) {
+      final c = t.colorScheme;
+      for (final color in [
+        t.canvasColor,
+        c.surface,
+        c.surfaceContainerLowest,
+        c.surfaceContainerLow,
+        c.surfaceContainer,
+        c.surfaceContainerHigh,
+        c.surfaceContainerHighest,
+      ]) {
+        expect(color.r <= color.g && color.g <= color.b, isTrue,
+            reason: '$color');
+      }
+    }
+  });
+
   group('inkMuted is fenced to non-text use', () {
     // 2.56:1 — fine for a hairline (3:1 non-text), never for a label. The
     // docstring says "icons/hints only"; this pins that it stays that way.

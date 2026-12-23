@@ -488,10 +488,7 @@ class _BigAnswerButton extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(ShongjogTheme.radius),
             ),
-            textStyle: const TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.w700,
-            ),
+            textStyle: ShongjogTheme.buttonText(32),
           ),
           child: Text(label),
         ),

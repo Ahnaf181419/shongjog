@@ -10,14 +10,20 @@ import 'package:geolocator/geolocator.dart';
 ///
 /// Null means no location: the caller must still send.
 ///
-/// The overall limit covers a permission dialog nobody answers.
-Future<({double lat, double lon})?> quickLocation() =>
-    _locate().timeout(const Duration(seconds: 15), onTimeout: () => null);
+/// The overall limit covers a permission dialog nobody answers. Pass
+/// [ask] = false where a dialog would come out of nowhere, and [precise] =
+/// false where the nearest town is enough: that also works indoors.
+Future<({double lat, double lon})?> quickLocation({
+  bool ask = true,
+  bool precise = true,
+}) =>
+    _locate(ask, precise)
+        .timeout(const Duration(seconds: 15), onTimeout: () => null);
 
-Future<({double lat, double lon})?> _locate() async {
+Future<({double lat, double lon})?> _locate(bool ask, bool precise) async {
   try {
     var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
+    if (permission == LocationPermission.denied && ask) {
       permission = await Geolocator.requestPermission();
     }
     if (permission == LocationPermission.denied ||
@@ -28,7 +34,7 @@ Future<({double lat, double lon})?> _locate() async {
       final p = await Geolocator.getCurrentPosition(
         locationSettings: AndroidSettings(
           forceLocationManager: true,
-          accuracy: LocationAccuracy.high,
+          accuracy: precise ? LocationAccuracy.high : LocationAccuracy.low,
           timeLimit: const Duration(seconds: 5),
         ),
         // A platform that ignores timeLimit must not hold an SOS either.

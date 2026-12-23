@@ -4,40 +4,32 @@ import 'dart:io';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../app/main_shell.dart';
 import '../../l10n/app_localizations.dart';
 import '../../app/router.dart';
 import '../../app/theme.dart';
+import '../../app/ui.dart';
 import '../../core/admin_broadcast_service.dart';
 import '../../core/connectivity_provider.dart';
 import '../../core/device_capability.dart';
-import '../../core/haptics.dart';
 import '../../core/model_manager.dart';
 import '../../core/threat_state_service.dart';
 import '../../main.dart';
 import '../alerts/alert_controller.dart';
+import '../emergency/emergency_sheet.dart';
 import '../profile/profile_screen.dart';
 import '../household/household_card.dart';
-import '../readiness/readiness_card.dart';
 import '../voice/tts_service.dart';
-import '../weather/weather_card.dart';
-import 'air_quality_card.dart';
 import 'crisis_mode.dart';
-import 'live_hazards_card.dart';
-import 'marine_card.dart';
 import 'threat_adapters.dart';
 import 'threat_banner.dart';
+import 'today.dart';
 import '../../core/bangla_numerals.dart';
 
-/// Home tab — the Cockpit (master plan PHASE 1): context-first
-/// dashboard at peace, banner strip at watch/warning, three giant
-/// targets at crisis.
+/// Home tab: status, three big actions, the family, today.
 ///
-/// peace layout: status strip → weather card (today + 3-day strip) →
-/// live hazards → marine card → air quality → 2-up emergency triad
-/// (triage / safety; 999 lives in the AppBar now) → tip. In peace
-/// this is exactly the pre-Cockpit home — familiarity is the
-/// anti-panic feature, so peace must never visually change.
+/// At watch and warning a banner joins the status; at crisis the whole body
+/// becomes [CrisisMode]. In peace it must stay familiar: that is what keeps
+/// people from hunting around under stress.
 ///
 /// Per AGENTS.md, the 999 entry point is always reachable via the
 /// persistent AppBar pill, even when the body content scrolls past.
@@ -111,8 +103,7 @@ class HomeScreen extends StatelessWidget {
 //  Home dashboard — the peace surface (+ banner at watch/warning)
 // ════════════════════════════════════════════════════════════════
 
-/// Today's dashboard. At peace this is byte-for-byte the familiar
-/// home; at watch/warning a banner strip fades in directly under the
+/// The dashboard. At watch/warning a banner strip fades in directly under the
 /// status strip. Crisis never reaches this widget — the top-level
 /// switcher has already swapped the whole body.
 class _HomeDashboard extends StatelessWidget {
@@ -123,7 +114,7 @@ class _HomeDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         _StatusStrip(),
         const SizedBox(height: 10),
@@ -141,37 +132,109 @@ class _HomeDashboard extends StatelessWidget {
                 ),
         ),
         if (level != ThreatLevel.peace) const SizedBox(height: 8),
-        // ── Household card ("আমার পরিবার") sits ABOVE the environment
-        //   cards: the home is organized people-first, context-second —
-        //   the household graph is the app's daily-return anchor, so it
-        //   earns the first scroll position after the threat banner.
-        const HouseholdCard(),
-        const SizedBox(height: 8),
-        // ── Seasonal readiness: the seasonal/episodic retention loop.
-        //   A progress ring, not a daily streak — there is no daily payoff
-        //   in an emergency app, and streak death causes abandonment.
-        const ReadinessCard(),
-        const SizedBox(height: 8),
-        // ── Weather card sits at the top: today's weather + 3-day strip.
-        //   Optional network feature — degrades to a tap-to-load affordance.
-        const WeatherCard(),
-        const SizedBox(height: 8),
-        const LiveHazardsCard(),
-        const SizedBox(height: 8),
-        _OfflineMessageTile(),
-        const SizedBox(height: 8),
-        const MarineCard(),
-        const SizedBox(height: 8),
-        // ── Air quality (PM2.5) — same optional-network contract as
-        //   weather/marine: collapses when offline.
-        const AirQualityCard(),
-        const SizedBox(height: 8),
-        // ── 2 emergency tiles (cards / shelter). The 999 entry point
-        //   lives in the AppBar pill — always reachable while scrolling.
-        _EmergencyTriad(),
-        const SizedBox(height: 12),
-        _TipCard(),
+        const _MainActions(),
+        const SizedBox(height: ShongjogTheme.space3),
+        const HouseholdCard(showCheckIn: false),
+        const SizedBox(height: ShongjogTheme.space3),
+        const TodayCard(),
       ],
+    );
+  }
+}
+
+/// The three things a frightened person needs, big and first.
+class _MainActions extends StatelessWidget {
+  const _MainActions();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: ShongjogTheme.space2,
+        children: [
+          _BigAction(
+            icon: Icons.phone_in_talk_rounded,
+            label: l10n.homeCall999,
+            tone: SemanticTone.danger,
+            onTap: () => EmergencySheet.show(context),
+          ),
+          ValueListenableBuilder<bool>(
+            valueListenable: checkInRunning,
+            builder: (context, sending, _) => _BigAction(
+              icon: Icons.check_circle_rounded,
+              label: l10n.crisisActionImSafe,
+              hint: l10n.householdSetupDesc,
+              tone: SemanticTone.success,
+              busy: sending,
+              onTap: () => checkInFamily(context, setUpIfNobody: true),
+            ),
+          ),
+          _BigAction(
+            icon: Icons.medical_services_rounded,
+            label: l10n.homeWhatToDo,
+            hint: l10n.helpWhatHappenedDesc,
+            tone: SemanticTone.info,
+            onTap: () => pushNamedSafe(context, AppRoutes.triage),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BigAction extends StatelessWidget {
+  const _BigAction({
+    required this.icon,
+    required this.label,
+    required this.tone,
+    required this.onTap,
+    this.hint,
+    this.busy = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? hint;
+  final SemanticTone tone;
+  final bool busy;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = ShongjogTheme.onToneFill(context, tone);
+    return Expanded(
+      child: AppCard(
+        color: ShongjogTheme.toneFill(context, tone),
+        padding: const EdgeInsets.symmetric(
+            horizontal: ShongjogTheme.space2, vertical: ShongjogTheme.space3),
+        semanticsLabel: hint == null ? label : '$label — $hint',
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 80),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: ShongjogTheme.space2,
+            children: [
+              SizedBox.square(
+                dimension: 32,
+                child: busy
+                    ? CircularProgressIndicator(strokeWidth: 3, color: fg)
+                    : Icon(icon, size: 32, color: fg),
+              ),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(color: fg, height: 1.25),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -613,9 +676,10 @@ class _StatusStripState extends State<_StatusStrip> {
         child: Row(
           children: [
             _StatusChip(
-              leading: isOnline
-                  ? _LiveDot(color: cs.primary)
-                  : _OfflineDot(color: cs.primary),
+              leading: _Dot(
+                  color: isOnline
+                      ? cs.primary
+                      : ShongjogTheme.bodySecondary(context)),
               label: onlineLabel,
             ),
           ],
@@ -625,11 +689,9 @@ class _StatusStripState extends State<_StatusStrip> {
   }
 }
 
-/// Static dot used when the device is online — solid, no pulse. Keeps the
-/// strip calm when nothing is wrong.
-class _LiveDot extends StatelessWidget {
+class _Dot extends StatelessWidget {
   final Color color;
-  const _LiveDot({required this.color});
+  const _Dot({required this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -673,562 +735,6 @@ class _StatusChip extends StatelessWidget {
       ),
     );
   }
-}
-
-class _OfflineDot extends StatefulWidget {
-  final Color color;
-  const _OfflineDot({required this.color});
-
-  @override
-  State<_OfflineDot> createState() => _OfflineDotState();
-}
-
-class _OfflineDotState extends State<_OfflineDot>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c;
-  bool _started = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _c = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2000),
-    );
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_started) {
-      // Respect the system reduced-motion preference. The dot rests at
-      // the dim end of its breathing range — only the pulsing stops.
-      if (!MediaQuery.of(context).disableAnimations) {
-        _c.repeat(reverse: true);
-      }
-      _started = true;
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return RepaintBoundary(
-      // WHY: without this boundary the pulse repaints the whole status
-      // strip — the ListView only isolates the strip as one child.
-      child: AnimatedBuilder(
-        animation: _c,
-        builder: (_, _) {
-          return Container(
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(
-              color: widget.color.withValues(alpha: 0.5 + 0.5 * _c.value),
-              shape: BoxShape.circle,
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-// ════════════════════════════════════════════════════════════════
-//  Emergency triad — 2-up tiles (999 moved to AppBar pill)
-// ════════════════════════════════════════════════════════════════
-
-class _EmergencyTriad extends StatelessWidget {
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: _TriageTile(
-                  onTap: () => pushNamedSafe(context, AppRoutes.triage),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _SafeBeaconTile(
-                  onTap: () => pushNamedSafe(context, AppRoutes.safeBeacon),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        _DirectoryTile(
-          onTap: () => pushNamedSafe(context, AppRoutes.directory),
-        ),
-      ],
-    );
-  }
-}
-
-class _DirectoryTile extends StatelessWidget {
-  final VoidCallback onTap;
-  const _DirectoryTile({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context);
-    // main_shell pattern (audit F13): the label names the tile AND its
-    // destination; [ExcludeSemantics] keeps TalkBack from reading the
-    // visible title + subtitle twice. The [InkWell] still handles sighted
-    // taps — [Semantics.onTap] alone would not.
-    return Semantics(
-      button: true,
-      enabled: true,
-      label: '${l10n.emergencyNumbers} — ${l10n.emergencyDirectoryDesc}',
-      onTap: onTap,
-      child: ExcludeSemantics(
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(ShongjogTheme.radius),
-            child: Container(
-              decoration: ShongjogTheme.cardDecoration(context),
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Icon(Icons.contact_phone_rounded,
-                      color: cs.primary, size: 28),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.emergencyNumbers,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: cs.onSurface,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          l10n.emergencyDirectoryDesc,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: cs.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(Icons.arrow_forward_ios_rounded,
-                      size: 14, color: cs.onSurfaceVariant),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SafeBeaconTile extends StatelessWidget {
-  final VoidCallback onTap;
-  const _SafeBeaconTile({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context);
-    return Semantics(
-      button: true,
-      enabled: true,
-      label: '${l10n.imSafe} — ${l10n.imSafeDesc}',
-      onTap: onTap,
-      child: ExcludeSemantics(
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(ShongjogTheme.radius),
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 60),
-              decoration: BoxDecoration(
-                color: cs.tertiaryContainer,
-                borderRadius: BorderRadius.circular(ShongjogTheme.radius),
-                border: Border.all(color: cs.tertiary, width: 1),
-              ),
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Icon(Icons.shield_rounded,
-                      color: cs.onTertiaryContainer, size: 28),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.imSafe,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: cs.onTertiaryContainer,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          l10n.imSafeDesc,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color:
-                                cs.onTertiaryContainer.withValues(alpha: 0.8),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(Icons.arrow_forward_ios_rounded,
-                      size: 14, color: cs.onTertiaryContainer),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ══════════════════════════════════════════════════════════════
-//  Tip card — daily rotating disaster-preparedness tip
-// ══════════════════════════════════════════════════════════════
-
-class _TipCard extends StatelessWidget {
-  const _TipCard();
-
-  /// The rotating tips, in the user's own language.
-  ///
-  /// These were a `static const` list of Bangla literals, rendered under a
-  /// *localized* "Today's tip" heading — so an English-locale user got an
-  /// English title above a Bangla paragraph, on the most-viewed card of the
-  /// most-viewed screen. Reading them from [AppLocalizations] is what makes
-  /// the card actually bilingual.
-  ///
-  /// Built per-call rather than cached: it is 19 string lookups against an
-  /// already-loaded table, once per build of one small card.
-  static List<String> _tipsFor(AppLocalizations l10n) => [
-        l10n.homeTip1, l10n.homeTip2, l10n.homeTip3, l10n.homeTip4,
-        l10n.homeTip5, l10n.homeTip6, l10n.homeTip7, l10n.homeTip8,
-        l10n.homeTip9, l10n.homeTip10, l10n.homeTip11, l10n.homeTip12,
-        l10n.homeTip13, l10n.homeTip14, l10n.homeTip15, l10n.homeTip16,
-        l10n.homeTip17, l10n.homeTip18, l10n.homeTip19,
-      ];
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context);
-    final tips = _tipsFor(l10n);
-    final tipIndex = DateTime.now().day % tips.length;
-    // One named node for the card ("আজকের পরামর্শ") with the tip body
-    // merged into it. The heading text itself is excluded so TalkBack
-    // does not read the same words twice.
-    return Semantics(
-      container: true,
-      label: l10n.todaysTip,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: cs.primary.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(ShongjogTheme.radius),
-          border: Border.all(
-            color: cs.primary.withValues(alpha: 0.14),
-          ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: cs.primary.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(ShongjogTheme.radiusSm),
-              ),
-              child: Icon(Icons.lightbulb_rounded,
-                  color: cs.primary, size: 22),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ExcludeSemantics(
-                    child: Text(
-                      l10n.todaysTip,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: cs.primary,
-                        height: 1.2,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    tips[tipIndex],
-                    style: TextStyle(
-                      fontSize: ShongjogTheme.bodyFloor,
-                      height: 1.5,
-                      color: cs.onSurface,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TriageTile extends StatelessWidget {
-  final VoidCallback onTap;
-  const _TriageTile({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context);
-    return Semantics(
-      button: true,
-      enabled: true,
-      label: '${l10n.triageWizard} — ${l10n.homePromoCardsSubtitle}',
-      onTap: onTap,
-      child: ExcludeSemantics(
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(ShongjogTheme.radius),
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 60),
-              decoration: BoxDecoration(
-                color: cs.errorContainer,
-                borderRadius: BorderRadius.circular(ShongjogTheme.radius),
-                border: Border.all(color: cs.error, width: 1),
-              ),
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Icon(Icons.medical_services_rounded,
-                      color: cs.onErrorContainer, size: 28),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.triageWizard,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: cs.onErrorContainer,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          l10n.homePromoCardsSubtitle,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: cs.onErrorContainer.withValues(alpha: 0.8),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(Icons.arrow_forward_ios_rounded,
-                      size: 14, color: cs.onErrorContainer),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-
-// ════════════════════════════════════════════════════════════════
-//  Offline message tile — Bluetooth mesh P2P
-// ════════════════════════════════════════════════════════════════
-
-class _OfflineMessageTile extends StatefulWidget {
-  @override
-  State<_OfflineMessageTile> createState() => _OfflineMessageTileState();
-}
-
-class _OfflineMessageTileState extends State<_OfflineMessageTile> with SingleTickerProviderStateMixin {
-  late final AnimationController _glowController;
-  late final Animation<double> _glowAnimation;
-  bool _glowStarted = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _glowController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 2),
-    );
-    _glowAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _glowController, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_glowStarted) {
-      // Respect the system reduced-motion preference (design.md §5.5:
-      // reduced motion is mandatory — ambient glow becomes static
-      // fill). With animations disabled the tile renders its resting
-      // state — plain card border, no glow — and the controller never
-      // ticks. Same pattern as _OfflineDot above.
-      if (!MediaQuery.of(context).disableAnimations) {
-        _glowController.repeat(reverse: true);
-      }
-      _glowStarted = true;
-    }
-  }
-
-  @override
-  void dispose() {
-    _glowController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context);
-    // main_shell pattern (audit F13): named + destination label, and the
-    // inner [InkWell] keeps handling sighted taps.
-    return Semantics(
-      button: true,
-      enabled: true,
-      label: '${l10n.offlineMessage} — ${l10n.offlineMessageDesc}',
-      onTap: () {
-        HapticService.lightTap();
-        pushNamedSafe(context, AppRoutes.meshRadar);
-      },
-      child: ExcludeSemantics(
-        child: AnimatedBuilder(
-          animation: _glowAnimation,
-          builder: (context, child) {
-            final baseDecoration = ShongjogTheme.cardDecoration(context);
-            return Container(
-              decoration: BoxDecoration(
-                color: baseDecoration.color,
-                borderRadius: BorderRadius.circular(ShongjogTheme.radius),
-                boxShadow: [
-                  if (baseDecoration.boxShadow != null)
-                    ...baseDecoration.boxShadow!,
-                  BoxShadow(
-                    color: cs.primary.withValues(alpha: 0.3 * _glowAnimation.value),
-                    blurRadius: 16,
-                    spreadRadius: 2,
-                  ),
-                ],
-                border: Border.all(
-                  color: cs.primary
-                      .withValues(alpha: 0.2 + 0.4 * _glowAnimation.value),
-                  width: 1.5,
-                ),
-              ),
-              // The static content rides in its own layer, so each glow
-              // frame re-records only the border/shadow decoration — not the
-              // tile's text and icons. (The ListView's per-child boundary
-              // already keeps that repaint off the rest of the screen.)
-              child: RepaintBoundary(child: child),
-            );
-          },
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
-                HapticService.lightTap();
-                pushNamedSafe(context, AppRoutes.meshRadar);
-              },
-              borderRadius: BorderRadius.circular(ShongjogTheme.radius),
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: ShongjogTheme.iconBadge(context),
-                      child: Icon(Icons.wifi_tethering_rounded,
-                          color: cs.primary, size: 22),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            l10n.offlineMessage,
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
-                              color: cs.onSurface,
-                              height: 1.2,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            l10n.offlineMessageDesc,
-                            style: TextStyle(
-                              fontSize: 14,
-                              height: 1.4,
-                              color: cs.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(Icons.arrow_forward_rounded,
-                        color: cs.onSurfaceVariant, size: 22),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Tiny helper: re-export the [MainShell] tab-jump API under a stable
-/// name so feature screens don't have to import the shell widget directly.
-abstract class MainShellRoute {
-  static void goTo(BuildContext context, int tab) =>
-      MainShell.goToTab(context, tab);
 }
 
 // ════════════════════════════════════════════════════════════════

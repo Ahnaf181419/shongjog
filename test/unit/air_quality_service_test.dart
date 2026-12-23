@@ -4,11 +4,8 @@ import 'package:shongjog/features/environment/air_quality_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   group('AirQualityService', () {
-    test('returns null when offline', () async {
-      final result =
-          await AirQualityService.fetch(lat: 23.8, lon: 90.4, isOnline: false);
-      expect(result, isNull,
-          reason: 'Offline requests must short-circuit to null.');
+    test('an unusable answer is null', () {
+      expect(AirQualityService.parse('<html>busy</html>'), isNull);
     });
   });
 

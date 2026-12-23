@@ -125,24 +125,6 @@ abstract class AppLocalizations {
   /// **'হোম'**
   String get navHome;
 
-  /// No description provided for @navAi.
-  ///
-  /// In bn, this message translates to:
-  /// **'এআই'**
-  String get navAi;
-
-  /// No description provided for @navTools.
-  ///
-  /// In bn, this message translates to:
-  /// **'টুলস'**
-  String get navTools;
-
-  /// No description provided for @navCards.
-  ///
-  /// In bn, this message translates to:
-  /// **'কার্ড'**
-  String get navCards;
-
   /// No description provided for @navShelter.
   ///
   /// In bn, this message translates to:
@@ -166,6 +148,18 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'অনুমতি প্রয়োজন'**
   String get onboardingPermRequired;
+
+  /// No description provided for @onboardingNotify.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিফিকেশন'**
+  String get onboardingNotify;
+
+  /// No description provided for @onboardingNotifyDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিপদের সতর্কতা সাথে সাথে জানাতে'**
+  String get onboardingNotifyDesc;
 
   /// No description provided for @onboardingMic.
   ///
@@ -694,12 +688,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'নিরাপদ বা বিপদে'**
   String get imSafeDesc;
-
-  /// No description provided for @triageWizard.
-  ///
-  /// In bn, this message translates to:
-  /// **'জরুরি সহায়ক'**
-  String get triageWizard;
 
   /// No description provided for @firstAid.
   ///
@@ -1259,41 +1247,11 @@ abstract class AppLocalizations {
   /// **'বিচ্ছিন্ন'**
   String get meshDisconnected;
 
-  /// No description provided for @weatherNoInternet.
-  ///
-  /// In bn, this message translates to:
-  /// **'ইন্টারনেট সংযোগ নেই'**
-  String get weatherNoInternet;
-
   /// No description provided for @weatherNoLocation.
   ///
   /// In bn, this message translates to:
   /// **'অবস্থান নেই — ডিফল্ট ঢাকা'**
   String get weatherNoLocation;
-
-  /// No description provided for @weatherFetchError.
-  ///
-  /// In bn, this message translates to:
-  /// **'আবহাওয়া সার্ভার থেকে তথ্য পাওয়া যায়নি'**
-  String get weatherFetchError;
-
-  /// No description provided for @weatherTodayLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'আবহাওয়া · আজ · {condition}'**
-  String weatherTodayLabel(Object condition);
-
-  /// No description provided for @weatherTapToView.
-  ///
-  /// In bn, this message translates to:
-  /// **'আবহাওয়া দেখতে চাপুন'**
-  String get weatherTapToView;
-
-  /// No description provided for @weatherLoading.
-  ///
-  /// In bn, this message translates to:
-  /// **'আবহাওয়া — লোড হচ্ছে'**
-  String get weatherLoading;
 
   /// No description provided for @weatherFallbackLabel.
   ///
@@ -1385,23 +1343,11 @@ abstract class AppLocalizations {
   /// **'সমুদ্রের উত্তালতা'**
   String get marineTitle;
 
-  /// No description provided for @maxWave.
-  ///
-  /// In bn, this message translates to:
-  /// **'সর্বোচ্চ তরঙ্গ'**
-  String get maxWave;
-
   /// No description provided for @meter.
   ///
   /// In bn, this message translates to:
   /// **'মিটার'**
   String get meter;
-
-  /// No description provided for @meterShort.
-  ///
-  /// In bn, this message translates to:
-  /// **'মি'**
-  String get meterShort;
 
   /// No description provided for @waveCalm.
   ///
@@ -1570,12 +1516,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'ইয়ারপিস'**
   String get meshEarpiece;
-
-  /// No description provided for @triageTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'জরুরি সহায়ক'**
-  String get triageTitle;
 
   /// No description provided for @triageRestart.
   ///
@@ -2960,7 +2900,7 @@ abstract class AppLocalizations {
   /// No description provided for @homePromoCardsSubtitle.
   ///
   /// In bn, this message translates to:
-  /// **'১০+ ধরনের জরুরি অবস্থায় প্রাথমিক চিকিৎসা'**
+  /// **'ধাপে ধাপে প্রাথমিক চিকিৎসা, ইন্টারনেট ছাড়াই'**
   String get homePromoCardsSubtitle;
 
   /// No description provided for @hazardWildfire.
@@ -3833,29 +3773,11 @@ abstract class AppLocalizations {
   /// **'ড্যামেজ স্ক্যান'**
   String get homeToolDamageScan;
 
-  /// No description provided for @homeToolSummary.
-  ///
-  /// In bn, this message translates to:
-  /// **'সারাংশ'**
-  String get homeToolSummary;
-
   /// No description provided for @homeTipTitle.
   ///
   /// In bn, this message translates to:
   /// **'আজকের পরামর্শ'**
   String get homeTipTitle;
-
-  /// No description provided for @hazardsCardHeader.
-  ///
-  /// In bn, this message translates to:
-  /// **'সতর্কতা'**
-  String get hazardsCardHeader;
-
-  /// No description provided for @hazardsLoading.
-  ///
-  /// In bn, this message translates to:
-  /// **'তথ্য আনা হচ্ছে…'**
-  String get hazardsLoading;
 
   /// No description provided for @hazardsLoadError.
   ///
@@ -3866,7 +3788,7 @@ abstract class AppLocalizations {
   /// No description provided for @hazardsNoAlerts.
   ///
   /// In bn, this message translates to:
-  /// **'এই মুহূর্তে কোনো ঝুঁকি নেই'**
+  /// **'এখন কোনো আন্তর্জাতিক সতর্কতা নেই'**
   String get hazardsNoAlerts;
 
   /// No description provided for @hazardsNearbyBadge.
@@ -5404,6 +5326,168 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'SOS পাঠান'**
   String get sosSendButton;
+
+  /// No description provided for @navHelp.
+  ///
+  /// In bn, this message translates to:
+  /// **'সাহায্য'**
+  String get navHelp;
+
+  /// No description provided for @navFamily.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবার'**
+  String get navFamily;
+
+  /// No description provided for @navAssistant.
+  ///
+  /// In bn, this message translates to:
+  /// **'সহায়ক'**
+  String get navAssistant;
+
+  /// No description provided for @homeCall999.
+  ///
+  /// In bn, this message translates to:
+  /// **'৯৯৯ কল'**
+  String get homeCall999;
+
+  /// No description provided for @homeWhatToDo.
+  ///
+  /// In bn, this message translates to:
+  /// **'কী করব?'**
+  String get homeWhatToDo;
+
+  /// No description provided for @homeSafeNeedsFamily.
+  ///
+  /// In bn, this message translates to:
+  /// **'আগে একজনের নাম ও নম্বর দিন, যাকে জানানো হবে'**
+  String get homeSafeNeedsFamily;
+
+  /// No description provided for @todayTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আজ'**
+  String get todayTitle;
+
+  /// No description provided for @todayNoData.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো কোনো তথ্য আসেনি'**
+  String get todayNoData;
+
+  /// No description provided for @todayHazardsUnknown.
+  ///
+  /// In bn, this message translates to:
+  /// **'সতর্কতার খবর আনা যায়নি'**
+  String get todayHazardsUnknown;
+
+  /// No description provided for @rainChance.
+  ///
+  /// In bn, this message translates to:
+  /// **'বৃষ্টি {percent}%'**
+  String rainChance(String percent);
+
+  /// No description provided for @lastUpdated.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপডেট: {time}'**
+  String lastUpdated(String time);
+
+  /// No description provided for @helpWhatHappened.
+  ///
+  /// In bn, this message translates to:
+  /// **'কী হয়েছে?'**
+  String get helpWhatHappened;
+
+  /// No description provided for @helpWhatHappenedDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'কয়েকটি প্রশ্নের উত্তর দিন, ধাপে ধাপে দেখুন কী করবেন'**
+  String get helpWhatHappenedDesc;
+
+  /// No description provided for @helpAllCards.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব কার্ড দেখুন'**
+  String get helpAllCards;
+
+  /// No description provided for @helpCallSection.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফোন করুন'**
+  String get helpCallSection;
+
+  /// No description provided for @helpReportSection.
+  ///
+  /// In bn, this message translates to:
+  /// **'এলাকার ক্ষতি জানান'**
+  String get helpReportSection;
+
+  /// No description provided for @communityReportDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভাঙা রাস্তা, ডুবে যাওয়া এলাকা বা ক্ষতির খবর দিন'**
+  String get communityReportDesc;
+
+  /// No description provided for @communityMyReportsDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার পাঠানো রিপোর্ট ও তার অবস্থা'**
+  String get communityMyReportsDesc;
+
+  /// No description provided for @damageScanDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি তুলে ক্ষতির ধরন বুঝুন'**
+  String get damageScanDesc;
+
+  /// No description provided for @familyPrepareSection.
+  ///
+  /// In bn, this message translates to:
+  /// **'আগে থেকে প্রস্তুতি'**
+  String get familyPrepareSection;
+
+  /// No description provided for @familyPlanDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিপদে কে কী করবে, কোথায় মিলবে'**
+  String get familyPlanDesc;
+
+  /// No description provided for @familyKitDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'জরুরি ব্যাগে কী কী রাখবেন'**
+  String get familyKitDesc;
+
+  /// No description provided for @familyRiskDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার বাড়ি কতটা ঝুঁকিতে'**
+  String get familyRiskDesc;
+
+  /// No description provided for @modelNeedsAndroid11.
+  ///
+  /// In bn, this message translates to:
+  /// **'অফলাইন এআই চালাতে অ্যান্ড্রয়েড ১১ বা নতুন ফোন লাগে। কার্ড ও তথ্যকোষ এই ফোনেও চলবে।'**
+  String get modelNeedsAndroid11;
+
+  /// No description provided for @modelWifiOnly.
+  ///
+  /// In bn, this message translates to:
+  /// **'শুধু ওয়াই-ফাইয়ে ডাউনলোড'**
+  String get modelWifiOnly;
+
+  /// No description provided for @modelWifiOnlyDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'বন্ধ করলে প্রায় ২.৫ জিবি বা তার বেশি মোবাইল ডেটা খরচ হতে পারে'**
+  String get modelWifiOnlyDesc;
+
+  /// No description provided for @triageTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'জরুরি সহায়ক'**
+  String get triageTitle;
 }
 
 class _AppLocalizationsDelegate

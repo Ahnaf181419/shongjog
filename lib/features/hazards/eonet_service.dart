@@ -1,8 +1,6 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:shongjog/l10n/app_localizations.dart';
 
 /// NASA EONET client — live natural hazards near Bangladesh.
@@ -19,8 +17,6 @@ import 'package:shongjog/l10n/app_localizations.dart';
 /// null (card not shown) when offline — consistent with the app's
 /// offline-first thesis.
 class EonetService {
-  static const _timeout = Duration(seconds: 10);
-
   /// Bounding box for Bangladesh + the Bay of Bengal cyclone basin.
   /// [west, north, east, south] — the format EONET expects.
   ///
@@ -70,49 +66,25 @@ class EonetService {
     EonetCategory.earthquakes,
   };
 
-  /// Fetch open (currently-active) hazards within [bbox]. Returns an empty
-  /// list if online but nothing is active; returns null on any failure or
-  /// when offline. An empty list is a meaningful result (no active hazards);
-  /// null means "we don't know".
-  static Future<List<EonetEvent>?> fetchOpenHazards({
-    List<double>? bbox,
-    bool isOnline = true,
-  }) async {
-    if (!isOnline) return null;
-    final box = bbox ?? bangladeshBbox;
-    // EONET bbox is west,north,east,south.
-    final bboxParam = '${box[0]},${box[1]},${box[2]},${box[3]}';
-    final uri = Uri.parse(
-      'https://eonet.gsfc.nasa.gov/api/v3/events'
-      '?status=open'
-      '&bbox=$bboxParam'
-      '&limit=20',
-    );
-    final client = http.Client();
+  /// Hazards NASA lists as open now, inside [bangladeshBbox].
+  static Uri uri() => Uri.parse(
+        'https://eonet.gsfc.nasa.gov/api/v3/events'
+        '?status=open'
+        '&bbox=${bangladeshBbox.join(',')}'
+        '&limit=20',
+      );
+
+  /// Empty means no active hazards; null means "we don't know".
+  static List<EonetEvent>? parse(String body) {
     try {
-      final res = await client.get(uri).timeout(_timeout);
-      if (res.statusCode != 200) {
-        debugPrint('[Eonet] non-200 status: ${res.statusCode}');
-        return null;
-      }
-      final json = jsonDecode(res.body);
-      if (json is! Map<String, dynamic>) return null;
-      final events = json['events'];
-      if (events is! List) return null;
-      return events
+      return ((jsonDecode(body) as Map<String, dynamic>)['events'] as List)
           .map((e) => EonetEvent.tryParse(e as Map<String, dynamic>))
           .whereType<EonetEvent>()
           .where((e) =>
               !e.isCrossBorder || crossBorderCategories.contains(e.category))
           .toList();
-    } on TimeoutException {
-      debugPrint('[Eonet] request timed out after ${_timeout.inSeconds}s');
+    } catch (_) {
       return null;
-    } catch (e) {
-      debugPrint('[Eonet] fetchOpenHazards failed: $e');
-      return null;
-    } finally {
-      client.close();
     }
   }
 }

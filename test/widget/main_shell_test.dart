@@ -1,21 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shongjog/app/main_shell.dart';
+import 'package:shongjog/app/ui.dart';
 import 'package:shongjog/features/chat/chat_screen.dart';
+import 'package:shongjog/features/help/help_screen.dart';
+import 'package:shongjog/features/household/family_screen.dart';
 import 'package:shongjog/features/quick_cards/quick_cards_screen.dart';
 import 'package:shongjog/features/shelter/shelter_map_screen.dart';
-import 'package:shongjog/features/tools/tools_screen.dart';
-import 'package:shongjog/features/weather/weather_card.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
 import 'package:shongjog/features/quick_cards/cards_data.dart';
 
-/// Widget tests for the floating-nav pill tap pipeline.
-///
-/// Audit F13 (2026-09-09): the pill tap callback had been moved onto
-/// [Semantics.onTap] in audit F6, which is screen-reader-only — sighted
-/// users tapping the pill got no response. These tests assert that
-/// real touch now switches tabs and that the F6 accessibility labelling
-/// is preserved.
+/// Tab tests: a real finger tap switches tabs (it once worked only for
+/// screen readers), and every tab says its name in plain sight.
 ///
 /// Mounts `MainShell` directly in a localized `MaterialApp`. The mesh
 /// service + call service use lazy `StreamController.broadcast()` so
@@ -38,97 +34,70 @@ void main() {
     );
   }
 
-  group('Floating nav bar', () {
-    // HomeScreen's WeatherCard schedules a 7s GPS retry Timer. Without
-    // this stub, the test framework fails the run with "A Timer is
-    // still pending even after the widget tree was disposed" — same
-    // pattern as `home_screen_test.dart`.
-    setUp(() => WeatherCard.debugSkipGps = true);
-    tearDown(() => WeatherCard.debugSkipGps = false);
+  Future<void> open(WidgetTester tester, String tab) async {
+    await tester.tap(find.descendant(
+        of: find.byType(NavigationBar), matching: find.text(tab)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+  }
 
-    testWidgets(
-      'tapping the AI pill switches to the chat tab (F13 regression)',
-      (tester) async {
-        await tester.pumpWidget(wrapShell());
-        // Pump past the first frame without settling — the status dot
-        // and breathing pulse on the home screen run forever by design,
-        // matching the convention in `home_screen_test.dart`.
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 16));
+  group('Tabs', () {
+    testWidgets('every tab shows its name, in order', (tester) async {
+      await tester.pumpWidget(wrapShell());
+      await tester.pump();
+      final labels = [
+        for (final e in find
+            .descendant(
+                of: find.byType(NavigationBar), matching: find.byType(Text))
+            .evaluate())
+          (e.widget as Text).data,
+      ];
+      expect(labels, ['হোম', 'সাহায্য', 'আশ্রয়', 'পরিবার', 'সহায়ক']);
+    });
 
-        // Home is the initial tab; ChatScreen should NOT be on screen.
-        expect(find.byType(ChatScreen), findsNothing);
-
-        // Tap the AI pill by its localized label (visible on the
-        // currently-selected pill, and announced via Semantics on the
-        // other four). Use the Semantics label finder so the test works
-        // regardless of which pill is visually selected.
-        await tester.tap(find.bySemanticsLabel('এআই'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 16));
-
-        // ChatScreen is now mounted and visible (its empty-state text
-        // proves the tree is built and the Offstage has flipped).
-        expect(find.byType(ChatScreen), findsOneWidget);
-        expect(find.text('আপনার জরুরি প্রশ্ন বলুন বা লিখুন'), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'tapping the Shelter pill switches to the shelter map tab',
-      (tester) async {
-        await tester.pumpWidget(wrapShell());
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 16));
-
-        expect(find.byType(ShelterMapScreen), findsNothing);
-
-        await tester.tap(find.bySemanticsLabel('আশ্রয়'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 16));
-
-        expect(find.byType(ShelterMapScreen), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'tapping the Tools and Cards pills switches to those tabs',
-      (tester) async {
-        await tester.pumpWidget(wrapShell());
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 16));
-
-        await tester.tap(find.bySemanticsLabel('টুলস'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 16));
-        expect(find.byType(ToolsScreen), findsOneWidget);
-
-        await tester.tap(find.bySemanticsLabel('কার্ড'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 16));
-        expect(find.byType(QuickCardsScreen), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'every pill exposes a localized Semantics label (F6 follow-up)',
-      (tester) async {
-        await tester.pumpWidget(wrapShell());
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 16));
-
-        // All five localized nav labels must be announced as
-        // Semantics nodes — TalkBack otherwise reads "button" with no
-        // name on the four unselected pills. This is the test the F6
-        // commit message deferred ("left as a follow-up").
-        for (final label in const ['হোম', 'এআই', 'টুলস', 'কার্ড', 'আশ্রয়']) {
-          expect(
-            find.bySemanticsLabel(label),
+    testWidgets('tapping a tab opens its screen', (tester) async {
+      await tester.pumpWidget(wrapShell());
+      await tester.pump();
+      for (final (tab, screen) in [
+        ('সাহায্য', HelpScreen),
+        ('আশ্রয়', ShelterMapScreen),
+        ('পরিবার', FamilyScreen),
+        ('সহায়ক', ChatScreen),
+      ]) {
+        expect(find.byType(screen), findsNothing);
+        await open(tester, tab);
+        expect(find.byType(screen), findsOneWidget, reason: tab);
+        // 999 is one tap away on every tab.
+        expect(
+            find.descendant(
+                of: find.byType(screen), matching: find.byType(CallAction)),
             findsOneWidget,
-            reason: 'pill "$label" must be reachable via Semantics label',
-          );
-        }
-      },
-    );
+            reason: tab);
+      }
+    });
+
+    testWidgets('screen readers get the tab name and whether it is selected',
+        (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(wrapShell());
+      await tester.pump();
+      for (final tab in const ['হোম', 'সাহায্য', 'আশ্রয়', 'পরিবার', 'সহায়ক']) {
+        final node = find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.bySemanticsLabel(RegExp('^$tab')));
+        expect(node, findsOneWidget, reason: tab);
+      }
+      handle.dispose();
+    });
+
+    testWidgets('the first-aid cards open from Help and come back',
+        (tester) async {
+      await tester.pumpWidget(wrapShell());
+      await tester.pump();
+      await open(tester, 'সাহায্য');
+      await tester.tap(find.text('সব কার্ড দেখুন'));
+      await tester.pumpAndSettle();
+      expect(find.byType(QuickCardsScreen), findsOneWidget);
+    });
   });
 }

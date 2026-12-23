@@ -24,15 +24,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navHome => 'Home';
 
   @override
-  String get navAi => 'AI';
-
-  @override
-  String get navTools => 'Tools';
-
-  @override
-  String get navCards => 'Cards';
-
-  @override
   String get navShelter => 'Shelter';
 
   @override
@@ -44,6 +35,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingPermRequired => 'Permissions Required';
+
+  @override
+  String get onboardingNotify => 'Notifications';
+
+  @override
+  String get onboardingNotifyDesc => 'To warn you as soon as there is danger';
 
   @override
   String get onboardingMic => 'Microphone';
@@ -321,9 +318,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imSafeDesc => 'Safe or in danger';
 
   @override
-  String get triageWizard => 'Triage Wizard';
-
-  @override
   String get firstAid => 'First Aid';
 
   @override
@@ -501,12 +495,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String minutesAgo(Object count) {
-    return '$count minutes ago';
+    return '$count min ago';
   }
 
   @override
   String hoursAgo(Object count) {
-    return '$count hours ago';
+    return '$count hr ago';
   }
 
   @override
@@ -647,24 +641,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meshDisconnected => 'Disconnected';
 
   @override
-  String get weatherNoInternet => 'No internet connection';
-
-  @override
   String get weatherNoLocation => 'No location — default Dhaka';
-
-  @override
-  String get weatherFetchError => 'Could not get weather data from server';
-
-  @override
-  String weatherTodayLabel(Object condition) {
-    return 'Weather · Today · $condition';
-  }
-
-  @override
-  String get weatherTapToView => 'Tap to view weather';
-
-  @override
-  String get weatherLoading => 'Weather — Loading';
 
   @override
   String get weatherFallbackLabel => '📍 Dhaka (default)';
@@ -714,13 +691,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marineTitle => 'Marine Waves';
 
   @override
-  String get maxWave => 'Max Wave';
-
-  @override
   String get meter => 'm';
-
-  @override
-  String get meterShort => 'm';
 
   @override
   String get waveCalm => 'Calm';
@@ -805,9 +776,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get meshEarpiece => 'Earpiece';
-
-  @override
-  String get triageTitle => 'Triage Wizard';
 
   @override
   String get triageRestart => 'Restart';
@@ -1535,7 +1503,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homePromoCardsSubtitle => 'First aid for 10+ emergency conditions';
+  String get homePromoCardsSubtitle =>
+      'First aid, step by step, without internet';
 
   @override
   String get hazardWildfire => 'Wildfire';
@@ -2006,22 +1975,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeToolDamageScan => 'Damage Scan';
 
   @override
-  String get homeToolSummary => 'Summary';
-
-  @override
   String get homeTipTitle => 'Tip of the Day';
-
-  @override
-  String get hazardsCardHeader => 'Alerts';
-
-  @override
-  String get hazardsLoading => 'Loading data...';
 
   @override
   String get hazardsLoadError => 'Could not load data. Try again.';
 
   @override
-  String get hazardsNoAlerts => 'No hazards right now';
+  String get hazardsNoAlerts => 'No international alerts right now';
 
   @override
   String get hazardsNearbyBadge => 'Across the border';
@@ -2386,12 +2346,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String riskTimeMinutesAgo(String count) {
-    return '$count minutes ago';
+    return '$count min ago';
   }
 
   @override
   String riskTimeHoursAgo(String count) {
-    return '$count hours ago';
+    return '$count hr ago';
   }
 
   @override
@@ -2455,12 +2415,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String adminTimeMinutesAgo(String count) {
-    return '$count minutes ago';
+    return '$count min ago';
   }
 
   @override
   String adminTimeHoursAgo(String count) {
-    return '$count hours ago';
+    return '$count hr ago';
   }
 
   @override
@@ -2862,4 +2822,94 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sosSendButton => 'Send SOS';
+
+  @override
+  String get navHelp => 'Help';
+
+  @override
+  String get navFamily => 'Family';
+
+  @override
+  String get navAssistant => 'Assistant';
+
+  @override
+  String get homeCall999 => 'Call 999';
+
+  @override
+  String get homeWhatToDo => 'What do I do?';
+
+  @override
+  String get homeSafeNeedsFamily =>
+      'First add the name and number of someone to tell';
+
+  @override
+  String get todayTitle => 'Today';
+
+  @override
+  String get todayNoData => 'No information yet';
+
+  @override
+  String get todayHazardsUnknown => 'Could not check for alerts';
+
+  @override
+  String rainChance(String percent) {
+    return 'Rain $percent%';
+  }
+
+  @override
+  String lastUpdated(String time) {
+    return 'Updated: $time';
+  }
+
+  @override
+  String get helpWhatHappened => 'What happened?';
+
+  @override
+  String get helpWhatHappenedDesc =>
+      'Answer a few questions and see what to do, step by step';
+
+  @override
+  String get helpAllCards => 'See all cards';
+
+  @override
+  String get helpCallSection => 'Call someone';
+
+  @override
+  String get helpReportSection => 'Report damage in your area';
+
+  @override
+  String get communityReportDesc =>
+      'Tell us about broken roads, flooding or damage';
+
+  @override
+  String get communityMyReportsDesc => 'Reports you sent and where they stand';
+
+  @override
+  String get damageScanDesc => 'Take a photo to understand the damage';
+
+  @override
+  String get familyPrepareSection => 'Get ready ahead of time';
+
+  @override
+  String get familyPlanDesc => 'Who does what, and where to meet';
+
+  @override
+  String get familyKitDesc => 'What to keep in the emergency bag';
+
+  @override
+  String get familyRiskDesc => 'How exposed your home is';
+
+  @override
+  String get modelNeedsAndroid11 =>
+      'Offline AI needs Android 11 or newer. The cards and the knowledge base still work on this phone.';
+
+  @override
+  String get modelWifiOnly => 'Download on Wi-Fi only';
+
+  @override
+  String get modelWifiOnlyDesc =>
+      'Turned off, this can use 2.5 GB or more of mobile data';
+
+  @override
+  String get triageTitle => 'What do I do?';
 }

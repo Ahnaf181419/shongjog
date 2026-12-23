@@ -98,7 +98,7 @@ class CrisisMode extends StatelessWidget {
                   tone: SemanticTone.info,
                   onTap: () {
                     HapticService.mediumTap();
-                    onNavigateToTab?.call(4);
+                    onNavigateToTab?.call(AppTab.shelter);
                   },
                 ),
                 const SizedBox(height: ShongjogTheme.space5),

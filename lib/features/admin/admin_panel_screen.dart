@@ -231,6 +231,12 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 12),
+                  _AdminTile(
+                    title: l10n.situationTitle,
+                    icon: Icons.summarize_rounded,
+                    route: AppRoutes.situationSummary,
+                  ),
                 ],
               ),
             ),

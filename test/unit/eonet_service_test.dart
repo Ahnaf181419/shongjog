@@ -7,10 +7,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('EonetService', () {
-    test('returns null when offline', () async {
-      final result = await EonetService.fetchOpenHazards(isOnline: false);
-      expect(result, isNull,
-          reason: 'Offline requests must short-circuit to null.');
+    test('an unusable answer is null, never "no hazards"', () {
+      expect(EonetService.parse('<html>busy</html>'), isNull);
+      expect(EonetService.parse('{}'), isNull);
+      expect(EonetService.parse('{"events": []}'), isEmpty);
     });
 
     test('Bangladesh bbox covers the expected region', () {

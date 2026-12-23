@@ -7,6 +7,7 @@ import 'package:shongjog/l10n/app_localizations.dart';
 import '../../core/bangla_numerals.dart';
 
 import '../../app/theme.dart';
+import '../../app/ui.dart';
 import '../../core/model_manager.dart';
 import '../admin/campaign_request.dart';
 import '../chat/chat_repository.dart';
@@ -173,6 +174,7 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
       appBar: AppBar(
         title: Text(l10n.shelterTitle),
         actions: [
+          const CallAction(),
           IconButton(
             tooltip: l10n.shelterSearchTooltip,
             // Icon-only button — the semantic label is the name TalkBack

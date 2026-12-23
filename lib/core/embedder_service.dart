@@ -3,6 +3,7 @@ import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:flutter_gemma/rag/embedding_models.dart' as emb;
 
 import '../rag/embedder.dart';
+import 'model_manager.dart' show ensureGemma;
 
 /// Where the embedder model + tokenizer come from at install time.
 ///
@@ -44,9 +45,11 @@ const EmbedderSource kDefaultEmbedderSource = bool.hasEnvironment('EMBEDDER_SOUR
 class EmbedderService extends ChangeNotifier {
   EmbedderService({
     @visibleForTesting bool Function()? hasActive,
+    @visibleForTesting Future<void> Function()? init,
     @visibleForTesting Future<EmbeddingModel> Function()? getActive,
     EmbedderSource source = kDefaultEmbedderSource,
-  })  : _hasActive = hasActive ?? FlutterGemma.hasActiveEmbedder,
+  })  : _init = init ?? (hasActive == null ? ensureGemma : _nothing),
+        _hasActive = hasActive ?? FlutterGemma.hasActiveEmbedder,
         _getActive = getActive ?? FlutterGemma.getActiveEmbedder,
         // ignore: prefer_initializing_formals
         _source = source;
@@ -58,6 +61,8 @@ class EmbedderService extends ChangeNotifier {
   final EmbedderSource _source;
 
   /// Override hooks for unit tests; defaults to the live plugin calls.
+  final Future<void> Function() _init;
+  static Future<void> _nothing() async {}
   final bool Function() _hasActive;
   final Future<EmbeddingModel> Function() _getActive;
 
@@ -71,6 +76,7 @@ class EmbedderService extends ChangeNotifier {
   /// safe to call at startup.
   Future<void> refreshStatus() async {
     try {
+      await _init();
       _status = _hasActive()
           ? EmbedderStatus.ready
           : EmbedderStatus.notInstalled;
@@ -87,7 +93,13 @@ class EmbedderService extends ChangeNotifier {
   /// active instance), so prefer calling this off the first frame.
   Future<Embedder?> createEmbedder() async {
     try {
-      if (!_hasActive()) return null;
+      await _init();
+      if (!_hasActive()) {
+        // A prebuilt APK carries the model; the plugin needs it copied out
+        // once. Otherwise it is absent until the user installs it.
+        if (_source != EmbedderSource.asset) return null;
+        await install();
+      }
       final model = await _getActive();
       return EmbedderImpl(model);
     } catch (e) {
@@ -121,6 +133,7 @@ class EmbedderService extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
+      await _init();
       late final EmbeddingInstallationBuilder builder;
       switch (_source) {
         case EmbedderSource.asset:

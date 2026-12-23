@@ -93,7 +93,7 @@ void main() {
       var completed = false;
       await tester.pumpWidget(_splash(onComplete: () => completed = true));
 
-      await tester.pump(const Duration(milliseconds: 800));
+      await tester.pump(SplashScreen.duration * 0.8);
       expect(completed, isFalse);
 
       await tester.pump(SplashScreen.duration);
@@ -102,7 +102,7 @@ void main() {
     test('stays short — this cost is paid on every launch, forever', () {
       // An emergency app has no business holding someone on a logo. If this
       // ever needs raising, it should be a deliberate, argued change.
-      expect(SplashScreen.duration.inMilliseconds, lessThanOrEqualTo(1800));
+      expect(SplashScreen.duration.inMilliseconds, lessThanOrEqualTo(500));
     });
 
     testWidgets('reduced motion shows the finished composition and moves on',

@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/locale_controller.dart';
+import '../core/model_manager.dart';
 import '../core/pending_chat_prompt.dart';
 import '../core/theme_controller.dart';
 import '../features/about/about_screen.dart';
@@ -201,7 +204,7 @@ class _SplashBootState extends State<_SplashBoot> {
                 _StartupGate(hasOnboarded: hasOnboarded),
             transitionsBuilder: (_, animation, _, child) =>
                 FadeTransition(opacity: animation, child: child),
-            transitionDuration: const Duration(milliseconds: 400),
+            transitionDuration: ShongjogTheme.durBase,
           ),
         );
       },
@@ -252,7 +255,8 @@ class _StartupGateState extends State<_StartupGate> {
     if (!_meshStarted) {
       _meshStarted = true;
       meshInbox.start();
-      meshService.start().then((result) {
+      // Never prompts here. The radar screen asks, where the reason is plain.
+      meshService.start(askPermissions: false).then((result) {
         if (!result.ok) {
           debugPrint(
             'StartupGate: mesh failed to start (${result.reason}, '
@@ -269,8 +273,12 @@ class _StartupGateState extends State<_StartupGate> {
   }
 }
 
-/// Pauses mesh discovery when app backgrounds, resumes on foreground.
+/// Pauses mesh discovery when app backgrounds, resumes on foreground, and
+/// frees the AI model when the phone runs short of memory.
 class _MeshLifecycleObserver extends WidgetsBindingObserver {
+  @override
+  void didHaveMemoryPressure() => unawaited(modelManager.releaseIfIdle());
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused) {

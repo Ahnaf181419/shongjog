@@ -217,10 +217,8 @@ class ChatInputState extends State<ChatInput>
                     borderRadius: BorderRadius.circular(ShongjogTheme.radiusLg),
                   ),
                   padding: EdgeInsets.zero,
-                  textStyle: const TextStyle(
-                    fontSize: ShongjogTheme.bodyFloor,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  textStyle: ShongjogTheme.buttonText(
+                      ShongjogTheme.bodyFloor, FontWeight.w600),
                 ),
                 child: Text(l10n.chatSend),
               ),

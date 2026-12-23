@@ -5,13 +5,12 @@
   "pageNotFound": "Not Found",
   "pageNotFoundDesc": "This page could not be found.",
   "navHome": "Home",
-  "navAi": "AI",
-  "navTools": "Tools",
-  "navCards": "Cards",
   "navShelter": "Shelter",
   "onboardingWelcome": "Welcome to Shongjog",
   "onboardingDesc": "Get offline help during floods, cyclones, or emergencies. Voice chat, quick guidance cards, and shelter info — everything at your fingertips.",
   "onboardingPermRequired": "Permissions Required",
+  "onboardingNotify": "Notifications",
+  "onboardingNotifyDesc": "To warn you as soon as there is danger",
   "onboardingMic": "Microphone",
   "onboardingMicDesc": "To ask questions by voice",
   "onboardingGps": "Location (GPS)",
@@ -106,7 +105,6 @@
   "emergencyDirectoryDesc": "Offline directory — national & divisional hotlines",
   "imSafe": "My Status",
   "imSafeDesc": "Safe or in danger",
-  "triageWizard": "Triage Wizard",
   "firstAid": "First Aid",
   "todaysTip": "Today's Tip",
   "@homeTip1": {
@@ -215,8 +213,8 @@
   "notificationsTitle": "Notifications",
   "noNewMessages": "No new messages",
   "justNow": "Just now",
-  "minutesAgo": "{count} minutes ago",
-  "hoursAgo": "{count} hours ago",
+  "minutesAgo": "{count} min ago",
+  "hoursAgo": "{count} hr ago",
   "allDivisions": "All",
   "noNumbersInDivision": "No numbers found in this division",
   "callTooltip": "Call",
@@ -249,14 +247,20 @@
   "meshDangerTitle": "{name} is in danger",
   "@meshDangerTitle": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "meshDangerBody": "{danger} · {phone}\nReceived over the offline mesh, not verified",
   "@meshDangerBody": {
     "placeholders": {
-      "danger": { "type": "String" },
-      "phone": { "type": "String" }
+      "danger": {
+        "type": "String"
+      },
+      "phone": {
+        "type": "String"
+      }
     }
   },
   "meshPermissions": "Wi-Fi and permissions required — grant permissions in Settings",
@@ -268,12 +272,7 @@
   "meshConnected": "Connected",
   "meshReconnecting": "Reconnecting...",
   "meshDisconnected": "Disconnected",
-  "weatherNoInternet": "No internet connection",
   "weatherNoLocation": "No location — default Dhaka",
-  "weatherFetchError": "Could not get weather data from server",
-  "weatherTodayLabel": "Weather · Today · {condition}",
-  "weatherTapToView": "Tap to view weather",
-  "weatherLoading": "Weather — Loading",
   "weatherFallbackLabel": "📍 Dhaka (default)",
   "weatherLocationRetry": "Retry location",
   "meshConnectionRequest": "New Connection Request",
@@ -296,9 +295,7 @@
   "airUnhealthy": "Unhealthy",
   "airVeryUnhealthy": "Very Unhealthy",
   "marineTitle": "Marine Waves",
-  "maxWave": "Max Wave",
   "meter": "m",
-  "meterShort": "m",
   "waveCalm": "Calm",
   "waveModerate": "Moderate",
   "waveRough": "Rough",
@@ -327,7 +324,6 @@
   "meshEndCall": "End Call",
   "meshSpeaker": "Speaker",
   "meshEarpiece": "Earpiece",
-  "triageTitle": "Triage Wizard",
   "triageRestart": "Restart",
   "@triageQuestion": {
     "placeholders": {
@@ -472,7 +468,13 @@
   "smsHandedOff": "Your message is ready. Now press Send.",
   "emergencyDialFailed": "Could not open the dialer. Open your phone app and dial 999.",
   "permissionAllow": "Allow",
-  "@sosSentOk": {"placeholders": {"count": {"type": "String"}}},
+  "@sosSentOk": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "sosSendFailed": "SOS could not be sent — call 999 now.",
   "hazardsAllAlerts": "All Alerts",
   "quickCardsTitle": "Emergency Aid Cards",
@@ -611,7 +613,7 @@
   "damageSeverityUnknown": "Unknown",
   "meshCallTitle": "Mesh call",
   "meshCallIncoming": "{name} is calling you",
-  "homePromoCardsSubtitle": "First aid for 10+ emergency conditions",
+  "homePromoCardsSubtitle": "First aid, step by step, without internet",
   "hazardWildfire": "Wildfire",
   "hazardVolcano": "Volcano",
   "hazardLandslide": "Landslide",
@@ -831,12 +833,9 @@
   "homeToolKit": "Kit",
   "homeToolRisk": "Risk",
   "homeToolDamageScan": "Damage Scan",
-  "homeToolSummary": "Summary",
   "homeTipTitle": "Tip of the Day",
-  "hazardsCardHeader": "Alerts",
-  "hazardsLoading": "Loading data...",
   "hazardsLoadError": "Could not load data. Try again.",
-  "hazardsNoAlerts": "No hazards right now",
+  "hazardsNoAlerts": "No international alerts right now",
   "hazardsNearbyBadge": "Across the border",
   "hazardsShowMore": "Show {count} more",
   "@hazardsShowMore": {
@@ -973,7 +972,7 @@
   "riskRetry": "Retry",
   "riskDone": "Done",
   "riskTimeJustNow": "Just now",
-  "riskTimeMinutesAgo": "{count} minutes ago",
+  "riskTimeMinutesAgo": "{count} min ago",
   "@riskTimeMinutesAgo": {
     "placeholders": {
       "count": {
@@ -981,7 +980,7 @@
       }
     }
   },
-  "riskTimeHoursAgo": "{count} hours ago",
+  "riskTimeHoursAgo": "{count} hr ago",
   "@riskTimeHoursAgo": {
     "placeholders": {
       "count": {
@@ -1034,7 +1033,7 @@
   "familyHomeTypeFlat": "Flat",
   "familyHomeTypeUnknown": "Unknown",
   "adminTimeJustNow": "Just now",
-  "adminTimeMinutesAgo": "{count} minutes ago",
+  "adminTimeMinutesAgo": "{count} min ago",
   "@adminTimeMinutesAgo": {
     "placeholders": {
       "count": {
@@ -1042,7 +1041,7 @@
       }
     }
   },
-  "adminTimeHoursAgo": "{count} hours ago",
+  "adminTimeHoursAgo": "{count} hr ago",
   "@adminTimeHoursAgo": {
     "placeholders": {
       "count": {
@@ -1286,5 +1285,46 @@
   "communityNoReports": "No reports yet",
   "onboardingReady": "You're ready",
   "medicalCardSubtitle": "Blood group and medical details",
-  "sosSendButton": "Send SOS"
+  "sosSendButton": "Send SOS",
+  "navHelp": "Help",
+  "navFamily": "Family",
+  "navAssistant": "Assistant",
+  "homeCall999": "Call 999",
+  "homeWhatToDo": "What do I do?",
+  "homeSafeNeedsFamily": "First add the name and number of someone to tell",
+  "todayTitle": "Today",
+  "todayNoData": "No information yet",
+  "todayHazardsUnknown": "Could not check for alerts",
+  "rainChance": "Rain {percent}%",
+  "@rainChance": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "lastUpdated": "Updated: {time}",
+  "@lastUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWhatHappened": "What happened?",
+  "helpWhatHappenedDesc": "Answer a few questions and see what to do, step by step",
+  "helpAllCards": "See all cards",
+  "helpCallSection": "Call someone",
+  "helpReportSection": "Report damage in your area",
+  "communityReportDesc": "Tell us about broken roads, flooding or damage",
+  "communityMyReportsDesc": "Reports you sent and where they stand",
+  "damageScanDesc": "Take a photo to understand the damage",
+  "familyPrepareSection": "Get ready ahead of time",
+  "familyPlanDesc": "Who does what, and where to meet",
+  "familyKitDesc": "What to keep in the emergency bag",
+  "familyRiskDesc": "How exposed your home is",
+  "modelNeedsAndroid11": "Offline AI needs Android 11 or newer. The cards and the knowledge base still work on this phone.",
+  "modelWifiOnly": "Download on Wi-Fi only",
+  "modelWifiOnlyDesc": "Turned off, this can use 2.5 GB or more of mobile data",
+  "triageTitle": "What do I do?"
 }

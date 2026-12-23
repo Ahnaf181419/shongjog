@@ -62,6 +62,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         return '${l10n.onboardingYourName}. ${l10n.onboardingNameDesc}';
       case 2:
         return '${l10n.onboardingPermRequired}. '
+            '${l10n.onboardingNotify}: ${l10n.onboardingNotifyDesc}. '
             '${l10n.onboardingMic}: ${l10n.onboardingMicDesc}. '
             '${l10n.onboardingGps}: ${l10n.onboardingGpsDesc}. '
             '${l10n.onboardingPhone}: ${l10n.onboardingPhoneDesc}. '
@@ -307,6 +308,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 24),
+          _permissionItem(
+            icon: Icons.notifications_rounded,
+            title: AppLocalizations.of(context).onboardingNotify,
+            desc: AppLocalizations.of(context).onboardingNotifyDesc,
+            permission: Permission.notification,
+          ),
           _permissionItem(
             icon: Icons.mic_rounded,
             title: AppLocalizations.of(context).onboardingMic,

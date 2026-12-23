@@ -1,8 +1,6 @@
-import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/widgets.dart';
 import '../../l10n/app_localizations.dart';
-import 'dart:io';
 
 /// Open-Meteo Air Quality client — PM2.5 / PM10 / European AQI for a point.
 ///
@@ -13,46 +11,24 @@ import 'dart:io';
 /// so an AQI chip on the home screen is genuinely actionable for users
 /// with asthma or respiratory conditions. Degrades to null when offline.
 class AirQualityService {
-  static const _timeout = Duration(seconds: 10);
-
-  /// Fetch current air quality for [lat], [lon].
-  /// Returns null on offline / any failure.
-  static Future<AirQualitySnapshot?> fetch({
-    required double lat,
-    required double lon,
-    bool isOnline = true,
-  }) async {
-    if (!isOnline) return null;
-    final uri = Uri.parse(
+  /// Current air quality for a point.
+  static Uri uri({required double lat, required double lon}) =>
+      Uri.parse(
       'https://air-quality-api.open-meteo.com/v1/air-quality'
       '?latitude=$lat'
       '&longitude=$lon'
       '&current=pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,european_aqi'
       '&timezone=auto',
     );
-    final client = HttpClient();
+
+  /// Null when [body] is not a usable answer.
+  static AirQualitySnapshot? parse(String body) {
     try {
-      client.connectionTimeout = _timeout;
-      final req = await client.getUrl(uri);
-      final res = await req.close().timeout(_timeout);
-      if (res.statusCode != 200) return null;
-      final body = await res
-          .transform(utf8.decoder)
-          .toList()
-          .then((chunks) => chunks.join());
-      final json = jsonDecode(body);
-      if (json is! Map<String, dynamic>) return null;
-      final current = json['current'] as Map<String, dynamic>?;
-      if (current == null) return null;
-      return AirQualitySnapshot.fromOpenMeteo(current);
-    } on TimeoutException {
-      return null;
-    } on SocketException {
-      return null;
+      return AirQualitySnapshot.fromOpenMeteo(
+          (jsonDecode(body) as Map<String, dynamic>)['current']
+              as Map<String, dynamic>);
     } catch (_) {
       return null;
-    } finally {
-      client.close();
     }
   }
 }

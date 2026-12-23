@@ -20,6 +20,8 @@ class _ModelPickerSectionState extends State<ModelPickerSection> {
   DeviceTier? _tier;
   Map<ModelVariant, int> _storageUsage = {};
   int _totalStorage = 0;
+  bool _supported = true;
+  bool _wifiOnly = true;
 
   @override
   void initState() {
@@ -31,8 +33,10 @@ class _ModelPickerSectionState extends State<ModelPickerSection> {
   Future<void> _initData() async {
     final tier = await DeviceCapability.detectTier();
     final recs = await DeviceCapability.getRecommendations();
+    final supported = await DeviceCapability.supportsLocalModel();
     if (mounted) {
       setState(() {
+        _supported = supported;
         _tier = tier;
         _recommendations = recs;
       });
@@ -139,10 +143,31 @@ class _ModelPickerSectionState extends State<ModelPickerSection> {
               ),
             ),
           ),
-        const _EmbedderStatusRow(),
-        // Unverified variants (broken URL / guessed size) are not offered.
-        ..._recommendations!.where((r) => r.available).map((r) => _ModelCard(
+        if (!_supported)
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(l10n.modelNeedsAndroid11),
+          )
+        else ...[
+          const _EmbedderStatusRow(),
+          SwitchListTile(
+            title: Text(l10n.modelWifiOnly),
+            subtitle: Text(l10n.modelWifiOnlyDesc),
+            value: _wifiOnly,
+            onChanged: (v) => setState(() => _wifiOnly = v),
+          ),
+        ],
+        // Unverified variants (broken URL / guessed size) are not offered. On
+        // a phone too old to run them, only a file already here is listed, so
+        // it can be deleted.
+        ..._recommendations!
+            .where((r) => _supported
+                ? r.available
+                : (_storageUsage[r.variant] ?? 0) > 0)
+            .map((r) => _ModelCard(
           rec: r,
+          wifiOnly: _wifiOnly,
+          canDownload: _supported,
           storageUsage: _storageUsage[r.variant] ?? 0,
           l10n: l10n,
         )),
@@ -165,6 +190,12 @@ class _EmbedderStatusRowState extends State<_EmbedderStatusRow> {
   final ApiKeyStore _apiKeyStore = ApiKeyStore();
   bool _busy = false;
   double? _progress;
+
+  @override
+  void initState() {
+    super.initState();
+    embedderService.refreshStatus();
+  }
 
   Future<void> _showInstallDialog() async {
     final existing = await _apiKeyStore.getHfToken();
@@ -394,7 +425,15 @@ class _ModelCard extends StatelessWidget {
   final ModelRecommendation rec;
   final int storageUsage;
   final AppLocalizations l10n;
-  const _ModelCard({required this.rec, required this.storageUsage, required this.l10n});
+  final bool wifiOnly;
+  final bool canDownload;
+  const _ModelCard({
+    required this.rec,
+    required this.storageUsage,
+    required this.l10n,
+    required this.wifiOnly,
+    required this.canDownload,
+  });
 
   /// The app-wide `filledButtonTheme` sets `minimumSize: Size.fromHeight(52)`
   /// — a full-width CTA default, where the width is `double.infinity`. A Row
@@ -528,7 +567,9 @@ class _ModelCard extends StatelessWidget {
               padding: const EdgeInsets.only(top: 12),
               child: Row(
                 children: [
-                  if (state == ModelState.notDownloaded || state == ModelState.failed)
+                  if (canDownload &&
+                      (state == ModelState.notDownloaded ||
+                          state == ModelState.failed))
                     FilledButton.icon(
                       onPressed: () => _download(context),
                       icon: const Icon(Icons.download_rounded, size: 18),
@@ -595,7 +636,9 @@ class _ModelCard extends StatelessWidget {
   /// AppBar chip. Completion / failure snackbars fire from the Home screen
   /// listener so they work even if this widget is long disposed.
   void _download(BuildContext context) {
-    modelManager.ensureModel(variant: rec.variant).catchError((e) {
+    modelManager
+        .ensureModel(variant: rec.variant, wifiOnly: wifiOnly)
+        .catchError((e) {
       debugPrint('Model download failed (${rec.variant.name}): $e');
     });
     scaffoldMessengerKey.currentState?.showSnackBar(

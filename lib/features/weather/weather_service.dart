@@ -1,18 +1,6 @@
-import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:shongjog/l10n/app_localizations.dart';
-
-/// Reason the weather fetch failed. The UI uses this to show distinct
-/// error text instead of a generic "try again" message.
-enum WeatherFetchFailure {
-  offline,
-  timeout,
-  httpError,
-  parseError,
-  unknown,
-}
 
 /// Open-Meteo weather client.
 ///
@@ -23,53 +11,26 @@ enum WeatherFetchFailure {
 ///
 /// Docs: https://open-meteo.com/en/docs
 class WeatherService {
-  /// 10s timeout — the home page already loads under a partial-error UX;
-  /// we don't want weather fetches to delay the rest.
-  static const _timeout = Duration(seconds: 10);
+  /// Current weather + 4-day forecast (today + next 3) for a point.
+  static Uri uri({required double lat, required double lon}) => Uri.parse(
+        'https://api.open-meteo.com/v1/forecast'
+        '?latitude=$lat'
+        '&longitude=$lon'
+        '&current=temperature_2m,relative_humidity_2m,precipitation,'
+        'weather_code,wind_speed_10m'
+        '&daily=temperature_2m_max,temperature_2m_min,'
+        'precipitation_probability_max,weather_code'
+        '&timezone=Asia/Dhaka'
+        '&forecast_days=4',
+      );
 
-  /// Fetch current weather + 4-day forecast (today + next 3) for [lat], [lon].
-  /// Returns null with a [WeatherFetchFailure] reason on any failure.
-  static Future<WeatherSnapshot?> fetch({
-    required double lat,
-    required double lon,
-    bool isOnline = true,
-  }) async {
-    if (!isOnline) {
-      return null;
-    }
-    final uri = Uri.parse(
-      'https://api.open-meteo.com/v1/forecast'
-      '?latitude=$lat'
-      '&longitude=$lon'
-      '&current=temperature_2m,relative_humidity_2m,precipitation,'
-      'weather_code,wind_speed_10m'
-      '&daily=temperature_2m_max,temperature_2m_min,'
-      'precipitation_probability_max,weather_code'
-      '&timezone=Asia/Dhaka'
-      '&forecast_days=4',
-    );
-    final client = HttpClient();
+  /// Null when [body] is not a usable forecast.
+  static WeatherSnapshot? parse(String body) {
     try {
-      client.connectionTimeout = _timeout;
-      final req = await client.getUrl(uri).timeout(_timeout);
-      final res = await req.close().timeout(_timeout);
-      if (res.statusCode != 200) {
-        return null;
-      }
-      final body = await res
-          .transform(utf8.decoder)
-          .join()
-          .timeout(_timeout);
-      final json = jsonDecode(body) as Map<String, dynamic>;
-      return WeatherSnapshot.fromOpenMeteo(json);
-    } on TimeoutException {
+      return WeatherSnapshot.fromOpenMeteo(
+          jsonDecode(body) as Map<String, dynamic>);
+    } catch (_) {
       return null;
-    } on SocketException {
-      return null;
-    } catch (e) {
-      return null;
-    } finally {
-      client.close();
     }
   }
 }

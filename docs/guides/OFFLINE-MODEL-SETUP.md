@@ -137,6 +137,9 @@ Future<void> main() async {
 }
 ```
 
+Shongjog itself does this on first use instead of in `main()`: see `ensureGemma()` in
+`lib/core/model_manager.dart`. Every new model or embedder call must await it.
+
 ---
 
 ## 5. Download the model into the app's documents directory

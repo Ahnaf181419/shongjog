@@ -7,10 +7,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('UsgsEarthquakeService', () {
-    test('returns null when offline', () async {
-      final result = await UsgsEarthquakeService.fetchRecent(isOnline: false);
-      expect(result, isNull,
-          reason: 'Offline requests must short-circuit to null.');
+    test('an unusable answer is null, never "no earthquakes"', () {
+      expect(UsgsEarthquakeService.parse('<html>busy</html>'), isNull);
+      expect(UsgsEarthquakeService.parse('{}'), isNull);
+      expect(UsgsEarthquakeService.parse('{"features": []}'), isEmpty);
     });
   });
 

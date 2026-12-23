@@ -15,7 +15,7 @@ import 'package:shongjog/features/shelter/shelter_model.dart';
 import 'package:shongjog/features/shelter/widgets/shelter_list_view.dart';
 import 'package:shongjog/features/shelter/widgets/shelter_marker.dart';
 import 'package:shongjog/features/triage/triage_wizard_screen.dart';
-import 'package:shongjog/features/weather/weather_card.dart';
+import 'package:shongjog/features/help/help_screen.dart';
 
 import 'test_app.dart';
 
@@ -40,14 +40,12 @@ void main() {
   // ════════════════════════════════════════════════════════════════
   group('Home semantics', () {
     setUp(() {
-      WeatherCard.debugSkipGps = true;
       // Mocked prefs so the cockpit's auto-read gate resolves
       // deterministically instead of hitting a missing plugin channel.
       SharedPreferences.setMockInitialValues({});
       connectivityProvider.debugSetOnline(false);
     });
     tearDown(() {
-      WeatherCard.debugSkipGps = false;
       threatStateService.reset();
       connectivityProvider.debugSetOnline(false);
     });
@@ -65,8 +63,7 @@ void main() {
       );
       await tester.pump();
       // Pump past the AnimatedSwitcher fade (durBase 250ms) so the
-      // dashboard is gone. No pumpAndSettle — the breathing dot ticks
-      // forever by design.
+      // dashboard is gone.
       for (var i = 0; i < 7; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
@@ -99,7 +96,7 @@ void main() {
       expect(find.bySemanticsLabel('সাহায্য চাই'), findsNothing);
     });
 
-    testWidgets('peace mode: the emergency tiles, the 999 pill and the '
+    testWidgets('peace mode: the big actions, the 999 pill and the '
         'status strip are named', (tester) async {
       await tester.pumpWidget(localizedApp(const HomeScreen()));
       await tester.pump();
@@ -120,25 +117,32 @@ void main() {
         findsOneWidget,
       );
 
-      // The tiles live below the fold — a lazy [ListView] only builds
-      // what is on screen, and off-screen children carry the "hidden"
-      // semantics flag (TalkBack skips them).
-      await tester.dragUntilVisible(
-        find.text('জরুরি সহায়ক'),
-        find.byType(ListView),
-        const Offset(0, -220),
-      );
-      await tester.pump();
+      // The three big actions say what they do.
+      for (final label in [
+        '৯৯৯ কল',
+        'আমি ঠিক আছি — জরুরি সময়ে এক চাপে সবাইকে খবর দিন',
+        'কী করব? — কয়েকটি প্রশ্নের উত্তর দিন, ধাপে ধাপে দেখুন কী করবেন',
+      ]) {
+        final node = find.bySemanticsLabel(label);
+        expect(node, findsOneWidget, reason: label);
+        expect(
+          tester
+              .getSemantics(node)
+              .getSemanticsData()
+              .hasAction(SemanticsAction.tap),
+          isTrue,
+        );
+      }
+    });
 
-      // The three tiles name themselves + their destination.
+    testWidgets('Help: every row names itself and what it is for',
+        (tester) async {
+      await tester.pumpWidget(
+          localizedApp(HelpScreen(onRequestAiChat: (_) {})));
+      await tester.pumpAndSettle();
       expect(
-        find.bySemanticsLabel(
-          'জরুরি সহায়ক — ১০+ ধরনের জরুরি অবস্থায় প্রাথমিক চিকিৎসা',
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.bySemanticsLabel('আমার অবস্থা জানান — নিরাপদ বা বিপদে'),
+        find.bySemanticsLabel('কী হয়েছে? — কয়েকটি প্রশ্নের উত্তর দিন, '
+            'ধাপে ধাপে দেখুন কী করবেন'),
         findsOneWidget,
       );
       expect(

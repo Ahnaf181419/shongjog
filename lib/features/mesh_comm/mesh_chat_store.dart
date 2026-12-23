@@ -78,8 +78,8 @@ class MeshChatMessage {
 }
 
 /// Persists mesh chat messages per-peer to JSON files in the app documents
-/// directory. Each peer conversation gets its own file keyed by a sanitized
-/// version of the display name (not the endpoint ID, which changes on restart).
+/// directory. Each peer conversation gets its own file keyed by the
+/// display name (not the endpoint ID, which changes on restart).
 class MeshChatStore {
   static const _dirName = 'mesh_chat';
 
@@ -87,8 +87,26 @@ class MeshChatStore {
   /// rewrite we do on every save (see ChatStore.maxPersistedMessages).
   static const int maxPersistedMessages = 200;
 
-  /// Sanitize a string for use as a filename.
-  String _sanitize(String id) => id.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+  /// The filename key used before names were hashed. Every Bangla letter
+  /// becomes `_`, so all names of one length shared a file.
+  static String _legacyKey(String id) =>
+      id.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+
+  /// Filename for a name. Plain ASCII names keep their old file; any other
+  /// name gets a hash of the whole name so two people never share one.
+  static String _key(String id) {
+    final legacy = _legacyKey(id);
+    if (legacy == id) return id;
+    // Two 32-bit FNV-1a passes with different seeds: 64 bits, no dependency.
+    String fnv(int h) {
+      for (final b in utf8.encode(id)) {
+        h = ((h ^ b) * 0x01000193) & 0xffffffff;
+      }
+      return h.toRadixString(16).padLeft(8, '0');
+    }
+
+    return 'n_${fnv(0x811c9dc5)}${fnv(0x01234567)}';
+  }
 
   Future<Directory> _dir() async {
     final dir = await getApplicationDocumentsDirectory();
@@ -101,14 +119,60 @@ class MeshChatStore {
 
   Future<File> _fileForKey(String key) async {
     final dir = await _dir();
-    return File('${dir.path}/${_sanitize(key)}.json');
+    return File('${dir.path}/${_key(key)}.json');
+  }
+
+  Future<File> _legacyFile(String name) async =>
+      File('${(await _dir()).path}/${_legacyKey(name)}.json');
+
+  /// Splits an old shared file into one file per person, once.
+  ///
+  /// Received messages carry their sender, so they go to the right person. A
+  /// sent message only does when the file held a single person's chat; from a
+  /// mixed file it stays in `<file>.mixed` rather than being shown to the
+  /// wrong one.
+  Future<void> _splitLegacy(String displayName) async {
+    if (_legacyKey(displayName) == displayName) return;
+    final old = await _legacyFile(displayName);
+    if (!await old.exists()) return;
+    try {
+      final all = (jsonDecode(await old.readAsString()) as List)
+          .map((e) => MeshChatMessage.fromJson(e as Map<String, dynamic>))
+          .toList();
+      final names = {for (final m in all) if (!m.isMe) m.senderName};
+      if (names.isEmpty || (names.length == 1 && names.first == displayName)) {
+        await old.rename((await _fileForKey(displayName)).path);
+        return;
+      }
+      for (final name in names) {
+        if (_legacyKey(name) != _legacyKey(displayName)) continue;
+        if (await (await _fileForKey(name)).exists()) continue;
+        await save(name,
+            all.where((m) => !m.isMe && m.senderName == name).toList());
+      }
+      await old.rename('${old.path}.mixed');
+    } catch (e) {
+      await _backupCorrupt(old, e);
+    }
   }
 
   /// Load all persisted messages for a peer by display name (oldest first).
   /// Handles migration from old endpoint-ID-keyed files transparently.
-  Future<List<MeshChatMessage>> load(String displayName, {String? oldEndpointId}) async {
+  Future<List<MeshChatMessage>> load(String displayName,
+      {String? oldEndpointId}) async {
+    var out = <MeshChatMessage>[];
+    await _enqueue(() async {
+      out = await _read(displayName, oldEndpointId: oldEndpointId);
+    });
+    return out;
+  }
+
+  /// [load] without the queue, for jobs already running in it.
+  Future<List<MeshChatMessage>> _read(String displayName,
+      {String? oldEndpointId}) async {
     // Try display-name key first.
     final f = await _fileForKey(displayName);
+    if (!await f.exists()) await _splitLegacy(displayName);
     if (await f.exists()) {
       try {
         final raw = await f.readAsString();
@@ -189,7 +253,7 @@ class MeshChatStore {
     }
   }
 
-  /// Tail of the queue that [append] and [clearPeer] run in. Append reads,
+  /// Tail of the queue that [load], [append] and [clearPeer] run in. Append reads,
   /// adds and rewrites the file, so two at once would drop a message. Static
   /// because the inbox and the chat screen each hold their own store.
   static Future<void> _queue = Future.value();
@@ -201,7 +265,7 @@ class MeshChatStore {
   /// Append a single message to the store for a peer by display name.
   Future<void> append(String displayName, MeshChatMessage message) =>
       _enqueue(() async {
-        final existing = await load(displayName);
+        final existing = await _read(displayName);
         existing.add(message);
         await save(displayName, existing);
       });
@@ -210,7 +274,13 @@ class MeshChatStore {
   Future<void> clearPeer(String displayName) => _enqueue(() async {
         try {
           final f = await _fileForKey(displayName);
+          // Split first, so an old shared file can't bring this chat back.
+          await _splitLegacy(displayName);
           if (await f.exists()) await f.delete();
+          if (_legacyKey(displayName) != displayName) {
+            final mixed = File('${(await _legacyFile(displayName)).path}.mixed');
+            if (await mixed.exists()) await mixed.delete();
+          }
         } catch (_) {}
       });
 

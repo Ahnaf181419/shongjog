@@ -1,6 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
-import '../../app/theme.dart';
+import '../../core/model_manager.dart';
 import '../../l10n/app_localizations.dart';
 import 'family_profile.dart';
 import 'form_widgets.dart';
@@ -22,6 +24,13 @@ class PlannerScreen extends StatefulWidget {
 }
 
 class _PlannerScreenState extends State<PlannerScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Loads while the form is being filled in.
+    unawaited(modelManager.warmUp());
+  }
+
   final _svc = const PlannerService();
 
   // Form controllers
@@ -96,9 +105,12 @@ class _PlannerScreenState extends State<PlannerScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _plan != null
-              ? _ResultView(
-                  plan: _plan!,
-                  onReset: () => setState(() => _plan = null),
+              ? ResultView(
+                  heading: l10n.plannerAiPlan,
+                  body: _plan!,
+                  retryLabel: l10n.plannerNewPlan,
+                  doneLabel: l10n.plannerDone,
+                  onRetry: () => setState(() => _plan = null),
                 )
               : _buildForm(t, l10n),
     );
@@ -173,62 +185,3 @@ class _PlannerScreenState extends State<PlannerScreen> {
 }
 
 // ── Result view ──────────────────────────────────────────────────
-
-class _ResultView extends StatelessWidget {
-  final String plan;
-  final VoidCallback onReset;
-  const _ResultView({required this.plan, required this.onReset});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(ShongjogTheme.radiusSm),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.auto_awesome_rounded,
-                    color: Theme.of(context).colorScheme.primary, size: 20),
-                const SizedBox(width: 8),
-                Text(l10n.plannerAiPlan,
-                    style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: Theme.of(context).colorScheme.primary)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(plan, style: const TextStyle(fontSize: 15, height: 1.6)),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: onReset,
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: Text(l10n.plannerNewPlan),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.check_rounded),
-                  label: Text(l10n.plannerDone),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}

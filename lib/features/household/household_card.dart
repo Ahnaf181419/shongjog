@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/router.dart';
 import '../../app/theme.dart';
+import '../../app/ui.dart';
 import '../../core/bangla_numerals.dart';
 import '../../core/firebase_auth_service.dart';
 import '../../core/haptics.dart';
@@ -27,10 +28,76 @@ import 'household_check_in.dart';
 import 'household_models.dart';
 import 'household_store.dart';
 
+/// True while a check-in is being sent, from whichever button.
+final ValueNotifier<bool> checkInRunning = ValueNotifier(false);
+
+/// "I'm OK" to everyone who matters: recorded here, passed to nearby phones,
+/// and texted to the family and the saved contacts.
+///
+/// With [setUpIfNobody], a person who has nobody saved is taken to add
+/// someone instead of being told that nothing was sent.
+Future<void> checkInFamily(BuildContext context,
+    {bool setUpIfNobody = false}) async {
+  if (checkInRunning.value) return;
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final navigator = Navigator.of(context);
+  final sentColor = ShongjogTheme.toneFill(context, SemanticTone.success);
+  final onSent = ShongjogTheme.onToneFill(context, SemanticTone.success);
+  checkInRunning.value = true;
+  try {
+    final phones = await EmergencyActions.familyPhones();
+    if (phones.isEmpty && setUpIfNobody) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.homeSafeNeedsFamily)));
+      unawaited(navigator.pushNamed(AppRoutes.householdMemberEditor));
+      return;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    final name = prefs.getString('user_name')?.trim() ?? '';
+    final phone = prefs.getString('user_phone') ?? '';
+    final gps = await quickLocation();
+    final report = SafetyReport(
+      id: checkInReportId(DateTime.now()),
+      userId: await stableUserId(prefs),
+      userName: name.isEmpty ? null : name,
+      userPhone: phone,
+      status: SafetyReport.safeStatus,
+      lat: gps?.lat,
+      lon: gps?.lon,
+      timestamp: DateTime.now(),
+    );
+
+    // Record locally + broadcast over mesh: the beacon's send, jsonEncode and
+    // all (a Map.toString() payload decodes nowhere).
+    safetyStatusService.setMyReport(report);
+    meshService.ensureRelayEngine();
+    meshService.sendMessage('SAFE:${jsonEncode(report.toJson())}',
+        echoSelf: false);
+
+    // One SMS per number, sent now over the cell network and retried until it
+    // goes.
+    final sms = await pendingSmsService.sendNow(
+      safeSmsBody(name, phone, gps?.lat, gps?.lon),
+      phones,
+      reportId: report.id,
+    );
+    // A soft double-tick, only when something really went out.
+    final sent = sms.sent > 0;
+    if (sent) unawaited(HapticService.checkInSent());
+    messenger.showSnackBar(SnackBar(
+      content: Text(smsFeedback(l10n, sms),
+          style: sent ? TextStyle(color: onSent) : null),
+      backgroundColor: sent ? sentColor : null,
+    ));
+  } finally {
+    checkInRunning.value = false;
+  }
+}
+
 /// The "বাড়ি" card for Home (plan §PHASE 2 — the retention core).
 ///
 /// Three states: loading skeleton → setup invitation (empty profile) →
-/// the populated card with member counts and the 2-tap "আমি ঠিক আছি"
+/// the populated card with member counts and the one-tap "আমি ঠিক আছি"
 /// check-in, which composes the proven safe-beacon machinery rather than
 /// inventing new plumbing:
 ///
@@ -44,7 +111,10 @@ import 'household_store.dart';
 /// (`safetyStatusService`) are recorded in the household store and shown
 /// as per-member last-check-in lines.
 class HouseholdCard extends StatefulWidget {
-  const HouseholdCard({super.key});
+  const HouseholdCard({super.key, this.showCheckIn = true});
+
+  /// Home has its own, bigger check-in button.
+  final bool showCheckIn;
 
   @override
   State<HouseholdCard> createState() => _HouseholdCardState();
@@ -53,7 +123,6 @@ class HouseholdCard extends StatefulWidget {
 class _HouseholdCardState extends State<HouseholdCard> {
   HouseholdProfile? _profile;
   bool _loading = true;
-  bool _sending = false;
   Map<String, DateTime> _checkIns = {};
 
   @override
@@ -66,11 +135,13 @@ class _HouseholdCardState extends State<HouseholdCard> {
     // offline, Firestore for admins). Read-only listener — no changes to
     // the safe_beacon layer.
     safetyStatusService.addListener(_syncCheckIns);
+    HouseholdStore.changes.addListener(_load);
   }
 
   @override
   void dispose() {
     safetyStatusService.removeListener(_syncCheckIns);
+    HouseholdStore.changes.removeListener(_load);
     super.dispose();
   }
 
@@ -106,72 +177,6 @@ class _HouseholdCardState extends State<HouseholdCard> {
     final merged = await HouseholdStore.loadCheckIns();
     if (!mounted) return;
     setState(() => _checkIns = merged);
-  }
-
-  // ── 2-tap check-in ──────────────────────────────────────────────
-
-  Future<({String name, String phone, String userId})> _readProfile() async {
-    final prefs = await SharedPreferences.getInstance();
-    return (
-      name: prefs.getString('user_name')?.trim() ?? '',
-      phone: prefs.getString('user_phone') ?? '',
-      userId: await stableUserId(prefs),
-    );
-  }
-
-  Future<void> _checkIn() async {
-    if (_sending) return;
-    final profile = _profile;
-    if (profile == null || profile.isEmpty) return;
-    // Locale captured BEFORE the first await (use_build_context_synchronously).
-    final l10n = AppLocalizations.of(context);
-    setState(() => _sending = true);
-    try {
-      final me = await _readProfile();
-      final gps = await quickLocation();
-      if (!mounted) return;
-
-      final report = SafetyReport(
-        id: checkInReportId(DateTime.now()),
-        userId: me.userId,
-        userName: me.name.isEmpty ? null : me.name,
-        userPhone: me.phone,
-        status: SafetyReport.safeStatus,
-        lat: gps?.lat,
-        lon: gps?.lon,
-        timestamp: DateTime.now(),
-      );
-
-      // 1. Record locally + broadcast over mesh — the beacon's send,
-      //    jsonEncode and all (a Map.toString() payload decodes nowhere).
-      safetyStatusService.setMyReport(report);
-      meshService.ensureRelayEngine();
-      meshService.sendMessage('SAFE:${jsonEncode(report.toJson())}',
-          echoSelf: false);
-
-      // 2. One SMS per household phone + emergency contact, sent now over
-      //    the cell network and retried until it goes.
-      final sms = await pendingSmsService.sendNow(
-        safeSmsBody(me.name, me.phone, gps?.lat, gps?.lon),
-        await EmergencyActions.familyPhones(),
-        reportId: report.id,
-      );
-      if (!mounted) return;
-      // A soft double-tick, only when something really went out.
-      if (sms.sent > 0) unawaited(HapticService.checkInSent());
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(smsFeedback(l10n, sms)),
-          backgroundColor: ShongjogTheme.toneFill(
-              context,
-              sms.sent > 0
-                  ? SemanticTone.success
-                  : SemanticTone.info),
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _sending = false);
-    }
   }
 
   /// Push the member editor (add mode, or edit by index) with the
@@ -397,7 +402,7 @@ class _HouseholdCardState extends State<HouseholdCard> {
                         Expanded(
                           child: Text(
                             l10n.householdLastCheckIn(m.name,
-                                _formatCheckInTime(context, _checkIns[m.name]!)),
+                                timeAgo(l10n, _checkIns[m.name]!)),
                             style: TextStyle(
                               fontSize: 14,
                               color: cs.onSurfaceVariant,
@@ -411,54 +416,41 @@ class _HouseholdCardState extends State<HouseholdCard> {
                   ),
                 ),
               ),
-          const SizedBox(height: ShongjogTheme.space4),
-          // THE check-in — full-width, success fill, 48dp+ floor.
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: _sending ? null : _checkIn,
-              style: FilledButton.styleFrom(
-                backgroundColor:
-                    ShongjogTheme.toneFill(context, SemanticTone.success),
-                foregroundColor:
-                    ShongjogTheme.onToneFill(context, SemanticTone.success),
-                minimumSize: const Size.fromHeight(56),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(ShongjogTheme.radiusLg),
-                ),
-                textStyle: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              icon: _sending
-                  ? SizedBox(
-                      height: 24,
-                      width: 24,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        color: ShongjogTheme.onToneFill(
-                            context, SemanticTone.success),
-                      ),
-                    )
-                  : const Icon(Icons.check_circle_rounded, size: 28),
-              label: Text(l10n.householdCheckIn),
-            ),
-          ),
+          if (widget.showCheckIn) ...[
+            const SizedBox(height: ShongjogTheme.space4),
+            const _CheckInButton(),
+          ],
         ],
       ),
     );
   }
+}
 
-  /// Relative time, Bangla numerals — the notifications screen's
-  /// `_formatTimestamp` precedent, copied.
-  String _formatCheckInTime(BuildContext context, DateTime ts) {
-    final l10n = AppLocalizations.of(context);
-    String bn(int n) => numberForLocale(n, l10n.localeName);
-    final diff = DateTime.now().difference(ts);
-    if (diff.inMinutes < 1) return l10n.justNow;
-    if (diff.inMinutes < 60) return l10n.minutesAgo(bn(diff.inMinutes));
-    if (diff.inHours < 24) return l10n.hoursAgo(bn(diff.inHours));
-    return '${bn(ts.day)}/${bn(ts.month)}/${bn(ts.year)}';
+/// THE check-in: full width, success fill.
+class _CheckInButton extends StatelessWidget {
+  const _CheckInButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = ShongjogTheme.onToneFill(context, SemanticTone.success);
+    return ValueListenableBuilder<bool>(
+      valueListenable: checkInRunning,
+      builder: (context, sending, _) => FilledButton.icon(
+        onPressed: sending ? null : () => checkInFamily(context),
+        style: FilledButton.styleFrom(
+          backgroundColor:
+              ShongjogTheme.toneFill(context, SemanticTone.success),
+          foregroundColor: fg,
+          minimumSize: const Size.fromHeight(56),
+        ),
+        icon: sending
+            ? SizedBox.square(
+                dimension: 24,
+                child: CircularProgressIndicator(strokeWidth: 2.5, color: fg),
+              )
+            : const Icon(Icons.check_circle_rounded, size: 28),
+        label: Text(AppLocalizations.of(context).householdCheckIn),
+      ),
+    );
   }
 }

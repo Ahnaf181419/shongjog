@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -5,7 +6,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../app/router.dart';
 import '../../app/theme.dart';
+import '../../app/ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../app/main_shell.dart';
 import '../../core/quick_location.dart';
@@ -113,6 +116,8 @@ class _ChatScreenState extends State<ChatScreen> {
   void initState() {
     super.initState();
     _sound.init();
+    // Read the weights while the person is still typing.
+    unawaited(modelManager.warmUp());
     _loadPrefsAndBootstrap();
     modelManager.addListener(_onModelManagerChanged);
     embedderService.addListener(_onEmbedderServiceChanged);
@@ -622,11 +627,7 @@ class _ChatScreenState extends State<ChatScreen> {
           ],
         ),
         actions: [
-          IconButton(
-            tooltip: AppLocalizations.of(context).chatEmergencyCall,
-            icon: Icon(Icons.call_rounded, color: Theme.of(context).colorScheme.error),
-            onPressed: () => EmergencySheet.show(context),
-          ),
+          const CallAction(),
         ],
       ),
       body: Column(
@@ -803,7 +804,7 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
               const SizedBox(height: 20),
               TextButton.icon(
-                onPressed: () => MainShell.goToTab(context, 3),
+                onPressed: () => MainShell.goToTab(context, AppTab.help),
                 icon: const Icon(Icons.style_outlined, size: 18),
                 label: Text(AppLocalizations.of(context).chatQuickCards),
               ),

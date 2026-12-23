@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/features/readiness/readiness_card.dart';
 import 'package:shongjog/features/readiness/readiness_models.dart';
 import 'package:shongjog/features/readiness/readiness_store.dart';
+import 'package:shongjog/l10n/app_localizations.dart';
 
 import 'test_app.dart';
 
@@ -50,6 +51,28 @@ void main() {
     // depends on the month this test runs in.
     expect(find.textContaining('মৌসুম'), findsWidgets);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
+  });
+
+  testWidgets('switching the language switches the checklist too',
+      (tester) async {
+    Widget app(String lang) => MaterialApp(
+          locale: Locale(lang),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(body: ReadinessCard()),
+        );
+    Future<void> settle() async {
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await tester.pumpWidget(app('en'));
+    await settle();
+    expect(find.text('Cyclone-season readiness'), findsOneWidget);
+    await tester.pumpWidget(app('bn'));
+    await settle();
+    expect(find.text('ঘূর্ণিঝড় মৌসুমের প্রস্তুতি'), findsOneWidget);
   });
 
   testWidgets('the checklist is collapsed until the header is tapped',

@@ -1,20 +1,8 @@
 import 'package:flutter/material.dart';
 
+export '../../app/ui.dart' show ResultView, SectionLabel;
+
 /// Shared form-building widgets used by the Planner, Kit, and Risk screens.
-
-class SectionLabel extends StatelessWidget {
-  final String text;
-  const SectionLabel(this.text, {super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(text,
-          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-    );
-  }
-}
 
 class StepperRow extends StatelessWidget {
   final String label;

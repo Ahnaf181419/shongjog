@@ -2,18 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shongjog/app/router.dart';
 import 'package:shongjog/core/connectivity_provider.dart';
 import 'package:shongjog/core/device_capability.dart';
 import 'package:shongjog/core/model_manager.dart';
 import 'package:shongjog/core/threat_state_service.dart';
-import 'package:shongjog/features/home/air_quality_card.dart';
+import 'package:shongjog/features/hazards/gdacs_service.dart';
 import 'package:shongjog/features/home/crisis_mode.dart';
 import 'package:shongjog/features/home/home_screen.dart';
-import 'package:shongjog/features/home/live_hazards_card.dart';
-import 'package:shongjog/features/home/marine_card.dart';
 import 'package:shongjog/features/home/threat_adapters.dart';
+import 'package:shongjog/features/home/home_data.dart';
 import 'package:shongjog/features/home/threat_banner.dart';
-import 'package:shongjog/features/weather/weather_card.dart';
+import 'package:shongjog/features/home/today.dart';
+import 'package:shongjog/features/household/household_card.dart';
+import 'package:shongjog/features/weather/weather_service.dart';
 import 'package:shongjog/main.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
 
@@ -45,31 +47,20 @@ void main() {
             const Scaffold(body: Center(child: Text('Contacts'))),
         '/safe-beacon': (_) =>
             const Scaffold(body: Center(child: Text('SafeBeacon'))),
+        '/triage': (_) => const Scaffold(body: Center(child: Text('Triage'))),
+        '/household-member-editor': (_) =>
+            const Scaffold(body: Center(child: Text('Add member'))),
       },
     );
   }
 
-  /// Pump once past the first frame (animations never settle — the status
-  /// dot and breathing pulse run forever by design).
+  /// Pump once past the first frame.
   Future<void> pumpOnce(WidgetTester tester) async {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));  }
 
-  /// The home list is a lazy [ListView]: children below the fold are not
-  /// instantiated, so a card that moved further down the page is not in
-  /// the tree until it is scrolled to.
-  Future<void> scrollTo(WidgetTester tester, Finder target) async {
-    await tester.dragUntilVisible(
-      target,
-      find.byType(ListView),
-      const Offset(0, -220),
-    );
-    await tester.pump();
-  }
-
   group('HomeScreen', () {
-    setUp(() => WeatherCard.debugSkipGps = true);
-    tearDown(() => WeatherCard.debugSkipGps = false);
+    setUp(homeData.debugReset);
 
     testWidgets('renders app bar with profile title', (tester) async {
       await tester.pumpWidget(wrapHome());
@@ -79,21 +70,40 @@ void main() {
       expect(find.byIcon(Icons.person_rounded), findsOneWidget);
     });
 
-    testWidgets('renders 2-tile emergency triad + AppBar 999 pill',
+    testWidgets('the three big actions are above the fold on a small phone',
         (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(wrapHome());
       await pumpOnce(tester);
-      // Audit N1b (2026-09-08): this test previously expected 'জরুরি কার্ড'
-      // and 'নিকটস্থ আশ্রয়' — tiles that no longer exist. The cards entry
-      // moved to the কার্ড tab; the triad is now triage + status beacon
-      // (plus a directory tile below). Updated to the current labels.
-      expect(find.text('জরুরি সহায়ক'), findsOneWidget);
-      expect(find.text('আমার অবস্থা জানান'), findsOneWidget);
-      expect(find.text('জরুরি নম্বর'), findsOneWidget);
+      for (final label in ['৯৯৯ কল', 'আমি ঠিক আছি', 'কী করব?']) {
+        final box = tester.getRect(find.ancestor(
+            of: find.text(label), matching: find.byType(InkWell)));
+        expect(box.height, greaterThanOrEqualTo(88), reason: label);
+        expect(box.bottom, lessThan(500), reason: label);
+      }
       // জরুরি কল lives in the AppBar pill exactly once.
       expect(find.text('জরুরি কল'), findsOneWidget);
-      // Settings still in AppBar — must NOT appear in body.
       expect(find.byIcon(Icons.settings_rounded), findsOneWidget);
+    });
+
+    testWidgets('"what do I do?" opens the guided questions', (tester) async {
+      await tester.pumpWidget(wrapHome());
+      await pumpOnce(tester);
+      await tester.tap(find.text('কী করব?'));
+      await tester.pumpAndSettle();
+      expect(find.text('Triage'), findsOneWidget);
+    });
+
+    testWidgets('"I am OK" with nobody saved asks for someone to tell',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(wrapHome());
+      await pumpOnce(tester);
+      await tester.tap(find.text('আমি ঠিক আছি'));
+      await tester.pumpAndSettle();
+      expect(find.text('Add member'), findsOneWidget);
     });
 
     testWidgets('app bar shows জরুরি কল pill left of settings icon',
@@ -159,41 +169,55 @@ void main() {
       expect(find.text('অনলাইনে চলছে'), findsNothing);
     });
 
-    testWidgets('renders weather card in some state', (tester) async {
-      await tester.pumpWidget(wrapHome());
-      await pumpOnce(tester);
-      // Real weather fetches never complete in widget tests, so the card
-      // is in skeleton / offline state. Verifying the widget type itself
-      // is present guarantees the new WeatherCard replaces the old tile.
-      expect(find.byType(WeatherCard), findsOneWidget);
-      // Every state label contains 'আবহাওয়া' for consistency.
-      final hasBangla = find.textContaining('আবহাওয়া').evaluate().isNotEmpty;
-      expect(hasBangla, isTrue);
-    });
-
-    testWidgets('mounts the air quality card', (tester) async {
-      await tester.pumpWidget(wrapHome());
-      await pumpOnce(tester);
-      // Offline (the test default) collapses the card to a SizedBox, but
-      // the widget must be mounted — it was fully implemented (with a
-      // service test) yet never referenced before this.
-      expect(find.byType(AirQualityCard), findsOneWidget);
-    });
-
-    testWidgets('infinite animations fall silent under reduced motion',
+    testWidgets('today shows the last answers and their age, even offline',
         (tester) async {
-      await tester.pumpWidget(wrapHome(reduceMotion: true));
-      await pumpOnce(tester);
-      // The glow tile and the offline dot must not have started their
-      // repeating controllers: nothing may be scheduling frames.
-      expect(tester.binding.transientCallbackCount, 0);
-
-      // Sanity-check the probe itself: with motion enabled the same tree
-      // does tick (the glow runs by design), so a 0 above means the gate
-      // works — not that the animations vanished.
+      connectivityProvider.debugSetOnline(false);
+      addTearDown(() => connectivityProvider.debugSetOnline(true));
+      homeData.debugSet(
+        homeData.weather,
+        WeatherService.parse('{"current":{"temperature_2m":31,'
+            '"weather_code":3},"daily":{"time":["2026-05-26"],'
+            '"temperature_2m_max":[33],"temperature_2m_min":[26]}}')!,
+        at: DateTime.now().subtract(const Duration(hours: 2)),
+      );
       await tester.pumpWidget(wrapHome());
       await pumpOnce(tester);
-      expect(tester.binding.transientCallbackCount, greaterThan(0));
+      expect(find.text('৩১°'), findsOneWidget);
+      expect(find.textContaining('২ ঘণ্টা আগে'), findsOneWidget);
+    });
+
+    testWidgets('never says "no alerts" unless the alert feed answered',
+        (tester) async {
+      await tester.pumpWidget(wrapHome());
+      await pumpOnce(tester);
+      const none = 'এখন কোনো আন্তর্জাতিক সতর্কতা নেই';
+      expect(find.text(none), findsNothing);
+      expect(find.text('সতর্কতার খবর আনা যায়নি'), findsOneWidget);
+      expect(find.text('এখনো কোনো তথ্য আসেনি'), findsOneWidget);
+
+      homeData.debugSet(homeData.gdacs, const <GdacsAlert>[]);
+      await tester.pump();
+      expect(find.text(none), findsOneWidget);
+      expect(find.text('এখনো কোনো তথ্য আসেনি'), findsNothing);
+    });
+
+    testWidgets('today opens the full forecast and alert list',
+        (tester) async {
+      homeData.debugSet(homeData.gdacs, const <GdacsAlert>[]);
+      await tester.pumpWidget(wrapHome());
+      await pumpOnce(tester);
+      await tester.tap(find.text('এখন কোনো আন্তর্জাতিক সতর্কতা নেই'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TodayScreen), findsOneWidget);
+      expect(find.text('সকল সতর্কতা'), findsOneWidget);
+    });
+
+    testWidgets('nothing on Home animates forever', (tester) async {
+      for (final reduceMotion in [true, false]) {
+        await tester.pumpWidget(wrapHome(reduceMotion: reduceMotion));
+        await pumpOnce(tester);
+        expect(tester.binding.transientCallbackCount, 0);
+      }
     });
 
   });
@@ -204,14 +228,12 @@ void main() {
   // ════════════════════════════════════════════════════════════════
   group('HomeScreen download progress chip', () {
     setUp(() {
-      WeatherCard.debugSkipGps = true;
       for (final v in ModelVariant.values) {
         modelManager.debugClearDownloadingState(v);
       }
     });
 
     tearDown(() {
-      WeatherCard.debugSkipGps = false;
       for (final v in ModelVariant.values) {
         modelManager.debugClearDownloadingState(v);
       }
@@ -282,7 +304,6 @@ void main() {
   // ════════════════════════════════════════════════════════════════
   group('HomeScreen Cockpit (threat state)', () {
     setUp(() {
-      WeatherCard.debugSkipGps = true;
       // Mocked prefs so the TTS announce gate resolves deterministically
       // (auto-read off) instead of hitting a missing plugin channel.
       SharedPreferences.setMockInitialValues({});
@@ -292,7 +313,6 @@ void main() {
     });
 
     tearDown(() {
-      WeatherCard.debugSkipGps = false;
       threatStateService.reset();
       nearestShelterKm.value = null;
       hasShelterList.value = false;
@@ -302,16 +322,9 @@ void main() {
         (tester) async {
       await tester.pumpWidget(wrapHome());
       await pumpOnce(tester);
-      // Every card of today's home is still mounted…
-      expect(find.byType(WeatherCard), findsOneWidget);
-      expect(find.byType(LiveHazardsCard), findsOneWidget);
-      // …the two below the fold are only instantiated once scrolled to.
-      await scrollTo(tester, find.byType(MarineCard));
-      expect(find.byType(MarineCard), findsOneWidget);
-      await scrollTo(tester, find.byType(AirQualityCard));
-      expect(find.byType(AirQualityCard), findsOneWidget);
-      expect(find.text('জরুরি সহায়ক'), findsOneWidget);
-      expect(find.text('আমার অবস্থা জানান'), findsOneWidget);
+      expect(find.byType(HouseholdCard), findsOneWidget);
+      expect(find.byType(TodayCard), findsOneWidget);
+      expect(find.text('আমি ঠিক আছি'), findsOneWidget);
       // …and no cockpit surface appeared.
       expect(find.byType(ThreatBanner), findsNothing);
     });
@@ -370,8 +383,8 @@ void main() {
         findsOneWidget,
       );
       // Watch only ADDS the strip — the rest of home is untouched.
-      expect(find.byType(WeatherCard), findsOneWidget);
-      expect(find.byType(LiveHazardsCard), findsOneWidget);
+      expect(find.byType(HouseholdCard), findsOneWidget);
+      expect(find.byType(TodayCard), findsOneWidget);
     });
 
     testWidgets('warning: banner renders with the warning label',
@@ -410,8 +423,7 @@ void main() {
       );
       await tester.pump();
       // Pump past the AnimatedSwitcher fade (durBase 250ms) so the
-      // outgoing dashboard is gone — without pumpAndSettle, the
-      // breathing dot ticks forever by design.
+      // outgoing dashboard is gone.
       for (var i = 0; i < 7; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
@@ -421,12 +433,10 @@ void main() {
       expect(find.text('আমি ঠিক আছি'), findsOneWidget);
       expect(find.text('আশ্রয়'), findsOneWidget);
       // Radical subtraction: no card survives into crisis mode.
-      expect(find.byType(WeatherCard), findsNothing);
-      expect(find.byType(LiveHazardsCard), findsNothing);
-      expect(find.byType(MarineCard), findsNothing);
-      expect(find.byType(AirQualityCard), findsNothing);
+      expect(find.byType(HouseholdCard), findsNothing);
+      expect(find.byType(TodayCard), findsNothing);
       expect(find.byType(ThreatBanner), findsNothing);
-      expect(find.text('জরুরি সহায়ক'), findsNothing);
+      expect(find.text('কী করব?'), findsNothing);
 
       // Tap targets are giant: all three are well past the 96dp minimum
       // (itself double the 48dp accessibility floor).
@@ -443,10 +453,10 @@ void main() {
         expect(size.width, greaterThan(200));
       }
 
-      // Shelter target switches to the shelter tab (index 4).
+      // Shelter target switches to the shelter tab.
       await tester.tap(find.text('আশ্রয়'));
       await tester.pump();
-      expect(tab, 4);
+      expect(tab, AppTab.shelter);
 
       // I'm-safe target routes to the existing safe-beacon screen.
       await tester.tap(find.text('আমি ঠিক আছি'));

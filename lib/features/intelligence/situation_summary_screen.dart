@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme.dart';
+import '../../app/ui.dart';
 import '../../core/bangla_numerals.dart';
 import '../../l10n/app_localizations.dart';
 import '../chat/chat_store.dart';
@@ -92,9 +92,12 @@ class _SituationSummaryScreenState extends State<SituationSummaryScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _summary != null
-              ? _ResultView(
-                  summary: _summary!,
-                  onReset: () => setState(() => _summary = null),
+              ? ResultView(
+                  heading: AppLocalizations.of(context).situationResultHeading,
+                  body: _summary!,
+                  retryLabel: AppLocalizations.of(context).situationRetry,
+                  doneLabel: AppLocalizations.of(context).situationDone,
+                  onRetry: () => setState(() => _summary = null),
                 )
               : _buildIntro(),
     );
@@ -136,64 +139,6 @@ class _SituationSummaryScreenState extends State<SituationSummaryScreen> {
             );
           },
         ),
-      ),
-    );
-  }
-}
-
-class _ResultView extends StatelessWidget {
-  final String summary;
-  final VoidCallback onReset;
-  const _ResultView({required this.summary, required this.onReset});
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(ShongjogTheme.radiusSm),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.auto_awesome_rounded,
-                    color: Theme.of(context).colorScheme.primary, size: 20),
-                const SizedBox(width: 8),
-                Text(AppLocalizations.of(context).situationResultHeading,
-                    style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: Theme.of(context).colorScheme.primary)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(summary, style: const TextStyle(fontSize: 15, height: 1.6)),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: onReset,
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: Text(AppLocalizations.of(context).situationRetry),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.check_rounded),
-                  label: Text(AppLocalizations.of(context).situationDone),
-                ),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }

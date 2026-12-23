@@ -24,15 +24,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get navHome => 'হোম';
 
   @override
-  String get navAi => 'এআই';
-
-  @override
-  String get navTools => 'টুলস';
-
-  @override
-  String get navCards => 'কার্ড';
-
-  @override
   String get navShelter => 'আশ্রয়';
 
   @override
@@ -44,6 +35,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get onboardingPermRequired => 'অনুমতি প্রয়োজন';
+
+  @override
+  String get onboardingNotify => 'নোটিফিকেশন';
+
+  @override
+  String get onboardingNotifyDesc => 'বিপদের সতর্কতা সাথে সাথে জানাতে';
 
   @override
   String get onboardingMic => 'মাইক্রোফোন';
@@ -316,9 +313,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get imSafeDesc => 'নিরাপদ বা বিপদে';
-
-  @override
-  String get triageWizard => 'জরুরি সহায়ক';
 
   @override
   String get firstAid => 'প্রাথমিক চিকিৎসা';
@@ -644,24 +638,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get meshDisconnected => 'বিচ্ছিন্ন';
 
   @override
-  String get weatherNoInternet => 'ইন্টারনেট সংযোগ নেই';
-
-  @override
   String get weatherNoLocation => 'অবস্থান নেই — ডিফল্ট ঢাকা';
-
-  @override
-  String get weatherFetchError => 'আবহাওয়া সার্ভার থেকে তথ্য পাওয়া যায়নি';
-
-  @override
-  String weatherTodayLabel(Object condition) {
-    return 'আবহাওয়া · আজ · $condition';
-  }
-
-  @override
-  String get weatherTapToView => 'আবহাওয়া দেখতে চাপুন';
-
-  @override
-  String get weatherLoading => 'আবহাওয়া — লোড হচ্ছে';
 
   @override
   String get weatherFallbackLabel => '📍 ঢাকা (ডিফল্ট)';
@@ -711,13 +688,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get marineTitle => 'সমুদ্রের উত্তালতা';
 
   @override
-  String get maxWave => 'সর্বোচ্চ তরঙ্গ';
-
-  @override
   String get meter => 'মিটার';
-
-  @override
-  String get meterShort => 'মি';
 
   @override
   String get waveCalm => 'শান্ত';
@@ -802,9 +773,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get meshEarpiece => 'ইয়ারপিস';
-
-  @override
-  String get triageTitle => 'জরুরি সহায়ক';
 
   @override
   String get triageRestart => 'পুনরায় শুরু';
@@ -1536,7 +1504,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homePromoCardsSubtitle =>
-      '১০+ ধরনের জরুরি অবস্থায় প্রাথমিক চিকিৎসা';
+      'ধাপে ধাপে প্রাথমিক চিকিৎসা, ইন্টারনেট ছাড়াই';
 
   @override
   String get hazardWildfire => 'দাবানল';
@@ -2009,22 +1977,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeToolDamageScan => 'ড্যামেজ স্ক্যান';
 
   @override
-  String get homeToolSummary => 'সারাংশ';
-
-  @override
   String get homeTipTitle => 'আজকের পরামর্শ';
-
-  @override
-  String get hazardsCardHeader => 'সতর্কতা';
-
-  @override
-  String get hazardsLoading => 'তথ্য আনা হচ্ছে…';
 
   @override
   String get hazardsLoadError => 'তথ্য আনা যায়নি। আবার চেষ্টা করুন।';
 
   @override
-  String get hazardsNoAlerts => 'এই মুহূর্তে কোনো ঝুঁকি নেই';
+  String get hazardsNoAlerts => 'এখন কোনো আন্তর্জাতিক সতর্কতা নেই';
 
   @override
   String get hazardsNearbyBadge => 'সীমান্তের ওপারে';
@@ -2864,4 +2823,94 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get sosSendButton => 'SOS পাঠান';
+
+  @override
+  String get navHelp => 'সাহায্য';
+
+  @override
+  String get navFamily => 'পরিবার';
+
+  @override
+  String get navAssistant => 'সহায়ক';
+
+  @override
+  String get homeCall999 => '৯৯৯ কল';
+
+  @override
+  String get homeWhatToDo => 'কী করব?';
+
+  @override
+  String get homeSafeNeedsFamily =>
+      'আগে একজনের নাম ও নম্বর দিন, যাকে জানানো হবে';
+
+  @override
+  String get todayTitle => 'আজ';
+
+  @override
+  String get todayNoData => 'এখনো কোনো তথ্য আসেনি';
+
+  @override
+  String get todayHazardsUnknown => 'সতর্কতার খবর আনা যায়নি';
+
+  @override
+  String rainChance(String percent) {
+    return 'বৃষ্টি $percent%';
+  }
+
+  @override
+  String lastUpdated(String time) {
+    return 'আপডেট: $time';
+  }
+
+  @override
+  String get helpWhatHappened => 'কী হয়েছে?';
+
+  @override
+  String get helpWhatHappenedDesc =>
+      'কয়েকটি প্রশ্নের উত্তর দিন, ধাপে ধাপে দেখুন কী করবেন';
+
+  @override
+  String get helpAllCards => 'সব কার্ড দেখুন';
+
+  @override
+  String get helpCallSection => 'ফোন করুন';
+
+  @override
+  String get helpReportSection => 'এলাকার ক্ষতি জানান';
+
+  @override
+  String get communityReportDesc =>
+      'ভাঙা রাস্তা, ডুবে যাওয়া এলাকা বা ক্ষতির খবর দিন';
+
+  @override
+  String get communityMyReportsDesc => 'আপনার পাঠানো রিপোর্ট ও তার অবস্থা';
+
+  @override
+  String get damageScanDesc => 'ছবি তুলে ক্ষতির ধরন বুঝুন';
+
+  @override
+  String get familyPrepareSection => 'আগে থেকে প্রস্তুতি';
+
+  @override
+  String get familyPlanDesc => 'বিপদে কে কী করবে, কোথায় মিলবে';
+
+  @override
+  String get familyKitDesc => 'জরুরি ব্যাগে কী কী রাখবেন';
+
+  @override
+  String get familyRiskDesc => 'আপনার বাড়ি কতটা ঝুঁকিতে';
+
+  @override
+  String get modelNeedsAndroid11 =>
+      'অফলাইন এআই চালাতে অ্যান্ড্রয়েড ১১ বা নতুন ফোন লাগে। কার্ড ও তথ্যকোষ এই ফোনেও চলবে।';
+
+  @override
+  String get modelWifiOnly => 'শুধু ওয়াই-ফাইয়ে ডাউনলোড';
+
+  @override
+  String get modelWifiOnlyDesc =>
+      'বন্ধ করলে প্রায় ২.৫ জিবি বা তার বেশি মোবাইল ডেটা খরচ হতে পারে';
+
+  @override
+  String get triageTitle => 'জরুরি সহায়ক';
 }

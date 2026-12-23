@@ -6,8 +6,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../core/connectivity_provider.dart';
 import '../chat/local_llm.dart';
-import '../hazards/eonet_service.dart';
-import '../hazards/gdacs_service.dart';
+import '../home/home_data.dart';
 import 'nearest_shelter.dart';
 import 'osrm_route_service.dart';
 import 'shelter_constants.dart';
@@ -366,15 +365,13 @@ class ShelterMapViewModel extends ChangeNotifier {
     if (!showSearchPanel || rankedShelters.isEmpty) return;
     if (userPosition == null) return;
 
-    // Fetch live hazards in parallel. Both are best-effort — null on
-    // offline / failure.
-    final isOnline = _connectivity.isOnline;
-    final results = await Future.wait([
-      EonetService.fetchOpenHazards(isOnline: isOnline),
-      GdacsService.fetchBangladeshAlerts(isOnline: isOnline),
-    ]);
-    final hazards = results[0] as List<EonetEvent>?;
-    final alerts = results[1] as List<GdacsAlert>?;
+    // Whatever Home already knows; fetched now only if it knows nothing.
+    if (_connectivity.isOnline && homeData.gdacs.value == null) {
+      await homeData.refresh();
+      if (_disposed) return;
+    }
+    final hazards = homeData.eonet.value;
+    final alerts = homeData.gdacs.value;
 
     final prompt = ShelterSafetyRanker.buildPrompt(
       userLat: userPosition!.latitude,

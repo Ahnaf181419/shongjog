@@ -31,7 +31,7 @@ import '../../l10n/app_localizations.dart';
 
 /// Animated splash — the app's first visual impression.
 ///
-/// Calls [onComplete] at ~1.6 s so the parent can crossfade onward.
+/// Calls [onComplete] after [duration] so the parent can crossfade onward.
 ///
 /// Honours [MediaQuery.disableAnimations]: with reduced motion the final
 /// composition is shown at rest and the screen moves on quickly.
@@ -43,9 +43,8 @@ class SplashScreen extends StatefulWidget {
   /// Total time on screen before [onComplete] fires.
   ///
   /// This is an emergency app; the splash is a cost paid on every single
-  /// launch, forever. 1.6 s is enough for the horizon to draw and settle
-  /// and not a frame more.
-  static const Duration duration = Duration(milliseconds: 1600);
+  /// launch, forever. It hides no work: Home is usable as soon as it shows.
+  static const Duration duration = Duration(milliseconds: 400);
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -90,11 +89,8 @@ class _SplashScreenState extends State<SplashScreen>
     super.initState();
     _ctrl = AnimationController(vsync: this, duration: SplashScreen.duration);
 
-    // Windows are fractions of the 1600 ms timeline.
-    //   mark      0    – 500 ms
-    //   horizon   340  – 900 ms
-    //   wordmark  600  – 1150 ms
-    //   tagline   860  – 1300 ms
+    // Windows are fractions of [SplashScreen.duration].
+    // The four parts overlap: mark, horizon, wordmark, tagline.
     _markOpacity = _slice(0.00, 0.31);
     _markRise = _slice(0.00, 0.31, from: 12, to: 0);
     _horizonExtent = _slice(0.21, 0.56);

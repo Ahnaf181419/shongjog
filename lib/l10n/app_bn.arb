@@ -5,13 +5,12 @@
   "pageNotFound": "পাওয়া যায়নি",
   "pageNotFoundDesc": "এই পৃষ্ঠাটি পাওয়া যায়নি।",
   "navHome": "হোম",
-  "navAi": "এআই",
-  "navTools": "টুলস",
-  "navCards": "কার্ড",
   "navShelter": "আশ্রয়",
   "onboardingWelcome": "সংযোগে স্বাগতম",
   "onboardingDesc": "বন্যা, ঘুর্ণিঝড় বা জরুরি পরিস্থিতিতে অফলাইনে সাহায্য পান। ভয়েস চ্যাট, দ্রুত নির্দেশিকা কার্ড, এবং আশ্রয়কেন্দ্রের তথ্য — সবকিছু আপনার হাতে।",
   "onboardingPermRequired": "অনুমতি প্রয়োজন",
+  "onboardingNotify": "নোটিফিকেশন",
+  "onboardingNotifyDesc": "বিপদের সতর্কতা সাথে সাথে জানাতে",
   "onboardingMic": "মাইক্রোফোন",
   "onboardingMicDesc": "ভয়েসে প্রশ্ন করার জন্য",
   "onboardingGps": "অবস্থান (GPS)",
@@ -106,7 +105,6 @@
   "emergencyDirectoryDesc": "অফলাইন ডিরেক্টরি — জাতীয় ও বিভাগীয় হটলাইন",
   "imSafe": "আমার অবস্থা জানান",
   "imSafeDesc": "নিরাপদ বা বিপদে",
-  "triageWizard": "জরুরি সহায়ক",
   "firstAid": "প্রাথমিক চিকিৎসা",
   "todaysTip": "আজকের পরামর্শ",
   "homeTip1": "বন্যা মৌসুমে পানি অন্তত ১ মিনিট ফুটিয়ে পান। ডায়রিয়া হলে খাওয়ানোর জন্য ORS মজুত রাখুন।",
@@ -249,14 +247,20 @@
   "meshDangerTitle": "{name} বিপদে আছেন",
   "@meshDangerTitle": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "meshDangerBody": "{danger} · {phone}\nঅফলাইন মেশ থেকে পাওয়া, যাচাই করা হয়নি",
   "@meshDangerBody": {
     "placeholders": {
-      "danger": { "type": "String" },
-      "phone": { "type": "String" }
+      "danger": {
+        "type": "String"
+      },
+      "phone": {
+        "type": "String"
+      }
     }
   },
   "meshPermissions": "Wi-Fi ও অনুমতি প্রয়োজন — সেটিংসে অনুমতি দিন",
@@ -268,12 +272,7 @@
   "meshConnected": "সংযুক্ত",
   "meshReconnecting": "পুনঃসংযোগ হচ্ছে...",
   "meshDisconnected": "বিচ্ছিন্ন",
-  "weatherNoInternet": "ইন্টারনেট সংযোগ নেই",
   "weatherNoLocation": "অবস্থান নেই — ডিফল্ট ঢাকা",
-  "weatherFetchError": "আবহাওয়া সার্ভার থেকে তথ্য পাওয়া যায়নি",
-  "weatherTodayLabel": "আবহাওয়া · আজ · {condition}",
-  "weatherTapToView": "আবহাওয়া দেখতে চাপুন",
-  "weatherLoading": "আবহাওয়া — লোড হচ্ছে",
   "weatherFallbackLabel": "📍 ঢাকা (ডিফল্ট)",
   "weatherLocationRetry": "অবস্থান আবার চেষ্টা করুন",
   "meshConnectionRequest": "নতুন সংযোগের অনুরোধ",
@@ -296,9 +295,7 @@
   "airUnhealthy": "ক্ষতিকর",
   "airVeryUnhealthy": "অত্যন্ত ক্ষতিকর",
   "marineTitle": "সমুদ্রের উত্তালতা",
-  "maxWave": "সর্বোচ্চ তরঙ্গ",
   "meter": "মিটার",
-  "meterShort": "মি",
   "waveCalm": "শান্ত",
   "waveModerate": "মাঝারি",
   "waveRough": "অস্থির",
@@ -327,7 +324,6 @@
   "meshEndCall": "শেষ করুন",
   "meshSpeaker": "স্পিকার",
   "meshEarpiece": "ইয়ারপিস",
-  "triageTitle": "জরুরি সহায়ক",
   "triageRestart": "পুনরায় শুরু",
   "triageQuestion": "প্রশ্ন {num} / {total}",
   "@triageQuestion": {
@@ -472,7 +468,13 @@
   "smsHandedOff": "মেসেজ লেখা আছে। এখন \"পাঠান\" চাপুন।",
   "emergencyDialFailed": "কল করা গেল না। ফোনের কল অ্যাপ খুলে ৯৯৯ চাপুন।",
   "permissionAllow": "অনুমতি দিন",
-  "@sosSentOk": {"placeholders": {"count": {"type": "String"}}},
+  "@sosSentOk": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "sosSendFailed": "SOS পাঠানো যায়নি — এখনই ৯৯৯ কল করুন।",
   "hazardsAllAlerts": "সকল সতর্কতা",
   "quickCardsTitle": "জরুরি সহায়তা কার্ড",
@@ -611,7 +613,7 @@
   "damageSeverityUnknown": "অজানা",
   "meshCallTitle": "মেশ কল",
   "meshCallIncoming": "{name} আপনাকে কল করছে",
-  "homePromoCardsSubtitle": "১০+ ধরনের জরুরি অবস্থায় প্রাথমিক চিকিৎসা",
+  "homePromoCardsSubtitle": "ধাপে ধাপে প্রাথমিক চিকিৎসা, ইন্টারনেট ছাড়াই",
   "hazardWildfire": "দাবানল",
   "hazardVolcano": "আগ্নেয়গিরি",
   "hazardLandslide": "ভূমিধস",
@@ -755,12 +757,9 @@
   "homeToolKit": "কিট",
   "homeToolRisk": "ঝুঁকি",
   "homeToolDamageScan": "ড্যামেজ স্ক্যান",
-  "homeToolSummary": "সারাংশ",
   "homeTipTitle": "আজকের পরামর্শ",
-  "hazardsCardHeader": "সতর্কতা",
-  "hazardsLoading": "তথ্য আনা হচ্ছে…",
   "hazardsLoadError": "তথ্য আনা যায়নি। আবার চেষ্টা করুন।",
-  "hazardsNoAlerts": "এই মুহূর্তে কোনো ঝুঁকি নেই",
+  "hazardsNoAlerts": "এখন কোনো আন্তর্জাতিক সতর্কতা নেই",
   "hazardsNearbyBadge": "সীমান্তের ওপারে",
   "hazardsShowMore": "আরও {count}টি দেখুন",
   "shelterAiRiskAssessment": "AI ঝুঁকি মূল্যায়ন",
@@ -1286,5 +1285,46 @@
   "communityNoReports": "এখনো কোনো রিপোর্ট নেই",
   "onboardingReady": "আপনি প্রস্তুত",
   "medicalCardSubtitle": "রক্তের গ্রুপ ও চিকিৎসা তথ্য",
-  "sosSendButton": "SOS পাঠান"
+  "sosSendButton": "SOS পাঠান",
+  "navHelp": "সাহায্য",
+  "navFamily": "পরিবার",
+  "navAssistant": "সহায়ক",
+  "homeCall999": "৯৯৯ কল",
+  "homeWhatToDo": "কী করব?",
+  "homeSafeNeedsFamily": "আগে একজনের নাম ও নম্বর দিন, যাকে জানানো হবে",
+  "todayTitle": "আজ",
+  "todayNoData": "এখনো কোনো তথ্য আসেনি",
+  "todayHazardsUnknown": "সতর্কতার খবর আনা যায়নি",
+  "rainChance": "বৃষ্টি {percent}%",
+  "@rainChance": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "lastUpdated": "আপডেট: {time}",
+  "@lastUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWhatHappened": "কী হয়েছে?",
+  "helpWhatHappenedDesc": "কয়েকটি প্রশ্নের উত্তর দিন, ধাপে ধাপে দেখুন কী করবেন",
+  "helpAllCards": "সব কার্ড দেখুন",
+  "helpCallSection": "ফোন করুন",
+  "helpReportSection": "এলাকার ক্ষতি জানান",
+  "communityReportDesc": "ভাঙা রাস্তা, ডুবে যাওয়া এলাকা বা ক্ষতির খবর দিন",
+  "communityMyReportsDesc": "আপনার পাঠানো রিপোর্ট ও তার অবস্থা",
+  "damageScanDesc": "ছবি তুলে ক্ষতির ধরন বুঝুন",
+  "familyPrepareSection": "আগে থেকে প্রস্তুতি",
+  "familyPlanDesc": "বিপদে কে কী করবে, কোথায় মিলবে",
+  "familyKitDesc": "জরুরি ব্যাগে কী কী রাখবেন",
+  "familyRiskDesc": "আপনার বাড়ি কতটা ঝুঁকিতে",
+  "modelNeedsAndroid11": "অফলাইন এআই চালাতে অ্যান্ড্রয়েড ১১ বা নতুন ফোন লাগে। কার্ড ও তথ্যকোষ এই ফোনেও চলবে।",
+  "modelWifiOnly": "শুধু ওয়াই-ফাইয়ে ডাউনলোড",
+  "modelWifiOnlyDesc": "বন্ধ করলে প্রায় ২.৫ জিবি বা তার বেশি মোবাইল ডেটা খরচ হতে পারে",
+  "triageTitle": "জরুরি সহায়ক"
 }

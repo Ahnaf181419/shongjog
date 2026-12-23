@@ -1,8 +1,6 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:shongjog/l10n/app_localizations.dart';
 
 /// USGS Earthquake Hazards client — recent seismic activity near Bangladesh.
@@ -19,8 +17,6 @@ import 'package:shongjog/l10n/app_localizations.dart';
 /// earthquake card gives users a concrete "is there activity near me?"
 /// answer — real data, not a guess.
 class UsgsEarthquakeService {
-  static const _timeout = Duration(seconds: 10);
-
   /// Default window: last 30 days, magnitude >= 4.0. Anything smaller
   /// is either too frequent to be useful or not strong enough to matter
   /// for a layperson's safety check.
@@ -33,20 +29,10 @@ class UsgsEarthquakeService {
   static const double minLon = 88.0;
   static const double maxLon = 93.5;
 
-  /// Fetch recent earthquakes. Returns an empty list if the query
-  /// succeeds but returns no events; null on offline / transport /
-  /// parse failure.
-  static Future<List<EarthquakeEvent>?> fetchRecent({
-    int? daysBack,
-    int? minMagnitude,
-    bool isOnline = true,
-  }) async {
-    if (!isOnline) return null;
-    final start = DateTime.now().toUtc().subtract(
-      Duration(days: daysBack ?? 30),
-    );
-    final minMag = minMagnitude ?? _defaultMinMagnitude;
-    final uri = Uri.parse(
+  /// The last 30 days, magnitude 4 and up, newest first.
+  static Uri uri() {
+    final start = DateTime.now().toUtc().subtract(const Duration(days: 30));
+    return Uri.parse(
       'https://earthquake.usgs.gov/fdsnws/event/1/query'
       '?format=geojson'
       '&starttime=${start.toIso8601String().split('T').first}'
@@ -54,32 +40,20 @@ class UsgsEarthquakeService {
       '&maxlatitude=$maxLat'
       '&minlongitude=$minLon'
       '&maxlongitude=$maxLon'
-      '&minmagnitude=$minMag'
+      '&minmagnitude=$_defaultMinMagnitude'
       '&orderby=time',
     );
-    final client = http.Client();
+  }
+
+  /// Empty when there were no earthquakes, null when [body] is unusable.
+  static List<EarthquakeEvent>? parse(String body) {
     try {
-      final res = await client.get(uri).timeout(_timeout);
-      if (res.statusCode != 200) {
-        debugPrint('[Usgs] non-200 status: ${res.statusCode}');
-        return null;
-      }
-      final json = jsonDecode(res.body);
-      if (json is! Map<String, dynamic>) return null;
-      final features = json['features'];
-      if (features is! List) return null;
-      return features
+      return ((jsonDecode(body) as Map<String, dynamic>)['features'] as List)
           .map((f) => EarthquakeEvent.tryParse(f as Map<String, dynamic>))
           .whereType<EarthquakeEvent>()
           .toList();
-    } on TimeoutException {
-      debugPrint('[Usgs] request timed out after ${_timeout.inSeconds}s');
+    } catch (_) {
       return null;
-    } catch (e) {
-      debugPrint('[Usgs] fetchRecent failed: $e');
-      return null;
-    } finally {
-      client.close();
     }
   }
 
