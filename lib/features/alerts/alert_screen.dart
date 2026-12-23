@@ -16,6 +16,7 @@ import '../home/nearest_shelter_line.dart';
 import '../places/my_places.dart';
 import '../voice/tts_service.dart';
 import '../warnings/cap_alert.dart';
+import '../warnings/warning_check.dart';
 import '../warnings/warning_screen.dart';
 
 /// The app's siren (master plan PHASE 3.1): the full-screen alert that
@@ -121,7 +122,12 @@ class _AlertScreenState extends State<AlertScreen> {
   Future<void> _speakIfAutoRead(String text) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      if (prefs.getBool('pref_auto_read') ?? false) {
+      // The warning check reads an official danger itself; two voices at once
+      // would cut each other off.
+      final alreadyRead = _official &&
+          widget.level == ThreatLevel.crisis &&
+          (prefs.getBool(speakDangerKey) ?? true);
+      if (!alreadyRead && (prefs.getBool('pref_auto_read') ?? false)) {
         await _tts.speak(text);
       }
     } catch (e) {

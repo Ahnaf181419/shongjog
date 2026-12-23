@@ -2959,15 +2959,29 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get warnNotifyOverTitle => 'সতর্কবার্তা শেষ হয়েছে';
+  String warnNotifyOverTitle(String why) {
+    String _temp0 = intl.Intl.selectLogic(why, {
+      'cancelled': 'সতর্কবার্তা তুলে নেওয়া হয়েছে',
+      'changed': 'আপনার এলাকায় সতর্কতা কমানো হয়েছে',
+      'other': 'এই সতর্কবার্তার সময় শেষ',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get warnNotifyOverOthersTitle =>
-      'একটি সতর্কবার্তা শেষ, আরেকটি এখনো চলছে';
+      'একটি সতর্কবার্তার সময় শেষ, আরেকটি এখনো চলছে';
 
   @override
-  String warnNotifyOverBody(String headlines) {
-    return 'আপনার এলাকায় এই সতর্কবার্তা আর কার্যকর নেই:\n$headlines\n\nস্থানীয় প্রশাসনের কথা মেনে চলুন। সূত্র: আবহাওয়া অধিদপ্তর (BMD)।';
+  String warnNotifyOverBody(String why, String headlines) {
+    String _temp0 = intl.Intl.selectLogic(why, {
+      'cancelled': 'আবহাওয়া অফিস এই সতর্কবার্তা তুলে নিয়েছে:',
+      'changed':
+          'আবহাওয়া অফিসের নতুন বার্তায় আপনার এলাকার এই সতর্কতা কমানো হয়েছে:',
+      'other':
+          'এই সতর্কবার্তায় দেওয়া সময় পার হয়েছে। বিপদ কেটে গেছে, এমন কথা আবহাওয়া অফিস বলেনি:',
+    });
+    return '$_temp0\n$headlines\n\nস্থানীয় প্রশাসনের কথা মেনে চলুন। সূত্র: আবহাওয়া অধিদপ্তর (BMD)।';
   }
 
   @override
@@ -3066,14 +3080,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get warnNotifyHonest =>
-      'ফোন এই বার্তা দেরি করাতে বা আটকে দিতে পারে, তাই সতর্কবার্তা আসবেই এমন নিশ্চয়তা নেই। রেডিও, টিভি ও স্থানীয় ঘোষণাও শুনুন।';
+      'ফোন এই বার্তা দেরি করাতে বা আটকে দিতে পারে, তাই সতর্কবার্তা আসবেই এমন নিশ্চয়তা নেই। অ্যাপ বন্ধ থাকলে শুধু আপনার রাখা জায়গাগুলোর সতর্কতা দেখা হয়। রেডিও, টিভি ও স্থানীয় ঘোষণাও শুনুন।';
 
   @override
   String get imOkAskTitle => 'পরিবারকে জানাবেন যে আপনি ঠিক আছেন?';
 
   @override
   String get imOkAskBody =>
-      'পরিবার ও জমা রাখা নম্বরে এসএমএস যাবে। ফোন আপনার জায়গা জানলে সেটাও যাবে।';
+      'পরিবার ও জমা রাখা নম্বরে এসএমএস যাবে। ফোন আপনার জায়গা জানলে সেটাও যাবে। কাছের যেসব ফোনে এই অ্যাপ আছে তারাও পাবে, আর ইন্টারনেট থাকলে ত্রাণকর্মীরাও।';
 
   @override
   String get imOkAskSend => 'পাঠান';

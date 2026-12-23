@@ -45,8 +45,8 @@ void main() {
       final a = _read(_depressionSignal3);
       expect(a.bn!.headline, contains('সতর্ক সংকেত ৩'));
       expect(a.en!.headline, contains('Signal 3'));
-      expect(a.text('bn')!.headline, a.bn!.headline);
-      expect(a.text('en')!.instruction, contains('come close to the coast'));
+      expect(headlineOf(a, 'bn').text, a.bn!.headline);
+      expect(wordsOf(a, 'en', (t) => t.instruction).text, contains('come close to the coast'));
       expect(a.event, WarningEvent.cyclone);
       expect(a.severity, CapSeverity.severe);
       expect(a.signal, 3);
@@ -199,6 +199,57 @@ void main() {
           isNull);
       expect(BmdService.recentLinks('<html/>', DateTime(2026)), isNull);
       expect(BmdService.parse('nonsense'), isNull);
+    });
+
+    test('one lost file does not hide the others, and only it is asked again',
+        () async {
+      // Both bulletins recent, the second one lost at first.
+      const lost = '778339bb-aa90-4b4f-aad5-687abf172332';
+      final asked = <String>[];
+      http.Client feed({required bool up}) => MockClient((r) async {
+            final name = r.url.pathSegments.last.replaceAll('.xml', '');
+            asked.add(name);
+            if (name == lost && !up) return http.Response('no', 503);
+            return http.Response.bytes(
+                utf8.encode(name == 'rss'
+                    ? '<rss><channel>${[
+                        for (final id in [_moderateRain, lost])
+                          '<item><link>http://cap.bmd.gov.bd/api/cap/$id.xml'
+                              '</link><pubDate>Thu, 10 Dec 2026 08:00:00 +0000'
+                              '</pubDate></item>',
+                      ].join()}</channel></rss>'
+                    : _file(name)),
+                200);
+          });
+      final now = DateTime.utc(2026, 12, 12);
+      final first =
+          BmdService.parse((await BmdService.fetch(client: feed(up: false), now: now))!)!;
+      expect(first.single.id, _moderateRain);
+      expect(first.complete, isFalse);
+
+      asked.clear();
+      final then = BmdService.parse((await BmdService.fetch(
+          client: feed(up: true), now: now, known: first))!)!;
+      expect(asked, ['rss', lost]);
+      expect(then, hasLength(2));
+      expect(then.complete, isTrue);
+    });
+
+    test('a page that is no warning counts as missing, a drill does not', () {
+      expect(CapAlert.notForPublic('<html>Sorry</html>'), isFalse);
+      expect(CapAlert.notForPublic(_file(_moderateRain)), isFalse);
+      expect(
+          CapAlert.notForPublic(
+              _file(_moderateRain).replaceFirst('>Actual<', '>Exercise<')),
+          isTrue);
+    });
+
+    test('a damaged outline does not lose the warning', () {
+      for (final bad in ['', '22.1, 90.2 22.3, 90.4 22.5, 90.1 22.1, 90.2']) {
+        final a = CapAlert.tryParseXml(_file(_moderateRain).replaceFirst(
+            RegExp(r'<cap:polygon>[^<]*'), '<cap:polygon>$bad'));
+        expect(a, isNotNull);
+      }
     });
 
     test('links to any other server are ignored', () {

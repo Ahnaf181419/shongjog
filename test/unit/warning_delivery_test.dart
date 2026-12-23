@@ -22,6 +22,7 @@ CapAlert _w(
   List<String> areas = const ['Bhola'],
   List<String> replaces = const [],
   bool cancel = false,
+  int? signal,
   int hours = 24,
 }) =>
     CapAlert(
@@ -35,6 +36,7 @@ CapAlert _w(
         WarningLoudness.prepare => CapSeverity.severe,
         WarningLoudness.info => CapSeverity.minor,
       },
+      signal: signal,
       areas: [for (final a in areas) CapArea(a, const [])],
       bn: CapText(headline: 'bn $id', description: '', instruction: ''),
       en: CapText(headline: 'en $id', description: '', instruction: ''),
@@ -138,6 +140,21 @@ void main() {
           ['danger b']);
     });
 
+    test('from signal 5 to signal 10 sounds again, down to 6 does not', () {
+      final five = _w('a', signal: 5);
+      final ten = _w('b', signal: 10, replaces: ['a']);
+      final six = _w('c', signal: 6, replaces: ['b']);
+      final phone = _Phone()..check([five]);
+      expect(phone.check([five, ten]), ['danger b']);
+      expect(phone.check([five, ten, six]), ['quiet danger c']);
+    });
+
+    test('that comes after the old one ran out is announced', () {
+      final phone = _Phone()..check([_w('a')]);
+      final longer = _w('b', hours: 72, replaces: ['a']);
+      expect(phone.check([_w('a'), longer], afterHours: 26), ['danger b']);
+    });
+
     test('that reaches another place is announced', () {
       final phone = _Phone(places: [_home, _village])..check([_w('a')]);
       final b = _w('b', areas: ['Bhola', 'Rangpur'], replaces: ['a']);
@@ -202,6 +219,35 @@ void main() {
       expect(phone.check([]), isEmpty);
       expect(phone.check([_w('a')]), isEmpty);
       expect(phone.check([], afterHours: 24), ['over a']);
+    });
+
+    test('not while only the position of the phone is unknown', () {
+      const here = Place(id: Place.hereId, name: '', lat: 22, lon: 90,
+          district: 'Bhola');
+      final phone = _Phone(places: const [_village, here])..check([_w('a')]);
+      // The closed-app check knows the saved places only.
+      phone.places = const [_village];
+      expect(phone.check([_w('a')]), isEmpty);
+      phone.places = const [_village, here];
+      expect(phone.check([_w('a')]), isEmpty);
+      phone.places = const [_village];
+      expect(phone.check([_w('a'), _w('x', cancel: true, replaces: ['a'])]),
+          ['over a']);
+    });
+
+    test('says the danger may go on when only the time ran out', () {
+      final (notices, _) = decide(
+        all: [_w('a')], places: const [_home], outdoors: false,
+        record: DeliveryRecord(announced: {
+          'a': Announced(
+              level: WarningLoudness.danger, places: const {'home'},
+              expires: _now.add(const Duration(hours: 24)), en: 'en a'),
+        }),
+        now: _now.add(const Duration(hours: 24)),
+      );
+      final en = lookupAppLocalizations(const Locale('en'));
+      expect(compose(notices.single, en).body,
+          contains('has not said that the danger is over'));
     });
 
     test('not when the places could not be read this time', () {
@@ -303,6 +349,11 @@ void main() {
       expect(body, endsWith(bn.warnNotifySource(whenText(bn, _now))));
     });
 
+    test('say above the title who warns and until when', () {
+      expect(compose(WarningNotice(_w('a'), _prepare), en).note,
+          allOf(contains('BMD'), contains(whenText(en, _w('a').expires))));
+    });
+
     test('name the area when nobody knows where the person is', () {
       final body =
           compose(WarningNotice(signal3, _prepare, noPlace: true), en).body;
@@ -334,7 +385,7 @@ void main() {
         now: _now,
       );
       final w = compose(notices.single, bn);
-      expect(w.title, bn.warnNotifyOverTitle);
+      expect(w.title, bn.warnNotifyOverTitle('cancelled'));
       expect(w.body, contains('bn a'));
     });
   });
@@ -357,7 +408,7 @@ void main() {
 
     test('never says "none" when it does not know', () {
       expect(status(null).level, 'unknown');
-      expect(status([], places: const []).level, 'unknown');
+      expect(status([], places: const []).level, 'noplace');
       expect(status([_w('a')], places: const []).level, 'prepare');
     });
   });

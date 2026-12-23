@@ -13,8 +13,8 @@ import '../features/help/help_screen.dart';
 import '../features/home/today.dart';
 import '../features/household/family_screen.dart';
 import '../features/household/household_card.dart';
-import '../features/places/places_store.dart';
 import '../features/warnings/warning_check.dart';
+import '../features/warnings/warning_screen.dart';
 import 'dart:async';
 import '../features/shelter/shelter_map_screen.dart';
 import '../l10n/app_localizations.dart';
@@ -79,22 +79,36 @@ class _MainShellState extends State<MainShell> {
     });
     unawaited(localNotificationService.askPermission());
     unawaited(scheduleWarningCheck());
-    PlacesStore.changes.addListener(_onPlacesChanged);
     launchAction.addListener(_onLaunchAction);
     unawaited(launchAction.start());
+    localNotificationService.tappedWarningId.addListener(_openTappedWarning);
+    unawaited(localNotificationService.initialize());
+    // The tap that started the app may already be waiting.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openTappedWarning());
   }
 
   @override
   void dispose() {
     threatStateService.removeListener(_onThreatChanged);
-    PlacesStore.changes.removeListener(_onPlacesChanged);
     launchAction.removeListener(_onLaunchAction);
+    localNotificationService.tappedWarningId.removeListener(_openTappedWarning);
     _connectionSub?.cancel();
     _incomingCallSub?.cancel();
     super.dispose();
   }
 
-  void _onPlacesChanged() => runWarningCheck().ignore();
+  Future<void> _openTappedWarning() async {
+    final tapped = localNotificationService.tappedWarningId;
+    final id = tapped.value;
+    if (id == null || !mounted) return;
+    tapped.value = null;
+    // Home may only now learn of this same warning. Its alert must not cover
+    // the page the person is already reading.
+    final was = _alertPresented;
+    _alertPresented = true;
+    await openWarning(context, id);
+    _alertPresented = was;
+  }
 
   /// A tap on the home-screen widget or the quick-settings tile.
   Future<void> _onLaunchAction() async {

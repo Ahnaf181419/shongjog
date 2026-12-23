@@ -63,9 +63,13 @@ class Feed<T> {
   void _restore(SharedPreferences prefs) {
     final body = prefs.getString('feed_$key');
     final at = prefs.getInt('feed_${key}_at');
-    if (_value != null || body == null || at == null) return;
-    _value = parse(body);
-    _at = DateTime.fromMillisecondsSinceEpoch(at);
+    if (body == null || at == null) return;
+    final kept = DateTime.fromMillisecondsSinceEpoch(at);
+    if (_at case final mine? when !kept.isAfter(mine)) return;
+    final parsed = parse(body);
+    if (parsed == null) return;
+    _value = parsed;
+    _at = kept;
   }
 }
 
@@ -150,6 +154,22 @@ class HomeData extends ChangeNotifier {
         notifyListeners();
       }();
 
+  /// Pick up what the closed-app check has learned since: it runs apart from
+  /// the open app and can only leave its answer on disk.
+  Future<void> rereadWarnings() async {
+    await restore();
+    final prefs = await _prefs();
+    if (prefs == null) return;
+    try {
+      await prefs.reload();
+    } catch (e) {
+      debugPrint('[HomeData] reload: $e');
+    }
+    final before = bmd.at;
+    bmd._restore(prefs);
+    if (bmd.at != before) notifyListeners();
+  }
+
   /// Fetch every feed once. A call during a refresh joins it.
   Future<void> refresh() => _running ??= _refresh().whenComplete(() {
         _running = null;
@@ -198,7 +218,7 @@ class HomeData extends ChangeNotifier {
     }
 
     await Future.wait([
-      load(bmd, BmdService.fetch()),
+      load(bmd, BmdService.fetch(known: bmd._value ?? const [])),
       load(eonet, fetchBody(EonetService.uri())),
       load(quakes, fetchBody(UsgsEarthquakeService.uri())),
       load(gdacs, GdacsService.fetch()),

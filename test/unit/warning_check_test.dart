@@ -79,6 +79,20 @@ void main() {
     expect(shown, hasLength(1));
   });
 
+  test('a lock left by a killed check does not block the next', () async {
+    final lock = File('${Directory.systemTemp.path}/shongjog_warning_check')
+      ..createSync();
+    addTearDown(() {
+      if (lock.existsSync()) lock.deleteSync();
+    });
+    // Held by a live check: the open app steps aside.
+    expect(await runWarningCheck(at: _now), isFalse);
+    lock.setLastModifiedSync(
+        DateTime.now().subtract(const Duration(minutes: 2)));
+    expect(await background(_bmd()), isTrue);
+    expect(shown, hasLength(1));
+  });
+
   test('danger is read aloud, unless switched off', () async {
     await background(_bmd(severity: 'Extreme'));
     expect(spoken.single, contains('ভারী'));
@@ -221,6 +235,18 @@ void main() {
       final service = LocalNotificationService();
       await service.initialize();
       expect(service.tappedWarningId.value, 'w1');
+
+      // Android reports the tap that restored a closed app a second time.
+      service.tappedWarningId.value = null;
+      const codec = StandardMethodCodec();
+      await messenger.handlePlatformMessage(
+        'dexterous.com/flutter/local_notifications',
+        codec.encodeMethodCall(const MethodCall(
+            'didReceiveNotificationResponse',
+            {'notificationId': 1, 'payload': 'w1', 'notificationResponseType': 0})),
+        (_) {},
+      );
+      expect(service.tappedWarningId.value, isNull);
     });
   });
 

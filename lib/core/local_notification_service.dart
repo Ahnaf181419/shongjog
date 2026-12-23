@@ -82,9 +82,20 @@ class LocalNotificationService {
   /// the page sets it back to null, so a second tap is heard too.
   final ValueNotifier<String?> tappedWarningId = ValueNotifier(null);
 
+  (String, DateTime)? _lastOpened;
+
   void _opened(NotificationResponse? response) {
     final id = response?.payload;
-    if (id != null && id.isNotEmpty) tappedWarningId.value = id;
+    if (id == null || id.isEmpty) return;
+    // Android restoring a closed app reports one tap twice: as a new tap and
+    // as the tap that started the app.
+    final now = DateTime.now();
+    if (_lastOpened case (final before, final at)
+        when before == id && now.difference(at).inSeconds.abs() < 10) {
+      return;
+    }
+    _lastOpened = (id, now);
+    tappedWarningId.value = id;
   }
 
   FlutterLocalNotificationsPlugin get _plugin =>
@@ -199,6 +210,7 @@ class LocalNotificationService {
     required String channelDescription,
     required String title,
     required String body,
+    String? note,
     String? warningId,
     DateTime? until,
     List<int> replaces = const [],
@@ -261,6 +273,7 @@ class LocalNotificationService {
           },
           icon: smallIcon,
           color: accent,
+          subText: note,
           sound: sound,
           vibrationPattern: vibration,
           audioAttributesUsage: usage,

@@ -9,6 +9,9 @@ class Place {
     this.division,
   });
 
+  /// The [id] of wherever the phone is now. Never saved.
+  static const hereId = 'here';
+
   final String id;
 
   /// What the person calls it. Empty: use the district's name.

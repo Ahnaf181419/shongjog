@@ -98,8 +98,11 @@ class CapAlert {
   /// Ids of earlier messages this one updates or cancels.
   final List<String> replaces;
 
-  /// The sender's words in the reader's language, else the other language.
-  CapText? text(String locale) => locale.startsWith('en') ? en ?? bn : bn ?? en;
+  /// Whether this asks for more than an earlier message with [signal] and
+  /// [severity]: signal 10 after signal 5 is news, though both are "danger".
+  bool exceeds(int? signal, CapSeverity severity) =>
+      (this.signal ?? 0) > (signal ?? 0) ||
+      this.severity.index > severity.index;
 
   bool isLiveAt(DateTime now) => !isCancel && now.isBefore(expires);
 
@@ -129,6 +132,21 @@ class CapAlert {
       : place.isNamed(a.name));
 
   // ── Reading ────────────────────────────────────────────────────
+
+  /// Whether [body] is a readable message that is no warning for the public,
+  /// such as a drill. Anything else [tryParseXml] refuses may hide a warning.
+  static bool notForPublic(String body) {
+    try {
+      final root = XmlDocument.parse(body).rootElement;
+      final status = _field(root, 'status'), scope = _field(root, 'scope');
+      return root.localName == 'alert' &&
+          status != null &&
+          scope != null &&
+          (status != 'Actual' || scope != 'Public');
+    } catch (_) {
+      return false;
+    }
+  }
 
   /// Null for anything that is not a real, public, readable warning. Tests
   /// and drills carry another `status` and must never reach a person.
@@ -250,8 +268,29 @@ class CapAlert {
         'replaces': replaces,
       };
 
-  static String encodeAll(List<CapAlert> alerts) =>
-      jsonEncode([for (final a in alerts) a.toJson()]);
+  static String encodeAll(List<CapAlert> alerts, {List<Uri> missing = const []}) =>
+      jsonEncode([
+        for (final a in alerts) a.toJson(),
+        for (final m in missing) {'missing': '$m'},
+      ]);
+}
+
+/// The sender's own words for one part of a warning, and whether they had to
+/// come from the other language. Each part is looked up by itself, because a
+/// bulletin may have, say, a Bangla headline and no Bangla instruction.
+({String text, bool other}) wordsOf(
+    CapAlert a, String locale, String Function(CapText) part) {
+  final (own, other) = locale.startsWith('en') ? (a.en, a.bn) : (a.bn, a.en);
+  final mine = own == null ? '' : part(own);
+  if (mine.isNotEmpty) return (text: mine, other: false);
+  final theirs = other == null ? '' : part(other);
+  return (text: theirs, other: theirs.isNotEmpty);
+}
+
+/// The headline word for word; a bulletin without one opens with its text.
+({String text, bool other}) headlineOf(CapAlert a, String locale) {
+  final h = wordsOf(a, locale, (t) => t.headline);
+  return h.text.isEmpty ? wordsOf(a, locale, (t) => t.description) : h;
 }
 
 /// The warnings in force at [now]: not expired, not taken back, and not
@@ -334,14 +373,14 @@ String _clean(String? s) => (s ?? '')
 
 /// "lat,lon lat,lon ...", to about 100 m, which is finer than any warning.
 List<(double, double)>? _ring(String raw) {
-  final points = <(double, double)>[];
-  for (final pair in raw.trim().split(RegExp(r'\s+'))) {
-    final [lat, lon] = pair.split(',').map(double.parse).toList();
-    points.add((
-      (lat * 1000).roundToDouble() / 1000,
-      (lon * 1000).roundToDouble() / 1000,
-    ));
-  }
+  final numbers = [
+    for (final m in RegExp(r'-?\d+(?:\.\d+)?').allMatches(raw))
+      (double.parse(m[0]!) * 1000).roundToDouble() / 1000,
+  ];
+  if (numbers.length.isOdd) return null;
+  final points = [
+    for (var i = 0; i < numbers.length; i += 2) (numbers[i], numbers[i + 1]),
+  ];
   // Closed, so a triangle is four points.
   return points.length < 4 ? null : points;
 }

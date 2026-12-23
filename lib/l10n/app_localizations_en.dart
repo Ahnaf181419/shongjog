@@ -2955,15 +2955,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get warnNotifyOverTitle => 'Warning ended';
+  String warnNotifyOverTitle(String why) {
+    String _temp0 = intl.Intl.selectLogic(why, {
+      'cancelled': 'Warning taken back',
+      'changed': 'Warning lowered for your place',
+      'other': 'This warning\'s time is over',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get warnNotifyOverOthersTitle =>
-      'One warning ended, another is still in force';
+      'One warning is over, another is still in force';
 
   @override
-  String warnNotifyOverBody(String headlines) {
-    return 'This warning is no longer in force for your place:\n$headlines\n\nFollow what local officials say. Source: BMD.';
+  String warnNotifyOverBody(String why, String headlines) {
+    String _temp0 = intl.Intl.selectLogic(why, {
+      'cancelled': 'BMD has taken back this warning:',
+      'changed': 'BMD\'s newer message lowers this warning for your place:',
+      'other':
+          'The time given in this warning has passed. BMD has not said that the danger is over:',
+    });
+    return '$_temp0\n$headlines\n\nFollow what local officials say. Source: BMD.';
   }
 
   @override
@@ -3062,14 +3075,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get warnNotifyHonest =>
-      'Phones can delay or block these alerts, so warnings are not guaranteed. Keep listening to radio, TV and local announcements too.';
+      'Phones can delay or block these alerts, so warnings are not guaranteed. While the app is closed, only your saved places are checked. Keep listening to radio, TV and local announcements too.';
 
   @override
   String get imOkAskTitle => 'Tell your family you\'re OK?';
 
   @override
   String get imOkAskBody =>
-      'This texts your family and saved contacts, with your location if the phone knows it.';
+      'This texts your family and saved contacts, with your location if the phone knows it. Nearby phones with this app get it too, and so do relief coordinators when there is internet.';
 
   @override
   String get imOkAskSend => 'Send';

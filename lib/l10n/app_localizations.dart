@@ -5546,20 +5546,20 @@ abstract class AppLocalizations {
   /// No description provided for @warnNotifyOverTitle.
   ///
   /// In bn, this message translates to:
-  /// **'সতর্কবার্তা শেষ হয়েছে'**
-  String get warnNotifyOverTitle;
+  /// **'{why, select, cancelled{সতর্কবার্তা তুলে নেওয়া হয়েছে} changed{আপনার এলাকায় সতর্কতা কমানো হয়েছে} other{এই সতর্কবার্তার সময় শেষ}}'**
+  String warnNotifyOverTitle(String why);
 
   /// No description provided for @warnNotifyOverOthersTitle.
   ///
   /// In bn, this message translates to:
-  /// **'একটি সতর্কবার্তা শেষ, আরেকটি এখনো চলছে'**
+  /// **'একটি সতর্কবার্তার সময় শেষ, আরেকটি এখনো চলছে'**
   String get warnNotifyOverOthersTitle;
 
   /// No description provided for @warnNotifyOverBody.
   ///
   /// In bn, this message translates to:
-  /// **'আপনার এলাকায় এই সতর্কবার্তা আর কার্যকর নেই:\n{headlines}\n\nস্থানীয় প্রশাসনের কথা মেনে চলুন। সূত্র: আবহাওয়া অধিদপ্তর (BMD)।'**
-  String warnNotifyOverBody(String headlines);
+  /// **'{why, select, cancelled{আবহাওয়া অফিস এই সতর্কবার্তা তুলে নিয়েছে:} changed{আবহাওয়া অফিসের নতুন বার্তায় আপনার এলাকার এই সতর্কতা কমানো হয়েছে:} other{এই সতর্কবার্তায় দেওয়া সময় পার হয়েছে। বিপদ কেটে গেছে, এমন কথা আবহাওয়া অফিস বলেনি:}}\n{headlines}\n\nস্থানীয় প্রশাসনের কথা মেনে চলুন। সূত্র: আবহাওয়া অধিদপ্তর (BMD)।'**
+  String warnNotifyOverBody(String why, String headlines);
 
   /// No description provided for @warnNotifyWeeklyTitle.
   ///
@@ -5726,7 +5726,7 @@ abstract class AppLocalizations {
   /// No description provided for @warnNotifyHonest.
   ///
   /// In bn, this message translates to:
-  /// **'ফোন এই বার্তা দেরি করাতে বা আটকে দিতে পারে, তাই সতর্কবার্তা আসবেই এমন নিশ্চয়তা নেই। রেডিও, টিভি ও স্থানীয় ঘোষণাও শুনুন।'**
+  /// **'ফোন এই বার্তা দেরি করাতে বা আটকে দিতে পারে, তাই সতর্কবার্তা আসবেই এমন নিশ্চয়তা নেই। অ্যাপ বন্ধ থাকলে শুধু আপনার রাখা জায়গাগুলোর সতর্কতা দেখা হয়। রেডিও, টিভি ও স্থানীয় ঘোষণাও শুনুন।'**
   String get warnNotifyHonest;
 
   /// No description provided for @imOkAskTitle.
@@ -5738,7 +5738,7 @@ abstract class AppLocalizations {
   /// No description provided for @imOkAskBody.
   ///
   /// In bn, this message translates to:
-  /// **'পরিবার ও জমা রাখা নম্বরে এসএমএস যাবে। ফোন আপনার জায়গা জানলে সেটাও যাবে।'**
+  /// **'পরিবার ও জমা রাখা নম্বরে এসএমএস যাবে। ফোন আপনার জায়গা জানলে সেটাও যাবে। কাছের যেসব ফোনে এই অ্যাপ আছে তারাও পাবে, আর ইন্টারনেট থাকলে ত্রাণকর্মীরাও।'**
   String get imOkAskBody;
 
   /// No description provided for @imOkAskSend.

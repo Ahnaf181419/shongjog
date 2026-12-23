@@ -12,6 +12,7 @@ import 'package:workmanager/workmanager.dart';
 import '../../core/local_notification_service.dart';
 import '../../core/locale_controller.dart';
 import '../../l10n/app_localizations.dart';
+import '../places/place.dart';
 import '../places/places_store.dart';
 import '../voice/tts_service.dart';
 import 'bmd_service.dart';
@@ -85,11 +86,12 @@ Future<bool> _finished(bool ok) async {
 /// Look at the official warnings and tell the person what is new.
 ///
 /// In the app, call it after a refresh, or when places change: it reads the
-/// answer Home stored. In the [background] it asks BMD itself. False when
-/// there was no usable answer; then nothing is said, and nothing is called
-/// over.
+/// answer Home stored, and [here] is where the phone is. In the [background]
+/// it asks BMD itself, for the saved places only. False when there was no
+/// usable answer, or only part of one: then nothing is called over.
 Future<bool> runWarningCheck({
   bool background = false,
+  Place? here,
   @visibleForTesting http.Client? client,
   @visibleForTesting DateTime? at,
 }) async {
@@ -98,45 +100,55 @@ Future<bool> runWarningCheck({
   final prefs = await SharedPreferences.getInstance();
 
   if (background) {
-    final body = await BmdService.fetch(client: client, now: now);
+    await prefs.reload();
+    final body = await BmdService.fetch(
+      client: client,
+      now: now,
+      known: BmdService.parse(prefs.getString(_answerKey) ?? '') ?? const [],
+    );
     if (body == null) return false;
     await prefs.setString(_answerKey, body);
     await prefs.setInt(lastAnswerKey, now.millisecondsSinceEpoch);
   }
 
-  final toSpeak = await _alone(() async {
+  final told = await _alone(() async {
     // Each isolate keeps its own copy of the preferences. Without this the
     // app would not see what the background check announced.
     await prefs.reload();
-    return _tell(prefs, now);
-  });
-  if (toSpeak == null) return false;
+    return _tell(prefs, now, here);
+    // The open app need not wait: a background check does the same with a
+    // newer answer, and the app asks again at its next refresh.
+  }, wait: background);
+  if (told == null) return false;
+  final (toSpeak, complete) = told;
 
   // Outside the lock, and after the notification: speech is slow and may fail.
   if (toSpeak.isNotEmpty && (prefs.getBool(speakDangerKey) ?? true)) {
     final speech = speakWarning(toSpeak, wait: background);
     if (background) await speech;
   }
-  return true;
+  return complete;
 }
 
-/// Decide, show, record. Returns what to read aloud, or null without a stored
-/// answer.
-Future<String?> _tell(SharedPreferences prefs, DateTime now) async {
+/// Decide, show, record. Returns what to read aloud and whether the answer was
+/// complete, or null without a stored answer.
+Future<(String, bool)?> _tell(
+    SharedPreferences prefs, DateTime now, Place? here) async {
   final body = prefs.getString(_answerKey);
   final at = prefs.getInt(lastAnswerKey);
   final all = body == null || at == null ? null : BmdService.parse(body);
-  final places = await PlacesStore.load();
+  final places = [...await PlacesStore.load(), ?here];
   final outdoors = await PlacesStore.worksOutdoors();
   await localeController.ensureLoaded();
   final locale = localeController.languageCode;
 
-  await _writeWidget(
-    prefs,
-    widgetStatus(
-        all: all, places: places, outdoors: outdoors, now: now, locale: locale),
-    all == null ? 0 : at!,
-  );
+  final status = widgetStatus(
+      all: all, places: places, outdoors: outdoors, now: now, locale: locale);
+  // Part of an answer cannot say "no warning". What is there stays, and turns
+  // into "check again" by its own age.
+  if (all == null || all.complete || status.level != 'none') {
+    await _writeWidget(prefs, status, all == null ? 0 : at!);
+  }
   if (all == null) return null;
 
   final before = DeliveryRecord.decode(prefs.getString(_recordKey));
@@ -147,7 +159,7 @@ Future<String?> _tell(SharedPreferences prefs, DateTime now) async {
     outdoors: outdoors,
     record: before,
     now: now,
-    fresh: age.abs() < const Duration(minutes: 20),
+    fresh: all.complete && age.abs() < const Duration(minutes: 20),
   );
 
   final l10n = lookupAppLocalizations(Locale(locale));
@@ -170,7 +182,7 @@ Future<String?> _tell(SharedPreferences prefs, DateTime now) async {
   if (record != prefs.getString(_recordKey)) {
     await prefs.setString(_recordKey, record);
   }
-  return speech.join('\n');
+  return (speech.join('\n'), all.complete);
 }
 
 Future<bool> _show(Notice n, Words words, AppLocalizations l10n) {
@@ -191,6 +203,7 @@ Future<bool> _show(Notice n, Words words, AppLocalizations l10n) {
     warningId: warningId,
     title: words.title,
     body: words.body,
+    note: words.note,
     until: n is WarningNotice ? n.alert.expires : null,
     quiet: n is WarningNotice && n.quiet,
     replaces: [
@@ -209,6 +222,7 @@ Future<bool> _notify(
   required int id,
   required String title,
   required String body,
+  String? note,
   String? warningId,
   DateTime? until,
   bool quiet = false,
@@ -235,6 +249,7 @@ Future<bool> _notify(
     channelDescription: description,
     title: title,
     body: body,
+    note: note,
     warningId: warningId,
     until: until,
     quiet: quiet,
@@ -269,7 +284,9 @@ Future<bool> sendTestWarning(AppLocalizations l10n, {bool loud = false}) async {
 Future<void> speakWarning(String text, {bool wait = false}) async {
   Future<void> speak() async {
     if (wait) await FlutterTts().awaitSpeakCompletion(true);
-    await TtsService().speak(text);
+    // The Bangla voice also reads English; the English one skips Bangla.
+    await TtsService().speak(text,
+        locale: RegExp(r'[\u0980-\u09FF]').hasMatch(text) ? 'bn' : 'en');
   }
 
   try {
@@ -290,19 +307,35 @@ Future<void> _writeWidget(
   await prefs.setInt('widget_checked_ms', checkedMs);
 }
 
-/// Run [work] while no other check does, in this isolate or another one: only
-/// one of them can create the file. (Operating system file locks do not keep
-/// two isolates of the same process apart.)
-///
-/// After ten seconds go ahead anyway. The holder was killed, and a repeated
-/// warning is better than none.
-Future<T> _alone<T>(Future<T> Function() work) async {
+Future<void> _last = Future.value();
+
+/// Run [work] when every earlier check of this isolate is done, and while no
+/// other isolate has one running. Null when another one has and [wait] is
+/// false.
+Future<T?> _alone<T>(Future<T?> Function() work, {required bool wait}) {
+  final mine = _last.then((_) => _locked(work, wait: wait));
+  _last = mine.then((_) {}, onError: (_) {});
+  return mine;
+}
+
+/// Only one isolate can create the file. (Operating system file locks do not
+/// keep two isolates of the same process apart.) A file older than a minute
+/// was left by a check that was killed. After ten seconds go ahead anyway: a
+/// repeated warning is better than none.
+Future<T?> _locked<T>(Future<T?> Function() work, {required bool wait}) async {
   final lock = File('${Directory.systemTemp.path}/shongjog_warning_check');
   for (var i = 0; i < 40; i++) {
     try {
       await lock.create(exclusive: true);
       break;
     } on FileSystemException {
+      try {
+        final age = DateTime.now().difference(await lock.lastModified());
+        if (age.abs() > const Duration(minutes: 1)) break;
+      } on FileSystemException {
+        continue; // Just released.
+      }
+      if (!wait) return null;
       await Future<void>.delayed(const Duration(milliseconds: 250));
     }
   }

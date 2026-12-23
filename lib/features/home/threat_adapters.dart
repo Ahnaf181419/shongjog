@@ -246,7 +246,8 @@ class _LastGood<T> {
 
   /// Start from an answer kept on disk, with its real age.
   void seed(T? value, DateTime? at) {
-    if (value == null || at == null || _at != null) return;
+    if (value == null || at == null) return;
+    if (_at case final mine? when !at.isAfter(mine)) return;
     _value = value;
     _at = at;
   }
@@ -361,16 +362,19 @@ Future<void> updateThreatState({required bool isOnline}) async {
   // already shown before a restart would sound again.
   await AlertController.restore();
   await _seedFromDisk();
+  await homeData.rereadWarnings();
+  _bmd.seed(homeData.bmd.value, homeData.bmd.at);
   final saved = await PlacesStore.load();
   final outdoors = await PlacesStore.worksOutdoors();
   if (!isOnline) {
-    applyFeeds(places: _withHere(saved), outdoors: outdoors);
+    applyFeeds(places: [...saved, ?_here], outdoors: outdoors);
+    runWarningCheck(here: _here).ignore();
     return;
   }
 
   await homeData.refresh();
   // The same warnings as notifications, for whoever is not looking at Home.
-  runWarningCheck().ignore();
+  runWarningCheck(here: _here).ignore();
   final pos = homeData.position;
 
   // Nearest-shelter line first, so the crisis surface that may appear on the
@@ -383,7 +387,7 @@ Future<void> updateThreatState({required bool isOnline}) async {
   T? answer<T>(Feed<T> feed) => feed.failed ? null : feed.value;
   applyFeeds(
     bmd: answer(homeData.bmd),
-    places: _withHere(saved),
+    places: [...saved, ?_here],
     outdoors: outdoors,
     eonet: answer(homeData.eonet),
     quakes: answer(homeData.quakes),
@@ -394,12 +398,11 @@ Future<void> updateThreatState({required bool isOnline}) async {
   );
 }
 
-/// The saved places plus wherever this phone is now.
-List<Place> _withHere(List<Place> saved) => [
-      ...saved,
-      if (homeData.position case final p?)
-        Place(id: 'here', name: '', lat: p.lat, lon: p.lon),
-    ];
+/// Wherever this phone is now, watched like a saved place.
+Place? get _here => switch (homeData.position) {
+      null => null,
+      final p => Place(id: Place.hereId, name: '', lat: p.lat, lon: p.lon),
+    };
 
 /// Shelter distance formatted the way every shelter surface formats
 /// it (Bangla numerals in bn, one decimal, the km unit token), ready

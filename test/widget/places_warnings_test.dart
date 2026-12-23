@@ -260,9 +260,10 @@ void main() {
               lang: lang,
               scale: ShongjogApp.maxTextScale,
               size: const Size(360, 9000));
-          final words = a.text(lang)!;
           for (final said in [
-            words.headline, words.instruction, words.description,
+            headlineOf(a, lang).text,
+            wordsOf(a, lang, (t) => t.instruction).text,
+            wordsOf(a, lang, (t) => t.description).text,
           ]) {
             expect(find.text(said), findsWidgets);
           }

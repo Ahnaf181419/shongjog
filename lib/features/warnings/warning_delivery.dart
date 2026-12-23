@@ -11,6 +11,8 @@ class Announced {
     required this.level,
     required this.places,
     required this.expires,
+    this.signal,
+    this.severity = CapSeverity.unknown,
     this.bn,
     this.en,
   });
@@ -20,6 +22,8 @@ class Announced {
   /// Ids of the watched places it was for. Empty: no place was known.
   final Set<String> places;
   final DateTime expires;
+  final int? signal;
+  final CapSeverity severity;
 
   /// Headlines, kept to say what ended after the sender's file is gone.
   final String? bn;
@@ -32,6 +36,8 @@ class Announced {
         level: WarningLoudness.values.byName(j['l'] as String),
         places: {...(j['p'] as List).cast<String>()},
         expires: DateTime.fromMillisecondsSinceEpoch(j['to'] as int),
+        signal: j['s'] as int?,
+        severity: CapSeverity.values.byName(j['v'] as String),
         bn: j['bn'] as String?,
         en: j['en'] as String?,
       );
@@ -40,6 +46,8 @@ class Announced {
         'l': level.name,
         'p': [...places],
         'to': expires.millisecondsSinceEpoch,
+        's': signal,
+        'v': severity.name,
         'bn': bn,
         'en': en,
       };
@@ -122,10 +130,15 @@ class WarningNotice extends Notice {
   final bool noPlace;
 }
 
+/// Why a warning stopped. Only [cancelled] is the sender's word that it is
+/// over; a cyclone does not end because one bulletin ran out.
+enum EndReason { cancelled, changed, expired }
+
 class AllClearNotice extends Notice {
-  const AllClearNotice(this.ended, {required this.othersInForce});
+  const AllClearNotice(this.ended, this.why, {required this.othersInForce});
 
   final Map<String, Announced> ended;
+  final EndReason why;
   final bool othersInForce;
 }
 
@@ -204,8 +217,14 @@ const _week = Duration(days: 7);
       for (final id in before(a))
         if (record.announced.containsKey(id)) id,
     ];
-    final known = [?own, for (final id in old) record.announced[id]!];
-    final louder = known.every((k) => level.index > k.level.index);
+    // One that has run out has left the screen, so what follows it is news.
+    final known = [
+      ?own,
+      for (final id in old)
+        if (record.announced[id] case final k? when now.isBefore(k.expires)) k,
+    ];
+    final louder = known.every((k) =>
+        level.index > k.level.index || a.exceeds(k.signal, k.severity));
     final reachesMore = own == null &&
         !{for (final k in known) ...k.places}.containsAll(here);
     if (louder || reachesMore) {
@@ -221,13 +240,16 @@ const _week = Duration(days: 7);
       level: own != null && !louder ? own.level : level,
       places: {...here, ...?own?.places},
       expires: a.expires,
+      signal: a.signal,
+      severity: a.severity,
       bn: a.bn?.headline,
       en: a.en?.headline,
     );
   }
 
   if (fresh) {
-    final ended = <String, Announced>{};
+    final ended = <EndReason, Map<String, Announced>>{};
+    final hereKnown = places.any((p) => p.id == Place.hereId);
     for (final MapEntry(key: id, value: was) in record.announced.entries) {
       if (!said.containsKey(id)) continue; // An update took over.
       final chain = [
@@ -241,20 +263,35 @@ const _week = Duration(days: 7);
           matters(noPlace ? a.loudness() : levelHere(a)))) {
         continue;
       }
-      final early = alive.isNotEmpty || chain.any((a) => a.isCancel);
+      final cancelled = chain.any((a) => a.isCancel);
+      final early = alive.isNotEmpty || cancelled;
+      // Told because of where the phone was. With the app closed nobody knows
+      // where it is now, so only the sender or the clock can end it.
+      if (!cancelled &&
+          !hereKnown &&
+          was.places.contains(Place.hereId) &&
+          now.isBefore(was.expires)) {
+        continue;
+      }
       // Gone from the list before its time: we cannot say why.
       if (!early && chain.isEmpty && now.isBefore(was.expires)) continue;
 
       said.remove(id);
       final stillTheirs = noPlace ||
           was.places.isEmpty ||
+          was.places.contains(Place.hereId) ||
           places.any((p) => was.places.contains(p.id));
       if (stillTheirs && (early || was.level == WarningLoudness.danger)) {
-        ended[id] = was;
+        final why = alive.isNotEmpty
+            ? EndReason.changed
+            : cancelled
+                ? EndReason.cancelled
+                : EndReason.expired;
+        (ended[why] ??= {})[id] = was;
       }
     }
-    if (ended.isNotEmpty) {
-      notices.add(AllClearNotice(ended,
+    for (final MapEntry(key: why, value: which) in ended.entries) {
+      notices.add(AllClearNotice(which, why,
           othersInForce: live.any((a) => matters(levelHere(a)))));
     }
   }
@@ -302,15 +339,17 @@ DeliveryRecord withoutFailed(
   );
 }
 
-/// What a notification says. Android cuts text off after about 5000
-/// characters; ours ends well before, so the source and the end time are
-/// always there.
+/// What a notification says. Android itself cuts text off after about 5000
+/// characters.
 const maxBody = 4096;
 
 /// Android refuses to read out more than 4000 characters.
 const _maxSpeech = 3900;
 
-typedef Words = ({String title, String body, String speech});
+///
+/// The note stands in the line above the title, which a long body cannot push
+/// off the screen.
+typedef Words = ({String title, String body, String speech, String? note});
 
 /// The words of [notice]. Those of a warning are the sender's own, never
 /// changed or translated: the other language if the reader's is missing.
@@ -318,41 +357,45 @@ Words compose(Notice notice, AppLocalizations l10n) {
   final locale = l10n.localeName;
   switch (notice) {
     case WarningNotice(:final alert):
-      final text = alert.text(locale);
-      final headline = text?.headline ?? '';
+      final headline = headlineOf(alert, locale).text;
+      final instruction = wordsOf(alert, locale, (t) => t.instruction).text;
       final title = headline.isEmpty ? l10n.warnNotifyChannelPrepare : headline;
       final names = {
         for (final a in alert.areas)
           if (a.name.isNotEmpty) a.name,
       };
-      final end = '\n\n${l10n.warnNotifySource(whenText(l10n, alert.expires))}';
+      final when = whenText(l10n, alert.expires);
+      final end = '\n\n${l10n.warnNotifySource(when)}';
       final main = [
         if (notice.noPlace)
           l10n.warnNotifyNoPlace(
               '${names.take(10).join(', ')}${names.length > 10 ? '…' : ''}'),
-        ?text?.instruction,
-        ?text?.description,
+        instruction,
+        wordsOf(alert, locale, (t) => t.description).text,
       ].where((s) => s.isNotEmpty).join('\n\n');
       return (
         title: title,
         body: '${_clip(main, maxBody - end.length)}$end'.trim(),
-        speech: _clip('$title\n${text?.instruction ?? ''}'.trim(), _maxSpeech),
+        speech: _clip('$title\n$instruction'.trim(), _maxSpeech),
+        note: 'BMD · ${l10n.warnUntil(when)}',
       );
-    case AllClearNotice(:final ended, :final othersInForce):
+    case AllClearNotice(:final ended, :final why, :final othersInForce):
       return (
         title: othersInForce
             ? l10n.warnNotifyOverOthersTitle
-            : l10n.warnNotifyOverTitle,
-        body: l10n.warnNotifyOverBody(_clip(
+            : l10n.warnNotifyOverTitle(why.name),
+        body: l10n.warnNotifyOverBody(why.name, _clip(
             {for (final e in ended.values) e.headline(locale)}.join('\n'),
             maxBody - 500)),
         speech: '',
+        note: null,
       );
     case WeeklyNotice(:final count):
       return (
         title: l10n.warnNotifyWeeklyTitle,
         body: l10n.warnNotifyWeeklyBody(numberForLocale(count, locale)),
         speech: '',
+        note: null,
       );
   }
 }
@@ -389,8 +432,8 @@ String _clip(String s, int max) {
 /// What the home screen widget shows.
 typedef WidgetStatus = ({String level, String title, DateTime? until});
 
-/// Null [all] means nobody has ever answered. A person without a place never
-/// reads "none": we do not know which warnings are theirs.
+/// Null [all] means nobody has ever answered. A person without a saved place
+/// reads "noplace", never "none": we do not know which warnings are theirs.
 WidgetStatus widgetStatus({
   required List<CapAlert>? all,
   required List<Place> places,
@@ -400,23 +443,27 @@ WidgetStatus widgetStatus({
 }) {
   WidgetStatus show(CapAlert a, WarningLoudness level) => (
         level: level.name,
-        title: a.text(locale)?.headline ?? '',
+        title: headlineOf(a, locale).text,
         until: a.expires,
       );
-  const unknown = (level: 'unknown', title: '', until: null);
-  if (all == null) return unknown;
+  const noPlace = (level: 'noplace', title: '', until: null);
+  if (all == null) return (level: 'unknown', title: '', until: null);
   final live = liveWarnings(all, now);
   if (places.isEmpty) {
     final worst = live.firstOrNull;
     return worst?.loudness() == WarningLoudness.danger
         ? show(worst!, WarningLoudness.prepare)
-        : unknown;
+        : noPlace;
   }
   final mine = [
     for (final a in live)
       if (a.affectsAny(places)) (a, a.loudness(outdoors: outdoors)),
   ];
-  if (mine.isEmpty) return (level: 'none', title: '', until: null);
+  if (mine.isEmpty) {
+    return places.every((p) => p.id == Place.hereId)
+        ? noPlace
+        : (level: 'none', title: '', until: null);
+  }
   final (a, level) =
       mine.reduce((x, y) => y.$2.index > x.$2.index ? y : x);
   return show(a, level);

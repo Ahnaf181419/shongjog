@@ -8,7 +8,9 @@
     <string name="status_unknown">Not checked yet</string>
     <string name="status_open_app">Open the app to check</string>
     <string name="status_stale">Check warnings again</string>
-    <string name="status_none">No warning</string>
+    <string name="status_none">No warning for your saved places</string>
+    <string name="status_no_place">No place saved</string>
+    <string name="status_add_place">Add your place in the app</string>
     <string name="status_info">Weather notice</string>
     <string name="status_prepare">Warning: get ready</string>
     <string name="status_danger">Danger warning</string>

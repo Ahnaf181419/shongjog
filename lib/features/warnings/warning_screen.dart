@@ -36,24 +36,6 @@ String loudnessWord(WarningLoudness l, AppLocalizations l10n) => switch (l) {
       WarningLoudness.info => l10n.warnInfo,
     };
 
-/// The sender's own words for one part of a warning, and whether they had to
-/// come from the other language. Each part is looked up by itself, because a
-/// bulletin may have, say, a Bangla headline and no Bangla instruction.
-({String text, bool other}) wordsOf(
-    CapAlert a, String locale, String Function(CapText) part) {
-  final (own, other) = locale.startsWith('en') ? (a.en, a.bn) : (a.bn, a.en);
-  final mine = own == null ? '' : part(own);
-  if (mine.isNotEmpty) return (text: mine, other: false);
-  final theirs = other == null ? '' : part(other);
-  return (text: theirs, other: theirs.isNotEmpty);
-}
-
-/// The headline word for word; a bulletin without one opens with its text.
-({String text, bool other}) headlineOf(CapAlert a, String locale) {
-  final h = wordsOf(a, locale, (t) => t.headline);
-  return h.text.isEmpty ? wordsOf(a, locale, (t) => t.description) : h;
-}
-
 /// "Tomorrow, 6:00 pm" in this phone's time and the reader's digits. Bangla
 /// names the part of the day, because AM and PM mean little to many readers.
 String warningTime(BuildContext context, DateTime time, {DateTime? now}) {
@@ -244,7 +226,7 @@ class _WarningScreenState extends State<WarningScreen> {
   /// BMD before calling a warning over.
   Future<void> _search() async {
     if (_searched) setState(() => _searched = false);
-    await homeData.restore();
+    await homeData.rereadWarnings();
     if (!_known) await homeData.refresh();
     if (mounted) setState(() => _searched = true);
   }

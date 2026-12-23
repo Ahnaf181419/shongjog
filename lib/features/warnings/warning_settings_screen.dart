@@ -150,7 +150,9 @@ class _WarningSettingsScreenState extends State<WarningSettingsScreen>
             children: [
               _Fact(
                 icon: Icons.schedule_rounded,
-                tone: checked == null
+                // Four missed checks in a row: something holds them back.
+                tone: checked == null ||
+                        DateTime.now().difference(checked).inHours >= 1
                     ? SemanticTone.warning
                     : SemanticTone.success,
                 text: checked == null

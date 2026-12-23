@@ -45,6 +45,14 @@ fun readStatus(context: Context): WarningStatus {
     val now = System.currentTimeMillis()
     val kind = WidgetRules.kind(prefs[WIDGET_KEYS + "level"] as? String, until, checked, now)
 
+    if (prefs[WIDGET_KEYS + "level"] == "noplace") {
+        return WarningStatus(
+            StatusKind.UNKNOWN,
+            context.getString(R.string.status_no_place),
+            context.getString(R.string.status_add_place),
+        )
+    }
+
     val warningTitle = (prefs[WIDGET_KEYS + "title"] as? String)?.trim().orEmpty()
     val title = when (kind) {
         StatusKind.UNKNOWN -> context.getString(R.string.status_unknown)

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart'; // ignore: deprecated_member_use
 import '../../l10n/app_localizations.dart';
 import '../home/home_data.dart';
 import '../profile/districts_loader.dart';
+import '../warnings/bmd_service.dart';
 import '../warnings/cap_alert.dart';
 import 'place.dart';
 import 'places_store.dart';
@@ -13,8 +14,12 @@ import 'places_store.dart';
 /// itself when it ends, but a new one can come out within hours.
 const _quietAge = Duration(hours: 12);
 
-/// Whether BMD answered recently enough to say that there is no warning.
-bool get bmdAnswered => homeData.bmd.fresh(_quietAge) != null;
+/// Whether BMD answered fully and recently enough to say that there is no warning.
+bool get bmdAnswered => switch (homeData.bmd.fresh(_quietAge)) {
+      null => false,
+      final BmdAnswer a => a.complete,
+      _ => true,
+    };
 
 /// The places this person cares about, and the warnings for them.
 class MyPlaces {
@@ -32,7 +37,7 @@ class MyPlaces {
   List<Place> get all => [
         ...saved,
         if (homeData.position case final p?)
-          Place(id: 'here', name: '', lat: p.lat, lon: p.lon),
+          Place(id: Place.hereId, name: '', lat: p.lat, lon: p.lon),
       ];
 
   WarningLoudness loudness(CapAlert a) =>
@@ -60,7 +65,7 @@ class MyPlaces {
 
   String label(Place p, AppLocalizations l10n) {
     if (p.name.isNotEmpty) return p.name;
-    if (p.id == 'here') return l10n.placeHere;
+    if (p.id == Place.hereId) return l10n.placeHere;
     final district = districts[p.district] ?? p.district ?? '';
     return p.id.startsWith('__district_') ? district : l10n.placeNear(district);
   }

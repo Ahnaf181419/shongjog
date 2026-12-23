@@ -13,6 +13,7 @@ import '../hazards/gdacs_service.dart';
 import '../hazards/usgs_earthquake_service.dart';
 import '../places/my_places.dart';
 import '../places/places_screen.dart';
+import '../warnings/cap_alert.dart';
 import '../warnings/warning_screen.dart';
 import '../weather/weather_service.dart';
 import 'hazards_item.dart';
