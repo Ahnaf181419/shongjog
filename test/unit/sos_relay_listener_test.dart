@@ -171,8 +171,9 @@ void main() {
     });
 
     test('are relayed and shown once, however many paths they take', () async {
-      await receive(danger());
-      await receive(danger(hops: ['c']));
+      final at = DateTime.now();
+      await receive(danger(at: at));
+      await receive(danger(at: at, hops: ['c']));
       expect(sent, hasLength(1));
       expect(emitted, hasLength(1));
     });
@@ -192,10 +193,27 @@ void main() {
 
     test('of our own are neither re-sent nor shown when they come back',
         () async {
-      listener.markOwn(danger());
-      await receive(danger(hops: ['b']));
+      final at = DateTime.now();
+      listener.markOwn(danger(at: at));
+      await receive(danger(at: at, hops: ['b']));
       expect(sent, isEmpty);
       expect(emitted, isEmpty);
+    });
+
+    test('a copy with other words does not stop the real one', () async {
+      final at = DateTime.now();
+      final real = danger(at: at);
+      await receive(real.replaceFirst('flood', 'fire'));
+      await receive(real);
+      expect(sent, hasLength(2));
+      expect(emitted.last.text, real);
+    });
+
+    test('nor does a copy with another word in front', () async {
+      final real = danger();
+      await receive(real.replaceFirst('DANGER:', 'SAFE:'));
+      await receive(real);
+      expect(emitted.last.text, real);
     });
 
     test('hand-typed chat text with the prefix passes through', () async {

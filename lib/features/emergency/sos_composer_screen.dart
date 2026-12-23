@@ -8,6 +8,7 @@ import '../../core/model_manager.dart';
 import '../../core/quick_location.dart';
 import '../../l10n/app_localizations.dart';
 import 'emergency_actions.dart';
+import 'hold_to_send.dart';
 import 'sms_feedback.dart';
 import 'sos_function_schema.dart';
 import 'sos_sms_template.dart';
@@ -210,22 +211,17 @@ class _SosComposerScreenState extends State<SosComposerScreen> {
         child: Padding(
           padding: const EdgeInsets.all(16),
           // main_shell pattern (audit F13): the label names the action and
-          // what it sends. The inner button keeps handling sighted taps.
+          // what it sends. The inner button is held, not tapped, so no brush sends it.
           child: Semantics(
             button: true,
             enabled: !_sending,
             label: '${l10n.sosSendButton} — ${l10n.sosReportTitle}',
             onTap: _sending ? null : _sendSos,
             child: ExcludeSemantics(
-              child: FilledButton.icon(
-                onPressed: _sending ? null : _sendSos,
-                icon: const Icon(Icons.send_rounded),
-                label: Text(l10n.sosSendButton),
-                style: FilledButton.styleFrom(
-                  backgroundColor: cs.error,
-                  foregroundColor: cs.onError,
-                  minimumSize: const Size.fromHeight(56),
-                ),
+              child: IgnorePointer(
+                ignoring: _sending,
+                child:
+                    HoldToSend(title: l10n.sosSendButton, onDone: _sendSos),
               ),
             ),
           ),

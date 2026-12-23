@@ -46,7 +46,10 @@ class SmsQueue {
   // `store` is the public parameter name; `_store` is the private field. An
   // initializing formal would leak the underscore into the public API.
   // ignore: prefer_initializing_formals
-  SmsQueue(this._sendOne, {SmsQueueStore? store}) : _store = store;
+  SmsQueue(this._sendOne, {SmsQueueStore? store, this.onSent}) : _store = store;
+
+  /// Called after each confirmed message, while slower ones still wait.
+  final void Function()? onSent;
 
   /// Pending message count.
   int get pending => _pending.length;
@@ -54,6 +57,25 @@ class SmsQueue {
   /// Whether the message for [reportId] to [phone] was confirmed sent.
   bool wasSent(String reportId, String phone) =>
       _completed.contains('$reportId|$phone');
+
+  /// Stop trying to send [reportId], to everyone or only to [phone]. Also for
+  /// messages left from the previous launch. One the radio already has cannot
+  /// be called back.
+  Future<void> forget(String reportId, [String? phone]) => forgetWhere(
+      (id, to) => id == reportId && (phone == null || to == phone));
+
+  /// The same for every message that [which] picks by report id and phone.
+  Future<void> forgetWhere(
+      bool Function(String reportId, String phone) which) async {
+    void drop() => _pending.removeWhere((e) {
+          final d = _decode(e);
+          return d != null && which('${d['reportId']}', '${d['phone']}');
+        });
+    drop(); // Now, however slow the disk is.
+    await restore();
+    drop();
+    unawaited(_persist());
+  }
 
   /// Completes when everything written so far is on disk.
   Future<void> get flushed => _writes;
@@ -178,6 +200,7 @@ class SmsQueue {
       if (ok) {
         _pending.remove(entry);
         _markCompleted(d);
+        onSent?.call();
       }
       return ok;
     }));

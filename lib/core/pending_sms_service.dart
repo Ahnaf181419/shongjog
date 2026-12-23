@@ -24,7 +24,8 @@ import 'sms_queue_store.dart';
 class PendingSmsService extends ChangeNotifier {
   PendingSmsService({SmsQueueStore? store, SendSms? sendSms})
       : _sendSms = sendSms ?? SmsChannel.send {
-    _queue = SmsQueue(_send, store: store ?? FileSmsQueueStore());
+    _queue = SmsQueue(_send,
+        store: store ?? FileSmsQueueStore(), onSent: notifyListeners);
   }
 
   final SendSms _sendSms;
@@ -46,6 +47,30 @@ class PendingSmsService extends ChangeNotifier {
 
   int get pending => _queue.pending;
 
+  /// Whether the radio confirmed the message [reportId] to [phone].
+  bool wasSent(String reportId, String phone) =>
+      _queue.wasSent(reportId, phone);
+
+  /// Give up on what is still unsent. See [SmsQueue.forget].
+  Future<void> forget(String reportId, [String? phone]) =>
+      _queue.forget(reportId, phone);
+
+  /// Try [body] once, now, and never later: for news that a newer message will
+  /// replace, such as where someone is. Never asks for permission. Returns the
+  /// phones the radio confirmed.
+  Future<Set<String>> sendOnce(String body, List<String> phones) async {
+    if (!await _permitted(ask: false)) return {};
+    final sent = <String>{};
+    await Future.wait(phones.map((phone) async {
+      try {
+        if (await _sendSms(phone, body)) sent.add(phone);
+      } catch (_) {
+        // Same as "not sent".
+      }
+    }));
+    return sent;
+  }
+
   Future<bool> _send(String body, String phone) => _sendSms(phone, body);
 
   /// How long a button may spin before the user is told "still waiting". The
@@ -63,6 +88,7 @@ class PendingSmsService extends ChangeNotifier {
     List<String> phones, {
     required String reportId,
   }) async {
+    await _dropOpposite(reportId);
     if (phones.isEmpty) return (sent: 0, pending: 0, handedOff: false);
     if (!await _permitted(ask: true) && await _openSmsApp(body, phones)) {
       return (sent: 0, pending: 0, handedOff: true);
@@ -74,6 +100,29 @@ class PendingSmsService extends ChangeNotifier {
     await drain().timeout(_uiWait, onTimeout: () => 0);
     final sent = phones.where((p) => _queue.wasSent(reportId, p)).length;
     return (sent: sent, pending: phones.length - sent, handedOff: false);
+  }
+
+  /// Whether a report id stands for "I'm safe" or for a call for help. Null for
+  /// anything else, such as a question.
+  static bool? _saysSafe(String id) =>
+      id.endsWith('-safe') || id.startsWith('safe-') || id.startsWith('household-')
+          ? true
+          : id.startsWith('sos-') || id.startsWith('danger-')
+              ? false
+              : null;
+
+  /// "Help" that was still waiting for a signal must not arrive after "I'm
+  /// safe", nor the other way round. A slow disk must not hold up the new one.
+  Future<void> _dropOpposite(String reportId) async {
+    final safe = _saysSafe(reportId);
+    if (safe == null) return;
+    try {
+      await _queue
+          .forgetWhere((id, _) => _saysSafe(id) == !safe)
+          .timeout(const Duration(seconds: 2), onTimeout: () {});
+    } catch (e) {
+      debugPrint('PendingSmsService: queue unreadable: ${e.runtimeType}');
+    }
   }
 
   static Future<bool> _permitted({required bool ask}) async {
@@ -123,7 +172,6 @@ class PendingSmsService extends ChangeNotifier {
   Future<int> drain() async {
     if (_queue.pending == 0) return 0;
     final sent = await _queue.drain();
-    if (sent > 0) notifyListeners();
     _scheduleRetry();
     return sent;
   }

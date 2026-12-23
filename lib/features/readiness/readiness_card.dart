@@ -13,6 +13,7 @@ import '../../app/theme.dart';
 import '../../core/bangla_numerals.dart';
 import '../../core/haptics.dart';
 import '../../l10n/app_localizations.dart';
+import '../planner/our_plan.dart';
 import '../voice/tts_service.dart';
 import 'readiness_models.dart';
 import 'readiness_store.dart';
@@ -41,9 +42,36 @@ class _ReadinessCardState extends State<ReadinessCard> {
 
   ReadinessContent _content = ReadinessContent.empty;
   ReadinessState _state = ReadinessState.empty;
+  OurPlan _plan = OurPlan.empty;
   bool _loading = true;
 
   String? _locale;
+
+  /// The saved plan shares its ticks with this list and has more of its own.
+  static final _stores =
+      Listenable.merge([ReadinessStore.changes, PlanStore.changes]);
+
+  @override
+  void initState() {
+    super.initState();
+    _stores.addListener(_refresh);
+  }
+
+  @override
+  void dispose() {
+    _stores.removeListener(_refresh);
+    super.dispose();
+  }
+
+  Future<void> _refresh() async {
+    final state = await ReadinessStore.load();
+    final plan = await PlanStore.load();
+    if (!mounted) return;
+    setState(() {
+      _state = state;
+      _plan = plan;
+    });
+  }
 
   @override
   void didChangeDependencies() {
@@ -73,6 +101,9 @@ class _ReadinessCardState extends State<ReadinessCard> {
       _loading = false;
     });
     unawaited(_speakWeeklyTip(content));
+    // After the list is on screen: the plan is in the encrypted store, and
+    // the list must not wait for that.
+    unawaited(_refresh());
   }
 
   /// One spoken tip per week: the why-line of this week's item, gated on
@@ -108,10 +139,9 @@ class _ReadinessCardState extends State<ReadinessCard> {
   /// Paint first, persist immediately after — a check is not something to
   /// hold back for a disk write.
   Future<void> _toggle(String id) async {
-    final next = _state.toggle(id);
-    setState(() => _state = next);
+    setState(() => _state = _state.toggle(id));
     unawaited(HapticService.mediumTap());
-    await ReadinessStore.save(next);
+    await ReadinessStore.toggle(id);
   }
 
   @override
@@ -128,8 +158,8 @@ class _ReadinessCardState extends State<ReadinessCard> {
     // In season the card asks for attention (warning tone); out of season
     // it is a calm "do this while there is time" (info tone).
     final tone = inSeason ? SemanticTone.warning : SemanticTone.info;
-    final done = _state.doneCount(_content.items);
-    final total = _content.items.length;
+    final (:done, :total) = readyCount(_content.items, _state, _plan);
+    final due = _plan.due(DateTime.now()).length;
 
     return Container(
       decoration: ShongjogTheme.cardDecoration(context),
@@ -181,6 +211,14 @@ class _ReadinessCardState extends State<ReadinessCard> {
                         height: 1.3,
                       ),
                     ),
+                    if (due > 0)
+                      Text(
+                        AppLocalizations.of(context)
+                            .planCheckDue(numberForLocale(due, lang)),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: ShongjogTheme.toneInk(
+                                context, SemanticTone.warning)),
+                      ),
                   ],
                 ),
               ),
@@ -216,19 +254,28 @@ class _ReadinessCardState extends State<ReadinessCard> {
         builder: (context, value, _) => Stack(
           alignment: Alignment.center,
           children: [
-            CircularProgressIndicator(
-              value: value,
-              strokeWidth: 5,
-              strokeCap: StrokeCap.round,
-              backgroundColor: ShongjogTheme.hairline(context),
-              color: ShongjogTheme.toneFill(context, tone),
+            // The count below already says it.
+            ExcludeSemantics(
+              child: CircularProgressIndicator(
+                value: value,
+                strokeWidth: 5,
+                strokeCap: StrokeCap.round,
+                backgroundColor: ShongjogTheme.hairline(context),
+                color: ShongjogTheme.toneFill(context, tone),
+              ),
             ),
-            Text(
-              '${numberForLocale(done, lang)}/${numberForLocale(total, lang)}',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: ShongjogTheme.body(context),
+            Padding(
+              padding: const EdgeInsets.all(ShongjogTheme.space2),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '${numberForLocale(done, lang)}/${numberForLocale(total, lang)}',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: ShongjogTheme.body(context),
+                  ),
+                ),
               ),
             ),
           ],

@@ -8,11 +8,14 @@ import '../core/threat_state_service.dart';
 import '../features/alerts/alert_controller.dart';
 import '../features/alerts/alert_screen.dart';
 import '../features/chat/chat_screen.dart';
+import '../features/emergency/sos_session_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/help/help_screen.dart';
 import '../features/home/today.dart';
 import '../features/household/family_screen.dart';
 import '../features/household/household_card.dart';
+import '../features/medical_card/lock_card.dart';
+import '../features/pairing/pairing_screen.dart';
 import '../features/warnings/warning_check.dart';
 import '../features/warnings/warning_screen.dart';
 import 'dart:async';
@@ -80,17 +83,24 @@ class _MainShellState extends State<MainShell> {
     unawaited(localNotificationService.askPermission());
     unawaited(scheduleWarningCheck());
     launchAction.addListener(_onLaunchAction);
+    launchAction.pairLink.addListener(_onPairLink);
     unawaited(launchAction.start());
     localNotificationService.tappedWarningId.addListener(_openTappedWarning);
     unawaited(localNotificationService.initialize());
+    unawaited(LockCard.start());
     // The tap that started the app may already be waiting.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _openTappedWarning());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _openTappedWarning();
+      _onPairLink();
+      unawaited(offerSosSession(context));
+    });
   }
 
   @override
   void dispose() {
     threatStateService.removeListener(_onThreatChanged);
     launchAction.removeListener(_onLaunchAction);
+    launchAction.pairLink.removeListener(_onPairLink);
     localNotificationService.tappedWarningId.removeListener(_openTappedWarning);
     _connectionSub?.cancel();
     _incomingCallSub?.cancel();
@@ -108,6 +118,14 @@ class _MainShellState extends State<MainShell> {
     _alertPresented = true;
     await openWarning(context, id);
     _alertPresented = was;
+  }
+
+  /// A family member's code. The page only asks; it checks the link itself.
+  void _onPairLink() {
+    final link = launchAction.pairLink.value;
+    if (link == null || !mounted) return;
+    launchAction.pairLink.value = null;
+    openPairLink(context, link);
   }
 
   /// A tap on the home-screen widget or the quick-settings tile.

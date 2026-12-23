@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -17,6 +18,10 @@ import 'household_models.dart';
 /// encrypted store was failing — so it wins, and each read tries again to
 /// move it over. The plain copy goes only after the encrypted one reads back
 /// identical.
+///
+/// The planner and the kit used to keep their own family as plain `family_*`
+/// preferences. The first read adds those to the household and, by the same
+/// rule, deletes them only after the household reads back with them in it.
 ///
 /// Never throws — every method degrades to an empty profile (or a
 /// silent no-op for writes) on corrupt JSON or storage failure. The
@@ -85,70 +90,146 @@ class HouseholdStore {
     }
   }
 
-  static Future<HouseholdProfile> _loadOrThrow() async =>
-      HouseholdProfile.decode(await _read(_key));
+  /// Edits wait for each other, so that two of them never start from the same
+  /// profile and lose one.
+  static Future<void>? _busy;
 
-  /// Read-modify-write. Does nothing if the profile cannot be read.
-  static Future<void> _edit(
-      List<HouseholdMember>? Function(List<HouseholdMember>) change) async {
-    final HouseholdProfile p;
-    try {
-      p = await _loadOrThrow();
-    } catch (_) {
-      return;
+  static Future<T> _inTurn<T>(Future<T> Function() job) async {
+    while (_busy != null) {
+      await _busy;
     }
-    final members = change([...p.members]);
-    if (members == null) return;
-    await save(
-        HouseholdProfile(members: members, homeDistrictId: p.homeDistrictId));
+    final done = Completer<void>();
+    _busy = done.future;
+    try {
+      return await job();
+    } finally {
+      _busy = null;
+      done.complete();
+    }
+  }
+
+  static Future<HouseholdProfile> _loadOrThrow() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = await _read(_key);
+    final saved = HouseholdProfile.tryDecode(raw);
+    var p = saved ?? HouseholdProfile.empty;
+    if (oldFamilyKeys.any(prefs.containsKey)) {
+      if (!p.familyMoved) {
+        p = foldOldFamily(p, {for (final k in oldFamilyKeys) k: prefs.get(k)});
+        // A profile that cannot be decoded is left as it is, and one still
+        // waiting in plain preferences means the encrypted store is failing.
+        // The old answers are shown either way and moved on a later read.
+        if (saved == null || prefs.containsKey(_key)) return _placed(prefs, p);
+        final moved = HouseholdProfile.encode(p);
+        try {
+          await _secure.write(key: _key, value: moved);
+          if (await _secure.read(key: _key) != moved) return _placed(prefs, p);
+        } catch (_) {
+          return _placed(prefs, p);
+        }
+      }
+      try {
+        for (final k in oldFamilyKeys) {
+          await prefs.remove(k);
+        }
+      } catch (_) {
+        // Already in the household, and marked as such. Tried again later.
+      }
+    }
+    return _placed(prefs, p);
+  }
+
+  /// The district is chosen in the user profile, so that one is the newest.
+  static HouseholdProfile _placed(SharedPreferences prefs, HouseholdProfile p) {
+    final district = prefs.get('user_district');
+    return district is String ? p.copyWith(homeDistrictId: district) : p;
+  }
+
+  /// The household, or null when it exists but cannot be read right now.
+  /// Editors use this: a form on top of a profile that only looks empty would
+  /// ask the family for everything again.
+  static Future<HouseholdProfile?> tryLoad() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return oldFamilyKeys.any(prefs.containsKey)
+          ? await _inTurn(_loadOrThrow)
+          : await _loadOrThrow();
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Whole-profile read. Any failure → [HouseholdProfile.empty].
-  static Future<HouseholdProfile> load() async {
-    try {
-      return await _loadOrThrow();
-    } catch (_) {
-      // shortcut: platform-channel/storage failure is unrecoverable
-      // here; revisit if a reporting hook for silent data loss lands.
-      return HouseholdProfile.empty;
-    }
-  }
+  static Future<HouseholdProfile> load() async =>
+      await tryLoad() ?? HouseholdProfile.empty;
 
-  /// Whole-profile write. Members are a small list — one blob write is
-  /// cheaper and more atomic than per-key writes (plan §0.2 lesson).
-  static Future<void> save(HouseholdProfile p) async {
-    try {
-      await _write(_key, HouseholdProfile.encode(p));
-      changes.value++;
-    } catch (_) {
-      // Silent no-op — same reasoning as load(): never throw at the UI.
-    }
-  }
+  /// Read, change, write. False when it could not be read or saved; then the
+  /// stored household is untouched.
+  static Future<bool> update(
+          HouseholdProfile Function(HouseholdProfile) change) =>
+      _inTurn(() async {
+        try {
+          final p = await _loadOrThrow();
+          final next = change(p);
+          if (identical(next, p)) return true;
+          await _write(_key, HouseholdProfile.encode(next));
+          changes.value++;
+          return true;
+        } catch (_) {
+          return false;
+        }
+      });
 
-  /// Append a member and persist (mirrors ContactsRepository.addCustom's
-  /// read-modify-write).
-  static Future<void> addMember(HouseholdMember m) =>
-      _edit((members) => members..add(m));
+  /// Whole-profile write, over whatever is there. To change something use
+  /// [update].
+  static Future<void> save(HouseholdProfile p) => _inTurn(() async {
+        try {
+          await _write(_key, HouseholdProfile.encode(p));
+          changes.value++;
+        } catch (_) {
+          // Silent no-op — never throw at the UI.
+        }
+      });
+
+  /// Append a member. If people are known only as a number, [counted] says
+  /// that this is one of them and not one more.
+  static Future<bool> addMember(HouseholdMember m, {bool counted = true}) =>
+      update((p) => p.withMember(m, counted: counted));
 
   /// Remove by list position. Members have no stable id, and JSON arrays
   /// preserve order, so the index is the honest handle for a positional
   /// list — round-2 UI passes the index it rendered. Out of range: no-op.
-  static Future<void> removeMemberAt(int index) => _edit((members) =>
-      index < 0 || index >= members.length ? null : (members..removeAt(index)));
+  static Future<bool> removeMemberAt(int index) => update((p) =>
+      index < 0 || index >= p.members.length ? p : p.withoutMemberAt(index));
 
   /// Replace the member at [index] (e.g. the round-2 edit form saving).
   /// Out of range: no-op.
-  static Future<void> updateMemberAt(int index, HouseholdMember m) =>
-      _edit((members) =>
-          index < 0 || index >= members.length ? null : (members..[index] = m));
+  static Future<bool> updateMemberAt(int index, HouseholdMember m) =>
+      update((p) =>
+          index < 0 || index >= p.members.length ? p : p.withMemberAt(index, m));
+
+  /// The family's saved plan may name an illness, so it is kept the same way.
+  static const _planKey = 'pref_our_plan';
+
+  static Future<String?> readPlan() => _read(_planKey);
+
+  /// Read, change, write. False when it could not be read or saved.
+  static Future<bool> updatePlan(String Function(String? raw) change) =>
+      _inTurn(() async {
+        try {
+          await _write(_planKey, change(await _read(_planKey)));
+          return true;
+        } catch (_) {
+          return false;
+        }
+      });
 
   // ── Check-in timestamps (§2.2 "আমি ঠিক আছি") ────────────────────
   //
   // `name → last known "ঠিক আছে" time`, kept under its own key rather
   // than inside the profile blob so the profile's persisted shape — and
-  // every existing test on it — stays byte-identical. Keyed by member
-  // NAME (members have no stable id); see `checkInsFromReports` in
-  // household_check_in.dart for how a report is matched to a member.
+  // every existing test on it — stays byte-identical. Keyed by
+  // the member's signing key; see `provenCheckIns` in member_reports.dart.
   static const _checkInKey = 'pref_household_checkins';
 
   /// Whole-map read. Any failure → an empty map (never throws).

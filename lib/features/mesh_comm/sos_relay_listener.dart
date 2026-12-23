@@ -22,7 +22,7 @@ class SosRelayListener {
   final SosRelayEngine engine;
   final Future<void> Function(Uint8List bytes) sendToAll;
   final void Function(MeshMessage msg) emit;
-  final Set<String> _emittedIds = {};
+  final Set<String> _emitted = {};
 
   SosRelayListener({
     required this.engine,
@@ -36,7 +36,7 @@ class SosRelayListener {
     try {
       final payload = SosPayload.fromReport(text);
       engine.onReceive(payload, from: engine.localDevice);
-      _emittedIds.add(payload.id);
+      _emitted.add(payload.contentKey);
     } catch (_) {
       // Hand-typed "SAFE: ..." chat text, not a report.
     }
@@ -58,9 +58,9 @@ class SosRelayListener {
       payload,
       from: msg.senderName,
     );
-    // Only emit once per SOS id — duplicate arrivals from different
+    // Only emit once per message — duplicate arrivals from different
     // mesh paths are de-duped here to avoid cluttering the chat.
-    if (_emittedIds.add(payload.id)) {
+    if (_emitted.add(payload.contentKey)) {
       emit(MeshMessage(
         senderId: msg.senderId,
         senderName: msg.senderName,

@@ -1,16 +1,16 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
 import '../../core/locale_controller.dart';
 import '../../core/local_notification_service.dart';
 import '../../l10n/app_localizations.dart';
+import '../pairing/member_reports.dart';
 import '../safe_beacon/safety_status_service.dart';
 import 'mesh_chat_store.dart';
 import 'mesh_models.dart';
 import 'mesh_service.dart';
-import 'sos_relay.dart';
+import 'sos_payload.dart';
 
 /// App-level listener that keeps every mesh message, whichever screen is open.
 ///
@@ -23,7 +23,11 @@ class MeshInbox {
   StreamSubscription<MeshMessage>? _sub;
 
   /// Start listening. Idempotent.
-  void start() => _sub ??= meshService.messages.listen(handle);
+  void start() {
+    if (_sub != null) return;
+    _sub = meshService.messages.listen(handle);
+    unawaited(safetyStatusService.restoreFamily());
+  }
 
   @visibleForTesting
   Future<void> handle(MeshMessage msg) async {
@@ -50,29 +54,36 @@ class MeshInbox {
   }
 
   Future<void> _notifyDanger(MeshMessage msg) async {
-    const prefix = 'DANGER:';
-    if (!msg.text.startsWith(prefix)) return;
-    final SafetyReport report;
-    try {
-      report = SafetyReport.fromJson(
-        jsonDecode(msg.text.substring(prefix.length)) as Map<String, dynamic>,
-        viaMesh: true,
-      );
-    } catch (_) {
-      return; // Chat text that merely starts with "DANGER:".
+    if (!SosPayload.isReport(msg.text)) return;
+    final read = await readReport(msg.text);
+    if (read == null) return; // Chat text that merely starts with "DANGER:".
+    final (:report, :member) = read;
+    // The word in front is not signed: somebody could have changed it. What is
+    // signed counts; without a signature either one is enough for an alarm.
+    if (!report.isDanger &&
+        (report.signedBy != null || !msg.text.startsWith('DANGER:'))) {
+      return;
     }
-    // An old report still reaches the chat, but must not raise an alarm.
-    if (!SosRelayEngine.isFresh(report.timestamp)) return;
+    // An old report still reaches the chat, but must not raise an alarm. One
+    // from the future does: that phone's clock is wrong, not its owner.
+    if (DateTime.now().difference(report.timestamp) >
+        const Duration(hours: 1)) {
+      return;
+    }
 
     final l10n = lookupAppLocalizations(localeController.locale);
-    final reportedName = report.userName?.trim() ?? '';
+    // For a paired person the name we saved, not the one the message gives.
+    final reportedName = (member?.name ?? report.userName ?? '').trim();
     final name = reportedName.isEmpty ? report.userPhone : reportedName;
     final danger = (report.dangerType ?? DangerType.other).label(l10n);
     await localNotificationService.show(
-      // One notification per person: an update replaces the last one.
-      id: report.userId.hashCode & 0x7fffffff,
+      // One notification per person: an update replaces the last one, but an
+      // unproven report never replaces a proven one.
+      id: '${member?.publicKey}${report.userId}'.hashCode & 0x7fffffff,
       title: l10n.meshDangerTitle(name),
-      body: l10n.meshDangerBody(danger, report.userPhone),
+      body: member == null
+          ? l10n.meshDangerBody(danger, report.userPhone)
+          : l10n.pairDangerProven(danger, report.userPhone),
     );
   }
 }

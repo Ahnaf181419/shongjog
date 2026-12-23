@@ -75,7 +75,8 @@ class AdminDashboardPage extends StatelessWidget {
           ListenableBuilder(
             listenable: safetyStatusService,
             builder: (context, _) {
-              return _StatRow(stats: [
+              final claimed = safetyStatusService.claimedSafeCount;
+              final stats = _StatRow(stats: [
                 _StatInfo(
                   icon: Icons.people_rounded,
                   label: l10n.adminSafetyTotal,
@@ -97,6 +98,16 @@ class AdminDashboardPage extends StatelessWidget {
                   tint: cs.error,
                 ),
               ]);
+              if (claimed == 0) return stats;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: ShongjogTheme.space2,
+                children: [
+                  stats,
+                  Text(l10n.adminClaimedSafe(numberForLocale(claimed, lang)),
+                      style: tt.bodyMedium),
+                ],
+              );
             },
           ),
           const SizedBox(height: 24),
@@ -1316,6 +1327,16 @@ class _DangerCard extends StatelessWidget {
             if (report.userPhone.isNotEmpty)
               _InfoRow(icon: Icons.phone_rounded, text: report.userPhone),
             _InfoRow(icon: Icons.schedule_rounded, text: timeStr),
+            if (report.viaMesh)
+              _InfoRow(
+                  icon: Icons.help_outline_rounded, text: l10n.pairNotVerified),
+            // Beside the danger, never instead of it: anybody can send this.
+            if (safetyStatusService.claimedSafeAfter(report) case final safe?)
+              _InfoRow(
+                icon: Icons.check_circle_outline_rounded,
+                text: '${l10n.pairSafeClaimed(safe.userName?.trim().isNotEmpty == true ? safe.userName! : l10n.beaconAnonymousReporter)}'
+                    ' (${l10n.pairNotVerified})',
+              ),
             if (report.note.isNotEmpty) ...[
               const SizedBox(height: 4),
               _InfoRow(icon: Icons.note_rounded, text: report.note),

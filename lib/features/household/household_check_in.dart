@@ -1,5 +1,4 @@
 import '../contacts/contact_model.dart';
-import '../safe_beacon/safety_status_service.dart';
 import 'household_models.dart';
 
 /// Pure decision logic for the Phase 2 household check-in (plan §2.2) —
@@ -29,6 +28,19 @@ List<String> checkInPhones(
   return phones.toList();
 }
 
+/// [raw] as a dialler wants it: Bangla digits, spaces and dashes are how people
+/// write a number, not how a radio reads one.
+String cleanPhone(String raw) => String.fromCharCodes([
+      for (final r in raw.runes)
+        if (r >= 0x09E6 && r <= 0x09EF) r - 0x09E6 + 0x30 else r,
+    ]).replaceAll(RegExp(r'[^0-9+]'), '');
+
+/// Equal for two ways of writing one number: 01711…, +880 1711….
+String phoneKey(String raw) {
+  final d = cleanPhone(raw).replaceAll('+', '');
+  return d.length > 10 ? d.substring(d.length - 10) : d;
+}
+
 /// Report id for one check-in, mirroring the beacon's `safe-…` ids.
 /// Passed to `PendingSmsService.enqueue` as `reportId`, which is what
 /// gives the household check-in the queue's restart dedupe and 24h
@@ -53,37 +65,6 @@ CheckInOutcome checkInOutcome({required int sent, required int pending}) {
   if (sent > 0) return CheckInOutcome.sent;
   if (pending > 0) return CheckInOutcome.queued;
   return CheckInOutcome.noRecipients;
-}
-
-/// Last check-in times implied by ingested safety reports: a household
-/// member is "ঠিক আছে at T" when a SAFE report carrying their exact name
-/// arrives (over the mesh relay, or Firestore for admin devices — the
-/// same `safetyStatusService` feed both). Danger reports and names that
-/// are not household members are ignored; several reports for one member
-/// resolve to the latest timestamp.
-///
-/// Name-keyed on purpose: members have no stable id (the model's honest
-/// handle is the list index, which reorders on edit) and a report only
-/// carries the sender's display name.
-/// shortcut: two members with the same name collapse into one line;
-/// give members ids if that ever bites.
-Map<String, DateTime> checkInsFromReports(
-    List<HouseholdMember> members, Iterable<SafetyReport> reports) {
-  final names = members
-      .map((m) => m.name.trim())
-      .where((n) => n.isNotEmpty)
-      .toSet();
-  final out = <String, DateTime>{};
-  for (final r in reports) {
-    if (!r.isSafe) continue;
-    final name = r.userName?.trim();
-    if (name == null || !names.contains(name)) continue;
-    final existing = out[name];
-    if (existing == null || r.timestamp.isAfter(existing)) {
-      out[name] = r.timestamp;
-    }
-  }
-  return out;
 }
 
 /// Merge check-in timestamps: an incoming time only overwrites a known

@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'mesh_call_service.dart';
 import 'mesh_models.dart';
 import 'mesh_transport.dart';
+import '../pairing/identity.dart';
 import '../safe_beacon/safety_status_service.dart';
 import 'sos_payload.dart';
 import 'sos_relay.dart';
@@ -716,7 +717,7 @@ class MeshService {
     // a text message in mesh chat.
     if (SosPayload.isReport(text)) {
       final jsonPart = text.substring(text.indexOf(':') + 1);
-      safetyStatusService.ingestJson(jsonPart);
+      unawaited(safetyStatusService.ingestJson(jsonPart));
     }
     final peerName =
         _peers[endpointId]?.name ?? senderName ?? endpointId;
@@ -891,10 +892,15 @@ class MeshService {
   /// Returns true if the message was handed to at least one peer.
   ///
   /// `SAFE:`/`DANGER:` reports sent through here are relayed onward by every
-  /// phone that receives them (see [SosRelayListener]).
+  /// phone that receives them (see [SosRelayListener]). This phone's own
+  /// report is signed here, so no sender can forget to.
   Future<bool> sendMessage(String text,
       {String? targetEndpointId, bool echoSelf = true}) async {
-    if (SosPayload.isReport(text)) ensureRelayEngine().markOwn(text);
+    if (SosPayload.isReport(text)) {
+      if (_connectedPeers(targetEndpointId).isEmpty) return false;
+      if (_isMyReport(text)) text = await signReport(text);
+      ensureRelayEngine().markOwn(text);
+    }
     final delivered =
         await _sendText(text, targetEndpointId: targetEndpointId);
     // H7 FIX: only add to chat when at least one peer confirmed delivery.
@@ -915,6 +921,20 @@ class MeshService {
       ));
     }
     return delivered;
+  }
+
+  /// Not text somebody pasted into a chat: our signature under another
+  /// person's words would make them ours.
+  static bool _isMyReport(String text) {
+    try {
+      final mine = safetyStatusService.myReport;
+      final json = jsonDecode(text.substring(text.indexOf(':') + 1));
+      return mine != null &&
+          reportContent(json as Map<String, dynamic>) ==
+              reportContent(mine.toJson());
+    } catch (_) {
+      return false; // Hand-typed "SAFE: ..." chat text.
+    }
   }
 
   /// Lazily wire the SOS relay engine. Idempotent — call from app

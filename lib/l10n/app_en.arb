@@ -8,7 +8,6 @@
   "navShelter": "Shelter",
   "onboardingWelcome": "Welcome to Shongjog",
   "onboardingDesc": "Get offline help during floods, cyclones, or emergencies. Voice chat, quick guidance cards, and shelter info — everything at your fingertips.",
-  "onboardingPermRequired": "Permissions Required",
   "onboardingNotify": "Notifications",
   "onboardingNotifyDesc": "To warn you as soon as there is danger",
   "onboardingMic": "Microphone",
@@ -16,10 +15,7 @@
   "onboardingGps": "Location (GPS)",
   "onboardingGpsDesc": "To tell your family where you are in an emergency",
   "onboardingPhone": "SOS messages (SMS)",
-  "onboardingPhoneDesc": "To tell your family even without internet",
-  "onboardingPermHint": "You can change these anytime from Settings",
   "onboardingModelTitle": "AI Model Download",
-  "onboardingModelDesc": "Download the Gemma 4 E2B model (~2.5 GB) for a fully offline AI assistant.\n\nCloud AI works when online. Offline, you'll get quick answers from cards and the knowledge base without cloud AI.",
   "onboardingModelHint": "To download the model, go to Settings → AI Model.",
   "skip": "Skip",
   "back": "Back",
@@ -1091,10 +1087,6 @@
   "adminWriteMessage": "Write a message...",
   "adminDetailsLink": "Details",
   "adminSystemSummary": "System Summary",
-  "onboardingYourName": "Your Name",
-  "onboardingNameDesc": "Set your name for offline messaging and emergency contact. This is optional.",
-  "onboardingNameLabel": "Name",
-  "onboardingNameHint": "Enter your name",
   "chatNoAnswer": "I don't have an answer for this question. Call 999 for help.",
   "cloudAiNoAnswer": "No answer found.",
   "settingsDefaultUsername": "User",
@@ -1480,5 +1472,468 @@
   "warnEnded": "This warning has ended",
   "warnEndedDesc": "See which warnings are in force now",
   "warnMissing": "Could not load this warning",
-  "warnMissingDesc": "It may still be in force. Turn on the internet and try again."
+  "warnMissingDesc": "It may still be in force. Turn on the internet and try again.",
+  "planTitle": "Our plan",
+  "planSteps": "What we do",
+  "planKit": "What goes in the emergency bag",
+  "planAiWritten": "AI wrote the text below. It can be wrong.",
+  "planAiNotCounted": "What AI wrote does not count towards your progress.",
+  "planAiWriting": "AI is writing more. You can use what is above right now.",
+  "planAiFailed": "AI could not write this time. Your plan is still here.",
+  "planAskAi": "Get more from AI",
+  "planMadeAt": "Made: {when}",
+  "@planMadeAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "planCheckAgain": "When to check it again?",
+  "planCheckOn": "Check again: {date}",
+  "@planCheckOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planCheckNow": "Time to check this again",
+  "planCheckClear": "Remove the date",
+  "planCheckDue": "Things in the emergency bag to check again: {count}",
+  "@planCheckDue": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "planShare": "Send by SMS",
+  "planShareSms": "Open SMS",
+  "planShareHealth": "Include illnesses",
+  "planShareFailed": "The SMS app could not be opened",
+  "planNotSaved": "It could not be saved. Please try again.",
+  "planUnreadable": "Your household cannot be read right now. It has not been deleted. Try again in a moment.",
+  "planChooseHome": "Choose your home type",
+  "planNamedCounted": "Already counted: {names}",
+  "@planNamedCounted": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "planOneOfCounted": "One of the {count} people already counted",
+  "@planOneOfCounted": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pairDangerProven": "{danger} · {phone}\nSent from their own phone",
+  "@pairDangerProven": {
+    "placeholders": {
+      "danger": {
+        "type": "String"
+      },
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "pairSafeProven": "{name} is safe",
+  "@pairSafeProven": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pairSafeClaimed": "{name} says they are safe",
+  "@pairSafeClaimed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pairVerified": "Verified: from their own phone",
+  "pairNotVerified": "Not verified",
+  "pairOpenMap": "Show on map",
+  "pairTitle": "Connect family phones",
+  "pairWhy": "Once phones are connected, the app can tell whether an “I am safe” or “I am in danger” message really came from your family’s phone. This needs no internet.",
+  "pairMine": "My code",
+  "pairHow": "Ask them to open the camera on their phone and point it at this code. It opens Shongjog.",
+  "pairMyNumber": "My six digits",
+  "pairCameraFails": "If the camera opens nothing, send the code by SMS or copy it. They can paste it on this page.",
+  "pairSendSms": "Send by SMS",
+  "pairSmsBody": "Connect with me in the Shongjog app. Open this link, or copy this whole message and paste it on the “Connect family phones” page:\n{link}",
+  "@pairSmsBody": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "pairCopy": "Copy the code",
+  "pairCopied": "Code copied",
+  "pairNeedsName": "Add your name first, so your family can see who is connecting.",
+  "pairNoKey": "This phone cannot keep a secret code right now. Your messages still go out, but cannot be verified. Try again later.",
+  "pairTheirs": "Their code",
+  "pairTheirsHow": "Open this page on their phone too, then point your camera at their code.",
+  "pairPaste": "Paste a code you got",
+  "pairPasteField": "Paste the message or link here",
+  "pairNext": "Next",
+  "pairAsks": "Wants to connect",
+  "pairNoPhone": "No phone number given",
+  "pairTheirNumber": "Their six digits",
+  "pairCompare": "Ask them what “My six digits” says on their phone. If it is different, do not connect: the code may be somebody else’s.",
+  "pairWho": "Who is this?",
+  "pairNewPerson": "Not in the list, add as new",
+  "pairRelation": "Family",
+  "pairReplaceWarning": "{name} is already connected with another phone. This happens after a new phone or a new install. If you are not sure, call them first. After the change, messages from the earlier phone no longer show as verified.",
+  "@pairReplaceWarning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pairAdd": "The digits match, connect",
+  "pairReplace": "The digits match, change the phone",
+  "pairDont": "Do not connect",
+  "pairDone": "Connected. Now show them your code.",
+  "pairFailed": "Could not connect. Try again.",
+  "pairAlready": "{name} is already connected.",
+  "@pairAlready": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pairOwnLink": "This is your own code. Open it on the other phone.",
+  "pairBadLink": "This code is not right",
+  "pairBadLinkDesc": "It was cut short or changed. Ask them to send it again, or scan it from their phone.",
+  "pairLockTitle": "Medical card on the lock screen",
+  "pairLockDesc": "A helper can read it while the phone is locked",
+  "pairLockWarning": "Anyone holding this phone can read this without unlocking it.",
+  "pairLockLimits": "It is off unless you turn it on. After the phone restarts, the card is gone until you open the app once. After turning it on, lock the phone and check. If you do not see it, allow notifications on the lock screen in the phone’s settings.",
+  "pairLockNobody": "First add at least one person to your family.",
+  "pairLockPerson": "Whose details?",
+  "pairLockFields": "What should it show?",
+  "pairLockCall": "Whom should they call?",
+  "pairLockNoCall": "Show no number",
+  "pairLockPreview": "What the lock screen will show",
+  "pairLockEmpty": "There is nothing to show",
+  "pairLockOn": "Show on the lock screen",
+  "pairLockUpdate": "Update the card",
+  "pairLockOff": "Remove from the lock screen",
+  "pairLockDone": "The card is on. Lock the phone and check.",
+  "pairLockRemoved": "The card is removed",
+  "pairLockFailed": "Could not show the card. Check that notifications for this app are on in the phone’s settings.",
+  "myDataTitle": "My data",
+  "myDataTileDesc": "Keep a copy, bring it back or delete it",
+  "myDataIntro": "What you entered is kept on this phone. Some of it also goes online: your name, number and location when you say you are safe or in danger, and your questions to the online assistant. Keep a copy to get it back if you lose or change the phone.",
+  "myDataBackup": "Keep a copy",
+  "myDataBackupDesc": "Family, places, contacts, preparations and settings go into one file, locked with a password.",
+  "myDataNotInside": "Not in the file: pictures, chats with nearby phones, this phone’s secret code and API keys. On a new phone you need to connect with your family again.",
+  "myDataWithChat": "Include the chat with the assistant",
+  "myDataBackupMake": "Make the file",
+  "myDataRestore": "Bring a copy back",
+  "myDataRestoreDesc": "First you see what is in the file. Nothing changes until you agree.",
+  "myDataRestoreOpen": "Open the file",
+  "myDataDelete": "Delete my data",
+  "myDataDeleteDesc": "Remove everything from this phone and start again",
+  "myDataSaving": "Making the file. This can take a moment.",
+  "myDataSaved": "The file is saved. Remember the password.",
+  "myDataNotSaved": "The file was not saved",
+  "myDataSaveFailed": "Could not make the file, so there is no copy. Try again.",
+  "myDataOpening": "Opening the file. This can take a moment.",
+  "myDataNotABackup": "This is not a Shongjog file. Nothing was changed.",
+  "myDataNewer": "A newer version of the app made this file. Update the app first. Nothing was changed.",
+  "myDataDamaged": "The file is damaged and cannot be read. Nothing was changed.",
+  "myDataWrongPassword": "That is not the right password. Nothing was changed.",
+  "myDataOpenFailed": "Could not open the file. Nothing was changed.",
+  "myDataPassword": "Password",
+  "myDataPasswordNew": "Choose a password",
+  "myDataPasswordAgain": "Password again",
+  "myDataPasswordShow": "Show the password",
+  "myDataPasswordWarning": "If you forget the password, nobody can open the file, not even us.",
+  "myDataPasswordShort": "Use at least {count} characters",
+  "@myDataPasswordShort": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "myDataPasswordDiffers": "The two passwords are not the same",
+  "myDataMade": "Copy made on {date}",
+  "@myDataMade": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "myDataReplaceWarning": "For each ticked part, what is on this phone now is replaced by what is in the file. Untick anything you want to keep.",
+  "myDataCount": "{there} in the file",
+  "@myDataCount": {
+    "placeholders": {
+      "there": {
+        "type": "String"
+      }
+    }
+  },
+  "myDataCounts": "{there} in the file, {here} on this phone now",
+  "@myDataCounts": {
+    "placeholders": {
+      "there": {
+        "type": "String"
+      },
+      "here": {
+        "type": "String"
+      }
+    }
+  },
+  "myDataAskAgain": "Permission to send health details online or show them on the lock screen does not come from the file. Turn it on again if you want it.",
+  "myDataReplace": "Replace the ticked parts",
+  "myDataRestoring": "Bringing your data back",
+  "myDataRestoreFailed": "Could not bring it back. Your earlier data was put back; please check it.",
+  "myDataRestored": "Your data is back",
+  "myDataGroupMe": "My name, number and district",
+  "myDataGroupFamily": "Family members",
+  "myDataGroupPlaces": "Places",
+  "myDataGroupContacts": "Emergency contacts",
+  "myDataGroupPlans": "Preparations and plans",
+  "myDataGroupSettings": "Settings",
+  "myDataGroupChat": "Chat with the assistant",
+  "myDataSmsWaiting": "{count} emergency messages have not been sent yet. If you delete now, they never will be.",
+  "@myDataSmsWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "myDataGoes": "What will be deleted",
+  "myDataGoesList": "• Name, number, photo and district\n• Family and their health details\n• Places, contacts, preparations and plans\n• All chats, voice messages, pictures and videos\n• Messages and reports still waiting to be sent\n• Notifications and the lock-screen card\n• Settings, API keys and this phone’s secret code",
+  "myDataStays": "What this does not delete",
+  "myDataStaysList": "• SMS and messages already sent\n• Reports already sent online, and the app’s online ID number\n• Pictures saved to the gallery\n• Backup files you made",
+  "myDataModel": "Also delete the downloaded AI model",
+  "myDataModelDesc": "This is a very large file. It holds nothing about you.",
+  "myDataUnderstood": "I understand this cannot be undone",
+  "myDataHold": "Press and hold to delete",
+  "myDataHoldHint": "Press and hold the button to delete",
+  "myDataDeleting": "Deleting",
+  "myDataDeleteFailed": "Some of it could not be deleted. Try again.",
+  "myDataDeleted": "Your data is deleted",
+  "myDataReopen": "Close the app and open it again.",
+  "adminClaimedSafe": "{count} more say they are safe, not verified",
+  "@adminClaimedSafe": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "sosHoldHint": "Press and hold for 2 seconds",
+  "sosHoldMore": "Nothing was sent. Hold for the full 2 seconds.",
+  "sosDoubleTapHint": "Starts a 5 second countdown, then sends. You can cancel during the countdown.",
+  "sosGoing": "Sending SOS",
+  "sosGoingIn": "SOS message goes in {seconds} seconds",
+  "@sosGoingIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "sosGoingTo": "A message will go to 999 and your family",
+  "sosLocating": "Finding where you are, then the message goes",
+  "sosCancelBig": "Cancel SOS",
+  "sosCancelled": "SOS cancelled. No message was sent.",
+  "sosTooLate": "The phone went to sleep, so no SOS was sent. If you still need help, hold again or call 999.",
+  "sosIsOn": "SOS is on",
+  "sosOpen": "SOS is on. Tap to see it",
+  "sosWasStopped": "Your SOS was cut off",
+  "sosWasStoppedDesc": "You sent an SOS at {time}, then the app closed. Your family is not getting your new location. Turn it on again, or end it?",
+  "@sosWasStoppedDesc": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sosResume": "Turn on again",
+  "sosCallFirst": "999 may not see texts. Call now.",
+  "sosWho": "Who was texted",
+  "sosWhere": "Location updates",
+  "sosPersonSent": "Sent from this phone",
+  "sosPersonWaiting": "Not sent yet. We will try again.",
+  "sosPersonSending": "Sending...",
+  "sosPersonUnknown": "The app does not know if it was sent",
+  "sosNoFamily": "No family number is saved, so nobody will get your new location.",
+  "sosHandedOff": "This app may not send texts, so your messages app was opened. Press Send there. Your new location will not go by itself.",
+  "sosUpdatesOn": "If you move 200 metres, or every 10 minutes, only your family gets your new location, {count} more times. Keep this page open: updates can stop when the phone sleeps.",
+  "@sosUpdatesOn": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "sosUpdateLast": "Last location sent at {time}",
+  "@sosUpdateLast": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sosUpdatesDone": "Your location was sent {count} times. No more will go by themselves. If you need help, call.",
+  "@sosUpdatesDone": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "sosUpdateFailed": "Your new location could not be sent. We will try again.",
+  "sosUpdateGap": "The phone paused this app from {from} to {to}. No location was sent then.",
+  "@sosUpdateGap": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "sosNoLocation": "The phone cannot find where you are. Check that location is on.",
+  "sosCount": "{messages} messages sent so far. They cost as much as {parts} SMS.",
+  "@sosCount": {
+    "placeholders": {
+      "messages": {
+        "type": "String"
+      },
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "sosSafeNow": "I am safe now",
+  "sosStop": "Stop",
+  "sosSafeAsk": "Tell your family you are safe?",
+  "sosSafeAskBody": "Your family gets one message, and the SOS ends.",
+  "sosStopAsk": "Stop without telling anyone?",
+  "sosStopAskBody": "Your family will think you still need help.",
+  "sosKeepOn": "Keep SOS on",
+  "sosStopped": "SOS stopped. Your family was not told.",
+  "sosOverNobody": "SOS ended. There was nobody to tell.",
+  "sosStayHint": "SOS is on. To end it, press \"I am safe now\" or \"Stop\".",
+  "sosSteps": "See it step by step. SOS stays on.",
+  "sosAwayBody": "Location updates can stop while the app is not open. Tap to go back.",
+  "askTitle": "Are your people OK?",
+  "askDesc": "Ask by SMS. They reply with 1 or 2.",
+  "askButton": "Ask them",
+  "askChoose": "Who do you want to ask?",
+  "askSend": "Text {count} people",
+  "@askSend": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "askCost": "Each person costs up to 2 SMS.",
+  "askTooSoon": "You just asked. You can ask again after 5 minutes.",
+  "askWaiting": "Asked at {time}, no answer yet",
+  "@askWaiting": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "askNotGone": "Tried at {time}, not sent yet",
+  "@askNotGone": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "askHandedOff": "Your messages app was opened at {time}. This app does not know if it was sent.",
+  "@askHandedOff": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "askSaidFine": "Said 1: fine",
+  "askSaidHelp": "Said 2: needs help",
+  "askOpenMessages": "Open messages",
+  "askFine": "Fine, {time}",
+  "@askFine": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "askHelp": "Needs help, {time}",
+  "@askHelp": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "askAgain": "Asked again at {time}, no new answer",
+  "@askAgain": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "askFromApp": "This came through the app. Call to make sure.",
+  "askNoPlace": "We do not know where they are. Call and ask.",
+  "askMaps": "See on map",
+  "askNowFine": "Fine now",
+  "askChange": "Change the answer",
+  "askReceived": "If someone asks you, answer yourself: reply 1 or 2, or press \"I'm safe\" above. The app never answers for you.",
+  "askOpenFailed": "Could not open it",
+  "askTellTitle": "Who should we tell in an emergency?",
+  "askTellDesc": "Give one person's name and phone number. You can tell them with one tap, and add more people later.",
+  "askTellName": "Their name",
+  "askYourName": "Your name, to put in the message",
+  "askPhoneBad": "Check the phone number",
+  "askNotSaved": "Could not save this. Try again.",
+  "askRelation": "Family",
+  "askPlaceMore": "You can add more places later.",
+  "askPermTitle": "What each permission is for",
+  "askPermSms": "To text your family in an emergency. One text can cost more than one SMS.",
+  "askPermAll": "Turn them on one by one",
+  "askPermHint": "The app works without them. You can turn them on later in Settings.",
+  "askFinishTry": "Try one thing now",
+  "askFinishPlan": "Make a family plan",
+  "pairTileDesc": "So you know a message is really from them",
+  "sosFamilyUnread": "Your family's numbers could not be read. We are trying again. Call them if you can.",
+  "sosLateMessages": "SOS messages that had not left yet are going out now, with the time you sent them.",
+  "askProven": "Sent from their own phone.",
+  "askClaimsFine": "A message in their name says they are safe, {time}. Not verified: call to make sure.",
+  "@askClaimsFine": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pairMyPhoneMissing": "Your phone number is not in the code, so they cannot call you from it. Add it first."
 }

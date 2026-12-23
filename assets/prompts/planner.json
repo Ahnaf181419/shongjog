@@ -32,6 +32,7 @@
     "fallbackHelp": "জরুরি সাহায্যের জন্য ৯৯৯ এ কল করুন।",
     "homeTypeApartment": "ফ্ল্যাট",
     "homeTypeHouse": "বাড়ি",
+    "homeTypeHalf": "আধা পাকা ঘর",
     "homeTypeTin": "টিনশেড",
     "homeTypeMud": "মাটির ঘর",
     "homeTypeOther": "অন্যান্য"
@@ -68,6 +69,7 @@
     "fallbackHelp": "Call 999 for emergency help.",
     "homeTypeApartment": "Apartment",
     "homeTypeHouse": "House",
+    "homeTypeHalf": "Half-pucka house",
     "homeTypeTin": "Tin-shed",
     "homeTypeMud": "Mud house",
     "homeTypeOther": "Other"

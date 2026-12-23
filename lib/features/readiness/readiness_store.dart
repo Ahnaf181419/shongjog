@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'readiness_models.dart';
@@ -9,6 +10,9 @@ import 'readiness_models.dart';
 /// crash.
 class ReadinessStore {
   static const _key = 'pref_readiness_state';
+
+  /// Ticks after every save: the list and the plan share their ticks.
+  static final changes = ValueNotifier<int>(0);
 
   /// Whole-state read. Any failure → [ReadinessState.empty].
   static Future<ReadinessState> load() async {
@@ -28,6 +32,7 @@ class ReadinessStore {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_key, ReadinessState.encode(s));
+      changes.value++;
     } catch (_) {
       // Silent no-op — same reasoning as load(): never throw at the UI.
     }
@@ -39,6 +44,14 @@ class ReadinessStore {
     final next = (await load()).toggle(id);
     await save(next);
     return next;
+  }
+
+  /// Take the ticks off [ids], if they are on.
+  static Future<void> uncheck(Set<String> ids) async {
+    final s = await load();
+    if (!s.checked.any(ids.contains)) return;
+    await save(ReadinessState(
+        checked: s.checked.difference(ids), lastTipAt: s.lastTipAt));
   }
 
   /// Record that a weekly tip was spoken. Merge-write: keeps the checked

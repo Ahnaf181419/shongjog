@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import '../../core/bangla_numerals.dart';
 import '../../l10n/app_localizations.dart';
 import '../planner/form_widgets.dart';
 import 'household_models.dart';
@@ -46,6 +47,14 @@ class _HouseholdMemberEditorScreenState
   /// null = no blood group; '' is the dropdown's explicit "none" pick.
   String? _bloodGroup;
 
+  /// How many people are known only as a number, and whether the new member
+  /// is one of them.
+  int _extra = 0;
+  bool _counted = true;
+
+  /// What is not on this form, kept through an edit.
+  HouseholdMember? _original;
+
   bool _loaded = false;
   String? _title;
 
@@ -78,6 +87,8 @@ class _HouseholdMemberEditorScreenState
             ? profile.members[i]
             : null;
     setState(() {
+      _original = m;
+      _extra = m == null ? profile.extraPeople.people : 0;
       if (m != null) {
         _nameController.text = m.name;
         _relationController.text = m.relation;
@@ -85,12 +96,7 @@ class _HouseholdMemberEditorScreenState
         _phoneController.text = m.phone ?? '';
         _notesController.text = m.medicalNotes ?? '';
         _needsHelp = m.needsHelpMoving;
-        // A free-form group saved by an older build is still offered as
-        // the current value only if the dropdown carries it.
-        _bloodGroup =
-            m.bloodGroup != null && _bloodGroups.contains(m.bloodGroup)
-                ? m.bloodGroup
-                : null;
+        _bloodGroup = m.bloodGroup;
         _title = m.name.isNotEmpty ? m.name : null;
       }
       _loaded = true;
@@ -122,14 +128,21 @@ class _HouseholdMemberEditorScreenState
           (_bloodGroup == null || _bloodGroup!.isEmpty) ? null : _bloodGroup,
       medicalNotes:
           _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
+      publicKey: _original?.publicKey,
+      other: _original?.other ?? const {},
     );
     final i = widget.memberIndex;
-    if (i == null) {
-      await HouseholdStore.addMember(member);
-    } else {
-      await HouseholdStore.updateMemberAt(i, member);
+    final saved = i == null
+        ? await HouseholdStore.addMember(member, counted: _counted)
+        : await HouseholdStore.updateMemberAt(i, member);
+    if (!mounted) return;
+    if (!saved) {
+      // Stay: leaving would look like it had been saved.
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context).planNotSaved)));
+      return;
     }
-    if (mounted) Navigator.pop(context);
+    Navigator.pop(context);
   }
 
   Future<void> _confirmRemove() async {
@@ -174,6 +187,15 @@ class _HouseholdMemberEditorScreenState
           ? ListView(
               padding: const EdgeInsets.all(ShongjogTheme.space4),
               children: [
+                if (_extra > 0) ...[
+                  ToggleRow(
+                    label: l10n.planOneOfCounted(
+                        numberForLocale(_extra, l10n.localeName)),
+                    value: _counted,
+                    onChanged: (v) => setState(() => _counted = v),
+                  ),
+                  const SizedBox(height: ShongjogTheme.space4),
+                ],
                 TextField(
                   controller: _nameController,
                   maxLength: 50,
@@ -233,7 +255,8 @@ class _HouseholdMemberEditorScreenState
                   // '—' is the "none" pick: the generated l10n set has no
                   // household key for it, and an em dash is script-neutral.
                   items: [
-                    for (final g in _bloodGroups)
+                    // Plus one an older build let them type.
+                    for (final g in {..._bloodGroups, ?_original?.bloodGroup})
                       DropdownMenuItem(value: g, child: Text(g)),
                     const DropdownMenuItem(value: '', child: Text('—')),
                   ],

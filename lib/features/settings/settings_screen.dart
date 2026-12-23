@@ -18,6 +18,7 @@ import '../chat/chat_store.dart';
 import '../household/household_store.dart';
 import '../mesh_comm/mesh_service.dart';
 import '../profile/profile_screen.dart';
+import '../my_data/my_data_screen.dart';
 import '../warnings/warning_settings_screen.dart';
 import 'model_picker_section.dart';
 import '../../core/admin_broadcast_service.dart';
@@ -169,6 +170,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () =>
                 pushNamedSafe(context, AppRoutes.emergencyContacts),
+          ),
+          ListTile(
+            leading: const Icon(Icons.folder_shared_rounded),
+            title: Text(AppLocalizations.of(context).myDataTitle),
+            subtitle: Text(AppLocalizations.of(context).myDataTileDesc),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => openMyData(context),
           ),
           const _Divider(),
           _SectionHeader(AppLocalizations.of(context).sectionCampaign),

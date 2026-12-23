@@ -12,9 +12,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/core/connectivity_provider.dart';
 import 'package:shongjog/core/pending_sms_service.dart';
 import 'package:shongjog/core/sms_queue_store.dart';
+import 'package:shongjog/features/emergency/sos_session.dart';
 import 'package:shongjog/features/household/household_card.dart';
 import 'package:shongjog/features/household/household_models.dart';
+import 'package:shongjog/features/household/household_store.dart';
 import 'package:shongjog/features/safe_beacon/safety_status_service.dart';
+import 'package:shongjog/l10n/app_localizations.dart';
 
 import 'test_app.dart';
 
@@ -83,26 +86,41 @@ void main() {
   testWidgets('a member SAFE report records their last check-in line',
       (tester) async {
     SharedPreferences.setMockInitialValues({
-      'pref_household_profile': HouseholdProfile.encode(populatedProfile),
+      'pref_household_profile': HouseholdProfile.encode(HouseholdProfile(
+          members: [
+            for (final m in populatedProfile.members)
+              m.name == 'আয়েশা বেগম' ? m.copyWith(publicKey: 'her-key') : m,
+          ])),
     });
     await tester.pumpWidget(
         localizedApp(const Scaffold(body: HouseholdCard())));
     await tester.pump();
     await tester.pump();
 
-    // A mesh/Firestore-arrived report for মা — the card must record it in
-    // the household store and render the line (bn: "… — ঠিক আছে").
-    safetyStatusService.ingest(SafetyReport(
-      id: 'r-1',
-      userId: 'u-1',
-      userName: 'আয়েশা বেগম',
-      userPhone: '',
-      status: SafetyReport.safeStatus,
-      timestamp: DateTime.now(),
-    ));
-    await tester.pump();
-    await tester.pump();
-    await tester.pump();
+    Future<void> arrives(String id, {String? signedBy}) async {
+      safetyStatusService.ingest(SafetyReport(
+        id: id,
+        userId: 'u-1',
+        userName: 'আয়েশা বেগম',
+        userPhone: '',
+        status: SafetyReport.safeStatus,
+        timestamp: DateTime.now(),
+        viaMesh: true,
+        signedBy: signedBy,
+      ));
+      for (var i = 0; i < 3; i++) {
+        await tester.pump();
+      }
+    }
+
+    // Only her name: shown as what somebody says, and not recorded.
+    await arrives('r-0');
+    expect(find.textContaining('যাচাই করা হয়নি'), findsOneWidget);
+    expect(find.textContaining('ঠিক আছে'), findsNothing);
+    expect(await HouseholdStore.loadCheckIns(), isEmpty);
+
+    // Signed by her own phone: recorded, and the line says so.
+    await arrives('r-1', signedBy: 'her-key');
 
     expect(find.textContaining('ঠিক আছে'), findsOneWidget);
     expect(find.textContaining('আয়েশা বেগম —'), findsOneWidget);
@@ -140,6 +158,53 @@ void main() {
     // did not take it → one queued SMS, and the card says it has NOT gone.
     expect(pendingSmsService.pending, 1);
     expect(find.textContaining('এখনো জানানো যায়নি'), findsOneWidget);
+  });
+
+  testWidgets('"I am OK" during an SOS ends it first, or sends nothing',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'pref_household_profile': HouseholdProfile.encode(populatedProfile),
+    });
+    mockSmsPermission();
+    pendingSmsService.useStore(MemorySmsQueueStore());
+    const sms = MethodChannel('dev.hackathon.shongjog/sms');
+    final sent = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(sms,
+        (call) async {
+      sent.add((call.arguments as Map)['body'] as String);
+      return true;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(sms, null));
+    GeolocatorPlatform.instance = _FakeGeolocator(
+      permission: LocationPermission.deniedForever,
+      position: null,
+    );
+    await tester.pumpWidget(
+        localizedApp(const Scaffold(body: HouseholdCard())));
+    await tester.pump();
+    await tester.pump();
+    await tester.runAsync(() => sosSession.start(null));
+    sent.clear();
+
+    final l10n = lookupAppLocalizations(const Locale('bn'));
+    Future<void> press(String label) async {
+      await tester.tap(find.text(label));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.runAsync(pumpEventQueue); // the queue began out there
+      }
+    }
+
+    await press('সবাইকে জানান: আমি ঠিক আছি');
+    await press(l10n.sosKeepOn);
+    expect(sent, isEmpty);
+    expect(sosSession.record, isNotNull);
+
+    await press('সবাইকে জানান: আমি ঠিক আছি');
+    await press(l10n.sosSafeNow);
+    expect(sosSession.record, isNull);
+    expect(sent.single, contains('নিরাপদ'));
   });
 }
 

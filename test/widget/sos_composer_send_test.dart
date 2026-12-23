@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/core/pending_sms_service.dart';
 import 'package:shongjog/core/sms_queue_store.dart';
+import 'package:shongjog/features/emergency/hold_to_send.dart';
 import 'package:shongjog/features/emergency/sos_composer_screen.dart';
 
 import 'test_app.dart';
@@ -55,8 +56,11 @@ void main() {
 
     final sendButton = find.text('SOS পাঠান');
     expect(sendButton, findsOneWidget);
+    // A brush sends nothing.
     await tester.tap(sendButton, warnIfMissed: false);
     await tester.pumpAndSettle();
+    expect(sent, isEmpty);
+    await _hold(tester, sendButton);
 
     expect(sent, hasLength(1));
     expect(sent.first['to'], '999');
@@ -85,10 +89,17 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'অগ্নিকাণ্ড');
     await tester.pump();
 
-    await tester.tap(find.text('SOS পাঠান'), warnIfMissed: false);
-    await tester.pumpAndSettle();
+    await _hold(tester, find.text('SOS পাঠান'));
 
     // The user must be told the report did NOT go out.
     expect(find.text('SOS পাঠানো যায়নি — এখনই ৯৯৯ কল করুন।'), findsOneWidget);
   });
+}
+
+Future<void> _hold(WidgetTester tester, Finder button) async {
+  final finger = await tester.startGesture(tester.getCenter(button));
+  await tester.pump();
+  await tester.pump(HoldToSend.hold + const Duration(milliseconds: 50));
+  await finger.up();
+  await tester.pumpAndSettle();
 }

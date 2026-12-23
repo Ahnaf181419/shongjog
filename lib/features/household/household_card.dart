@@ -19,9 +19,12 @@ import '../../core/haptics.dart';
 import '../../core/pending_sms_service.dart';
 import '../../core/quick_location.dart';
 import '../../l10n/app_localizations.dart';
+import '../contacts/contacts_repository.dart';
 import '../emergency/emergency_actions.dart';
 import '../emergency/sms_feedback.dart';
+import '../emergency/sos_session_screen.dart' show endSosFirst;
 import '../emergency/sos_sms_template.dart';
+import '../pairing/member_reports.dart';
 import '../mesh_comm/mesh_service.dart';
 import '../safe_beacon/safety_status_service.dart';
 import 'household_check_in.dart';
@@ -46,6 +49,7 @@ Future<void> checkInFamily(BuildContext context,
   final onSent = ShongjogTheme.onToneFill(context, SemanticTone.success);
   checkInRunning.value = true;
   try {
+    if (!await endSosFirst(context)) return;
     final phones = await EmergencyActions.familyPhones();
     if (phones.isEmpty && setUpIfNobody) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.homeSafeNeedsFamily)));
@@ -125,6 +129,9 @@ class _HouseholdCardState extends State<HouseholdCard> {
   bool _loading = true;
   Map<String, DateTime> _checkIns = {};
 
+  /// Saved contacts can be told "I'm OK" before there is a household.
+  bool _hasContacts = false;
+
   @override
   void initState() {
     super.initState();
@@ -148,10 +155,19 @@ class _HouseholdCardState extends State<HouseholdCard> {
   Future<void> _load() async {
     final profile = await HouseholdStore.load();
     final checkIns = await HouseholdStore.loadCheckIns();
+    var hasContacts = false;
+    if (profile.isEmpty) {
+      try {
+        hasContacts = (await ContactsRepository.loadCustom()).isNotEmpty;
+      } catch (_) {
+        // Unreadable contacts count as none, as they do for sending.
+      }
+    }
     if (!mounted) return;
     setState(() {
       _profile = profile;
       _checkIns = checkIns;
+      _hasContacts = hasContacts;
       _loading = false;
     });
     // Late-arriving reports may already be sitting in the service (mesh
@@ -166,7 +182,9 @@ class _HouseholdCardState extends State<HouseholdCard> {
   Future<void> _syncCheckIns() async {
     final profile = _profile;
     if (profile == null || profile.isEmpty) return;
-    final fresh = checkInsFromReports(profile.members, safetyStatusService.all);
+    if (mounted) setState(() {}); // the lines below read the reports directly
+    final fresh =
+        provenCheckIns(profile.members, safetyStatusService.othersReports);
     var changed = false;
     fresh.forEach((name, at) {
       final known = _checkIns[name];
@@ -305,6 +323,10 @@ class _HouseholdCardState extends State<HouseholdCard> {
               label: Text(l10n.householdMemberAdd),
             ),
           ),
+          if (widget.showCheckIn && _hasContacts) ...[
+            const SizedBox(height: ShongjogTheme.space3),
+            const _CheckInButton(),
+          ],
         ],
       ),
     );
@@ -348,7 +370,7 @@ class _HouseholdCardState extends State<HouseholdCard> {
                     const SizedBox(height: ShongjogTheme.space1),
                     Text(
                       l10n.householdMembersCount(
-                          numberForLocale(profile.members.length, lang)),
+                          numberForLocale(profile.people, lang)),
                       style: TextStyle(
                         fontSize: 14,
                         color: cs.onSurfaceVariant,
@@ -377,53 +399,67 @@ class _HouseholdCardState extends State<HouseholdCard> {
               ),
             ],
           ),
-          // Per-member last check-ins, when the store records one. Tap
-          // a line to edit that member (the editor's edit-by-index mode).
-          for (final m in profile.members)
-            if (_checkIns.containsKey(m.name))
-              Padding(
-                padding: const EdgeInsets.only(top: ShongjogTheme.space2),
-                child: InkWell(
-                  borderRadius:
-                      BorderRadius.circular(ShongjogTheme.radiusSm),
-                  onTap: () => _openEditor(profile.members.indexOf(m)),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        vertical: ShongjogTheme.space1),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.check_circle_rounded,
-                          size: 16,
-                          color: ShongjogTheme.toneInk(
-                              context, SemanticTone.success),
-                        ),
-                        const SizedBox(width: ShongjogTheme.space2),
-                        Expanded(
-                          child: Text(
-                            l10n.householdLastCheckIn(m.name,
-                                timeAgo(l10n, _checkIns[m.name]!)),
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: cs.onSurfaceVariant,
-                              height: 1.2,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+          // Above the names, so that a big family cannot push it off the screen.
           if (widget.showCheckIn) ...[
             const SizedBox(height: ShongjogTheme.space4),
             const _CheckInButton(),
           ],
+          // What each member's phone last said. Tap a line to edit them.
+          for (final (i, m) in profile.members.indexed) ..._newsLines(i, m),
         ],
       ),
     );
   }
+
+  /// A danger takes the place of an older "OK". What nothing proves is said to
+  /// be so, and is never recorded.
+  List<Widget> _newsLines(int i, HouseholdMember m) {
+    final l10n = AppLocalizations.of(context);
+    final (:proven, :claimed) =
+        newsAbout(m, safetyStatusService.othersReports);
+    final okAt = _checkIns[m.publicKey];
+    String line(String words, DateTime at) => '$words, ${timeAgo(l10n, at)}';
+    return [
+      if (proven != null && proven.isDanger)
+        _checkInLine(i, Icons.warning_rounded, SemanticTone.danger,
+            line(l10n.meshDangerTitle(m.name), proven.timestamp))
+      else if (okAt != null)
+        _checkInLine(i, Icons.check_circle_rounded, SemanticTone.success,
+            l10n.householdLastCheckIn(m.name, timeAgo(l10n, okAt))),
+      if (claimed != null)
+        _checkInLine(
+            i,
+            claimed.isDanger
+                ? Icons.warning_rounded
+                : Icons.help_outline_rounded,
+            claimed.isDanger ? SemanticTone.danger : SemanticTone.warning,
+            '${line(claimed.isDanger ? l10n.meshDangerTitle(m.name) : l10n.pairSafeClaimed(m.name), claimed.timestamp)}. '
+            '${l10n.pairNotVerified}'),
+    ];
+  }
+
+  Widget _checkInLine(
+          int member, IconData icon, SemanticTone tone, String words) =>
+      Padding(
+        padding: const EdgeInsets.only(top: ShongjogTheme.space2),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(ShongjogTheme.radiusSm),
+          onTap: () => _openEditor(member),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: ShongjogTheme.space1),
+            child: Row(
+              children: [
+                Icon(icon, size: 16, color: ShongjogTheme.toneInk(context, tone)),
+                const SizedBox(width: ShongjogTheme.space2),
+                Expanded(
+                  child:
+                      Text(words, style: Theme.of(context).textTheme.bodyMedium),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
 }
 
 /// THE check-in: full width, success fill.

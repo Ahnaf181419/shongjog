@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../emergency/sos_session_screen.dart' show endSosFirst;
 import '../emergency/emergency_actions.dart';
 import '../emergency/sms_feedback.dart';
 import '../emergency/sos_sms_template.dart';
@@ -54,6 +55,7 @@ class _SafetyStatusScreenState extends State<SafetyStatusScreen> {
     if (_sending) return;
     setState(() => _sending = true);
     try {
+      if (!await endSosFirst(context) || !mounted) return;
       final p = await _readProfile();
 
       // Audit F3 (2026-09-08): the safe beacon used to ship WITHOUT GPS

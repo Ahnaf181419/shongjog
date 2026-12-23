@@ -9,7 +9,7 @@ Beyond the central conversational assistant ([AI Chat](file:///home/frostflux/Ah
 | # | Module | Implementation | Mode | Primary Engine | Deterministic Fallback |
 |---|---|---|---|---|---|
 | 1 | **Family Disaster Planner** | [`planner_service.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/planner/planner_service.dart) | Offline | Gemma 4 on-device | `PlannerPromptBuilder.fallbackPlan` |
-| 2 | **Emergency Kit Generator** | [`kit_service.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/planner/kit_service.dart) | Offline | Gemma 4 on-device | `KitPromptBuilder.fallbackKit` |
+| 2 | **Emergency Kit Generator** | [`kit_prompt_builder.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/planner/kit_prompt_builder.dart) | Offline | Gemma 4 on-device | `KitPromptBuilder.fallbackKit` |
 | 3 | **AI Risk Assessment** | [`risk_service.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/planner/risk_service.dart) | Offline | Gemma 4 on-device | `RiskPromptBuilder.fallbackScore` |
 | 4 | **AI Damage Scanner** | [`damage_scan_service.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/damage_scanner/damage_scan_service.dart) | Cloud | Gemini 1.5/3.1 Multimodal | `DamageScanResult.unanalysable` |
 | 5 | **AI Situation Summary** | [`situation_summary_service.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/intelligence/situation_summary_service.dart) | Offline | Gemma 4 on-device | `SituationSummaryService.fallbackSituationSummary` |
@@ -21,7 +21,8 @@ Beyond the central conversational assistant ([AI Chat](file:///home/frostflux/Ah
 ## 1. Family Disaster Planner
 
 - **File Location**: [`lib/features/planner/planner_service.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/planner/planner_service.dart)
-- **Input Context**: Takes a structured `FamilyProfile` (`family_profile.dart`) detailing total members, vulnerable household demographics (infants, elderly, pregnant women, pets, chronic medical dependencies), geographic district, and house structural category (tin-shed, earthen, brick, multi-story).
+- **Input Context**: `FamilyProfile` (`family_profile.dart`), a value worked out from the household (`HouseholdProfile`). It has no storage of its own; what is answered in the planner, kit or risk form is written back to the household.
+- **Saved plan**: one plan and kit (`our_plan.dart`), kept in the encrypted store with its ticks and "check again" dates. The built-in lines show at once and offline; model text is added below them, labelled, and is not part of the shared SMS.
 - **Inference & Execution**: Feeds structured parameters into `PlannerPromptBuilder.buildPrompt()`, invoking local Gemma 4 to formulate an actionable 4-phase plan:
   1. *Immediate Pre-Disaster Actions* (safe room selection, vital document protection).
   2. *Vulnerable Member Care* (baby food, essential medicines, mobility aids).
@@ -33,7 +34,7 @@ Beyond the central conversational assistant ([AI Chat](file:///home/frostflux/Ah
 
 ## 2. AI Emergency Kit Generator
 
-- **File Location**: [`lib/features/planner/kit_service.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/planner/kit_service.dart)
+- **File Location**: [`lib/features/planner/kit_prompt_builder.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/planner/kit_prompt_builder.dart)
 - **Input Context**: Family member headcount, presence of infants/elderly, and targeted preparedness duration (e.g. 3 days vs 7 days).
 - **Inference & Output**: Gemma 4 outputs an itemized, quantified emergency supply checklist in Bengali:
   - *Clean Drinking Water*: Exact liters calculated per person/day.

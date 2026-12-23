@@ -2,15 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/theme.dart';
 import '../../core/haptics.dart';
-import '../../core/quick_location.dart';
 import '../../l10n/app_localizations.dart';
 import 'emergency_actions.dart';
-import 'sms_feedback.dart';
-import 'sos_sms_template.dart';
+import 'hold_to_send.dart';
+import 'sos_session.dart';
+import 'sos_session_screen.dart';
 
 /// Full-screen emergency action sheet with slide-to-confirm dial.
 ///
@@ -18,7 +17,7 @@ import 'sos_sms_template.dart';
 /// - Always darkBody background (emergency context demands focus)
 /// - Large ৯৯৯ in alertRed, 96sp
 /// - Slide-to-confirm knob (≥90% track width triggers dial)
-/// - SOS SMS secondary link
+/// - SOS by SMS: press and hold, then a countdown (sos_session_screen.dart)
 /// - Accessibility fallback: a plain button for reduced motion and TalkBack
 class EmergencySheet extends StatefulWidget {
   const EmergencySheet({super.key});
@@ -45,7 +44,13 @@ class EmergencySheet extends StatefulWidget {
 class _EmergencySheetState extends State<EmergencySheet> {
   double _dragProgress = 0.0;
   bool _dragging = false;
-  bool _sending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // An SOS that was cut off must not be started a second time.
+    unawaited(sosSession.restore());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -110,21 +115,24 @@ class _EmergencySheetState extends State<EmergencySheet> {
             children: [
               if (tapInstead) _callButton() else _slideToConfirm(),
               const SizedBox(height: 16),
-              // This sheet is dark in both themes, so the theme's primary
-              // would be unreadable here in light mode.
-              TextButton.icon(
-                onPressed: _sending ? null : _sendSos,
-                style: TextButton.styleFrom(
-                  foregroundColor: ShongjogTheme.inkDark,
-                  minimumSize: const Size(0, 48),
-                ),
-                icon: _sending
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+              ListenableBuilder(
+                listenable: sosSession,
+                builder: (context, _) => sosSession.record == null
+                    ? HoldToSend(
+                        title: l10n.emergencySendSos,
+                        onDone: () => _openSos(countdown: true),
                       )
-                    : const Icon(Icons.message_outlined),
-                label: Text(l10n.emergencySendSos),
+                    // This sheet is dark in both themes, so the theme's
+                    // primary would be unreadable here in light mode.
+                    : TextButton.icon(
+                        onPressed: _openSos,
+                        style: TextButton.styleFrom(
+                          foregroundColor: ShongjogTheme.inkDark,
+                          minimumSize: const Size(0, 48),
+                        ),
+                        icon: const Icon(Icons.sms_rounded),
+                        label: Text(l10n.sosOpen),
+                      ),
               ),
             ],
           ),
@@ -269,33 +277,10 @@ class _EmergencySheetState extends State<EmergencySheet> {
     }
   }
 
-  Future<void> _sendSos() async {
-    final l10n = AppLocalizations.of(context);
-    setState(() => _sending = true);
-    try {
-      final gps = await quickLocation();
-      var name = '';
-      var phone = '';
-      try {
-        final prefs = await SharedPreferences.getInstance();
-        name = prefs.getString('user_name') ?? '';
-        phone = prefs.getString('user_phone') ?? '';
-      } catch (e) {
-        debugPrint('EmergencySheet: profile unavailable: $e');
-      }
-      final report = await EmergencyActions.sendSos(sosSmsBody(
-        name: name,
-        phone: phone,
-        lat: gps?.lat,
-        lon: gps?.lon,
-      ));
-      if (!mounted) return;
-      // The sheet stays open whatever happened: calling 999 is still the
-      // next step, and the slider is right there.
-      _tell(sosFeedback(l10n, report));
-    } finally {
-      if (mounted) setState(() => _sending = false);
-    }
+  Future<void> _openSos({bool countdown = false}) async {
+    final ended = await openSosSession(context, countdown: countdown);
+    // Cancelled: stay, calling 999 is still right here.
+    if (ended == true && mounted) Navigator.pop(context);
   }
 
   void _tell(String message) {

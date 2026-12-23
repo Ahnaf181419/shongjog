@@ -34,9 +34,6 @@ class AppLocalizationsBn extends AppLocalizations {
       'বন্যা, ঘুর্ণিঝড় বা জরুরি পরিস্থিতিতে অফলাইনে সাহায্য পান। ভয়েস চ্যাট, দ্রুত নির্দেশিকা কার্ড, এবং আশ্রয়কেন্দ্রের তথ্য — সবকিছু আপনার হাতে।';
 
   @override
-  String get onboardingPermRequired => 'অনুমতি প্রয়োজন';
-
-  @override
   String get onboardingNotify => 'নোটিফিকেশন';
 
   @override
@@ -58,18 +55,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get onboardingPhone => 'SOS মেসেজ (SMS)';
 
   @override
-  String get onboardingPhoneDesc => 'ইন্টারনেট না থাকলেও পরিবারকে খবর পাঠাতে';
-
-  @override
-  String get onboardingPermHint =>
-      'পরবর্তীতে সেটিংস থেকে যেকোনো সময় পরিবর্তন করতে পারবেন';
-
-  @override
   String get onboardingModelTitle => 'AI মডেল ডাউনলোড';
-
-  @override
-  String get onboardingModelDesc =>
-      'সম্পূর্ণ অফলাইন AI সহায়কের জন্য Gemma 4 E2B মডেল (~2.5 GB) ডাউনলোড করুন।\n\nইন্টারনেট থাকলে ক্লাউড AI কাজ করবে। অফলাইনে ক্লাউড AI ছাড়াই দ্রুত কার্ড ও তথ্যকোষ থেকে উত্তর পাবেন।';
 
   @override
   String get onboardingModelHint => 'মডেল ডাউনলোড করতে সেটিংস → AI মডেল এ যান।';
@@ -2488,19 +2474,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminSystemSummary => 'সিস্টেম সারসংক্ষেপ';
 
   @override
-  String get onboardingYourName => 'আপনার নাম';
-
-  @override
-  String get onboardingNameDesc =>
-      'অফলাইন মেসেজিং এবং জরুরি যোগাযোগের জন্য আপনার নাম সেট করতে পারেন। এটি ঐচ্ছিক।';
-
-  @override
-  String get onboardingNameLabel => 'নাম';
-
-  @override
-  String get onboardingNameHint => 'আপনার নাম লিখুন';
-
-  @override
   String get chatNoAnswer => 'আমার কাছে এই প্রশ্নের উত্তর নেই। ৯৯৯ এ কল করুন।';
 
   @override
@@ -3275,4 +3248,793 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get warnMissingDesc =>
       'এটি এখনো চালু থাকতে পারে। ইন্টারনেট চালু করে আবার চেষ্টা করুন।';
+
+  @override
+  String get planTitle => 'আমাদের পরিকল্পনা';
+
+  @override
+  String get planSteps => 'যা যা করব';
+
+  @override
+  String get planKit => 'জরুরি ব্যাগে যা থাকবে';
+
+  @override
+  String get planAiWritten => 'নিচের লেখাটি AI লিখেছে। এতে ভুল থাকতে পারে।';
+
+  @override
+  String get planAiNotCounted =>
+      'AI-এর লেখা কাজগুলো প্রস্তুতির হিসাবে ধরা হয় না।';
+
+  @override
+  String get planAiWriting =>
+      'AI আরও কিছু লিখছে। উপরে যা আছে তা এখনই কাজে লাগাতে পারেন।';
+
+  @override
+  String get planAiFailed => 'AI এবার লিখতে পারেনি। আপনার পরিকল্পনা ঠিক আছে।';
+
+  @override
+  String get planAskAi => 'AI থেকে আরও নিন';
+
+  @override
+  String planMadeAt(String when) {
+    return 'তৈরি: $when';
+  }
+
+  @override
+  String get planCheckAgain => 'কবে আবার দেখবেন?';
+
+  @override
+  String planCheckOn(String date) {
+    return 'আবার দেখুন: $date';
+  }
+
+  @override
+  String get planCheckNow => 'আবার দেখার সময় হয়েছে';
+
+  @override
+  String get planCheckClear => 'তারিখ মুছুন';
+
+  @override
+  String planCheckDue(String count) {
+    return 'জরুরি ব্যাগের $countটি জিনিস আবার দেখার সময় হয়েছে';
+  }
+
+  @override
+  String get planShare => 'SMS-এ পাঠান';
+
+  @override
+  String get planShareSms => 'SMS খুলুন';
+
+  @override
+  String get planShareHealth => 'অসুখের কথাও লিখুন';
+
+  @override
+  String get planShareFailed => 'SMS অ্যাপ খোলা যাচ্ছে না';
+
+  @override
+  String get planNotSaved => 'সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get planUnreadable =>
+      'আপনার বাড়ির তথ্য এখন পড়া যাচ্ছে না। তথ্য মুছে যায়নি। একটু পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get planChooseHome => 'ঘরের ধরন বেছে নিন';
+
+  @override
+  String planNamedCounted(String names) {
+    return 'এই সংখ্যার মধ্যে আছেন: $names';
+  }
+
+  @override
+  String planOneOfCounted(String count) {
+    return 'আগে গোনা $count জনের একজন';
+  }
+
+  @override
+  String pairDangerProven(String danger, String phone) {
+    return '$danger · $phone\nতার নিজের ফোন থেকে পাঠানো';
+  }
+
+  @override
+  String pairSafeProven(String name) {
+    return '$name নিরাপদ আছেন';
+  }
+
+  @override
+  String pairSafeClaimed(String name) {
+    return '$name বলছেন, তিনি নিরাপদ';
+  }
+
+  @override
+  String get pairVerified => 'যাচাই করা: তার নিজের ফোন থেকে';
+
+  @override
+  String get pairNotVerified => 'যাচাই করা হয়নি';
+
+  @override
+  String get pairOpenMap => 'ম্যাপে দেখুন';
+
+  @override
+  String get pairTitle => 'পরিবারের ফোন যুক্ত করুন';
+
+  @override
+  String get pairWhy =>
+      'ফোন যুক্ত থাকলে “আমি নিরাপদ” বা “আমি বিপদে” বার্তা সত্যিই আপনার পরিবারের ফোন থেকে এসেছে কি না, অ্যাপ তা বলতে পারে। এতে ইন্টারনেট লাগে না।';
+
+  @override
+  String get pairMine => 'আমার কোড';
+
+  @override
+  String get pairHow =>
+      'অন্য ফোনের ক্যামেরা খুলে এই কোডের দিকে ধরতে বলুন। তাতে সংযোগ খুলবে।';
+
+  @override
+  String get pairMyNumber => 'আমার ছয় সংখ্যা';
+
+  @override
+  String get pairCameraFails =>
+      'ক্যামেরায় কিছু না খুললে কোডটি এসএমএসে পাঠান বা কপি করুন। তারা এই পাতায় সেটি পেস্ট করবেন।';
+
+  @override
+  String get pairSendSms => 'এসএমএসে পাঠান';
+
+  @override
+  String pairSmsBody(String link) {
+    return 'সংযোগ অ্যাপে আমাকে যুক্ত করুন। এই লিংক খুলুন, অথবা পুরো বার্তাটি কপি করে অ্যাপের “পরিবারের ফোন যুক্ত করুন” পাতায় পেস্ট করুন:\n$link';
+  }
+
+  @override
+  String get pairCopy => 'কোড কপি করুন';
+
+  @override
+  String get pairCopied => 'কোড কপি হয়েছে';
+
+  @override
+  String get pairNeedsName =>
+      'আগে আপনার নাম লিখুন, যাতে পরিবার চিনতে পারে কে যুক্ত হচ্ছেন।';
+
+  @override
+  String get pairNoKey =>
+      'এই ফোন এখন গোপন কোড রাখতে পারছে না। আপনার বার্তা যাবে, তবে যাচাই করা যাবে না। পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get pairTheirs => 'তাদের কোড';
+
+  @override
+  String get pairTheirsHow =>
+      'তাদের ফোনেও এই পাতা খুলুন, তারপর আপনার ক্যামেরা দিয়ে তাদের কোড দেখুন।';
+
+  @override
+  String get pairPaste => 'পাওয়া কোড পেস্ট করুন';
+
+  @override
+  String get pairPasteField => 'বার্তা বা লিংক এখানে পেস্ট করুন';
+
+  @override
+  String get pairNext => 'পরবর্তী';
+
+  @override
+  String get pairAsks => 'যুক্ত হতে চান';
+
+  @override
+  String get pairNoPhone => 'ফোন নম্বর দেওয়া নেই';
+
+  @override
+  String get pairTheirNumber => 'তাদের ছয় সংখ্যা';
+
+  @override
+  String get pairCompare =>
+      'তাদের জিজ্ঞেস করুন, তাদের ফোনে “আমার ছয় সংখ্যা” কত। না মিললে যুক্ত করবেন না: কোডটি অন্য কারও হতে পারে।';
+
+  @override
+  String get pairWho => 'ইনি কে?';
+
+  @override
+  String get pairNewPerson => 'তালিকায় নেই, নতুন যোগ করুন';
+
+  @override
+  String get pairRelation => 'পরিবার';
+
+  @override
+  String pairReplaceWarning(String name) {
+    return '$name আগে থেকেই অন্য একটি ফোনে যুক্ত আছেন। নতুন ফোন নিলে বা অ্যাপ আবার বসালে এমন হয়। নিশ্চিত না হলে আগে তাকে ফোন করুন। বদলালে তার আগের ফোনের বার্তা আর যাচাই করা দেখাবে না।';
+  }
+
+  @override
+  String get pairAdd => 'সংখ্যা মিলেছে, যুক্ত করুন';
+
+  @override
+  String get pairReplace => 'সংখ্যা মিলেছে, ফোন বদলান';
+
+  @override
+  String get pairDont => 'যুক্ত করবেন না';
+
+  @override
+  String get pairDone => 'যুক্ত হয়েছে। এবার আপনার কোড তাদের দেখান।';
+
+  @override
+  String get pairFailed => 'যুক্ত করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String pairAlready(String name) {
+    return '$name আগেই যুক্ত আছেন।';
+  }
+
+  @override
+  String get pairOwnLink =>
+      'এটি আপনার নিজের কোড। অন্য ফোন দিয়ে এটি খুলতে হবে।';
+
+  @override
+  String get pairBadLink => 'এই কোড ঠিক নেই';
+
+  @override
+  String get pairBadLinkDesc =>
+      'কোডটি কেটে গেছে বা বদলে গেছে। তাদের আবার পাঠাতে বলুন, অথবা তাদের ফোন থেকে সরাসরি দেখুন।';
+
+  @override
+  String get pairLockTitle => 'লক স্ক্রিনে তথ্য কার্ড';
+
+  @override
+  String get pairLockDesc => 'ফোন লক থাকলেও সাহায্যকারী পড়তে পারবেন';
+
+  @override
+  String get pairLockWarning =>
+      'যার হাতেই এই ফোন থাকবে, তিনি লক না খুলেই এই তথ্য পড়তে পারবেন।';
+
+  @override
+  String get pairLockLimits =>
+      'নিজে চালু না করলে এটি বন্ধ থাকে। ফোন বন্ধ করে চালু করলে কার্ডটি মুছে যায়, আর অ্যাপ একবার খুললে ফিরে আসে। চালু করার পর ফোন লক করে দেখে নিন। দেখা না গেলে ফোনের সেটিংসে লক স্ক্রিনে নোটিফিকেশন দেখানো চালু করুন।';
+
+  @override
+  String get pairLockNobody => 'আগে পরিবারে অন্তত একজনকে যোগ করুন।';
+
+  @override
+  String get pairLockPerson => 'কার তথ্য?';
+
+  @override
+  String get pairLockFields => 'কী কী দেখাবে?';
+
+  @override
+  String get pairLockCall => 'কাকে ফোন করতে হবে?';
+
+  @override
+  String get pairLockNoCall => 'কোনো নম্বর দেখাবে না';
+
+  @override
+  String get pairLockPreview => 'লক স্ক্রিনে যা দেখা যাবে';
+
+  @override
+  String get pairLockEmpty => 'দেখানোর মতো কোনো তথ্য নেই';
+
+  @override
+  String get pairLockOn => 'লক স্ক্রিনে দেখান';
+
+  @override
+  String get pairLockUpdate => 'নতুন করে দেখান';
+
+  @override
+  String get pairLockOff => 'লক স্ক্রিন থেকে সরান';
+
+  @override
+  String get pairLockDone => 'কার্ড চালু হয়েছে। ফোন লক করে দেখে নিন।';
+
+  @override
+  String get pairLockRemoved => 'কার্ড সরানো হয়েছে';
+
+  @override
+  String get pairLockFailed =>
+      'কার্ড দেখানো যায়নি। ফোনের সেটিংসে এই অ্যাপের নোটিফিকেশন চালু আছে কি না দেখুন।';
+
+  @override
+  String get myDataTitle => 'আমার তথ্য';
+
+  @override
+  String get myDataTileDesc => 'কপি রাখা, ফিরিয়ে আনা বা মুছে ফেলা';
+
+  @override
+  String get myDataIntro =>
+      'আপনার লেখা তথ্য এই ফোনে থাকে। কিছু তথ্য ইন্টারনেটেও যায়: নিরাপদ বা বিপদে আছেন জানালে আপনার নাম, নম্বর ও অবস্থান, আর অনলাইন সহায়ককে করা প্রশ্ন। ফোন হারালে বা বদলালে তথ্য ফিরে পেতে একটি কপি রাখুন।';
+
+  @override
+  String get myDataBackup => 'কপি রাখুন';
+
+  @override
+  String get myDataBackupDesc =>
+      'পরিবার, জায়গা, পরিচিতি, প্রস্তুতি ও সেটিংস একটি ফাইলে থাকবে। ফাইলটি পাসওয়ার্ড দিয়ে বন্ধ থাকবে।';
+
+  @override
+  String get myDataNotInside =>
+      'ফাইলে থাকবে না: ছবি, কাছের ফোনের সঙ্গে চ্যাট, এই ফোনের গোপন কোড ও এপিআই কী। নতুন ফোনে পরিবারের সঙ্গে আবার যুক্ত হতে হবে।';
+
+  @override
+  String get myDataWithChat => 'সহায়কের সঙ্গে চ্যাটও রাখুন';
+
+  @override
+  String get myDataBackupMake => 'ফাইল তৈরি করুন';
+
+  @override
+  String get myDataRestore => 'কপি ফিরিয়ে আনুন';
+
+  @override
+  String get myDataRestoreDesc =>
+      'ফাইল খুলে আগে দেখাবে ভেতরে কী আছে। আপনি রাজি না হওয়া পর্যন্ত কিছু বদলাবে না।';
+
+  @override
+  String get myDataRestoreOpen => 'ফাইল খুলুন';
+
+  @override
+  String get myDataDelete => 'আমার তথ্য মুছুন';
+
+  @override
+  String get myDataDeleteDesc => 'এই ফোন থেকে সব মুছে নতুন করে শুরু';
+
+  @override
+  String get myDataSaving => 'ফাইল তৈরি হচ্ছে। কিছুক্ষণ লাগতে পারে।';
+
+  @override
+  String get myDataSaved => 'ফাইল রাখা হয়েছে। পাসওয়ার্ডটি মনে রাখুন।';
+
+  @override
+  String get myDataNotSaved => 'ফাইল রাখা হয়নি';
+
+  @override
+  String get myDataSaveFailed =>
+      'ফাইল তৈরি করা যায়নি, তাই কোনো কপি নেই। আবার চেষ্টা করুন।';
+
+  @override
+  String get myDataOpening => 'ফাইল খোলা হচ্ছে। কিছুক্ষণ লাগতে পারে।';
+
+  @override
+  String get myDataNotABackup => 'এটি সংযোগ অ্যাপের ফাইল নয়। কিছু বদলায়নি।';
+
+  @override
+  String get myDataNewer =>
+      'ফাইলটি অ্যাপের নতুন সংস্করণে তৈরি। আগে অ্যাপ হালনাগাদ করুন। কিছু বদলায়নি।';
+
+  @override
+  String get myDataDamaged =>
+      'ফাইলটি নষ্ট হয়ে গেছে, তাই পড়া যাচ্ছে না। কিছু বদলায়নি।';
+
+  @override
+  String get myDataWrongPassword => 'পাসওয়ার্ড মেলেনি। কিছু বদলায়নি।';
+
+  @override
+  String get myDataOpenFailed => 'ফাইল খোলা যায়নি। কিছু বদলায়নি।';
+
+  @override
+  String get myDataPassword => 'পাসওয়ার্ড';
+
+  @override
+  String get myDataPasswordNew => 'একটি পাসওয়ার্ড দিন';
+
+  @override
+  String get myDataPasswordAgain => 'পাসওয়ার্ড আবার লিখুন';
+
+  @override
+  String get myDataPasswordShow => 'পাসওয়ার্ড দেখান';
+
+  @override
+  String get myDataPasswordWarning =>
+      'পাসওয়ার্ড ভুলে গেলে ফাইলটি আর কেউ খুলতে পারবে না, আমরাও না।';
+
+  @override
+  String myDataPasswordShort(String count) {
+    return 'অন্তত $countটি অক্ষর দিন';
+  }
+
+  @override
+  String get myDataPasswordDiffers => 'দুইবার একই পাসওয়ার্ড লেখা হয়নি';
+
+  @override
+  String myDataMade(String date) {
+    return 'কপি রাখার তারিখ: $date';
+  }
+
+  @override
+  String get myDataReplaceWarning =>
+      'টিক দেওয়া অংশে এই ফোনে এখন যা আছে, তা মুছে ফাইলের তথ্য বসবে। যা রাখতে চান, তার টিক তুলে দিন।';
+
+  @override
+  String myDataCount(String there) {
+    return 'ফাইলে $thereটি';
+  }
+
+  @override
+  String myDataCounts(String there, String here) {
+    return 'ফাইলে $thereটি, এই ফোনে এখন $hereটি';
+  }
+
+  @override
+  String get myDataAskAgain =>
+      'স্বাস্থ্যের তথ্য অনলাইনে পাঠানো বা লক স্ক্রিনে দেখানোর অনুমতি ফাইল থেকে আসে না। লাগলে আবার চালু করুন।';
+
+  @override
+  String get myDataReplace => 'টিক দেওয়া অংশ বদলে দিন';
+
+  @override
+  String get myDataRestoring => 'তথ্য ফিরিয়ে আনা হচ্ছে';
+
+  @override
+  String get myDataRestoreFailed =>
+      'ফিরিয়ে আনা যায়নি। আগের তথ্য আবার বসানো হয়েছে, একবার দেখে নিন।';
+
+  @override
+  String get myDataRestored => 'তথ্য ফিরে এসেছে';
+
+  @override
+  String get myDataGroupMe => 'আমার নাম, নম্বর ও জেলা';
+
+  @override
+  String get myDataGroupFamily => 'পরিবারের সদস্য';
+
+  @override
+  String get myDataGroupPlaces => 'জায়গা';
+
+  @override
+  String get myDataGroupContacts => 'জরুরি পরিচিতি';
+
+  @override
+  String get myDataGroupPlans => 'প্রস্তুতি ও পরিকল্পনা';
+
+  @override
+  String get myDataGroupSettings => 'সেটিংস';
+
+  @override
+  String get myDataGroupChat => 'সহায়কের সঙ্গে চ্যাট';
+
+  @override
+  String myDataSmsWaiting(String count) {
+    return '$countটি জরুরি বার্তা এখনো পাঠানো হয়নি। মুছলে সেগুলো আর যাবে না।';
+  }
+
+  @override
+  String get myDataGoes => 'যা মুছে যাবে';
+
+  @override
+  String get myDataGoesList =>
+      '• নাম, নম্বর, ছবি ও জেলা\n• পরিবার ও তাদের স্বাস্থ্যের তথ্য\n• জায়গা, পরিচিতি, প্রস্তুতি ও পরিকল্পনা\n• সব চ্যাট, ভয়েস, ছবি ও ভিডিও\n• পাঠানো বাকি থাকা বার্তা ও রিপোর্ট\n• নোটিফিকেশন ও লক স্ক্রিনের কার্ড\n• সেটিংস, এপিআই কী ও এই ফোনের গোপন কোড';
+
+  @override
+  String get myDataStays => 'যা মুছবে না';
+
+  @override
+  String get myDataStaysList =>
+      '• আগে পাঠানো এসএমএস ও বার্তা\n• অনলাইনে পাঠানো রিপোর্ট এবং অ্যাপের অনলাইন পরিচয় নম্বর\n• গ্যালারিতে রাখা ছবি\n• আপনার রাখা কপির ফাইল';
+
+  @override
+  String get myDataModel => 'ডাউনলোড করা এআই মডেলও মুছুন';
+
+  @override
+  String get myDataModelDesc => 'এটি অনেক বড় ফাইল। এতে আপনার কোনো তথ্য নেই।';
+
+  @override
+  String get myDataUnderstood => 'বুঝেছি, এটি আর ফেরানো যাবে না';
+
+  @override
+  String get myDataHold => 'মুছতে চেপে ধরে রাখুন';
+
+  @override
+  String get myDataHoldHint => 'মুছতে হলে বোতামটি চেপে ধরে রাখুন';
+
+  @override
+  String get myDataDeleting => 'মুছে ফেলা হচ্ছে';
+
+  @override
+  String get myDataDeleteFailed => 'সবকিছু মোছা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get myDataDeleted => 'আপনার তথ্য মুছে ফেলা হয়েছে';
+
+  @override
+  String get myDataReopen => 'অ্যাপ বন্ধ করে আবার খুলুন।';
+
+  @override
+  String adminClaimedSafe(String count) {
+    return 'আরও $count জন বলছেন তারা নিরাপদ, যাচাই করা হয়নি';
+  }
+
+  @override
+  String get sosHoldHint => '২ সেকেন্ড চেপে ধরে রাখুন';
+
+  @override
+  String get sosHoldMore => 'এখনো কিছু যায়নি। পুরো ২ সেকেন্ড চেপে ধরে রাখুন।';
+
+  @override
+  String get sosDoubleTapHint =>
+      'চালু করলে ৫ সেকেন্ড গোনা হবে, তারপর মেসেজ যাবে। গোনার সময় বাতিল করা যাবে।';
+
+  @override
+  String get sosGoing => 'SOS যাচ্ছে';
+
+  @override
+  String sosGoingIn(String seconds) {
+    return '$seconds সেকেন্ড পরে SOS মেসেজ যাবে';
+  }
+
+  @override
+  String get sosGoingTo => '৯৯৯ ও আপনার পরিবারের কাছে মেসেজ যাবে';
+
+  @override
+  String get sosLocating => 'আপনার জায়গা খুঁজছি, তারপরই মেসেজ যাবে';
+
+  @override
+  String get sosCancelBig => 'বাতিল করুন';
+
+  @override
+  String get sosCancelled => 'SOS বাতিল হয়েছে। কোনো মেসেজ যায়নি।';
+
+  @override
+  String get sosTooLate =>
+      'ফোন থেমে গিয়েছিল, তাই SOS যায়নি। দরকার হলে আবার চেপে ধরুন, বা ৯৯৯ কল করুন।';
+
+  @override
+  String get sosIsOn => 'SOS চালু আছে';
+
+  @override
+  String get sosOpen => 'SOS চালু আছে। দেখতে চাপুন';
+
+  @override
+  String get sosWasStopped => 'আপনার SOS থেমে গিয়েছিল';
+
+  @override
+  String sosWasStoppedDesc(String time) {
+    return '$time-এ SOS পাঠিয়েছিলেন, পরে অ্যাপ বন্ধ হয়ে যায়। এখন পরিবারের কাছে নতুন অবস্থান যাচ্ছে না। আবার চালু করবেন, নাকি শেষ করবেন?';
+  }
+
+  @override
+  String get sosResume => 'আবার চালু করুন';
+
+  @override
+  String get sosCallFirst => '৯৯৯ মেসেজ না-ও দেখতে পারে। এখনই কল করুন।';
+
+  @override
+  String get sosWho => 'কাদের কাছে মেসেজ গেছে';
+
+  @override
+  String get sosWhere => 'অবস্থানের খবর';
+
+  @override
+  String get sosPersonSent => 'এই ফোন থেকে মেসেজ গেছে';
+
+  @override
+  String get sosPersonWaiting => 'এখনো যায়নি। আবার চেষ্টা হবে।';
+
+  @override
+  String get sosPersonSending => 'পাঠানো হচ্ছে...';
+
+  @override
+  String get sosPersonUnknown => 'গেছে কি না, অ্যাপ জানে না';
+
+  @override
+  String get sosNoFamily =>
+      'পরিবারের কারও নম্বর রাখা নেই, তাই নতুন অবস্থান কারও কাছে যাবে না।';
+
+  @override
+  String get sosHandedOff =>
+      'মেসেজ পাঠানোর অনুমতি নেই, তাই মেসেজ অ্যাপ খোলা হয়েছে। সেখানে \"পাঠান\" চাপুন। নতুন অবস্থান নিজে থেকে যাবে না।';
+
+  @override
+  String sosUpdatesOn(String count) {
+    return '২০০ মিটার সরলে বা প্রতি ১০ মিনিটে শুধু পরিবারকে নতুন অবস্থান পাঠানো হবে, আর $count বার। এই পাতা খোলা রাখুন: ফোন ঘুমিয়ে গেলে পাঠানো থামতে পারে।';
+  }
+
+  @override
+  String sosUpdateLast(String time) {
+    return 'শেষ অবস্থান গেছে $time-এ';
+  }
+
+  @override
+  String sosUpdatesDone(String count) {
+    return '$count বার অবস্থান পাঠানো হয়েছে। আর নিজে থেকে যাবে না। সাহায্য দরকার হলে কল করুন।';
+  }
+
+  @override
+  String get sosUpdateFailed => 'নতুন অবস্থান পাঠানো যায়নি। আবার চেষ্টা হবে।';
+
+  @override
+  String sosUpdateGap(String from, String to) {
+    return '$from থেকে $to পর্যন্ত ফোন অ্যাপটিকে থামিয়ে রেখেছিল। তখন কোনো অবস্থান যায়নি।';
+  }
+
+  @override
+  String get sosNoLocation =>
+      'ফোন আপনার জায়গা খুঁজে পাচ্ছে না। লোকেশন চালু আছে কি না দেখুন।';
+
+  @override
+  String sosCount(String messages, String parts) {
+    return 'এ পর্যন্ত $messagesটি মেসেজ গেছে। খরচ $partsটি এসএমএসের সমান।';
+  }
+
+  @override
+  String get sosSafeNow => 'আমি এখন নিরাপদ';
+
+  @override
+  String get sosStop => 'থামান';
+
+  @override
+  String get sosSafeAsk => 'পরিবারকে জানাবেন যে আপনি নিরাপদ?';
+
+  @override
+  String get sosSafeAskBody => 'পরিবারের কাছে একটি মেসেজ যাবে, আর SOS শেষ হবে।';
+
+  @override
+  String get sosStopAsk => 'কাউকে না জানিয়ে থামাবেন?';
+
+  @override
+  String get sosStopAskBody => 'পরিবার ভাববে আপনার এখনো সাহায্য দরকার।';
+
+  @override
+  String get sosKeepOn => 'SOS চালু থাক';
+
+  @override
+  String get sosStopped => 'SOS থেমেছে। পরিবারকে কিছু জানানো হয়নি।';
+
+  @override
+  String get sosOverNobody => 'SOS শেষ। জানানোর মতো কারও নম্বর নেই।';
+
+  @override
+  String get sosStayHint =>
+      'SOS চালু আছে। শেষ করতে \"আমি এখন নিরাপদ\" বা \"থামান\" চাপুন।';
+
+  @override
+  String get sosSteps => 'ধাপে ধাপে দেখুন। SOS চালু থাকবে।';
+
+  @override
+  String get sosAwayBody =>
+      'অ্যাপ খোলা না থাকলে অবস্থান পাঠানো থেমে যেতে পারে। ফিরতে চাপুন।';
+
+  @override
+  String get askTitle => 'আপনজন ঠিক আছে তো?';
+
+  @override
+  String get askDesc =>
+      'এসএমএসে জিজ্ঞাসা করুন। তারা উত্তরে ১ বা ২ লিখে পাঠাবে।';
+
+  @override
+  String get askButton => 'জিজ্ঞাসা করুন';
+
+  @override
+  String get askChoose => 'কাকে জিজ্ঞাসা করবেন?';
+
+  @override
+  String askSend(String count) {
+    return '$count জনকে এসএমএস পাঠান';
+  }
+
+  @override
+  String get askCost => 'প্রত্যেকের জন্য ২টি পর্যন্ত এসএমএসের খরচ লাগবে।';
+
+  @override
+  String get askTooSoon =>
+      'একটু আগেই জিজ্ঞাসা করেছেন। ৫ মিনিট পরে আবার পারবেন।';
+
+  @override
+  String askWaiting(String time) {
+    return '$time-এ জিজ্ঞাসা করেছেন, এখনো উত্তর নেই';
+  }
+
+  @override
+  String askNotGone(String time) {
+    return '$time-এ পাঠানোর চেষ্টা হয়েছে, এখনো যায়নি';
+  }
+
+  @override
+  String askHandedOff(String time) {
+    return '$time-এ মেসেজ অ্যাপ খোলা হয়েছে। গেছে কি না, অ্যাপ জানে না।';
+  }
+
+  @override
+  String get askSaidFine => '১ বলেছে: ঠিক আছে';
+
+  @override
+  String get askSaidHelp => '২ বলেছে: সাহায্য চাই';
+
+  @override
+  String get askOpenMessages => 'মেসেজ খুলুন';
+
+  @override
+  String askFine(String time) {
+    return 'ঠিক আছে, $time';
+  }
+
+  @override
+  String askHelp(String time) {
+    return 'সাহায্য দরকার, $time';
+  }
+
+  @override
+  String askAgain(String time) {
+    return '$time-এ আবার জিজ্ঞাসা করেছেন, নতুন উত্তর নেই';
+  }
+
+  @override
+  String get askFromApp => 'খবরটি অ্যাপ থেকে এসেছে। কল করে নিশ্চিত হোন।';
+
+  @override
+  String get askNoPlace => 'কোথায় আছে, জানা নেই। কল করে জেনে নিন।';
+
+  @override
+  String get askMaps => 'ম্যাপে দেখুন';
+
+  @override
+  String get askNowFine => 'এখন ঠিক আছে';
+
+  @override
+  String get askChange => 'উত্তর বদলান';
+
+  @override
+  String get askReceived =>
+      'কেউ আপনাকে জিজ্ঞাসা করলে নিজে উত্তর দিন: ১ বা ২ লিখে পাঠান, অথবা ওপরের \"আমি ঠিক আছি\" চাপুন। অ্যাপ নিজে থেকে উত্তর দেয় না।';
+
+  @override
+  String get askOpenFailed => 'খোলা গেল না';
+
+  @override
+  String get askTellTitle => 'বিপদে কাকে খবর দেব?';
+
+  @override
+  String get askTellDesc =>
+      'একজনের নাম ও ফোন নম্বর দিন। এক চাপে তাকে জানাতে পারবেন। পরে আরও যোগ করা যাবে।';
+
+  @override
+  String get askTellName => 'তার নাম';
+
+  @override
+  String get askYourName => 'আপনার নাম, মেসেজে লেখা থাকবে';
+
+  @override
+  String get askPhoneBad => 'ফোন নম্বরটি ঠিক করে দিন';
+
+  @override
+  String get askNotSaved => 'রাখা গেল না। আবার চেষ্টা করুন।';
+
+  @override
+  String get askRelation => 'আপনজন';
+
+  @override
+  String get askPlaceMore => 'পরে আরও জায়গা যোগ করা যাবে।';
+
+  @override
+  String get askPermTitle => 'কোন অনুমতি কেন লাগে';
+
+  @override
+  String get askPermSms =>
+      'বিপদে পরিবারকে মেসেজ পাঠাতে। একটি মেসেজে একাধিক এসএমএসের খরচ লাগতে পারে।';
+
+  @override
+  String get askPermAll => 'একে একে সব চালু করুন';
+
+  @override
+  String get askPermHint =>
+      'না দিলেও অ্যাপ চলবে। পরে সেটিংস থেকে চালু করতে পারবেন।';
+
+  @override
+  String get askFinishTry => 'এখনই একটি কাজ করে দেখুন';
+
+  @override
+  String get askFinishPlan => 'পরিবারের পরিকল্পনা করুন';
+
+  @override
+  String get pairTileDesc => 'বার্তাটি সত্যিই তাদের কি না, বোঝা যাবে';
+
+  @override
+  String get sosFamilyUnread =>
+      'পরিবারের নম্বরগুলো পড়া যায়নি। আবার চেষ্টা হচ্ছে। পারলে নিজে কল করুন।';
+
+  @override
+  String get sosLateMessages =>
+      'যে SOS মেসেজ তখন যায়নি, তা এখন যাচ্ছে। মেসেজে আগের সময় লেখা আছে।';
+
+  @override
+  String get askProven => 'তার নিজের ফোন থেকে পাঠানো।';
+
+  @override
+  String askClaimsFine(String time) {
+    return 'তার নামে আসা একটি খবরে লেখা, নিরাপদ আছেন, $time। যাচাই হয়নি, কল করে নিশ্চিত হোন।';
+  }
+
+  @override
+  String get pairMyPhoneMissing =>
+      'কোডে আপনার ফোন নম্বর নেই, তাই তারা এখান থেকে কল করতে পারবেন না। আগে নম্বর যোগ করুন।';
 }

@@ -24,7 +24,7 @@ class RelayVerdict {
 
 /// Pure-Dart decision engine for the multi-hop SOS mesh relay.
 ///
-/// Tracks seen `id`s (LRU-bounded to 256) and respects hop count
+/// Tracks what it passed on (LRU-bounded to 256) and respects hop count
 /// and a per-payload TTL. Safe to construct once per app session.
 class SosRelayEngine {
   final String localDevice;
@@ -34,7 +34,7 @@ class SosRelayEngine {
 
   /// Allowed clock drift between phones. Without an upper bound, a payload
   /// dated years ahead would never reach its TTL.
-  static const Duration futureTolerance = Duration(minutes: 5);
+  static const Duration futureTolerance = Duration(minutes: 10);
 
   static bool isFresh(DateTime timestamp,
       {Duration ttl = const Duration(hours: 1)}) {
@@ -51,24 +51,24 @@ class SosRelayEngine {
     if (!isFresh(payload.timestamp, ttl: ttl)) {
       return RelayVerdict.stale();
     }
-    if (_seen.contains(payload.id)) {
+    if (_seen.contains(payload.contentKey)) {
       return RelayVerdict.duplicate();
     }
+    // The path is not signed, so a copy with a false one must not stop the
+    // good copy: only what we pass on counts as seen.
     if (!payload.canRelay) {
-      _remember(payload.id);
       return RelayVerdict.exhausted();
     }
     // Don't loop when the local device is already in the path.
     if (payload.hops.contains(localDevice)) {
-      _remember(payload.id);
       return RelayVerdict.duplicate();
     }
-    _remember(payload.id);
+    _remember(payload.contentKey);
     return RelayVerdict.relay(payload.relayFrom(localDevice));
   }
 
-  void _remember(String id) {
-    _seen.add(id);
+  void _remember(String key) {
+    _seen.add(key);
     if (_seen.length > _maxSeen) {
       // Evict the oldest entry instead of clearing the entire set.
       // _seen is a LinkedHashSet (insertion-ordered), so first is oldest.

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/app/app.dart';
 import 'package:shongjog/app/theme.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
@@ -127,7 +129,11 @@ void main() {
 
     testWidgets('KitScreen renders at max scale without overflow',
         (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      FlutterSecureStorage.setMockInitialValues({});
       await pumpAtScale(tester, const KitScreen(), 2.0);
+      expect(find.byType(TextField), findsOneWidget,
+          reason: 'the form, not the loading spinner');
       expect(tester.takeException(), isNull);
     });
 

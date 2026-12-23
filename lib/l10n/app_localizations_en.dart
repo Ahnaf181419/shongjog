@@ -34,9 +34,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Get offline help during floods, cyclones, or emergencies. Voice chat, quick guidance cards, and shelter info — everything at your fingertips.';
 
   @override
-  String get onboardingPermRequired => 'Permissions Required';
-
-  @override
   String get onboardingNotify => 'Notifications';
 
   @override
@@ -59,17 +56,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingPhone => 'SOS messages (SMS)';
 
   @override
-  String get onboardingPhoneDesc => 'To tell your family even without internet';
-
-  @override
-  String get onboardingPermHint => 'You can change these anytime from Settings';
-
-  @override
   String get onboardingModelTitle => 'AI Model Download';
-
-  @override
-  String get onboardingModelDesc =>
-      'Download the Gemma 4 E2B model (~2.5 GB) for a fully offline AI assistant.\n\nCloud AI works when online. Offline, you\'ll get quick answers from cards and the knowledge base without cloud AI.';
 
   @override
   String get onboardingModelHint =>
@@ -2486,19 +2473,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminSystemSummary => 'System Summary';
 
   @override
-  String get onboardingYourName => 'Your Name';
-
-  @override
-  String get onboardingNameDesc =>
-      'Set your name for offline messaging and emergency contact. This is optional.';
-
-  @override
-  String get onboardingNameLabel => 'Name';
-
-  @override
-  String get onboardingNameHint => 'Enter your name';
-
-  @override
   String get chatNoAnswer =>
       'I don\'t have an answer for this question. Call 999 for help.';
 
@@ -3267,4 +3241,800 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get warnMissingDesc =>
       'It may still be in force. Turn on the internet and try again.';
+
+  @override
+  String get planTitle => 'Our plan';
+
+  @override
+  String get planSteps => 'What we do';
+
+  @override
+  String get planKit => 'What goes in the emergency bag';
+
+  @override
+  String get planAiWritten => 'AI wrote the text below. It can be wrong.';
+
+  @override
+  String get planAiNotCounted =>
+      'What AI wrote does not count towards your progress.';
+
+  @override
+  String get planAiWriting =>
+      'AI is writing more. You can use what is above right now.';
+
+  @override
+  String get planAiFailed =>
+      'AI could not write this time. Your plan is still here.';
+
+  @override
+  String get planAskAi => 'Get more from AI';
+
+  @override
+  String planMadeAt(String when) {
+    return 'Made: $when';
+  }
+
+  @override
+  String get planCheckAgain => 'When to check it again?';
+
+  @override
+  String planCheckOn(String date) {
+    return 'Check again: $date';
+  }
+
+  @override
+  String get planCheckNow => 'Time to check this again';
+
+  @override
+  String get planCheckClear => 'Remove the date';
+
+  @override
+  String planCheckDue(String count) {
+    return 'Things in the emergency bag to check again: $count';
+  }
+
+  @override
+  String get planShare => 'Send by SMS';
+
+  @override
+  String get planShareSms => 'Open SMS';
+
+  @override
+  String get planShareHealth => 'Include illnesses';
+
+  @override
+  String get planShareFailed => 'The SMS app could not be opened';
+
+  @override
+  String get planNotSaved => 'It could not be saved. Please try again.';
+
+  @override
+  String get planUnreadable =>
+      'Your household cannot be read right now. It has not been deleted. Try again in a moment.';
+
+  @override
+  String get planChooseHome => 'Choose your home type';
+
+  @override
+  String planNamedCounted(String names) {
+    return 'Already counted: $names';
+  }
+
+  @override
+  String planOneOfCounted(String count) {
+    return 'One of the $count people already counted';
+  }
+
+  @override
+  String pairDangerProven(String danger, String phone) {
+    return '$danger · $phone\nSent from their own phone';
+  }
+
+  @override
+  String pairSafeProven(String name) {
+    return '$name is safe';
+  }
+
+  @override
+  String pairSafeClaimed(String name) {
+    return '$name says they are safe';
+  }
+
+  @override
+  String get pairVerified => 'Verified: from their own phone';
+
+  @override
+  String get pairNotVerified => 'Not verified';
+
+  @override
+  String get pairOpenMap => 'Show on map';
+
+  @override
+  String get pairTitle => 'Connect family phones';
+
+  @override
+  String get pairWhy =>
+      'Once phones are connected, the app can tell whether an “I am safe” or “I am in danger” message really came from your family’s phone. This needs no internet.';
+
+  @override
+  String get pairMine => 'My code';
+
+  @override
+  String get pairHow =>
+      'Ask them to open the camera on their phone and point it at this code. It opens Shongjog.';
+
+  @override
+  String get pairMyNumber => 'My six digits';
+
+  @override
+  String get pairCameraFails =>
+      'If the camera opens nothing, send the code by SMS or copy it. They can paste it on this page.';
+
+  @override
+  String get pairSendSms => 'Send by SMS';
+
+  @override
+  String pairSmsBody(String link) {
+    return 'Connect with me in the Shongjog app. Open this link, or copy this whole message and paste it on the “Connect family phones” page:\n$link';
+  }
+
+  @override
+  String get pairCopy => 'Copy the code';
+
+  @override
+  String get pairCopied => 'Code copied';
+
+  @override
+  String get pairNeedsName =>
+      'Add your name first, so your family can see who is connecting.';
+
+  @override
+  String get pairNoKey =>
+      'This phone cannot keep a secret code right now. Your messages still go out, but cannot be verified. Try again later.';
+
+  @override
+  String get pairTheirs => 'Their code';
+
+  @override
+  String get pairTheirsHow =>
+      'Open this page on their phone too, then point your camera at their code.';
+
+  @override
+  String get pairPaste => 'Paste a code you got';
+
+  @override
+  String get pairPasteField => 'Paste the message or link here';
+
+  @override
+  String get pairNext => 'Next';
+
+  @override
+  String get pairAsks => 'Wants to connect';
+
+  @override
+  String get pairNoPhone => 'No phone number given';
+
+  @override
+  String get pairTheirNumber => 'Their six digits';
+
+  @override
+  String get pairCompare =>
+      'Ask them what “My six digits” says on their phone. If it is different, do not connect: the code may be somebody else’s.';
+
+  @override
+  String get pairWho => 'Who is this?';
+
+  @override
+  String get pairNewPerson => 'Not in the list, add as new';
+
+  @override
+  String get pairRelation => 'Family';
+
+  @override
+  String pairReplaceWarning(String name) {
+    return '$name is already connected with another phone. This happens after a new phone or a new install. If you are not sure, call them first. After the change, messages from the earlier phone no longer show as verified.';
+  }
+
+  @override
+  String get pairAdd => 'The digits match, connect';
+
+  @override
+  String get pairReplace => 'The digits match, change the phone';
+
+  @override
+  String get pairDont => 'Do not connect';
+
+  @override
+  String get pairDone => 'Connected. Now show them your code.';
+
+  @override
+  String get pairFailed => 'Could not connect. Try again.';
+
+  @override
+  String pairAlready(String name) {
+    return '$name is already connected.';
+  }
+
+  @override
+  String get pairOwnLink =>
+      'This is your own code. Open it on the other phone.';
+
+  @override
+  String get pairBadLink => 'This code is not right';
+
+  @override
+  String get pairBadLinkDesc =>
+      'It was cut short or changed. Ask them to send it again, or scan it from their phone.';
+
+  @override
+  String get pairLockTitle => 'Medical card on the lock screen';
+
+  @override
+  String get pairLockDesc => 'A helper can read it while the phone is locked';
+
+  @override
+  String get pairLockWarning =>
+      'Anyone holding this phone can read this without unlocking it.';
+
+  @override
+  String get pairLockLimits =>
+      'It is off unless you turn it on. After the phone restarts, the card is gone until you open the app once. After turning it on, lock the phone and check. If you do not see it, allow notifications on the lock screen in the phone’s settings.';
+
+  @override
+  String get pairLockNobody => 'First add at least one person to your family.';
+
+  @override
+  String get pairLockPerson => 'Whose details?';
+
+  @override
+  String get pairLockFields => 'What should it show?';
+
+  @override
+  String get pairLockCall => 'Whom should they call?';
+
+  @override
+  String get pairLockNoCall => 'Show no number';
+
+  @override
+  String get pairLockPreview => 'What the lock screen will show';
+
+  @override
+  String get pairLockEmpty => 'There is nothing to show';
+
+  @override
+  String get pairLockOn => 'Show on the lock screen';
+
+  @override
+  String get pairLockUpdate => 'Update the card';
+
+  @override
+  String get pairLockOff => 'Remove from the lock screen';
+
+  @override
+  String get pairLockDone => 'The card is on. Lock the phone and check.';
+
+  @override
+  String get pairLockRemoved => 'The card is removed';
+
+  @override
+  String get pairLockFailed =>
+      'Could not show the card. Check that notifications for this app are on in the phone’s settings.';
+
+  @override
+  String get myDataTitle => 'My data';
+
+  @override
+  String get myDataTileDesc => 'Keep a copy, bring it back or delete it';
+
+  @override
+  String get myDataIntro =>
+      'What you entered is kept on this phone. Some of it also goes online: your name, number and location when you say you are safe or in danger, and your questions to the online assistant. Keep a copy to get it back if you lose or change the phone.';
+
+  @override
+  String get myDataBackup => 'Keep a copy';
+
+  @override
+  String get myDataBackupDesc =>
+      'Family, places, contacts, preparations and settings go into one file, locked with a password.';
+
+  @override
+  String get myDataNotInside =>
+      'Not in the file: pictures, chats with nearby phones, this phone’s secret code and API keys. On a new phone you need to connect with your family again.';
+
+  @override
+  String get myDataWithChat => 'Include the chat with the assistant';
+
+  @override
+  String get myDataBackupMake => 'Make the file';
+
+  @override
+  String get myDataRestore => 'Bring a copy back';
+
+  @override
+  String get myDataRestoreDesc =>
+      'First you see what is in the file. Nothing changes until you agree.';
+
+  @override
+  String get myDataRestoreOpen => 'Open the file';
+
+  @override
+  String get myDataDelete => 'Delete my data';
+
+  @override
+  String get myDataDeleteDesc =>
+      'Remove everything from this phone and start again';
+
+  @override
+  String get myDataSaving => 'Making the file. This can take a moment.';
+
+  @override
+  String get myDataSaved => 'The file is saved. Remember the password.';
+
+  @override
+  String get myDataNotSaved => 'The file was not saved';
+
+  @override
+  String get myDataSaveFailed =>
+      'Could not make the file, so there is no copy. Try again.';
+
+  @override
+  String get myDataOpening => 'Opening the file. This can take a moment.';
+
+  @override
+  String get myDataNotABackup =>
+      'This is not a Shongjog file. Nothing was changed.';
+
+  @override
+  String get myDataNewer =>
+      'A newer version of the app made this file. Update the app first. Nothing was changed.';
+
+  @override
+  String get myDataDamaged =>
+      'The file is damaged and cannot be read. Nothing was changed.';
+
+  @override
+  String get myDataWrongPassword =>
+      'That is not the right password. Nothing was changed.';
+
+  @override
+  String get myDataOpenFailed =>
+      'Could not open the file. Nothing was changed.';
+
+  @override
+  String get myDataPassword => 'Password';
+
+  @override
+  String get myDataPasswordNew => 'Choose a password';
+
+  @override
+  String get myDataPasswordAgain => 'Password again';
+
+  @override
+  String get myDataPasswordShow => 'Show the password';
+
+  @override
+  String get myDataPasswordWarning =>
+      'If you forget the password, nobody can open the file, not even us.';
+
+  @override
+  String myDataPasswordShort(String count) {
+    return 'Use at least $count characters';
+  }
+
+  @override
+  String get myDataPasswordDiffers => 'The two passwords are not the same';
+
+  @override
+  String myDataMade(String date) {
+    return 'Copy made on $date';
+  }
+
+  @override
+  String get myDataReplaceWarning =>
+      'For each ticked part, what is on this phone now is replaced by what is in the file. Untick anything you want to keep.';
+
+  @override
+  String myDataCount(String there) {
+    return '$there in the file';
+  }
+
+  @override
+  String myDataCounts(String there, String here) {
+    return '$there in the file, $here on this phone now';
+  }
+
+  @override
+  String get myDataAskAgain =>
+      'Permission to send health details online or show them on the lock screen does not come from the file. Turn it on again if you want it.';
+
+  @override
+  String get myDataReplace => 'Replace the ticked parts';
+
+  @override
+  String get myDataRestoring => 'Bringing your data back';
+
+  @override
+  String get myDataRestoreFailed =>
+      'Could not bring it back. Your earlier data was put back; please check it.';
+
+  @override
+  String get myDataRestored => 'Your data is back';
+
+  @override
+  String get myDataGroupMe => 'My name, number and district';
+
+  @override
+  String get myDataGroupFamily => 'Family members';
+
+  @override
+  String get myDataGroupPlaces => 'Places';
+
+  @override
+  String get myDataGroupContacts => 'Emergency contacts';
+
+  @override
+  String get myDataGroupPlans => 'Preparations and plans';
+
+  @override
+  String get myDataGroupSettings => 'Settings';
+
+  @override
+  String get myDataGroupChat => 'Chat with the assistant';
+
+  @override
+  String myDataSmsWaiting(String count) {
+    return '$count emergency messages have not been sent yet. If you delete now, they never will be.';
+  }
+
+  @override
+  String get myDataGoes => 'What will be deleted';
+
+  @override
+  String get myDataGoesList =>
+      '• Name, number, photo and district\n• Family and their health details\n• Places, contacts, preparations and plans\n• All chats, voice messages, pictures and videos\n• Messages and reports still waiting to be sent\n• Notifications and the lock-screen card\n• Settings, API keys and this phone’s secret code';
+
+  @override
+  String get myDataStays => 'What this does not delete';
+
+  @override
+  String get myDataStaysList =>
+      '• SMS and messages already sent\n• Reports already sent online, and the app’s online ID number\n• Pictures saved to the gallery\n• Backup files you made';
+
+  @override
+  String get myDataModel => 'Also delete the downloaded AI model';
+
+  @override
+  String get myDataModelDesc =>
+      'This is a very large file. It holds nothing about you.';
+
+  @override
+  String get myDataUnderstood => 'I understand this cannot be undone';
+
+  @override
+  String get myDataHold => 'Press and hold to delete';
+
+  @override
+  String get myDataHoldHint => 'Press and hold the button to delete';
+
+  @override
+  String get myDataDeleting => 'Deleting';
+
+  @override
+  String get myDataDeleteFailed =>
+      'Some of it could not be deleted. Try again.';
+
+  @override
+  String get myDataDeleted => 'Your data is deleted';
+
+  @override
+  String get myDataReopen => 'Close the app and open it again.';
+
+  @override
+  String adminClaimedSafe(String count) {
+    return '$count more say they are safe, not verified';
+  }
+
+  @override
+  String get sosHoldHint => 'Press and hold for 2 seconds';
+
+  @override
+  String get sosHoldMore => 'Nothing was sent. Hold for the full 2 seconds.';
+
+  @override
+  String get sosDoubleTapHint =>
+      'Starts a 5 second countdown, then sends. You can cancel during the countdown.';
+
+  @override
+  String get sosGoing => 'Sending SOS';
+
+  @override
+  String sosGoingIn(String seconds) {
+    return 'SOS message goes in $seconds seconds';
+  }
+
+  @override
+  String get sosGoingTo => 'A message will go to 999 and your family';
+
+  @override
+  String get sosLocating => 'Finding where you are, then the message goes';
+
+  @override
+  String get sosCancelBig => 'Cancel SOS';
+
+  @override
+  String get sosCancelled => 'SOS cancelled. No message was sent.';
+
+  @override
+  String get sosTooLate =>
+      'The phone went to sleep, so no SOS was sent. If you still need help, hold again or call 999.';
+
+  @override
+  String get sosIsOn => 'SOS is on';
+
+  @override
+  String get sosOpen => 'SOS is on. Tap to see it';
+
+  @override
+  String get sosWasStopped => 'Your SOS was cut off';
+
+  @override
+  String sosWasStoppedDesc(String time) {
+    return 'You sent an SOS at $time, then the app closed. Your family is not getting your new location. Turn it on again, or end it?';
+  }
+
+  @override
+  String get sosResume => 'Turn on again';
+
+  @override
+  String get sosCallFirst => '999 may not see texts. Call now.';
+
+  @override
+  String get sosWho => 'Who was texted';
+
+  @override
+  String get sosWhere => 'Location updates';
+
+  @override
+  String get sosPersonSent => 'Sent from this phone';
+
+  @override
+  String get sosPersonWaiting => 'Not sent yet. We will try again.';
+
+  @override
+  String get sosPersonSending => 'Sending...';
+
+  @override
+  String get sosPersonUnknown => 'The app does not know if it was sent';
+
+  @override
+  String get sosNoFamily =>
+      'No family number is saved, so nobody will get your new location.';
+
+  @override
+  String get sosHandedOff =>
+      'This app may not send texts, so your messages app was opened. Press Send there. Your new location will not go by itself.';
+
+  @override
+  String sosUpdatesOn(String count) {
+    return 'If you move 200 metres, or every 10 minutes, only your family gets your new location, $count more times. Keep this page open: updates can stop when the phone sleeps.';
+  }
+
+  @override
+  String sosUpdateLast(String time) {
+    return 'Last location sent at $time';
+  }
+
+  @override
+  String sosUpdatesDone(String count) {
+    return 'Your location was sent $count times. No more will go by themselves. If you need help, call.';
+  }
+
+  @override
+  String get sosUpdateFailed =>
+      'Your new location could not be sent. We will try again.';
+
+  @override
+  String sosUpdateGap(String from, String to) {
+    return 'The phone paused this app from $from to $to. No location was sent then.';
+  }
+
+  @override
+  String get sosNoLocation =>
+      'The phone cannot find where you are. Check that location is on.';
+
+  @override
+  String sosCount(String messages, String parts) {
+    return '$messages messages sent so far. They cost as much as $parts SMS.';
+  }
+
+  @override
+  String get sosSafeNow => 'I am safe now';
+
+  @override
+  String get sosStop => 'Stop';
+
+  @override
+  String get sosSafeAsk => 'Tell your family you are safe?';
+
+  @override
+  String get sosSafeAskBody =>
+      'Your family gets one message, and the SOS ends.';
+
+  @override
+  String get sosStopAsk => 'Stop without telling anyone?';
+
+  @override
+  String get sosStopAskBody => 'Your family will think you still need help.';
+
+  @override
+  String get sosKeepOn => 'Keep SOS on';
+
+  @override
+  String get sosStopped => 'SOS stopped. Your family was not told.';
+
+  @override
+  String get sosOverNobody => 'SOS ended. There was nobody to tell.';
+
+  @override
+  String get sosStayHint =>
+      'SOS is on. To end it, press \"I am safe now\" or \"Stop\".';
+
+  @override
+  String get sosSteps => 'See it step by step. SOS stays on.';
+
+  @override
+  String get sosAwayBody =>
+      'Location updates can stop while the app is not open. Tap to go back.';
+
+  @override
+  String get askTitle => 'Are your people OK?';
+
+  @override
+  String get askDesc => 'Ask by SMS. They reply with 1 or 2.';
+
+  @override
+  String get askButton => 'Ask them';
+
+  @override
+  String get askChoose => 'Who do you want to ask?';
+
+  @override
+  String askSend(String count) {
+    return 'Text $count people';
+  }
+
+  @override
+  String get askCost => 'Each person costs up to 2 SMS.';
+
+  @override
+  String get askTooSoon => 'You just asked. You can ask again after 5 minutes.';
+
+  @override
+  String askWaiting(String time) {
+    return 'Asked at $time, no answer yet';
+  }
+
+  @override
+  String askNotGone(String time) {
+    return 'Tried at $time, not sent yet';
+  }
+
+  @override
+  String askHandedOff(String time) {
+    return 'Your messages app was opened at $time. This app does not know if it was sent.';
+  }
+
+  @override
+  String get askSaidFine => 'Said 1: fine';
+
+  @override
+  String get askSaidHelp => 'Said 2: needs help';
+
+  @override
+  String get askOpenMessages => 'Open messages';
+
+  @override
+  String askFine(String time) {
+    return 'Fine, $time';
+  }
+
+  @override
+  String askHelp(String time) {
+    return 'Needs help, $time';
+  }
+
+  @override
+  String askAgain(String time) {
+    return 'Asked again at $time, no new answer';
+  }
+
+  @override
+  String get askFromApp => 'This came through the app. Call to make sure.';
+
+  @override
+  String get askNoPlace => 'We do not know where they are. Call and ask.';
+
+  @override
+  String get askMaps => 'See on map';
+
+  @override
+  String get askNowFine => 'Fine now';
+
+  @override
+  String get askChange => 'Change the answer';
+
+  @override
+  String get askReceived =>
+      'If someone asks you, answer yourself: reply 1 or 2, or press \"I\'m safe\" above. The app never answers for you.';
+
+  @override
+  String get askOpenFailed => 'Could not open it';
+
+  @override
+  String get askTellTitle => 'Who should we tell in an emergency?';
+
+  @override
+  String get askTellDesc =>
+      'Give one person\'s name and phone number. You can tell them with one tap, and add more people later.';
+
+  @override
+  String get askTellName => 'Their name';
+
+  @override
+  String get askYourName => 'Your name, to put in the message';
+
+  @override
+  String get askPhoneBad => 'Check the phone number';
+
+  @override
+  String get askNotSaved => 'Could not save this. Try again.';
+
+  @override
+  String get askRelation => 'Family';
+
+  @override
+  String get askPlaceMore => 'You can add more places later.';
+
+  @override
+  String get askPermTitle => 'What each permission is for';
+
+  @override
+  String get askPermSms =>
+      'To text your family in an emergency. One text can cost more than one SMS.';
+
+  @override
+  String get askPermAll => 'Turn them on one by one';
+
+  @override
+  String get askPermHint =>
+      'The app works without them. You can turn them on later in Settings.';
+
+  @override
+  String get askFinishTry => 'Try one thing now';
+
+  @override
+  String get askFinishPlan => 'Make a family plan';
+
+  @override
+  String get pairTileDesc => 'So you know a message is really from them';
+
+  @override
+  String get sosFamilyUnread =>
+      'Your family\'s numbers could not be read. We are trying again. Call them if you can.';
+
+  @override
+  String get sosLateMessages =>
+      'SOS messages that had not left yet are going out now, with the time you sent them.';
+
+  @override
+  String get askProven => 'Sent from their own phone.';
+
+  @override
+  String askClaimsFine(String time) {
+    return 'A message in their name says they are safe, $time. Not verified: call to make sure.';
+  }
+
+  @override
+  String get pairMyPhoneMissing =>
+      'Your phone number is not in the code, so they cannot call you from it. Add it first.';
 }
