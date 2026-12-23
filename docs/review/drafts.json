@@ -1054,5 +1054,669 @@
     "source_quote": "If there is an embedded object in the wound - such as a knife - apply pressure around the object and try to stabilise the object itself. Avoid removing the object",
     "status": "unreviewed",
     "notes": "DISAGREEMENT on tourniquets: the IFRC first aid guide allows one for life-threatening limb bleeding when pressure fails. The IFRC public message guide does not, and UNICEF Facts for Life allows a tied cloth. It is left out here; the clinician should decide. Overlaps in part with live bleeding_pressure."
+  },
+  {
+    "id": "shock_signs",
+    "topic": "injury",
+    "priority": 1,
+    "bn": "অনেক রক্ত গেলে বা বড় আঘাতে শরীর নেতিয়ে পড়তে পারে। একে শক বলে। লক্ষণ: ১. মুখ ও ঠোঁট ফ্যাকাশে বা নীলচে। ২. গা ঠান্ডা ও ঘামে ভেজা। ৩. নাড়ি ও শ্বাস দ্রুত। ৪. মাথা ঘোরা, ঝিমুনি বা অস্থিরতা। যা করবেন: ১. এখনই ৯৯৯ এ কল করুন। ২. চিৎ করে শোয়ান। শ্বাসকষ্ট হলে আধশোয়া রাখুন। ৩. রক্ত পড়লে জোরে চেপে ধরুন। ৪. কম্বল দিয়ে গরম রাখুন। ৫. মুখে খাবার বা পানি দেবেন না। ৬. পাশে থাকুন, শ্বাস দেখুন।",
+    "en": "After heavy bleeding or a big injury the body can fail. This is called shock. Signs: 1. Pale or bluish face and lips. 2. Cold, sweaty skin. 3. Fast pulse and breathing. 4. Dizzy, sleepy or restless. What to do: 1. Call 999 now. 2. Lay the person on their back. If breathing is hard, let them half sit. 3. Press hard on any bleeding. 4. Keep them warm with a blanket. 5. Give no food or water by mouth. 6. Stay with them and watch their breathing.",
+    "keywords_bn": [
+      "শক",
+      "নেতিয়ে পড়েছে",
+      "গা ঠান্ডা",
+      "মুখ ফ্যাকাশে",
+      "রক্ত গেছে",
+      "দুর্বল",
+      "ঘামছে",
+      "অজ্ঞান ভাব"
+    ],
+    "keywords_en": [
+      "shock",
+      "pale",
+      "cold skin",
+      "sweating",
+      "weak",
+      "bleeding"
+    ],
+    "source_org": "IFRC",
+    "source_title": "International First Aid, Resuscitation and Education Guidelines, 2020",
+    "source_url": "https://www.ifrc.org/sites/default/files/2022-02/EN_GFARC_GUIDELINES_2020.pdf",
+    "source_quote": "The person in shock should be placed in a supine position (lying on their back).",
+    "status": "unreviewed",
+    "notes": "Nothing by mouth is our cautious wording. IFRC says it for amputation, because of possible surgery."
+  },
+  {
+    "id": "head_injury",
+    "topic": "injury",
+    "priority": 1,
+    "bn": "মাথায় আঘাত লাগলে এগুলোর একটি দেখলেই হাসপাতালে নিন: ১. অল্প সময়ের জন্য হলেও জ্ঞান হারানো। ২. একবারের বেশি বমি। ৩. খিঁচুনি। ৪. নাক, কান বা মুখ দিয়ে রক্ত বা পানির মতো কিছু পড়া। ৫. কথা জড়ানো, উল্টোপাল্টা আচরণ বা হাঁটতে টলমল করা। ৬. ঝাপসা বা দুটো করে দেখা। ৭. তীব্র মাথাব্যথা। এখনই ৯৯৯ এ কল করুন। রোগীকে নাড়াবেন কম। এসব না থাকলেও ২৪ ঘণ্টা নজরে রাখুন। ঘাড়েও চোট থাকতে পারে, তাই ঘাড় ঘোরাবেন না।",
+    "en": "After a blow to the head, go to hospital if you see any one of these: 1. Passing out, even for a short time. 2. Vomiting more than once. 3. A fit. 4. Blood or watery fluid from the nose, ear or mouth. 5. Slurred speech, odd behaviour or unsteady walking. 6. Blurred or double vision. 7. A very bad headache. Call 999 now. Move the person as little as possible. Even with none of these, watch them for 24 hours. The neck may be hurt too, so do not turn it.",
+    "keywords_bn": [
+      "মাথায় আঘাত",
+      "মাথা ফেটেছে",
+      "মাথায় চোট",
+      "মাথায় বাড়ি",
+      "পড়ে গেছে",
+      "বমি করছে",
+      "নাক কান দিয়ে রক্ত",
+      "জ্ঞান হারিয়েছে"
+    ],
+    "keywords_en": [
+      "head injury",
+      "concussion",
+      "vomiting",
+      "blood from ear",
+      "knocked out"
+    ],
+    "source_org": "IFRC",
+    "source_title": "International First Aid, Resuscitation and Education Guidelines, 2020",
+    "source_url": "https://www.ifrc.org/sites/default/files/2022-02/EN_GFARC_GUIDELINES_2020.pdf",
+    "source_quote": "has blood or a clear fluid coming out of their nose, ear or mouth",
+    "status": "unreviewed",
+    "notes": ""
+  },
+  {
+    "id": "head_injury_child",
+    "topic": "injury",
+    "priority": 1,
+    "bn": "শিশু পড়ে মাথায় ব্যথা পেলে নজর রাখুন। এখনই হাসপাতালে নিন যদি: ১. কান্না থামানো না যায়। ২. বুকের দুধ বা খাবার খেতে না চায়। ৩. বারবার বমি করে। ৪. খুব ঝিমায় বা জাগানো না যায়। ৫. খিঁচুনি হয়। ৬. এক চোখের মণি অন্যটির চেয়ে বড় দেখায়। ৭. খেলা বন্ধ করে চুপ হয়ে যায়, চেনা মানুষ চিনতে না পারে। ৯৯৯ এ কল করুন। এসব না থাকলেও ২৪ ঘণ্টা একা রাখবেন না। মাথায় তেল মালিশ করবেন না।",
+    "en": "If a child falls and hurts the head, watch closely. Go to hospital now if: 1. The crying cannot be stopped. 2. The child will not breastfeed or eat. 3. The child vomits again and again. 4. The child is very sleepy or cannot be woken. 5. There is a fit. 6. The black part of one eye looks bigger than the other. 7. The child stops playing, goes quiet or does not know familiar people. Call 999. Even with none of these, do not leave the child alone for 24 hours. Do not massage the head with oil.",
+    "keywords_bn": [
+      "শিশুর মাথায় আঘাত",
+      "বাচ্চা পড়ে গেছে",
+      "খাট থেকে পড়েছে",
+      "মাথায় চোট",
+      "বাচ্চা বমি করছে",
+      "বাচ্চা ঝিমাচ্ছে"
+    ],
+    "keywords_en": [
+      "child head injury",
+      "baby fell",
+      "vomiting",
+      "sleepy",
+      "will not stop crying"
+    ],
+    "source_org": "CDC",
+    "source_title": "Symptoms of Mild TBI and Concussion",
+    "source_url": "https://www.cdc.gov/traumatic-brain-injury/signs-symptoms/index.html",
+    "source_quote": "Will not stop crying and are inconsolable",
+    "status": "unreviewed",
+    "notes": "The oil massage line answers a local habit and has no source. The 24 hours is from IFRC."
+  },
+  {
+    "id": "spine_injury",
+    "topic": "injury",
+    "priority": 1,
+    "bn": "ঘাড় বা মেরুদণ্ডে আঘাত সন্দেহ হলে: উঁচু থেকে পড়লে, গাড়ি দুর্ঘটনা হলে বা অল্প পানিতে মাথা নিচু করে লাফ দিলে এমন হতে পারে। ১. রোগীকে নড়তে মানা করুন। ২. টেনে তুলবেন না, বসাবেন না। ৩. দুই হাতে মাথা যেমন আছে তেমন ধরে রাখুন। ৪. হাত পা ঝিনঝিন বা অবশ লাগলে বিপদ বেশি। ৫. ৯৯৯ এ কল করুন। ৬. আগুন বা পানির বিপদ থাকলে তবেই সরান। কয়েকজন মিলে মাথা, ঘাড় ও পিঠ এক সোজা রেখে সরান। শ্বাস না থাকলে CPR আগে।",
+    "en": "If you suspect a neck or back injury: This can happen after a fall from a height, a road crash or diving into shallow water. 1. Tell the person not to move. 2. Do not pull them up or sit them up. 3. Hold the head as it is with both hands. 4. Tingling or numb arms and legs mean more danger. 5. Call 999. 6. Move them only if there is danger from fire or water. Do it with several people, keeping the head, neck and back in one straight line. If there is no breathing, CPR comes first.",
+    "keywords_bn": [
+      "ঘাড়ে আঘাত",
+      "মেরুদণ্ড",
+      "মেরুদন্ড",
+      "পিঠে আঘাত",
+      "গাছ থেকে পড়েছে",
+      "অ্যাক্সিডেন্ট",
+      "হাত পা অবশ",
+      "ঘাড় ভেঙেছে"
+    ],
+    "keywords_en": [
+      "spine injury",
+      "neck injury",
+      "back injury",
+      "fall",
+      "road crash",
+      "do not move"
+    ],
+    "source_org": "IFRC",
+    "source_title": "International First Aid, Resuscitation and Education Guidelines, 2020",
+    "source_url": "https://www.ifrc.org/sites/default/files/2022-02/EN_GFARC_GUIDELINES_2020.pdf",
+    "source_quote": "A person with a suspected spinal injury who is unresponsive but breathing normally should not be moved unless absolutely necessary.",
+    "status": "unreviewed",
+    "notes": ""
+  },
+  {
+    "id": "broken_bone",
+    "topic": "injury",
+    "priority": 2,
+    "bn": "হাড় ভেঙেছে মনে হলে: ১. যেভাবে আছে সেভাবেই স্থির রাখুন। টেনে সোজা করবেন না। ২. ভাঙা অংশের নিচে কাপড় বা বালিশ দিন। ৩. কাপড়ে মুড়ে ঠান্ডা কিছু ধরুন। একটানা ২০ মিনিটের বেশি নয়। ৪. হাড় বেরিয়ে থাকলে ভেতরে ঢোকাবেন না। পরিষ্কার কাপড়ে ঢাকুন, রক্ত পড়লে পাশে চাপ দিন। ৫. দূরে নিতে হলে কাঠি বা বাঁশের সঙ্গে ঢিলা করে বেঁধে নিন। ৬. কবিরাজ দিয়ে টানাবেন না। হাসপাতালে নিন। উরুর হাড় ভাঙলে ৯৯৯ এ কল করুন।",
+    "en": "If a bone may be broken: 1. Keep it still in the position you found it. Do not pull it straight. 2. Put cloth or a pillow under it for support. 3. Hold something cold wrapped in cloth on it. No more than 20 minutes at a time. 4. If bone sticks out, do not push it in. Cover it with a clean cloth and press beside it if it bleeds. 5. For a long trip, tie it loosely to a stick or bamboo. 6. Do not let a healer pull it. Go to hospital. If the thigh bone is broken, call 999.",
+    "keywords_bn": [
+      "হাড় ভাঙা",
+      "হাড় ভেঙে গেছে",
+      "হাত ভেঙেছে",
+      "পা ভেঙেছে",
+      "মচকে গেছে",
+      "ফোলা",
+      "কবিরাজ",
+      "হাড় বেরিয়ে গেছে"
+    ],
+    "keywords_en": [
+      "broken bone",
+      "fracture",
+      "splint",
+      "sprain",
+      "swelling"
+    ],
+    "source_org": "IFRC",
+    "source_title": "International First Aid, Resuscitation and Education Guidelines, 2020",
+    "source_url": "https://www.ifrc.org/sites/default/files/2022-02/EN_GFARC_GUIDELINES_2020.pdf",
+    "source_quote": "Any injury to an extremity should be approached as a potential bone fracture and should be manually stabilised in the position found.",
+    "status": "unreviewed",
+    "notes": "The line on healers pulling bones is local wording. IFRC keeps straightening for trained people in remote places only."
+  },
+  {
+    "id": "amputation",
+    "topic": "injury",
+    "priority": 2,
+    "bn": "আঙুল বা হাত পা কেটে আলাদা হয়ে গেলে: ১. ৯৯৯ এ কল করুন। ২. কাটা জায়গায় পরিষ্কার কাপড় দিয়ে জোরে চেপে ধরুন। ৩. রোগীকে শুইয়ে গরম রাখুন। ৪. কাটা অংশটি পরিষ্কার কাপড়ে মুড়ে একটি পরিষ্কার ব্যাগে ভরে মুখ বন্ধ করুন। ৫. সেই ব্যাগটি বরফ পানির আরেকটি ব্যাগে রাখুন। কাটা অংশে যেন সরাসরি বরফ না লাগে। ৬. রোগীর সঙ্গেই অংশটি হাসপাতালে নিন। জোড়া লাগানো যেতে পারে। ৭. রোগীকে খাবার বা পানি দেবেন না।",
+    "en": "If a finger, hand or foot is cut off: 1. Call 999. 2. Press hard on the wound with a clean cloth. 3. Lay the person down and keep them warm. 4. Wrap the cut-off part in a clean cloth, put it in a clean bag and close it. 5. Put that bag into another bag of ice water. Ice must not touch the part directly. 6. Take the part to hospital together with the person. It may be possible to join it back. 7. Give the person no food or water.",
+    "keywords_bn": [
+      "আঙুল কেটে গেছে",
+      "আঙুল আলাদা",
+      "হাত কেটে পড়েছে",
+      "কাটা আঙুল",
+      "কাটা অংশ",
+      "জোড়া লাগানো",
+      "মেশিনে কাটা"
+    ],
+    "keywords_en": [
+      "amputation",
+      "cut off finger",
+      "severed",
+      "ice bag",
+      "reattach"
+    ],
+    "source_org": "IFRC",
+    "source_title": "International First Aid, Resuscitation and Education Guidelines, 2020",
+    "source_url": "https://www.ifrc.org/sites/default/files/2022-02/EN_GFARC_GUIDELINES_2020.pdf",
+    "source_quote": "There should be no direct contact between the body part and the ice.",
+    "status": "unreviewed",
+    "notes": ""
+  },
+  {
+    "id": "chest_belly_wound",
+    "topic": "injury",
+    "priority": 2,
+    "bn": "বুকে বা পেটে গভীর ক্ষত হলে: ১. এখনই ৯৯৯ এ কল করুন। ২. ছুরি, রড বা কাচ গেঁথে থাকলে টেনে বের করবেন না। নড়াচড়া যেন না করে, সেভাবে ধরে রাখুন। ৩. বুকে ফুটো হলে পলিথিন দিয়ে আটকে বন্ধ করবেন না। শ্বাস আটকে যেতে পারে। ৪. পেটের কিছু বেরিয়ে এলে ভেতরে ঢোকাবেন না। পরিষ্কার ভেজা কাপড়ে ঢাকুন। ৫. রোগী যেভাবে সহজে শ্বাস নেন, সেভাবে রাখুন। ৬. মুখে খাবার বা পানি দেবেন না। গরম রাখুন।",
+    "en": "For a deep wound in the chest or belly: 1. Call 999 now. 2. If a knife, rod or glass is stuck in, do not pull it out. Hold it so it does not move. 3. If there is a hole in the chest, do not seal it with plastic. Breathing may stop. 4. If something comes out of the belly, do not push it back. Cover it with a clean wet cloth. 5. Let the person stay in the position that makes breathing easiest. 6. Give no food or water by mouth. Keep them warm.",
+    "keywords_bn": [
+      "বুকে ক্ষত",
+      "পেটে ছুরি",
+      "পেট কেটে গেছে",
+      "নাড়িভুঁড়ি বের হয়েছে",
+      "বুকে রড ঢুকেছে",
+      "গুলি লেগেছে",
+      "গভীর ক্ষত"
+    ],
+    "keywords_en": [
+      "chest wound",
+      "belly wound",
+      "stab",
+      "stuck object",
+      "organs out"
+    ],
+    "source_org": "IFRC",
+    "source_title": "International First Aid, Resuscitation and Education Guidelines, 2020",
+    "source_url": "https://www.ifrc.org/sites/default/files/2022-02/EN_GFARC_GUIDELINES_2020.pdf",
+    "source_quote": "Emphasise the importance of using a non-occlusive dressing to prevent the development of a potentially life-threatening complication of pneumothorax.",
+    "status": "unreviewed",
+    "notes": ""
+  },
+  {
+    "id": "burn_child",
+    "topic": "burn",
+    "priority": 1,
+    "bn": "শিশু পুড়ে গেলে: ১. আগুন বা গরম জিনিস থেকে সরান। ২. পোড়া জায়গায় ঠাণ্ডা চলমান পানি ২০ মিনিট ঢালুন। বরফ দেবেন না। ৩. শুধু পোড়া জায়গা ভেজান। শরীরের বাকি অংশ ঢেকে গরম রাখুন। ৪. চামড়ায় লেগে থাকা কাপড় টেনে তুলবেন না। ৫. ডিম, টুথপেস্ট, তেল, লবণ কিছুই দেবেন না। ৬. ফোসকা গালবেন না। ৭. পরিষ্কার কাপড়ে আলগা করে ঢাকুন। ৮. শিশুর ছোট পোড়াও ডাক্তার দেখান। বড় পোড়া, মুখ বা হাতে পোড়া হলে ৯৯৯ এ কল করুন।",
+    "en": "When a child is burned: 1. Move the child away from the fire or hot thing. 2. Pour cool running water on the burn for 20 minutes. No ice. 3. Wet only the burned part. Cover the rest of the body to keep warm. 4. Do not pull off cloth that is stuck to the skin. 5. Put on no egg, toothpaste, oil or salt. 6. Do not break blisters. 7. Cover loosely with a clean cloth. 8. See a doctor even for a small burn in a child. For a big burn, or a burn on the face or hands, call 999.",
+    "keywords_bn": [
+      "শিশু পুড়েছে",
+      "বাচ্চা পুড়ে গেছে",
+      "গরম পানি পড়েছে",
+      "গরম ভাতের মাড়",
+      "পোড়া",
+      "ফোসকা",
+      "ডিম লাগানো",
+      "টুথপেস্ট"
+    ],
+    "keywords_en": [
+      "child burn",
+      "scald",
+      "hot water",
+      "blister",
+      "cool water"
+    ],
+    "source_org": "WHO",
+    "source_title": "Burns fact sheet",
+    "source_url": "https://www.who.int/news-room/fact-sheets/detail/burns",
+    "source_quote": "Avoid hypothermia, especially in infants, older people and people with large burns",
+    "status": "unreviewed",
+    "notes": "DISAGREEMENT: UNICEF Facts for Life warns against putting large burns in cold water because of shock. IFRC allows honey or petroleum jelly after cooling, while WHO says no household substances. This follows WHO and the live burn passage."
+  },
+  {
+    "id": "burn_prevent_child",
+    "topic": "burn",
+    "priority": 3,
+    "bn": "শিশুকে পোড়া থেকে বাঁচাতে: ১. চুলা উঁচু জায়গায় রাখুন, শিশুর নাগালের বাইরে। মাটির চুলা হলে চারপাশে বেড়া দিন। ২. হাঁড়ির হাতল ভেতরের দিকে ঘুরিয়ে রাখুন। ৩. গরম চা, ভাতের মাড় ও ডাল মেঝেতে রাখবেন না। ৪. কোলে শিশু নিয়ে গরম কিছু খাবেন না বা রাঁধবেন না। ৫. কুপি, মোমবাতি, দেশলাই ও কেরোসিন দূরে রাখুন। ৬. আগুনের পাশে শিশুকে একা রাখবেন না। ৭. ছেঁড়া তার টেপ দিয়ে ঢাকুন। কেউ পুড়ে গেলে ২০ মিনিট চলমান ঠাণ্ডা পানি দিন।",
+    "en": "To keep a child safe from burns: 1. Keep the stove high, out of the child's reach. Put a fence around an earthen stove. 2. Turn pot handles inward. 3. Do not leave hot tea, rice water or lentils on the floor. 4. Do not eat hot food or cook while holding a child. 5. Keep lamps, candles, matches and kerosene away. 6. Do not leave a child alone near a fire. 7. Cover bare wires with tape. If someone is burned, use cool running water for 20 minutes.",
+    "keywords_bn": [
+      "পোড়া থেকে বাঁচা",
+      "চুলা",
+      "গরম পানি",
+      "শিশু",
+      "ভাতের মাড়",
+      "কুপি",
+      "দেশলাই",
+      "কেরোসিন"
+    ],
+    "keywords_en": [
+      "prevent burns",
+      "stove",
+      "hot liquid",
+      "child safety",
+      "matches"
+    ],
+    "source_org": "UNICEF",
+    "source_title": "Facts for Life, 4th edition, 2010",
+    "source_url": "https://www.unicef.org/madagascar/media/1206/file/Facts%20for%20life%20(EN).pdf",
+    "source_quote": "never hold a child when having hot liquids or foods.",
+    "status": "unreviewed",
+    "notes": ""
+  },
+  {
+    "id": "clothes_on_fire",
+    "topic": "fire",
+    "priority": 1,
+    "bn": "গায়ের কাপড়ে আগুন লাগলে: ১. দৌড়াবেন না। দৌড়ালে আগুন বাড়ে। ২. যেখানে আছেন সেখানেই থামুন। ৩. মাটিতে শুয়ে পড়ুন। দুই হাতে মুখ ঢাকুন। ৪. গড়াগড়ি দিন, আগুন নেভা পর্যন্ত। ৫. অন্যের গায়ে আগুন লাগলে তাকে মোটা কম্বল বা চটে জড়িয়ে ধরুন, গড়াতে বলুন। ৬. আগুন নিভলে পোড়া জায়গায় ২০ মিনিট চলমান ঠাণ্ডা পানি দিন। ৭. লেগে থাকা কাপড় টেনে তুলবেন না। ৮. ৯৯৯ এ কল করুন।",
+    "en": "If clothes catch fire: 1. Do not run. Running makes the fire grow. 2. Stop where you are. 3. Drop to the ground. Cover your face with both hands. 4. Roll over and over until the fire is out. 5. If someone else is on fire, wrap them in a thick blanket or sack and tell them to roll. 6. When the fire is out, put cool running water on the burn for 20 minutes. 7. Do not pull off cloth that is stuck. 8. Call 999.",
+    "keywords_bn": [
+      "গায়ে আগুন",
+      "কাপড়ে আগুন",
+      "শাড়িতে আগুন",
+      "ওড়নায় আগুন",
+      "গড়াগড়ি",
+      "কম্বল",
+      "আগুন লেগেছে"
+    ],
+    "keywords_en": [
+      "clothes on fire",
+      "stop drop roll",
+      "blanket",
+      "burning"
+    ],
+    "source_org": "IFRC",
+    "source_title": "Public Awareness and Public Education for Disaster Risk Reduction: key messages, 2nd edition, 2018",
+    "source_url": "https://www.ifrc.org/sites/default/files/PAPE-2.0-English.pdf",
+    "source_quote": "If you are on fire stop, drop and roll to extinguish the flames.",
+    "status": "unreviewed",
+    "notes": "Wrapping in a blanket is from UNICEF Facts for Life."
+  },
+  {
+    "id": "eye_chemical",
+    "topic": "eye",
+    "priority": 1,
+    "bn": "চোখে চুন, ব্লিচ, অ্যাসিড বা কীটনাশক গেলে: ১. এখনই পরিষ্কার পানি দিয়ে ধোয়া শুরু করুন। এক মিনিটও দেরি করবেন না। ২. চোখের পাতা আঙুল দিয়ে খুলে ধরুন। ৩. মাথা কাত করুন, যেন ধোয়া পানি অন্য চোখে না যায়। ৪. অন্তত ১০ মিনিট পানি ঢালুন। জ্বালা থাকলে আরও ধুতে থাকুন। ৫. চোখে লেন্স থাকলে খুলে ফেলুন। ৬. চোখ ঘষবেন না। কোনো ড্রপ, দুধ বা মধু দেবেন না। ৭. ধোয়ার পর এখনই হাসপাতালে যান বা ৯৯৯ এ কল করুন।",
+    "en": "If lime, bleach, acid or pesticide gets in the eye: 1. Start washing with clean water now. Do not delay even a minute. 2. Hold the eyelids open with your fingers. 3. Tilt the head so the water does not run into the other eye. 4. Pour water for at least 10 minutes. If it still burns, keep washing. 5. Take out a contact lens if there is one. 6. Do not rub. Put in no drops, milk or honey. 7. After washing, go to hospital now or call 999.",
+    "keywords_bn": [
+      "চোখে চুন",
+      "চোখে কেমিক্যাল",
+      "চোখে এসিড",
+      "চোখে অ্যাসিড",
+      "চোখে ব্লিচ",
+      "চোখ জ্বলছে",
+      "চোখে বিষ",
+      "চোখ ধোয়া"
+    ],
+    "keywords_en": [
+      "eye",
+      "chemical splash",
+      "lime",
+      "acid",
+      "bleach",
+      "rinse eye"
+    ],
+    "source_org": "IFRC",
+    "source_title": "International First Aid, Resuscitation and Education Guidelines, 2020",
+    "source_url": "https://www.ifrc.org/sites/default/files/2022-02/EN_GFARC_GUIDELINES_2020.pdf",
+    "source_quote": "In the case of a chemical burn to the eye, immediately rinse the eye with clean water.",
+    "status": "unreviewed",
+    "notes": "The 10 minutes is the UNICEF Facts for Life minimum. IFRC says until the pain eases. Many eye services advise longer, so please set the time."
+  },
+  {
+    "id": "chemical_skin",
+    "topic": "burn",
+    "priority": 2,
+    "bn": "গায়ে অ্যাসিড বা কেমিক্যাল পড়লে: ১. নিজের হাত আগে পলিথিন বা দস্তানায় ঢাকুন। ২. ভেজা কাপড় ও গয়না দ্রুত খুলুন। চামড়ায় আটকে গেলে টানবেন না। ৩. শুকনা গুঁড়া হলে আগে ঝেড়ে ফেলুন। ৪. অনেক চলমান পানি দিয়ে ধুতে থাকুন, জ্বালা না কমা পর্যন্ত। ৫. ধোয়া পানি যেন ভালো চামড়ায় বা চোখে না যায়। ৬. কোনো মলম, তেল বা সোডা দেবেন না। ৭. ৯৯৯ এ কল করুন বা এখনই হাসপাতালে নিন। কেমিক্যালের নাম জানলে ডাক্তারকে বলুন।",
+    "en": "If acid or a chemical gets on the skin: 1. First cover your own hands with plastic or gloves. 2. Quickly take off wet clothes and jewellery. If stuck to the skin, do not pull. 3. If it is a dry powder, brush it off first. 4. Keep washing with a lot of running water until the burning eases. 5. Do not let the water run onto healthy skin or into the eyes. 6. Put on no ointment, oil or soda. 7. Call 999 or go to hospital now. Tell the doctor the name of the chemical if you know it.",
+    "keywords_bn": [
+      "অ্যাসিড",
+      "এসিড মারা",
+      "এসিড পড়েছে",
+      "কেমিক্যাল",
+      "রাসায়নিক",
+      "গা জ্বলছে",
+      "চামড়া পুড়েছে"
+    ],
+    "keywords_en": [
+      "acid",
+      "chemical burn",
+      "skin",
+      "wash with water",
+      "acid attack"
+    ],
+    "source_org": "IFRC",
+    "source_title": "International First Aid, Resuscitation and Education Guidelines, 2020",
+    "source_url": "https://www.ifrc.org/sites/default/files/2022-02/EN_GFARC_GUIDELINES_2020.pdf",
+    "source_quote": "Chemical burns on the skin or in the eyes should be rinsed with running water and (if available) diphoterine until the pain eases.",
+    "status": "unreviewed",
+    "notes": "Brushing off dry powder and removing clothing are from the WHO burns page."
+  },
+  {
+    "id": "eye_object",
+    "topic": "eye",
+    "priority": 3,
+    "bn": "চোখে ধুলা বা কিছু ঢুকলে: ১. চোখ ঘষবেন না। ২. হাত সাবান দিয়ে ধুয়ে নিন। ৩. পরিষ্কার পানি আস্তে আস্তে চোখে ঢালুন, ধুলা বেরিয়ে যেতে পারে। ৪. ঝড়ে কাচ, টিন বা কাঠি চোখে বিঁধে গেলে টেনে বের করবেন না। ৫. চোখে চাপ দেবেন না। ওপরে একটি পরিষ্কার কাপ আলগা করে ধরে রাখুন। ৬. এখনই হাসপাতালে যান বা ৯৯৯ এ কল করুন। ৭. লাল হওয়া, ব্যথা বা কম দেখা থাকলে ধুলা বের হলেও ডাক্তার দেখান।",
+    "en": "If dust or something gets in the eye: 1. Do not rub the eye. 2. Wash your hands with soap. 3. Pour clean water slowly into the eye. The dust may wash out. 4. If glass, tin or a stick is stuck in the eye after a storm, do not pull it out. 5. Do not put pressure on the eye. Hold a clean cup loosely over it. 6. Go to hospital now or call 999. 7. If there is redness, pain or poor sight, see a doctor even if the dust came out.",
+    "keywords_bn": [
+      "চোখে ধুলা",
+      "চোখে কিছু পড়েছে",
+      "চোখে কাচ",
+      "চোখে কাঠি",
+      "চোখ লাল",
+      "চোখে ব্যথা",
+      "চোখে পোকা"
+    ],
+    "keywords_en": [
+      "eye",
+      "dust",
+      "object in eye",
+      "glass",
+      "red eye"
+    ],
+    "source_org": "UNICEF",
+    "source_title": "Facts for Life, 4th edition, 2010",
+    "source_url": "https://www.unicef.org/madagascar/media/1206/file/Facts%20for%20life%20(EN).pdf",
+    "source_quote": "If a piece of glass or other object is sticking in the wound, do not remove it.",
+    "status": "unreviewed",
+    "notes": "WEAK SOURCE: the quote is about wounds in general. No opened source covers objects in the eye or the cup cover. Needs an eye specialist or should be dropped."
+  },
+  {
+    "id": "rabies_after_bite",
+    "topic": "animal_bite",
+    "priority": 1,
+    "bn": "কুকুর, বিড়াল, শিয়াল, বানর বা বাদুড় কামড়ালে বা আঁচড়ালে: ১. এখনই সাবান ও চলমান পানি দিয়ে অন্তত ১৫ মিনিট ধুতে থাকুন। ২. একই দিনে হাসপাতালে গিয়ে জলাতঙ্কের টিকা নিন। ৩. ছোট আঁচড় হলেও টিকা লাগতে পারে। নিজে সিদ্ধান্ত নেবেন না। ৪. সব ডোজ শেষ করুন। ৫. মরিচ, চুন, তেল বা কলাপড়া দেবেন না। ৬. জলাতঙ্কের লক্ষণ শুরু হলে আর বাঁচানো যায় না। কিন্তু সময়মতো টিকা নিলে ঠেকানো যায়। পরামর্শ পেতে ১৬২৬৩ নম্বরে কল করুন।",
+    "en": "If a dog, cat, fox, monkey or bat bites or scratches you: 1. Wash now with soap and running water for at least 15 minutes. 2. Go to hospital the same day for the rabies vaccine. 3. Even a small scratch may need the vaccine. Do not decide on your own. 4. Finish all the doses. 5. Do not put on chilli, lime or oil, and do not use a charmed banana. 6. Once signs of rabies start, the person cannot be saved. A vaccine in time can prevent it. For advice call 16263.",
+    "keywords_bn": [
+      "কুকুর কামড়",
+      "কুকুরে কামড়েছে",
+      "বিড়ালের আঁচড়",
+      "বিড়াল কামড়",
+      "জলাতঙ্ক",
+      "জলাতংক",
+      "টিকা",
+      "ভ্যাকসিন",
+      "কলাপড়া",
+      "বানর"
+    ],
+    "keywords_en": [
+      "rabies",
+      "dog bite",
+      "cat scratch",
+      "vaccine",
+      "wash 15 minutes"
+    ],
+    "source_org": "WHO",
+    "source_title": "Rabies fact sheet",
+    "source_url": "https://www.who.int/news-room/fact-sheets/detail/rabies",
+    "source_quote": "they should immediately and always wash the wound with water and soap for at least 15 minutes and seek medical attention.",
+    "status": "unreviewed",
+    "notes": "Overlaps with live animal_bite. This adds scratches, other animals, finishing the doses and local remedies. Chilli, lime, oil and charmed banana are local habits, not from a source."
+  },
+  {
+    "id": "insect_sting",
+    "topic": "sting",
+    "priority": 2,
+    "bn": "মৌমাছি, ভিমরুল বা বোলতা হুল ফোটালে: ১. মৌচাক থেকে দূরে সরে যান। হাত নাড়বেন না। ২. হুল থাকলে নখ বা কার্ডের কিনারা দিয়ে ঘষে ফেলে দিন। চিমটি দিয়ে চাপবেন না, এতে আরও বিষ ঢোকে। ৩. পরিষ্কার পানি দিয়ে ধুয়ে নিন। ৪. কাপড়ে মুড়ে ঠান্ডা কিছু ধরুন। ৫. চুলকাবেন না। ৬. মুখ বা গলার ভেতরে হুল ফুটলে, শ্বাসকষ্ট হলে, মুখ ফুলে গেলে বা একসঙ্গে অনেক হুল ফুটলে এখনই ৯৯৯ এ কল করুন।",
+    "en": "If a bee, hornet or wasp stings: 1. Move away from the nest. Do not wave your hands. 2. If the sting is still there, scrape it off with a nail or the edge of a card. Do not squeeze it with tweezers. That pushes in more venom. 3. Wash with clean water. 4. Hold something cold wrapped in cloth on it. 5. Do not scratch. 6. If the sting is inside the mouth or throat, breathing is hard, the face swells or there are many stings at once, call 999 now.",
+    "keywords_bn": [
+      "মৌমাছি",
+      "মৌমাছির কামড়",
+      "ভিমরুল",
+      "বোলতা",
+      "হুল",
+      "পোকার কামড়",
+      "হুল ফুটেছে",
+      "বিছা"
+    ],
+    "keywords_en": [
+      "bee sting",
+      "wasp",
+      "hornet",
+      "stinger",
+      "swelling"
+    ],
+    "source_org": "IFRC",
+    "source_title": "International First Aid, Resuscitation and Education Guidelines, 2020",
+    "source_url": "https://www.ifrc.org/sites/default/files/2022-02/EN_GFARC_GUIDELINES_2020.pdf",
+    "source_quote": "Using tweezers or any other object that can pierce or press down on the venom bag should be avoided, as this may aggravate the symptoms.",
+    "status": "unreviewed",
+    "notes": "Calling 999 for many stings at once is our cautious addition."
+  },
+  {
+    "id": "severe_allergy",
+    "topic": "allergy",
+    "priority": 1,
+    "bn": "খাবার, ওষুধ বা হুল থেকে মারাত্মক অ্যালার্জি হতে পারে। লক্ষণ: ১. মুখ, ঠোঁট বা জিভ ফুলে যায়। ২. শ্বাস নিতে বা গিলতে কষ্ট হয়। ৩. সারা গায়ে চাকা ওঠে, মাথা ঘোরে। যা করবেন: ১. এখনই ৯৯৯ এ কল করুন। ২. শ্বাসকষ্ট হলে বসিয়ে রাখুন। না হলে শুইয়ে দিন। ৩. ডাক্তারের দেওয়া অ্যালার্জির ইনজেকশন সঙ্গে থাকলে নিতে সাহায্য করুন। ৪. মুখে কিছু দেবেন না। ৫. ভালো লাগলেও হাসপাতালে যান। একটু পরে আবার হতে পারে।",
+    "en": "Food, medicine or a sting can cause a severe allergy. Signs: 1. The face, lips or tongue swell. 2. It is hard to breathe or swallow. 3. Raised patches all over the body, dizziness. What to do: 1. Call 999 now. 2. If breathing is hard, let them sit. If not, lay them down. 3. If they carry an allergy injection from a doctor, help them use it. 4. Give nothing by mouth. 5. Go to hospital even if they feel better. It can come back a little later.",
+    "keywords_bn": [
+      "অ্যালার্জি",
+      "এলার্জি",
+      "এলার্জী",
+      "মুখ ফুলে গেছে",
+      "ঠোঁট ফুলেছে",
+      "গায়ে চাকা",
+      "শ্বাসকষ্ট",
+      "চিংড়ি খেয়ে",
+      "চুলকানি"
+    ],
+    "keywords_en": [
+      "allergy",
+      "anaphylaxis",
+      "swelling",
+      "trouble breathing",
+      "rash"
+    ],
+    "source_org": "IFRC",
+    "source_title": "International First Aid, Resuscitation and Education Guidelines, 2020",
+    "source_url": "https://www.ifrc.org/sites/default/files/2022-02/EN_GFARC_GUIDELINES_2020.pdf",
+    "source_quote": "First aid providers should access EMS when a severe allergic reaction (anaphylaxis) is suspected or recognised in a person.",
+    "status": "unreviewed",
+    "notes": ""
+  },
+  {
+    "id": "asthma_attack",
+    "topic": "asthma",
+    "priority": 1,
+    "bn": "হাঁপানির টান উঠলে: ১. রোগীকে সোজা করে বসান। একটু সামনে ঝুঁকে টেবিল বা বালিশে হাত রাখতে দিন। ২. তাঁর নিজের ইনহেলার নিতে সাহায্য করুন। ৩. আঁট কাপড় ঢিলা করুন। ৪. ধোঁয়া, ধুলা ও ভিড় থেকে সরান। ৫. শান্ত গলায় কথা বলুন। ৬. শোয়াবেন না। এখনই ৯৯৯ এ কল করুন যদি ইনহেলার না থাকে, ইনহেলারে কাজ না হয়, কথা বলতে না পারে, ঠোঁট নীল হয় বা রোগী ঝিমিয়ে পড়ে। শ্বাসের শব্দ কমে গেলে ভালো হচ্ছে ভাববেন না।",
+    "en": "For an asthma attack: 1. Sit the person up straight. Let them lean forward a little with their arms on a table or pillow. 2. Help them use their own inhaler. 3. Loosen tight clothes. 4. Move them away from smoke, dust and crowds. 5. Speak calmly. 6. Do not lay them down. Call 999 now if there is no inhaler, the inhaler does not work, they cannot talk, the lips turn blue or they become drowsy. If the breathing gets quieter, do not think they are getting better.",
+    "keywords_bn": [
+      "হাঁপানি",
+      "হাপানি",
+      "অ্যাজমা",
+      "এজমা",
+      "শ্বাসকষ্ট",
+      "টান উঠেছে",
+      "ইনহেলার",
+      "বুকে শোঁ শোঁ",
+      "দম নিতে কষ্ট"
+    ],
+    "keywords_en": [
+      "asthma",
+      "inhaler",
+      "wheeze",
+      "breathless",
+      "attack"
+    ],
+    "source_org": "IFRC",
+    "source_title": "International First Aid, Resuscitation and Education Guidelines, 2020",
+    "source_url": "https://www.ifrc.org/sites/default/files/2022-02/EN_GFARC_GUIDELINES_2020.pdf",
+    "source_quote": "If the person has no inhaler, if the inhaler is ineffective, or if the person is experiencing severe breathing difficulties (change in mental status, slow and less noisy breathing), the first aid provider should access emergency medical services (EMS).",
+    "status": "unreviewed",
+    "notes": ""
+  },
+  {
+    "id": "asthma_shelter",
+    "topic": "asthma",
+    "priority": 3,
+    "bn": "দুর্যোগে হাঁপানি রোগীর জন্য: ১. ইনহেলার সব সময় নিজের সঙ্গে রাখুন, ব্যাগের তলায় নয়। ২. বাড়ি ছাড়ার সময় ওষুধ আগে নিন। ৩. আশ্রয়কেন্দ্রে রান্নার ধোঁয়া, সিগারেট ও মশার কয়েল থেকে দূরে জায়গা নিন। ৪. বন্যার পর ঘরে ছাতা বা শেওলা পড়লে সেখানে ঢুকবেন না, পরিষ্কারও করবেন না। ৫. ধুলার কাজে নাক মুখ ঢাকুন। ৬. ওষুধ ফুরানোর আগেই স্বাস্থ্যকর্মীকে জানান। ৭. টান উঠে ইনহেলারে না কমলে ৯৯৯ এ কল করুন।",
+    "en": "For people with asthma in a disaster: 1. Keep your inhaler on you, not at the bottom of a bag. 2. When you leave home, take your medicine first. 3. In a shelter, stay away from cooking smoke, cigarettes and mosquito coils. 4. After a flood, do not go into or clean a house with mould. 5. Cover your nose and mouth for dusty work. 6. Tell a health worker before your medicine runs out. 7. If an attack does not ease with the inhaler, call 999.",
+    "keywords_bn": [
+      "হাঁপানি",
+      "হাপানি",
+      "অ্যাজমা",
+      "এজমা",
+      "ইনহেলার",
+      "ধোঁয়া",
+      "কয়েল",
+      "আশ্রয়কেন্দ্র",
+      "ছাতা পড়া"
+    ],
+    "keywords_en": [
+      "asthma",
+      "shelter",
+      "smoke",
+      "mould",
+      "inhaler",
+      "mosquito coil"
+    ],
+    "source_org": "CDC",
+    "source_title": "Preparedness and Safety Messaging for Hurricanes, Flooding and Similar Disasters",
+    "source_url": "https://www.cdc.gov/hurricanes/media/pdfs/338199-A_NCEH_PUB_HurricaneKeyMsgs-English-508.pdf",
+    "source_quote": "Children and adults with asthma or a weakened immune system should stay out of buildings",
+    "status": "unreviewed",
+    "notes": "Mosquito coils and cigarettes are local examples of the smoke that IFRC and WHO name as triggers."
+  },
+  {
+    "id": "low_blood_sugar",
+    "topic": "diabetes",
+    "priority": 1,
+    "bn": "ডায়াবেটিস রোগীর চিনি কমে গেলে: লক্ষণ হলো ঘাম, কাঁপুনি, খুব খিদে, মাথা ঘোরা, উল্টোপাল্টা কথা। ১. বসিয়ে দিন। ২. সজাগ থাকলে আর গিলতে পারলে ৩ চা-চামচ চিনি খাওয়ান। অথবা আধা কাপ ফলের রস দিন। ৩. ১৫ মিনিট পরে ভালো না লাগলে আবার দিন। ৪. ভালো লাগলে ভাত, রুটি বা বিস্কুট খেতে দিন। ৫. অজ্ঞান বা ঝিমুনি থাকলে মুখে কিছু দেবেন না। পাশ ফিরিয়ে শোয়ান, ৯৯৯ এ কল করুন। ৬. দুবার চিনি দিয়েও না কমলে হাসপাতালে নিন।",
+    "en": "Low blood sugar in a person with diabetes: Signs are sweating, shaking, great hunger, dizziness and confused talk. 1. Sit them down. 2. If awake and able to swallow, give 3 teaspoons of sugar. Or give half a cup of fruit juice. 3. If they are not better after 15 minutes, give it again. 4. When better, give rice, bread or biscuits. 5. If unconscious or drowsy, give nothing by mouth. Lay them on their side and call 999. 6. If two lots of sugar do not help, go to hospital.",
+    "keywords_bn": [
+      "ডায়াবেটিস",
+      "ডায়বেটিস",
+      "সুগার কমে গেছে",
+      "চিনি কমে গেছে",
+      "হাইপো",
+      "ঘামছে",
+      "কাঁপছে",
+      "ইনসুলিন",
+      "মিষ্টি খাওয়া"
+    ],
+    "keywords_en": [
+      "diabetes",
+      "low sugar",
+      "hypoglycemia",
+      "shaking",
+      "sweating",
+      "sugar"
+    ],
+    "source_org": "IFRC",
+    "source_title": "International First Aid, Resuscitation and Education Guidelines, 2020",
+    "source_url": "https://www.ifrc.org/sites/default/files/2022-02/EN_GFARC_GUIDELINES_2020.pdf",
+    "source_quote": "some sugar (such as three teaspoons of sugar or three pieces of candy, like jellybeans)",
+    "status": "unreviewed",
+    "notes": "IFRC states 15 to 20 g for lay first aid. CDC gives one tablespoon of sugar or half a cup of juice, which is about the same. Please confirm the number."
+  },
+  {
+    "id": "heatstroke_cool",
+    "topic": "heat",
+    "priority": 1,
+    "bn": "হিটস্ট্রোক হলে প্রতিটি মিনিট জরুরি। লক্ষণ হলো গা খুব গরম, উল্টোপাল্টা কথা, খিঁচুনি বা অজ্ঞান হওয়া। ১. ৯৯৯ এ কল করুন। ২. ছায়ায় বা ঠান্ডা ঘরে নিন। ৩. বাড়তি কাপড় খুলুন। ৪. সারা গায়ে ঠান্ডা পানি ঢালুন, আর জোরে বাতাস করুন। ৫. ঘাড়, বগল ও কুঁচকিতে ঠান্ডা ভেজা কাপড় বা কাপড়ে মোড়া বরফ দিন। ৬. মুখে কিছু দেবেন না। ৭. সাহায্য আসা পর্যন্ত ঠান্ডা করতে থাকুন। প্যারাসিটামল দিয়ে এই গরম কমে না।",
+    "en": "In heat stroke every minute counts. Signs are a very hot body, confused talk, fits or passing out. 1. Call 999. 2. Move them to shade or a cool room. 3. Take off extra clothes. 4. Pour cold water over the whole body and fan hard. 5. Put cold wet cloths, or ice wrapped in cloth, on the neck, armpits and groin. 6. Give nothing by mouth. 7. Keep cooling until help comes. Paracetamol does not bring down this heat.",
+    "keywords_bn": [
+      "হিটস্ট্রোক",
+      "হিট স্ট্রোক",
+      "হিটিস্টোক",
+      "গরমে অজ্ঞান",
+      "লু লাগা",
+      "গা পুড়ে যাচ্ছে",
+      "রোদে অজ্ঞান",
+      "গরম"
+    ],
+    "keywords_en": [
+      "heatstroke",
+      "heat stroke",
+      "very hot",
+      "confused",
+      "cool down"
+    ],
+    "source_org": "CDC",
+    "source_title": "Heat-related Illnesses",
+    "source_url": "https://www.cdc.gov/niosh/heat-stress/about/illnesses.html",
+    "source_quote": "Place cold wet cloths or ice on the head, neck, armpits, and groin; or soak the clothing with cool water.",
+    "status": "unreviewed",
+    "notes": "The paracetamol line is well known but not in an opened source. Please confirm or remove. Overlaps in part with live heat_exhaustion."
+  },
+  {
+    "id": "heat_at_risk",
+    "topic": "heat",
+    "priority": 2,
+    "bn": "খুব গরমে যাদের দিকে বেশি নজর দেবেন: ১. বয়স ৬৫ বছরের বেশি মানুষ, শিশু, গর্ভবতী আর হার্ট বা কিডনির রোগী। একা থাকা মানুষের খোঁজ নিন। ২. বারবার পানি খেতে দিন, পিপাসা না লাগলেও। ৩. গা ভেজা কাপড়ে মুছে দিন। ৪. শিশুকে বন্ধ গাড়িতে এক মুহূর্তও রাখবেন না। ৫. শিশুর গাড়ি বা দোলনা শুকনা কাপড়ে ঢাকবেন না, ভেতরে আরও গরম হয়। ৬. দুপুরে ঘরে বা ছায়ায় রাখুন। ৭. উল্টোপাল্টা কথা বললে বা অজ্ঞান হলে ৯৯৯ এ কল করুন।",
+    "en": "People to watch in extreme heat: 1. People over 65 years, children, pregnant women and people with heart or kidney disease. Check on those who live alone. 2. Offer water often, even if they are not thirsty. 3. Wipe the body with a wet cloth. 4. Never leave a child in a closed car, not even for a moment. 5. Do not cover a pram or cradle with dry cloth. It gets hotter inside. 6. Keep them indoors or in shade at midday. 7. If they talk confusedly or pass out, call 999.",
+    "keywords_bn": [
+      "গরম",
+      "তাপদাহ",
+      "বয়স্ক মানুষ",
+      "শিশু গরমে",
+      "হিটস্ট্রোক",
+      "দাবদাহ",
+      "বন্ধ গাড়ি",
+      "পানি খাওয়া"
+    ],
+    "keywords_en": [
+      "heat",
+      "elderly",
+      "children",
+      "closed car",
+      "heatwave",
+      "drink water"
+    ],
+    "source_org": "WHO",
+    "source_title": "Heat and health fact sheet",
+    "source_url": "https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health",
+    "source_quote": "Never leave children or animals in parked vehicles for any amount of time, as temperatures can quickly become dangerously high.",
+    "status": "unreviewed",
+    "notes": ""
+  },
+  {
+    "id": "cold_wave_care",
+    "topic": "cold",
+    "priority": 2,
+    "bn": "শীতে কারও শরীর খুব ঠান্ডা হয়ে গেলে: ১. ঠান্ডা বাতাস থেকে সরিয়ে ঘরে আনুন। ২. ভেজা কাপড় খুলে গা মুছে দিন। ৩. কম্বল বা লেপে মুড়ে দিন। মাটি থেকে ঠান্ডা ওঠে, তাই নিচেও কিছু বিছান। ৪. গা ঘষবেন না। ৫. গরম পানির বোতল কাপড়ে মুড়ে দিন, সরাসরি চামড়ায় নয়। ৬. পুরো সজাগ থাকলে গরম মিষ্টি পানীয় দিন। ৭. বন্ধ ঘরে কয়লা বা কাঠ জ্বালাবেন না। ৮. ঝিমুনি বা জড়ানো কথা হলে ৯৯৯ এ কল করুন।",
+    "en": "If someone gets very cold in winter: 1. Bring them indoors, away from the cold wind. 2. Take off wet clothes and dry the body. 3. Wrap them in a blanket or quilt. Cold comes up from the ground, so put something under them too. 4. Do not rub the body. 5. Wrap a hot water bottle in cloth, never straight on the skin. 6. If fully awake, give a warm sweet drink. 7. Do not burn coal or wood in a closed room. 8. If they are drowsy or their speech is slurred, call 999.",
+    "keywords_bn": [
+      "শীত",
+      "ঠান্ডা লেগেছে",
+      "শৈত্যপ্রবাহ",
+      "গা ঠান্ডা",
+      "কাঁপছে",
+      "কম্বল",
+      "গরম পানির বোতল",
+      "আগুন পোহানো"
+    ],
+    "keywords_en": [
+      "cold wave",
+      "hypothermia",
+      "blanket",
+      "warm drink",
+      "do not rub"
+    ],
+    "source_org": "IFRC",
+    "source_title": "International First Aid, Resuscitation and Education Guidelines, 2020",
+    "source_url": "https://www.ifrc.org/sites/default/files/2022-02/EN_GFARC_GUIDELINES_2020.pdf",
+    "source_quote": "Do not rub the person's skin, as this may damage it and the underlying muscles further.",
+    "status": "unreviewed",
+    "notes": "Overlaps with live cold_hypothermia. New points are the ground layer, not rubbing and the hot water bottle."
   }
 ]
