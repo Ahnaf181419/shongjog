@@ -19,6 +19,7 @@ import '../../core/haptics.dart';
 import '../../core/pending_sms_service.dart';
 import '../../core/quick_location.dart';
 import '../../l10n/app_localizations.dart';
+import '../contacts/contacts_repository.dart';
 import '../emergency/emergency_actions.dart';
 import '../emergency/sms_feedback.dart';
 import '../emergency/sos_sms_template.dart';
@@ -125,6 +126,9 @@ class _HouseholdCardState extends State<HouseholdCard> {
   bool _loading = true;
   Map<String, DateTime> _checkIns = {};
 
+  /// Saved contacts can be told "I'm OK" before there is a household.
+  bool _hasContacts = false;
+
   @override
   void initState() {
     super.initState();
@@ -148,10 +152,19 @@ class _HouseholdCardState extends State<HouseholdCard> {
   Future<void> _load() async {
     final profile = await HouseholdStore.load();
     final checkIns = await HouseholdStore.loadCheckIns();
+    var hasContacts = false;
+    if (profile.isEmpty) {
+      try {
+        hasContacts = (await ContactsRepository.loadCustom()).isNotEmpty;
+      } catch (_) {
+        // Unreadable contacts count as none, as they do for sending.
+      }
+    }
     if (!mounted) return;
     setState(() {
       _profile = profile;
       _checkIns = checkIns;
+      _hasContacts = hasContacts;
       _loading = false;
     });
     // Late-arriving reports may already be sitting in the service (mesh
@@ -305,6 +318,10 @@ class _HouseholdCardState extends State<HouseholdCard> {
               label: Text(l10n.householdMemberAdd),
             ),
           ),
+          if (widget.showCheckIn && _hasContacts) ...[
+            const SizedBox(height: ShongjogTheme.space3),
+            const _CheckInButton(),
+          ],
         ],
       ),
     );
@@ -377,6 +394,11 @@ class _HouseholdCardState extends State<HouseholdCard> {
               ),
             ],
           ),
+          // Above the names, so that a big family cannot push it off the screen.
+          if (widget.showCheckIn) ...[
+            const SizedBox(height: ShongjogTheme.space4),
+            const _CheckInButton(),
+          ],
           // Per-member last check-ins, when the store records one. Tap
           // a line to edit that member (the editor's edit-by-index mode).
           for (final m in profile.members)
@@ -416,10 +438,6 @@ class _HouseholdCardState extends State<HouseholdCard> {
                   ),
                 ),
               ),
-          if (widget.showCheckIn) ...[
-            const SizedBox(height: ShongjogTheme.space4),
-            const _CheckInButton(),
-          ],
         ],
       ),
     );

@@ -1,0 +1,122 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shongjog/features/emergency/emergency_actions.dart';
+import 'package:shongjog/features/household/ask_ok.dart';
+import 'package:shongjog/features/household/household_check_in.dart';
+import 'package:shongjog/features/safe_beacon/safety_status_service.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final now = DateTime(2026, 5, 3, 15, 10);
+  const mother = (name: 'মা', phone: '01711111111');
+  const brother = (name: 'ভাই', phone: '01822222222');
+
+  DateTime later(int minutes) => now.add(Duration(minutes: minutes));
+
+  SafetyReport report(String status,
+          {String id = 'r',
+          String name = '',
+          String phone = '',
+          int at = 1,
+          bool viaMesh = true}) =>
+      SafetyReport(
+        id: id,
+        userId: 'u',
+        userName: name,
+        userPhone: phone,
+        status: status,
+        lat: 23.8,
+        lon: 90.4,
+        timestamp: later(at),
+        viaMesh: viaMesh,
+      );
+  const safe = SafetyReport.safeStatus, danger = SafetyReport.dangerStatus;
+
+  test('one number written three ways is one number', () {
+    expect({
+      phoneKey('01711111111'),
+      phoneKey('+880 1711-111111'),
+      phoneKey('০১৭১১১১১১১১'),
+    }, hasLength(1));
+    expect(cleanPhone('০১৭১১-১১১ ১১১'), '01711111111');
+  });
+
+  test('nobody is asked twice within five minutes', () {
+    final asks = withAsked([], [mother], 'a', now);
+    expect(canAsk(asks, '+8801711111111', later(4)), isFalse);
+    expect(canAsk(asks, brother.phone, later(4)), isTrue);
+    expect(canAsk(asks, mother.phone, later(5)), isTrue);
+  });
+
+  test('asking again clears "fine" but never hides "needs help"', () {
+    final asks = withAsked([], const <Person>[mother, brother], 'a', now);
+    asks[0].set(AskAnswer.fine, later(1));
+    asks[1].set(AskAnswer.help, later(1));
+    final again = withAsked(asks, const <Person>[mother, brother], 'b', later(9));
+    expect(again, hasLength(2));
+    expect(again[0].answer, isNull);
+    expect(again[1].needsHelp, isTrue);
+    expect(again[1].answeredAt, later(1));
+  });
+
+  test('survives a restart, and is gone after two days', () async {
+    SharedPreferences.setMockInitialValues({});
+    final asks = withAsked([], [mother], 'a', now);
+    fillFromReports(asks, [report(danger, phone: mother.phone)]);
+    await AskStore.save(asks);
+    final back = (await AskStore.load(now: later(60))).single;
+    expect(back.toJson(), asks.single.toJson());
+    expect(await AskStore.load(now: later(49 * 60)), isEmpty);
+  });
+
+  test('a status from the app fills in the answer, by number or by name', () {
+    final asks = withAsked([], const <Person>[mother, brother], 'a', now);
+    expect(
+        fillFromReports(asks, [
+          report(danger, phone: '+8801711111111'),
+          report(safe, id: 'r2', name: 'ভাই'),
+        ]),
+        isTrue);
+    expect(asks[0].needsHelp, isTrue);
+    expect(asks[0].lat, 23.8);
+    expect(asks[1].answer, AskAnswer.fine);
+    expect(asks[1].fromApp, isTrue);
+  });
+
+  test('a status from before the question is not an answer', () {
+    final asks = withAsked([], [mother], 'a', now);
+    expect(fillFromReports(asks, [report(safe, phone: mother.phone, at: -1)]),
+        isFalse);
+  });
+
+  test('an unproven "safe" cannot call off "needs help"', () {
+    final asks = withAsked([], [mother], 'a', now);
+    asks.single.set(AskAnswer.help, later(1));
+    fillFromReports(asks, [report(safe, phone: mother.phone, at: 5)]);
+    expect(asks.single.needsHelp, isTrue);
+    fillFromReports(asks,
+        [report(safe, id: 'v', phone: mother.phone, at: 6, viaMesh: false)]);
+    expect(asks.single.answer, AskAnswer.fine);
+  });
+
+  test('danger that was held up on the way still counts, once', () {
+    final asks = withAsked([], [mother], 'a', now);
+    asks.single.set(AskAnswer.fine, later(10));
+    final held = report(danger, phone: mother.phone, at: 5);
+    fillFromReports(asks, [held]);
+    expect(asks.single.needsHelp, isTrue);
+    // Corrected by hand: the same old report must not undo it.
+    asks.single.set(AskAnswer.fine, later(12));
+    expect(fillFromReports(asks, [held]), isFalse);
+  });
+
+  test('two people with one name: warned about both, cleared for neither', () {
+    final asks = withAsked([], const <Person>[
+      (name: 'রহিম', phone: '01711111111'),
+      (name: 'রহিম', phone: '01822222222'),
+    ], 'a', now);
+    expect(fillFromReports(asks, [report(safe, name: 'রহিম')]), isFalse);
+    fillFromReports(asks, [report(danger, id: 'd', name: 'রহিম')]);
+    expect(asks.every((a) => a.needsHelp), isTrue);
+  });
+}
