@@ -209,7 +209,8 @@ void main() {
       await tester.tap(find.text('এখন কোনো আন্তর্জাতিক সতর্কতা নেই'));
       await tester.pumpAndSettle();
       expect(find.byType(TodayScreen), findsOneWidget);
-      expect(find.text('সকল সতর্কতা'), findsOneWidget);
+      expect(find.text('আন্তর্জাতিক সূত্রের খবর'), findsOneWidget);
+      expect(find.text('আবহাওয়া অফিসের সতর্কতা'), findsOneWidget);
     });
 
     testWidgets('nothing on Home animates forever', (tester) async {

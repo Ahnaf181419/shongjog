@@ -476,7 +476,6 @@
     }
   },
   "sosSendFailed": "SOS could not be sent — call 999 now.",
-  "hazardsAllAlerts": "All Alerts",
   "quickCardsTitle": "Emergency Aid Cards",
   "quickCardsSearchHint": "Search: first aid, snakebite, flood...",
   "adminLogoutTitle": "Log out?",
@@ -1370,5 +1369,116 @@
   "warnNotifyHonest": "Phones can delay or block these alerts, so warnings are not guaranteed. Keep listening to radio, TV and local announcements too.",
   "imOkAskTitle": "Tell your family you're OK?",
   "imOkAskBody": "This texts your family and saved contacts, with your location if the phone knows it.",
-  "imOkAskSend": "Send"
+  "imOkAskSend": "Send",
+  "placeTitle": "My places",
+  "placeDesc": "Get warnings for home, village and family",
+  "placePrompt": "Which places should we watch?",
+  "placePromptDesc": "Choose a district and its warnings come first",
+  "placeAddDistrict": "Add by district",
+  "placeAddHere": "Add where I am now",
+  "placeHereNote": "Your exact spot is not kept. It is rounded to about 1 km.",
+  "placeLocating": "Finding your location...",
+  "placeNameLabel": "Name for this place (optional)",
+  "placeNameHint": "e.g. Mother's home",
+  "placeRename": "Rename",
+  "placeRemove": "Remove",
+  "placeRemoved": "{name} removed",
+  "@placeRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "placeUndo": "Undo",
+  "placeFull": "You can keep up to {count} places. Remove one to add another.",
+  "@placeFull": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "placeExists": "This place is already in your list",
+  "placeNear": "Near {district}",
+  "@placeNear": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      }
+    }
+  },
+  "placeHere": "Where you are now",
+  "placeStatusQuiet": "No warning",
+  "placeStatusUnknown": "Not known yet",
+  "placeOutdoors": "Loud lightning warnings",
+  "placeOutdoorsDesc": "For people who work in fields, on boats or on rooftops",
+  "warnTitle": "Official warning",
+  "warnOfficial": "Weather office (BMD) warnings",
+  "warnSource": "Bangladesh Meteorological Department (BMD)",
+  "warnQuiet": "No BMD warning for your places right now",
+  "warnUnknown": "BMD warnings are not known yet",
+  "warnElsewhere": "Elsewhere in the country",
+  "warnInternational": "From international sources",
+  "warnDanger": "Danger",
+  "warnPrepare": "Prepare",
+  "warnInfo": "Information",
+  "warnUntil": "Until {time}",
+  "@warnUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "warnFrom": "From {time}",
+  "@warnFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "warnIssued": "Issued: {time}",
+  "@warnIssued": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "warnTomorrow": "Tomorrow",
+  "warnClock": "{time} {part, select, late{am} dawn{am} morning{am} other{pm}}",
+  "@warnClock": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "warnYourPlaces": "Your places: {places}",
+  "@warnYourPlaces": {
+    "placeholders": {
+      "places": {
+        "type": "String"
+      }
+    }
+  },
+  "warnOutside": "None of your places are in this warning",
+  "warnInstruction": "Instructions from BMD",
+  "warnDetails": "Details",
+  "warnAreas": "Areas warned",
+  "warnOtherLanguage": "BMD sent this part in Bangla only",
+  "warnReadAloud": "Read aloud",
+  "warnReadFailed": "Could not read this aloud",
+  "warnOriginal": "See the original",
+  "warnOpen": "See the full warning",
+  "warnHouse": "What this means for my house",
+  "warnEnded": "This warning has ended",
+  "warnEndedDesc": "See which warnings are in force now",
+  "warnMissing": "Could not load this warning",
+  "warnMissingDesc": "It may still be in force. Turn on the internet and try again."
 }
