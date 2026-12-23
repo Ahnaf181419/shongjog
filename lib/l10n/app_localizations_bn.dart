@@ -139,6 +139,163 @@ class AppLocalizationsBn extends AppLocalizations {
   String get autoReadDesc => 'AI উত্তর স্বয়ংক্রিয়ভাবে পড়ে শোনাবে';
 
   @override
+  String get warnNotifyTitle => 'বিপদের বার্তা';
+
+  @override
+  String get warnNotifyChannelDanger => 'বিপদের সতর্কবার্তা';
+
+  @override
+  String get warnNotifyChannelDangerDesc =>
+      'আপনার এলাকায় বড় বিপদ হলে জোরে বাজে';
+
+  @override
+  String get warnNotifyChannelPrepare => 'আবহাওয়ার সতর্কবার্তা';
+
+  @override
+  String get warnNotifyChannelPrepareDesc =>
+      'আগে থেকে প্রস্তুত হওয়ার সতর্কবার্তা';
+
+  @override
+  String get warnNotifyChannelInfo => 'আবহাওয়ার ছোট খবর';
+
+  @override
+  String get warnNotifyChannelInfoDesc => 'সপ্তাহে বড়জোর একবার, শব্দ ছাড়া';
+
+  @override
+  String warnNotifySource(String when) {
+    return 'সূত্র: আবহাওয়া অধিদপ্তর (BMD)। $when পর্যন্ত কার্যকর।';
+  }
+
+  @override
+  String warnNotifyWhen(String day, String month, String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'late': 'রাত',
+      'dawn': 'ভোর',
+      'morning': 'সকাল',
+      'noon': 'দুপুর',
+      'afternoon': 'বিকাল',
+      'evening': 'সন্ধ্যা',
+      'other': 'রাত',
+    });
+    return '$day/$month, $_temp0 $time';
+  }
+
+  @override
+  String warnNotifyNoPlace(String areas) {
+    return 'আপনি কোথায় আছেন তা আমরা জানি না। নিজের এলাকার সতর্কবার্তা পেতে অ্যাপে এলাকা যোগ করুন।\nসতর্কবার্তার এলাকা: $areas';
+  }
+
+  @override
+  String get warnNotifyOverTitle => 'সতর্কবার্তা শেষ হয়েছে';
+
+  @override
+  String get warnNotifyOverOthersTitle =>
+      'একটি সতর্কবার্তা শেষ, আরেকটি এখনো চলছে';
+
+  @override
+  String warnNotifyOverBody(String headlines) {
+    return 'আপনার এলাকায় এই সতর্কবার্তা আর কার্যকর নেই:\n$headlines\n\nস্থানীয় প্রশাসনের কথা মেনে চলুন। সূত্র: আবহাওয়া অধিদপ্তর (BMD)।';
+  }
+
+  @override
+  String get warnNotifyWeeklyTitle => 'এই সপ্তাহের আবহাওয়ার ছোট খবর';
+
+  @override
+  String warnNotifyWeeklyBody(String count) {
+    return 'গত এক সপ্তাহে আপনার এলাকার জন্য BMD-র $countটি কম ঝুঁকির সতর্কবার্তা ছিল।';
+  }
+
+  @override
+  String get warnNotifyLastCheck => 'শেষবার খবর নেওয়া হয়েছে';
+
+  @override
+  String get warnNotifyNeverChecked =>
+      'এখনো একবারও খবর নেওয়া যায়নি। ইন্টারনেট চালু করে অ্যাপ খুলুন।';
+
+  @override
+  String get warnNotifyPermissionOn => 'নোটিফিকেশন চালু আছে';
+
+  @override
+  String get warnNotifyPermissionOff =>
+      'নোটিফিকেশন বন্ধ। কোনো সতর্কবার্তা আসবে না।';
+
+  @override
+  String get warnNotifyPermissionFix => 'নোটিফিকেশন চালু করুন';
+
+  @override
+  String get warnNotifySpeak => 'বড় বিপদের বার্তা পড়ে শোনাও';
+
+  @override
+  String get warnNotifySpeakDesc =>
+      'অ্যাপ বন্ধ থাকলেও ফোন জোরে পড়ে শোনানোর চেষ্টা করবে';
+
+  @override
+  String get warnNotifyTestSection => 'পরীক্ষা করে দেখুন';
+
+  @override
+  String get warnNotifyTestSend => 'পরীক্ষার বার্তা পাঠান';
+
+  @override
+  String get warnNotifyTestLoud => 'জোরে বাজা বার্তা শুনুন';
+
+  @override
+  String get warnNotifyTestTitle => 'পরীক্ষা: এটি আসল সতর্কবার্তা নয়';
+
+  @override
+  String get warnNotifyTestBody =>
+      'এটি শুধু পরীক্ষা। কোনো বিপদ নেই। আসল সতর্কবার্তা এভাবেই আসবে।';
+
+  @override
+  String get warnNotifyTestSent => 'পরীক্ষার বার্তা পাঠানো হয়েছে';
+
+  @override
+  String get warnNotifyTestFailed =>
+      'বার্তা দেখানো যায়নি। আগে নোটিফিকেশন চালু করুন।';
+
+  @override
+  String get warnNotifyKeepSection => 'অ্যাপ বন্ধ থাকলেও যেন বার্তা আসে';
+
+  @override
+  String get warnNotifyKeepDesc =>
+      'অনেক ফোন চার্জ বাঁচাতে অ্যাপ বন্ধ করে দেয়। ধাপগুলো একবার করে রাখুন। ফোনভেদে নাম একটু আলাদা হতে পারে।';
+
+  @override
+  String get warnNotifyOtherPhones => 'অন্য ফোনের ধাপ';
+
+  @override
+  String get warnNotifyBrandOther => 'অন্যান্য ফোন';
+
+  @override
+  String get warnNotifyStepsXiaomi =>
+      'নিচের ‘অ্যাপের সেটিংস’ বোতামে চাপুন\n‘Autostart’ চালু করুন\n‘Battery saver’ খুলে ‘No restrictions’ বেছে নিন\nসাম্প্রতিক অ্যাপের তালিকায় অ্যাপটি চেপে ধরে তালা চিহ্নে চাপুন';
+
+  @override
+  String get warnNotifyStepsVivo =>
+      'ফোনের সেটিংসে ‘Battery’ খুলুন\n‘Background power consumption’ খুঁজে এই অ্যাপকে অনুমতি দিন\nসেটিংসে ‘Autostart’ লিখে খুঁজে এই অ্যাপ চালু করুন';
+
+  @override
+  String get warnNotifyStepsOppo =>
+      'নিচের ‘অ্যাপের সেটিংস’ বোতামে চাপুন\n‘Battery usage’ খুলুন\n‘Allow background activity’ চালু করুন\n‘Allow auto launch’ চালু করুন';
+
+  @override
+  String get warnNotifyStepsSamsung =>
+      'নিচের ‘অ্যাপের সেটিংস’ বোতামে চাপুন\n‘Battery’ খুলে ‘Unrestricted’ বেছে নিন\nফোনের সেটিংসে ‘Battery’, তারপর ‘Background usage limits’ খুলুন\n‘Never sleeping apps’-এ এই অ্যাপ যোগ করুন';
+
+  @override
+  String get warnNotifyStepsOther =>
+      'নিচের ‘অ্যাপের সেটিংস’ বোতামে চাপুন\n‘Battery’ খুলে ‘Unrestricted’ বেছে নিন\n‘Autostart’ বা ‘Auto launch’ থাকলে চালু করুন';
+
+  @override
+  String get warnNotifyOpenBattery => 'ব্যাটারির বাধা তুলে দিন';
+
+  @override
+  String get warnNotifyOpenApp => 'অ্যাপের সেটিংস';
+
+  @override
+  String get warnNotifyHonest =>
+      'ফোন এই বার্তা দেরি করাতে বা আটকে দিতে পারে, তাই সতর্কবার্তা আসবেই এমন নিশ্চয়তা নেই। রেডিও, টিভি ও স্থানীয় ঘোষণাও শুনুন।';
+
+  @override
   String get voiceInput => 'ভয়েস ইনপুট';
 
   @override

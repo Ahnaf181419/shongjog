@@ -347,6 +347,252 @@ abstract class AppLocalizations {
   /// **'AI উত্তর স্বয়ংক্রিয়ভাবে পড়ে শোনাবে'**
   String get autoReadDesc;
 
+  /// No description provided for @warnNotifyTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিপদের বার্তা'**
+  String get warnNotifyTitle;
+
+  /// No description provided for @warnNotifyChannelDanger.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিপদের সতর্কবার্তা'**
+  String get warnNotifyChannelDanger;
+
+  /// No description provided for @warnNotifyChannelDangerDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার এলাকায় বড় বিপদ হলে জোরে বাজে'**
+  String get warnNotifyChannelDangerDesc;
+
+  /// No description provided for @warnNotifyChannelPrepare.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবহাওয়ার সতর্কবার্তা'**
+  String get warnNotifyChannelPrepare;
+
+  /// No description provided for @warnNotifyChannelPrepareDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'আগে থেকে প্রস্তুত হওয়ার সতর্কবার্তা'**
+  String get warnNotifyChannelPrepareDesc;
+
+  /// No description provided for @warnNotifyChannelInfo.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবহাওয়ার ছোট খবর'**
+  String get warnNotifyChannelInfo;
+
+  /// No description provided for @warnNotifyChannelInfoDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'সপ্তাহে বড়জোর একবার, শব্দ ছাড়া'**
+  String get warnNotifyChannelInfoDesc;
+
+  /// No description provided for @warnNotifySource.
+  ///
+  /// In bn, this message translates to:
+  /// **'সূত্র: আবহাওয়া অধিদপ্তর (BMD)। {when} পর্যন্ত কার্যকর।'**
+  String warnNotifySource(String when);
+
+  /// No description provided for @warnNotifyWhen.
+  ///
+  /// In bn, this message translates to:
+  /// **'{day}/{month}, {period, select, late{রাত} dawn{ভোর} morning{সকাল} noon{দুপুর} afternoon{বিকাল} evening{সন্ধ্যা} other{রাত}} {time}'**
+  String warnNotifyWhen(String day, String month, String period, String time);
+
+  /// No description provided for @warnNotifyNoPlace.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনি কোথায় আছেন তা আমরা জানি না। নিজের এলাকার সতর্কবার্তা পেতে অ্যাপে এলাকা যোগ করুন।\nসতর্কবার্তার এলাকা: {areas}'**
+  String warnNotifyNoPlace(String areas);
+
+  /// No description provided for @warnNotifyOverTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সতর্কবার্তা শেষ হয়েছে'**
+  String get warnNotifyOverTitle;
+
+  /// No description provided for @warnNotifyOverOthersTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'একটি সতর্কবার্তা শেষ, আরেকটি এখনো চলছে'**
+  String get warnNotifyOverOthersTitle;
+
+  /// No description provided for @warnNotifyOverBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার এলাকায় এই সতর্কবার্তা আর কার্যকর নেই:\n{headlines}\n\nস্থানীয় প্রশাসনের কথা মেনে চলুন। সূত্র: আবহাওয়া অধিদপ্তর (BMD)।'**
+  String warnNotifyOverBody(String headlines);
+
+  /// No description provided for @warnNotifyWeeklyTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই সপ্তাহের আবহাওয়ার ছোট খবর'**
+  String get warnNotifyWeeklyTitle;
+
+  /// No description provided for @warnNotifyWeeklyBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'গত এক সপ্তাহে আপনার এলাকার জন্য BMD-র {count}টি কম ঝুঁকির সতর্কবার্তা ছিল।'**
+  String warnNotifyWeeklyBody(String count);
+
+  /// No description provided for @warnNotifyLastCheck.
+  ///
+  /// In bn, this message translates to:
+  /// **'শেষবার খবর নেওয়া হয়েছে'**
+  String get warnNotifyLastCheck;
+
+  /// No description provided for @warnNotifyNeverChecked.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো একবারও খবর নেওয়া যায়নি। ইন্টারনেট চালু করে অ্যাপ খুলুন।'**
+  String get warnNotifyNeverChecked;
+
+  /// No description provided for @warnNotifyPermissionOn.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিফিকেশন চালু আছে'**
+  String get warnNotifyPermissionOn;
+
+  /// No description provided for @warnNotifyPermissionOff.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিফিকেশন বন্ধ। কোনো সতর্কবার্তা আসবে না।'**
+  String get warnNotifyPermissionOff;
+
+  /// No description provided for @warnNotifyPermissionFix.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিফিকেশন চালু করুন'**
+  String get warnNotifyPermissionFix;
+
+  /// No description provided for @warnNotifySpeak.
+  ///
+  /// In bn, this message translates to:
+  /// **'বড় বিপদের বার্তা পড়ে শোনাও'**
+  String get warnNotifySpeak;
+
+  /// No description provided for @warnNotifySpeakDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপ বন্ধ থাকলেও ফোন জোরে পড়ে শোনানোর চেষ্টা করবে'**
+  String get warnNotifySpeakDesc;
+
+  /// No description provided for @warnNotifyTestSection.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরীক্ষা করে দেখুন'**
+  String get warnNotifyTestSection;
+
+  /// No description provided for @warnNotifyTestSend.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরীক্ষার বার্তা পাঠান'**
+  String get warnNotifyTestSend;
+
+  /// No description provided for @warnNotifyTestLoud.
+  ///
+  /// In bn, this message translates to:
+  /// **'জোরে বাজা বার্তা শুনুন'**
+  String get warnNotifyTestLoud;
+
+  /// No description provided for @warnNotifyTestTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরীক্ষা: এটি আসল সতর্কবার্তা নয়'**
+  String get warnNotifyTestTitle;
+
+  /// No description provided for @warnNotifyTestBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'এটি শুধু পরীক্ষা। কোনো বিপদ নেই। আসল সতর্কবার্তা এভাবেই আসবে।'**
+  String get warnNotifyTestBody;
+
+  /// No description provided for @warnNotifyTestSent.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরীক্ষার বার্তা পাঠানো হয়েছে'**
+  String get warnNotifyTestSent;
+
+  /// No description provided for @warnNotifyTestFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'বার্তা দেখানো যায়নি। আগে নোটিফিকেশন চালু করুন।'**
+  String get warnNotifyTestFailed;
+
+  /// No description provided for @warnNotifyKeepSection.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপ বন্ধ থাকলেও যেন বার্তা আসে'**
+  String get warnNotifyKeepSection;
+
+  /// No description provided for @warnNotifyKeepDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনেক ফোন চার্জ বাঁচাতে অ্যাপ বন্ধ করে দেয়। ধাপগুলো একবার করে রাখুন। ফোনভেদে নাম একটু আলাদা হতে পারে।'**
+  String get warnNotifyKeepDesc;
+
+  /// No description provided for @warnNotifyOtherPhones.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্য ফোনের ধাপ'**
+  String get warnNotifyOtherPhones;
+
+  /// No description provided for @warnNotifyBrandOther.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্যান্য ফোন'**
+  String get warnNotifyBrandOther;
+
+  /// No description provided for @warnNotifyStepsXiaomi.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিচের ‘অ্যাপের সেটিংস’ বোতামে চাপুন\n‘Autostart’ চালু করুন\n‘Battery saver’ খুলে ‘No restrictions’ বেছে নিন\nসাম্প্রতিক অ্যাপের তালিকায় অ্যাপটি চেপে ধরে তালা চিহ্নে চাপুন'**
+  String get warnNotifyStepsXiaomi;
+
+  /// No description provided for @warnNotifyStepsVivo.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফোনের সেটিংসে ‘Battery’ খুলুন\n‘Background power consumption’ খুঁজে এই অ্যাপকে অনুমতি দিন\nসেটিংসে ‘Autostart’ লিখে খুঁজে এই অ্যাপ চালু করুন'**
+  String get warnNotifyStepsVivo;
+
+  /// No description provided for @warnNotifyStepsOppo.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিচের ‘অ্যাপের সেটিংস’ বোতামে চাপুন\n‘Battery usage’ খুলুন\n‘Allow background activity’ চালু করুন\n‘Allow auto launch’ চালু করুন'**
+  String get warnNotifyStepsOppo;
+
+  /// No description provided for @warnNotifyStepsSamsung.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিচের ‘অ্যাপের সেটিংস’ বোতামে চাপুন\n‘Battery’ খুলে ‘Unrestricted’ বেছে নিন\nফোনের সেটিংসে ‘Battery’, তারপর ‘Background usage limits’ খুলুন\n‘Never sleeping apps’-এ এই অ্যাপ যোগ করুন'**
+  String get warnNotifyStepsSamsung;
+
+  /// No description provided for @warnNotifyStepsOther.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিচের ‘অ্যাপের সেটিংস’ বোতামে চাপুন\n‘Battery’ খুলে ‘Unrestricted’ বেছে নিন\n‘Autostart’ বা ‘Auto launch’ থাকলে চালু করুন'**
+  String get warnNotifyStepsOther;
+
+  /// No description provided for @warnNotifyOpenBattery.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাটারির বাধা তুলে দিন'**
+  String get warnNotifyOpenBattery;
+
+  /// No description provided for @warnNotifyOpenApp.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপের সেটিংস'**
+  String get warnNotifyOpenApp;
+
+  /// No description provided for @warnNotifyHonest.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফোন এই বার্তা দেরি করাতে বা আটকে দিতে পারে, তাই সতর্কবার্তা আসবেই এমন নিশ্চয়তা নেই। রেডিও, টিভি ও স্থানীয় ঘোষণাও শুনুন।'**
+  String get warnNotifyHonest;
+
   /// No description provided for @voiceInput.
   ///
   /// In bn, this message translates to:
