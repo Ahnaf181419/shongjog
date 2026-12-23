@@ -1738,5 +1738,13 @@
   "myDataDeleting": "Deleting",
   "myDataDeleteFailed": "Some of it could not be deleted. Try again.",
   "myDataDeleted": "Your data is deleted",
-  "myDataReopen": "Close the app and open it again."
+  "myDataReopen": "Close the app and open it again.",
+  "adminClaimedSafe": "{count} more say they are safe, not verified",
+  "@adminClaimedSafe": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

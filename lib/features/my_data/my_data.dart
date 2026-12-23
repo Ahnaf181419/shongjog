@@ -16,6 +16,7 @@ import '../../core/model_manager.dart';
 import '../chat/chat_store.dart';
 import '../contacts/contact_model.dart';
 import '../household/household_models.dart';
+import '../household/household_store.dart';
 import '../mesh_comm/mesh_service.dart';
 import '../pairing/identity.dart';
 import '../places/place.dart';
@@ -163,6 +164,8 @@ abstract final class MyData {
 
   /// Everything the person entered. Throws rather than leave something out.
   static Future<Map<String, dynamic>> collect({required bool chat}) async {
+    // Moves the planner's old family into the household, if that is still due.
+    await HouseholdStore.load();
     final prefs = await SharedPreferences.getInstance();
     final values = <String, Object>{};
     for (final e in dataKeys.entries) {

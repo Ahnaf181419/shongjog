@@ -110,6 +110,7 @@ void main() {
         {'gemini_api_key': 'SECRET', 'identity_seed': 'SEED'});
     await HouseholdStore.addMember(
         const HouseholdMember(name: 'Salma', relation: '', bloodGroup: 'O+'));
+    await HouseholdStore.updatePlan((_) => '{"done": ["water"]}');
   }
 
   Future<void> writeChat(String text) => File('${dir.path}/docs/chat_history.json')
@@ -121,11 +122,14 @@ void main() {
     await fill();
     final all = await MyData.collect(chat: false);
     expect((all['values'] as Map).keys.toSet(), {
-      'user_name', 'pref_places', 'pref_auto_read', 'family_medical',
-      'pref_household_profile', //
+      'user_name', 'pref_places', 'pref_auto_read',
+      'pref_household_profile', 'pref_our_plan', //
     });
     expect(all.containsKey('chat'), isFalse);
     expect(jsonEncode(all), allOf(contains('Salma'), isNot(contains('SE'))));
+    // Typed in the old planner, so by now part of the household.
+    expect((all['values'] as Map)['pref_household_profile'],
+        contains('diabetes'));
   });
 
   test('a backup fails rather than leave the family out', () async {
@@ -188,7 +192,7 @@ void main() {
         {'pref_places': 'not json'},
         {'pref_household_profile': 'not json'},
         {'pref_custom_contacts': '{'},
-        {'family_medical': 'x'},
+        {'pref_auto_read': 'x'},
       ]) {
         expect(() => Backup.fromJson({'values': values}),
             _problem(BackupProblem.damaged),

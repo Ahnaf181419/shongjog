@@ -3755,4 +3755,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get myDataReopen => 'অ্যাপ বন্ধ করে আবার খুলুন।';
+
+  @override
+  String adminClaimedSafe(String count) {
+    return 'আরও $count জন বলছেন তারা নিরাপদ, যাচাই করা হয়নি';
+  }
 }

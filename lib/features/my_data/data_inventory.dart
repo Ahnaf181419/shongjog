@@ -34,6 +34,7 @@ const _cache = DataKey.stays('fetched again by itself');
 const _phone = DataKey.stays('about this phone, wrong on another');
 const _askAgain = DataKey.stays('shares health details, so ask again');
 const _key = DataKey.stays('a secret key', secret: true);
+const _moved = DataKey.stays('in pref_household_profile by now');
 
 const dataKeys = <String, DataKey>{
   // Me
@@ -62,15 +63,18 @@ const dataKeys = <String, DataKey>{
 
   // Plans
   'pref_readiness_state': DataKey(DataGroup.plans, String),
-  'family_size': DataKey(DataGroup.plans, int),
-  'family_children': DataKey(DataGroup.plans, int),
-  'family_elderly': DataKey(DataGroup.plans, int),
-  'family_pets': DataKey(DataGroup.plans, bool),
-  'family_home_type': DataKey(DataGroup.plans, String),
-  'family_floor': DataKey(DataGroup.plans, int),
-  'family_medical': DataKey(DataGroup.plans, List<String>),
-  'family_river': DataKey(DataGroup.plans, bool),
-  'family_coast': DataKey(DataGroup.plans, bool),
+  'pref_our_plan': DataKey(DataGroup.plans, String, secret: true),
+
+  // The planner's own family, from before it moved into the household
+  'family_size': _moved,
+  'family_children': _moved,
+  'family_elderly': _moved,
+  'family_pets': _moved,
+  'family_home_type': _moved,
+  'family_floor': _moved,
+  'family_medical': _moved,
+  'family_river': _moved,
+  'family_coast': _moved,
 
   // Settings
   'pref_locale': DataKey(DataGroup.settings, String),

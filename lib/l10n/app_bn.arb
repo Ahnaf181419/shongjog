@@ -1792,5 +1792,13 @@
   "myDataDeleting": "মুছে ফেলা হচ্ছে",
   "myDataDeleteFailed": "সবকিছু মোছা যায়নি। আবার চেষ্টা করুন।",
   "myDataDeleted": "আপনার তথ্য মুছে ফেলা হয়েছে",
-  "myDataReopen": "অ্যাপ বন্ধ করে আবার খুলুন।"
+  "myDataReopen": "অ্যাপ বন্ধ করে আবার খুলুন।",
+  "adminClaimedSafe": "আরও {count} জন বলছেন তারা নিরাপদ, যাচাই করা হয়নি",
+  "@adminClaimedSafe": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

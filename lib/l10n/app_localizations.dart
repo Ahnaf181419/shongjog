@@ -6898,6 +6898,12 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'অ্যাপ বন্ধ করে আবার খুলুন।'**
   String get myDataReopen;
+
+  /// No description provided for @adminClaimedSafe.
+  ///
+  /// In bn, this message translates to:
+  /// **'আরও {count} জন বলছেন তারা নিরাপদ, যাচাই করা হয়নি'**
+  String adminClaimedSafe(String count);
 }
 
 class _AppLocalizationsDelegate
