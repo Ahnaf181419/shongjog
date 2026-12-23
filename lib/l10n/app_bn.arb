@@ -1326,5 +1326,90 @@
   "modelNeedsAndroid11": "অফলাইন এআই চালাতে অ্যান্ড্রয়েড ১১ বা নতুন ফোন লাগে। কার্ড ও তথ্যকোষ এই ফোনেও চলবে।",
   "modelWifiOnly": "শুধু ওয়াই-ফাইয়ে ডাউনলোড",
   "modelWifiOnlyDesc": "বন্ধ করলে প্রায় ২.৫ জিবি বা তার বেশি মোবাইল ডেটা খরচ হতে পারে",
-  "triageTitle": "জরুরি সহায়ক"
+  "triageTitle": "জরুরি সহায়ক",
+  "warnNotifyTitle": "বিপদের বার্তা",
+  "warnNotifyChannelDanger": "বিপদের সতর্কবার্তা",
+  "warnNotifyChannelDangerDesc": "আপনার এলাকায় বড় বিপদ হলে জোরে বাজে",
+  "warnNotifyChannelPrepare": "আবহাওয়ার সতর্কবার্তা",
+  "warnNotifyChannelPrepareDesc": "আগে থেকে প্রস্তুত হওয়ার সতর্কবার্তা",
+  "warnNotifyChannelInfo": "আবহাওয়ার ছোট খবর",
+  "warnNotifyChannelInfoDesc": "সপ্তাহে বড়জোর একবার, শব্দ ছাড়া",
+  "warnNotifySource": "সূত্র: আবহাওয়া অধিদপ্তর (BMD)। {when} পর্যন্ত কার্যকর।",
+  "@warnNotifySource": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "warnNotifyWhen": "{day}/{month}, {period, select, late{রাত} dawn{ভোর} morning{সকাল} noon{দুপুর} afternoon{বিকাল} evening{সন্ধ্যা} other{রাত}} {time}",
+  "@warnNotifyWhen": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "warnNotifyNoPlace": "আপনি কোথায় আছেন তা আমরা জানি না। নিজের এলাকার সতর্কবার্তা পেতে অ্যাপে এলাকা যোগ করুন।\nসতর্কবার্তার এলাকা: {areas}",
+  "@warnNotifyNoPlace": {
+    "placeholders": {
+      "areas": {
+        "type": "String"
+      }
+    }
+  },
+  "warnNotifyOverTitle": "সতর্কবার্তা শেষ হয়েছে",
+  "warnNotifyOverOthersTitle": "একটি সতর্কবার্তা শেষ, আরেকটি এখনো চলছে",
+  "warnNotifyOverBody": "আপনার এলাকায় এই সতর্কবার্তা আর কার্যকর নেই:\n{headlines}\n\nস্থানীয় প্রশাসনের কথা মেনে চলুন। সূত্র: আবহাওয়া অধিদপ্তর (BMD)।",
+  "@warnNotifyOverBody": {
+    "placeholders": {
+      "headlines": {
+        "type": "String"
+      }
+    }
+  },
+  "warnNotifyWeeklyTitle": "এই সপ্তাহের আবহাওয়ার ছোট খবর",
+  "warnNotifyWeeklyBody": "গত এক সপ্তাহে আপনার এলাকার জন্য BMD-র {count}টি কম ঝুঁকির সতর্কবার্তা ছিল।",
+  "@warnNotifyWeeklyBody": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "warnNotifyLastCheck": "শেষবার খবর নেওয়া হয়েছে",
+  "warnNotifyNeverChecked": "এখনো একবারও খবর নেওয়া যায়নি। ইন্টারনেট চালু করে অ্যাপ খুলুন।",
+  "warnNotifyPermissionOn": "নোটিফিকেশন চালু আছে",
+  "warnNotifyPermissionOff": "নোটিফিকেশন বন্ধ। কোনো সতর্কবার্তা আসবে না।",
+  "warnNotifyPermissionFix": "নোটিফিকেশন চালু করুন",
+  "warnNotifySpeak": "বড় বিপদের বার্তা পড়ে শোনাও",
+  "warnNotifySpeakDesc": "অ্যাপ বন্ধ থাকলেও ফোন জোরে পড়ে শোনানোর চেষ্টা করবে",
+  "warnNotifyTestSection": "পরীক্ষা করে দেখুন",
+  "warnNotifyTestSend": "পরীক্ষার বার্তা পাঠান",
+  "warnNotifyTestLoud": "জোরে বাজা বার্তা শুনুন",
+  "warnNotifyTestTitle": "পরীক্ষা: এটি আসল সতর্কবার্তা নয়",
+  "warnNotifyTestBody": "এটি শুধু পরীক্ষা। কোনো বিপদ নেই। আসল সতর্কবার্তা এভাবেই আসবে।",
+  "warnNotifyTestSent": "পরীক্ষার বার্তা পাঠানো হয়েছে",
+  "warnNotifyTestFailed": "বার্তা দেখানো যায়নি। আগে নোটিফিকেশন চালু করুন।",
+  "warnNotifyKeepSection": "অ্যাপ বন্ধ থাকলেও যেন বার্তা আসে",
+  "warnNotifyKeepDesc": "অনেক ফোন চার্জ বাঁচাতে অ্যাপ বন্ধ করে দেয়। ধাপগুলো একবার করে রাখুন। ফোনভেদে নাম একটু আলাদা হতে পারে।",
+  "warnNotifyOtherPhones": "অন্য ফোনের ধাপ",
+  "warnNotifyBrandOther": "অন্যান্য ফোন",
+  "warnNotifyStepsXiaomi": "নিচের ‘অ্যাপের সেটিংস’ বোতামে চাপুন\n‘Autostart’ চালু করুন\n‘Battery saver’ খুলে ‘No restrictions’ বেছে নিন\nসাম্প্রতিক অ্যাপের তালিকায় অ্যাপটি চেপে ধরে তালা চিহ্নে চাপুন",
+  "warnNotifyStepsVivo": "ফোনের সেটিংসে ‘Battery’ খুলুন\n‘Background power consumption’ খুঁজে এই অ্যাপকে অনুমতি দিন\nসেটিংসে ‘Autostart’ লিখে খুঁজে এই অ্যাপ চালু করুন",
+  "warnNotifyStepsOppo": "নিচের ‘অ্যাপের সেটিংস’ বোতামে চাপুন\n‘Battery usage’ খুলুন\n‘Allow background activity’ চালু করুন\n‘Allow auto launch’ চালু করুন",
+  "warnNotifyStepsSamsung": "নিচের ‘অ্যাপের সেটিংস’ বোতামে চাপুন\n‘Battery’ খুলে ‘Unrestricted’ বেছে নিন\nফোনের সেটিংসে ‘Battery’, তারপর ‘Background usage limits’ খুলুন\n‘Never sleeping apps’-এ এই অ্যাপ যোগ করুন",
+  "warnNotifyStepsOther": "নিচের ‘অ্যাপের সেটিংস’ বোতামে চাপুন\n‘Battery’ খুলে ‘Unrestricted’ বেছে নিন\n‘Autostart’ বা ‘Auto launch’ থাকলে চালু করুন",
+  "warnNotifyOpenBattery": "ব্যাটারির বাধা তুলে দিন",
+  "warnNotifyOpenApp": "অ্যাপের সেটিংস",
+  "warnNotifyHonest": "ফোন এই বার্তা দেরি করাতে বা আটকে দিতে পারে, তাই সতর্কবার্তা আসবেই এমন নিশ্চয়তা নেই। রেডিও, টিভি ও স্থানীয় ঘোষণাও শুনুন।"
 }

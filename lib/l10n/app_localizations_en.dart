@@ -2912,4 +2912,158 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get triageTitle => 'What do I do?';
+
+  @override
+  String get warnNotifyTitle => 'Warning alerts';
+
+  @override
+  String get warnNotifyChannelDanger => 'Danger warnings';
+
+  @override
+  String get warnNotifyChannelDangerDesc =>
+      'Loud alarm for serious danger where you are';
+
+  @override
+  String get warnNotifyChannelPrepare => 'Weather warnings';
+
+  @override
+  String get warnNotifyChannelPrepareDesc =>
+      'Warnings that give you time to prepare';
+
+  @override
+  String get warnNotifyChannelInfo => 'Minor weather news';
+
+  @override
+  String get warnNotifyChannelInfoDesc => 'At most once a week, without sound';
+
+  @override
+  String warnNotifySource(String when) {
+    return 'Source: BMD. In force until $when.';
+  }
+
+  @override
+  String warnNotifyWhen(String day, String month, String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'late': 'am',
+      'dawn': 'am',
+      'morning': 'am',
+      'other': 'pm',
+    });
+    return '$day/$month, $time $_temp0';
+  }
+
+  @override
+  String warnNotifyNoPlace(String areas) {
+    return 'We do not know where you are. Add your place in the app to get the warnings for it.\nWarned area: $areas';
+  }
+
+  @override
+  String get warnNotifyOverTitle => 'Warning ended';
+
+  @override
+  String get warnNotifyOverOthersTitle =>
+      'One warning ended, another is still in force';
+
+  @override
+  String warnNotifyOverBody(String headlines) {
+    return 'This warning is no longer in force for your place:\n$headlines\n\nFollow what local officials say. Source: BMD.';
+  }
+
+  @override
+  String get warnNotifyWeeklyTitle => 'Minor weather news this week';
+
+  @override
+  String warnNotifyWeeklyBody(String count) {
+    return 'Low-risk BMD warnings for your places in the last week: $count.';
+  }
+
+  @override
+  String get warnNotifyLastCheck => 'Last successful check';
+
+  @override
+  String get warnNotifyNeverChecked =>
+      'No check has worked yet. Turn on the internet and open the app.';
+
+  @override
+  String get warnNotifyPermissionOn => 'Notifications are on';
+
+  @override
+  String get warnNotifyPermissionOff =>
+      'Notifications are off. No warning can reach you.';
+
+  @override
+  String get warnNotifyPermissionFix => 'Turn on notifications';
+
+  @override
+  String get warnNotifySpeak => 'Read danger warnings aloud';
+
+  @override
+  String get warnNotifySpeakDesc =>
+      'The phone tries to read them out even when the app is closed';
+
+  @override
+  String get warnNotifyTestSection => 'Try it';
+
+  @override
+  String get warnNotifyTestSend => 'Send me a test warning';
+
+  @override
+  String get warnNotifyTestLoud => 'Hear the loud one';
+
+  @override
+  String get warnNotifyTestTitle => 'TEST: this is not a real warning';
+
+  @override
+  String get warnNotifyTestBody =>
+      'This is only a test. There is no danger. A real warning will look like this.';
+
+  @override
+  String get warnNotifyTestSent => 'Test warning sent';
+
+  @override
+  String get warnNotifyTestFailed =>
+      'It could not be shown. Turn on notifications first.';
+
+  @override
+  String get warnNotifyKeepSection => 'Get warnings when the app is closed';
+
+  @override
+  String get warnNotifyKeepDesc =>
+      'Many phones stop apps to save battery. Do these steps once. Names can differ a little between phones.';
+
+  @override
+  String get warnNotifyOtherPhones => 'Steps for other phones';
+
+  @override
+  String get warnNotifyBrandOther => 'Other phones';
+
+  @override
+  String get warnNotifyStepsXiaomi =>
+      'Tap ‘App settings’ below\nTurn on ‘Autostart’\nOpen ‘Battery saver’ and choose ‘No restrictions’\nIn the recent apps list, hold this app and tap the lock';
+
+  @override
+  String get warnNotifyStepsVivo =>
+      'Open ‘Battery’ in the phone settings\nFind ‘Background power consumption’ and allow this app\nSearch the settings for ‘Autostart’ and turn this app on';
+
+  @override
+  String get warnNotifyStepsOppo =>
+      'Tap ‘App settings’ below\nOpen ‘Battery usage’\nTurn on ‘Allow background activity’\nTurn on ‘Allow auto launch’';
+
+  @override
+  String get warnNotifyStepsSamsung =>
+      'Tap ‘App settings’ below\nOpen ‘Battery’ and choose ‘Unrestricted’\nIn the phone settings open ‘Battery’, then ‘Background usage limits’\nAdd this app to ‘Never sleeping apps’';
+
+  @override
+  String get warnNotifyStepsOther =>
+      'Tap ‘App settings’ below\nOpen ‘Battery’ and choose ‘Unrestricted’\nIf there is ‘Autostart’ or ‘Auto launch’, turn it on';
+
+  @override
+  String get warnNotifyOpenBattery => 'Remove battery limits';
+
+  @override
+  String get warnNotifyOpenApp => 'App settings';
+
+  @override
+  String get warnNotifyHonest =>
+      'Phones can delay or block these alerts, so warnings are not guaranteed. Keep listening to radio, TV and local announcements too.';
 }
