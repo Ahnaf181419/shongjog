@@ -1718,5 +1718,922 @@
     "source_quote": "Do not rub the person's skin, as this may damage it and the underlying muscles further.",
     "status": "unreviewed",
     "notes": "Overlaps with live cold_hypothermia. New points are the ground layer, not rubbing and the hot water bottle."
+  },
+  {
+    "id": "earthquake_indoors",
+    "topic": "earthquake",
+    "priority": 1,
+    "bn": "ঘরের ভেতরে ভূমিকম্প হলে: ১. দৌড়ে বাইরে যাবেন না। দরজার কাছেই বেশি জিনিস পড়ে। ২. হাঁটু গেড়ে নিচু হন। ৩. শক্ত টেবিলের নিচে ঢুকুন। পায়া শক্ত করে ধরুন। ৪. টেবিল না থাকলে ভেতরের দেয়ালের পাশে বসে দুই হাতে মাথা ও ঘাড় ঢাকুন। ৫. জানালা, আলমারি ও ফ্যানের নিচ থেকে সরুন। ৬. বিছানায় থাকলে সেখানেই থাকুন, বালিশে মাথা ঢাকুন। ৭. লিফটে উঠবেন না। ৮. কাঁপুনি পুরো থামলে তবেই বের হন। আহত হলে ৯৯৯ এ কল করুন।",
+    "en": "If an earthquake comes while you are indoors: 1. Do not run outside. More things fall near the doors. 2. Drop down onto your knees. 3. Get under a strong table. Hold the leg firmly. 4. If there is no table, sit by an inside wall and cover your head and neck with both arms. 5. Move away from windows, cupboards and from under fans. 6. If you are in bed, stay there and cover your head with a pillow. 7. Do not use the lift. 8. Leave only when the shaking has fully stopped. If hurt, call 999.",
+    "keywords_bn": [
+      "ভূমিকম্প",
+      "ভুমিকম্প",
+      "ভূমিকম্পো",
+      "ভূকম্পন",
+      "কাঁপছে",
+      "ঘর কাঁপছে",
+      "বিল্ডিং দুলছে",
+      "টেবিলের নিচে",
+      "লিফট"
+    ],
+    "keywords_en": [
+      "earthquake",
+      "indoors",
+      "drop cover hold",
+      "table",
+      "shaking",
+      "lift"
+    ],
+    "source_org": "CDC",
+    "source_title": "Safety During an Earthquake",
+    "source_url": "https://www.cdc.gov/earthquakes/safety/stay-safe-during-an-earthquake.html",
+    "source_quote": "DO NOT run outside or to other rooms during an earthquake.",
+    "status": "unreviewed",
+    "notes": "IFRC gives one exception, covered in earthquake_mud_house."
+  },
+  {
+    "id": "earthquake_mud_house",
+    "topic": "earthquake",
+    "priority": 2,
+    "bn": "মাটির বা ইটের দুর্বল ঘরে ভারী ছাদ থাকলে, ভূমিকম্পে নিয়ম একটু আলাদা: ১. আপনি নিচতলায় আছেন আর দরজা একদম কাছে? কাঁপুনি টের পেলেই দ্রুত, সাবধানে বাইরে খোলা জায়গায় যান। ২. ঘর, গাছ ও বিদ্যুতের তার থেকে দূরে গিয়ে বসে পড়ুন। মাথা ঢাকুন। ৩. ওপরের তলায় থাকলে নামবেন না। টেবিলের নিচে থাকুন। ৪. টিনের হালকা চালের ঘরে ভেতরেই থাকুন, মাথা ঢাকুন। ৫. থামার আগে আবার ঘরে ঢুকবেন না। ৬. কেউ চাপা পড়লে ৯৯৯ এ কল করুন।",
+    "en": "For a weak mud or brick house with a heavy roof, the earthquake rule is a little different: 1. Are you on the ground floor with a door very near? When you feel shaking, go quickly and carefully to open ground outside. 2. Sit down away from houses, trees and electric wires. Cover your head. 3. If you are upstairs, do not come down. Stay under a table. 4. In a house with a light tin roof, stay inside and cover your head. 5. Do not go back in before it stops. 6. If someone is buried, call 999.",
+    "keywords_bn": [
+      "ভূমিকম্প",
+      "ভুমিকম্প",
+      "মাটির ঘর",
+      "কাঁচা ঘর",
+      "ভারী ছাদ",
+      "টিনের ঘর",
+      "নিচতলা",
+      "বের হব কি"
+    ],
+    "keywords_en": [
+      "earthquake",
+      "mud house",
+      "heavy roof",
+      "ground floor",
+      "tin roof"
+    ],
+    "source_org": "IFRC",
+    "source_title": "Public Awareness and Public Education for Disaster Risk Reduction: key messages, 2nd edition, 2018",
+    "source_url": "https://www.ifrc.org/sites/default/files/PAPE-2.0-English.pdf",
+    "source_quote": "If you are indoors, on the ground floor of a house with a heavy roof, and if you can get outside to a clear space, then exit quickly and carefully as soon as you feel the shaking.",
+    "status": "unreviewed",
+    "notes": "DISAGREEMENT: CDC says never run outside. IFRC allows it only on the ground floor of a heavy-roofed adobe house. Brick was added by us because weak brick houses are common here. An engineer should check that."
+  },
+  {
+    "id": "earthquake_outside",
+    "topic": "earthquake",
+    "priority": 2,
+    "bn": "ভূমিকম্পের সময় বাইরে থাকলে: ১. বাইরেই থাকুন। দৌড়ে কোনো ঘরে ঢুকবেন না। ২. দালান, দেয়াল, গাছ, খুঁটি ও তার থেকে সরে খোলা জায়গায় যান। দালানের গা ঘেঁষে থাকা সবচেয়ে বিপদের। ৩. নিচু হয়ে বসে মাথা ঢাকুন। ৪. গাড়িতে থাকলে আস্তে করে পাশে থামান। গাড়ির ভেতরেই থাকুন। সেতু ও ওভারব্রিজের নিচে বা ওপরে থামবেন না। ৫. সমুদ্রের ধারে ২০ সেকেন্ডের বেশি জোরে কাঁপলে থামার পর এখনই উঁচু জায়গায় যান। বড় ঢেউ আসতে পারে।",
+    "en": "If you are outside during an earthquake: 1. Stay outside. Do not run into a building. 2. Move to open ground, away from buildings, walls, trees, poles and wires. Right beside a building is the most dangerous place. 3. Crouch down and cover your head. 4. In a car, pull over gently. Stay in the car. Do not stop on or under a bridge or flyover. 5. By the sea, if it shakes hard for more than 20 seconds, go to high ground as soon as it stops. A big wave may come.",
+    "keywords_bn": [
+      "ভূমিকম্প",
+      "ভুমিকম্প",
+      "বাইরে",
+      "রাস্তায়",
+      "গাড়িতে",
+      "সমুদ্র",
+      "সুনামি",
+      "বড় ঢেউ",
+      "খোলা জায়গা"
+    ],
+    "keywords_en": [
+      "earthquake",
+      "outside",
+      "car",
+      "bridge",
+      "tsunami",
+      "open ground"
+    ],
+    "source_org": "CDC",
+    "source_title": "Safety During an Earthquake",
+    "source_url": "https://www.cdc.gov/earthquakes/safety/stay-safe-during-an-earthquake.html",
+    "source_quote": "If severe shaking lasts 20 seconds or more, immediately evacuate to high ground as a tsunami might have been generated by the earthquake.",
+    "status": "unreviewed",
+    "notes": ""
+  },
+  {
+    "id": "earthquake_after",
+    "topic": "earthquake",
+    "priority": 1,
+    "bn": "ভূমিকম্প থামার পর: ১. আবার কাঁপতে পারে। কাঁপলে আবার মাথা ঢেকে বসুন। ২. জুতা পরুন। মেঝেতে কাচ থাকতে পারে। ৩. নিজের ও অন্যের আঘাত দেখুন। ৪. সিঁড়ি দিয়ে সাবধানে নামুন, লিফটে নয়। ৫. গ্যাসের গন্ধ পেলে আগুন জ্বালাবেন না, সুইচে হাত দেবেন না। বেরিয়ে যান। ৬. মোমবাতি নয়, টর্চ ব্যবহার করুন। ৭. ফাটল ধরা বা হেলে পড়া দালানে ঢুকবেন না। জিনিস আনতেও না। ৮. ছেঁড়া তার ছোঁবেন না। আহত থাকলে ৯৯৯ এ কল করুন।",
+    "en": "After an earthquake stops: 1. It may shake again. If it does, sit down and cover your head again. 2. Put on shoes. There may be glass on the floor. 3. Check yourself and others for injuries. 4. Go down by the stairs with care, not the lift. 5. If you smell gas, do not light a flame or touch a switch. Get out. 6. Use a torch, not candles. 7. Do not go into a cracked or leaning building, not even to fetch things. 8. Do not touch broken wires. If anyone is hurt, call 999.",
+    "keywords_bn": [
+      "ভূমিকম্পের পর",
+      "ভুমিকম্প",
+      "আফটারশক",
+      "আবার কাঁপবে",
+      "ফাটল",
+      "দালান হেলে গেছে",
+      "গ্যাসের গন্ধ"
+    ],
+    "keywords_en": [
+      "after earthquake",
+      "aftershock",
+      "cracked building",
+      "gas smell",
+      "torch"
+    ],
+    "source_org": "CDC",
+    "source_title": "Safety After an Earthquake",
+    "source_url": "https://www.cdc.gov/earthquakes/safety/stay-safe-after-an-earthquake.html",
+    "source_quote": "Do not enter a damaged building.",
+    "status": "unreviewed",
+    "notes": ""
+  },
+  {
+    "id": "trapped_under_rubble",
+    "topic": "building_collapse",
+    "priority": 1,
+    "bn": "ধসে পড়া দালানের নিচে আটকে গেলে: ১. শান্ত থাকুন। শক্তি বাঁচান। ২. কাপড় দিয়ে নাক মুখ ঢাকুন, যেন ধুলা না ঢোকে। ৩. পাইপ, দেয়াল বা লোহায় ঠুকে শব্দ করুন। একটু থামুন, আবার করুন। ৪. বাঁশি থাকলে বাজান। চিৎকার করুন শুধু মানুষের আওয়াজ পেলে, নইলে ধুলা ঢুকবে। ৫. ফোনে ৯৯৯ এ কল করুন বা কাউকে মেসেজ দিন। ৬. দেশলাই বা লাইটার জ্বালাবেন না। গ্যাস থাকতে পারে। ৭. বেশি নড়বেন না। রক্ত পড়লে চেপে ধরুন।",
+    "en": "If you are trapped under a collapsed building: 1. Stay calm. Save your strength. 2. Cover your nose and mouth with cloth to keep out dust. 3. Knock on a pipe, wall or metal. Stop a little, then knock again. 4. Blow a whistle if you have one. Shout only when you hear people, or you will breathe in dust. 5. Call 999 or send someone a message. 6. Do not strike a match or lighter. There may be gas. 7. Do not move about much. If you are bleeding, press on the wound.",
+    "keywords_bn": [
+      "দালান ধস",
+      "ভবন ধস",
+      "বিল্ডিং ভেঙে পড়েছে",
+      "চাপা পড়েছি",
+      "আটকে গেছি",
+      "ধ্বংসস্তূপ",
+      "ভুমিকম্প",
+      "উদ্ধার"
+    ],
+    "keywords_en": [
+      "trapped",
+      "building collapse",
+      "rubble",
+      "knock",
+      "whistle",
+      "rescue"
+    ],
+    "source_org": "CDC",
+    "source_title": "Safety After an Earthquake",
+    "source_url": "https://www.cdc.gov/earthquakes/safety/stay-safe-after-an-earthquake.html",
+    "source_quote": "Send a text, bang on a wall or a pipe, or use a whistle to help rescuers find you.",
+    "status": "unreviewed",
+    "notes": "Saving shouts for when people are near, and not moving much, are common rescue advice but not in the opened page."
+  },
+  {
+    "id": "building_collapse_helpers",
+    "topic": "building_collapse",
+    "priority": 2,
+    "bn": "দালান ধসে পড়লে আশপাশের মানুষ যা করবেন: ১. এখনই ৯৯৯ বা ফায়ার সার্ভিস ১৬১৬৩ নম্বরে কল করুন। ২. ভাঙা দালানে হুট করে ঢুকবেন না। আরও ধসে পড়তে পারে। ৩. কোথায় মানুষ আটকে আছে জেনে উদ্ধারকারীদের দেখিয়ে দিন। ৪. সবাইকে চুপ করতে বলুন, যেন আটকা মানুষের আওয়াজ শোনা যায়। ৫. সিগারেট বা আগুন জ্বালাবেন না। ৬. রাস্তা ফাঁকা রাখুন, অ্যাম্বুলেন্স আসবে। ৭. বের করা আহত মানুষের রক্ত চেপে ধরুন, গরম রাখুন। ঘাড় ও পিঠ সোজা রাখুন।",
+    "en": "If a building collapses, people nearby should: 1. Call 999 or the fire service on 16163 now. 2. Do not rush into the broken building. More may fall. 3. Find out where people are trapped and show the rescuers. 4. Ask everyone to be quiet so trapped people can be heard. 5. Do not smoke or light a fire. 6. Keep the road clear for ambulances. 7. For injured people who are brought out, press on bleeding and keep them warm. Keep the neck and back straight.",
+    "keywords_bn": [
+      "দালান ধস",
+      "ভবন ধস",
+      "বিল্ডিং ধস",
+      "উদ্ধার",
+      "চাপা পড়েছে",
+      "ফায়ার সার্ভিস",
+      "আটকে আছে মানুষ"
+    ],
+    "keywords_en": [
+      "building collapse",
+      "rescue",
+      "fire service",
+      "bystander",
+      "trapped people"
+    ],
+    "source_org": "IFRC",
+    "source_title": "Public Awareness and Public Education for Disaster Risk Reduction: key messages, 2nd edition, 2018",
+    "source_url": "https://www.ifrc.org/sites/default/files/PAPE-2.0-English.pdf",
+    "source_quote": "Check for injured and trapped persons and animals near the slide, without entering the slide area. Direct rescuers to their locations.",
+    "status": "unreviewed",
+    "notes": "WEAK SOURCE: the quote is IFRC landslide advice, applied to collapsed buildings. The quiet period and clear road are common rescue practice. Ask the fire service to check."
+  },
+  {
+    "id": "landslide_signs",
+    "topic": "landslide",
+    "priority": 1,
+    "bn": "পাহাড় ধসের আগের লক্ষণ: ১. মাটিতে, দেয়ালে বা মেঝেতে নতুন ফাটল। ২. দরজা জানালা হঠাৎ আটকে যাওয়া। ৩. গাছ, খুঁটি বা বেড়া হেলে পড়া। ৪. ছড়ার পানি হঠাৎ ঘোলা হওয়া, বেড়ে বা কমে যাওয়া। ৫. গুড়গুড় শব্দ, গাছ ভাঙা বা পাথর ঠোকার আওয়াজ। ৬. ওপর থেকে অল্প অল্প মাটি বা কাদা পড়া। টানা ভারী বৃষ্টিতে রাতে জেগে থাকুন। একটি লক্ষণ দেখলেও জিনিস গোছাতে দেরি করবেন না। সবাইকে নিয়ে এখনই সরে যান। ৯৯৯ এ কল করুন।",
+    "en": "Signs before a landslide: 1. New cracks in the ground, wall or floor. 2. Doors and windows suddenly get stuck. 3. Trees, poles or fences lean. 4. Stream water suddenly turns muddy, rises or falls. 5. A rumbling noise, trees cracking or stones knocking. 6. Small bits of soil or mud falling from above. In long heavy rain, stay awake at night. Even for one sign, do not lose time packing. Take everyone and leave now. Call 999.",
+    "keywords_bn": [
+      "পাহাড় ধস",
+      "পাহাড়ধস",
+      "ভূমিধস",
+      "ভুমিধস",
+      "মাটি ধস",
+      "ফাটল",
+      "গুড়গুড় শব্দ",
+      "টানা বৃষ্টি",
+      "টিলা"
+    ],
+    "keywords_en": [
+      "landslide",
+      "warning signs",
+      "cracks",
+      "rumbling",
+      "heavy rain",
+      "hill"
+    ],
+    "source_org": "IFRC",
+    "source_title": "Public Awareness and Public Education for Disaster Risk Reduction: key messages, 2nd edition, 2018",
+    "source_url": "https://www.ifrc.org/sites/default/files/PAPE-2.0-English.pdf",
+    "source_quote": "sudden increase or decrease in water flow or change from clear to muddy water.",
+    "status": "unreviewed",
+    "notes": ""
+  },
+  {
+    "id": "landslide_during",
+    "topic": "landslide",
+    "priority": 1,
+    "bn": "পাহাড় ধস শুরু হলে: ১. ধসের পথ থেকে পাশে সরে যান। ধসের আগে আগে নিচের দিকে দৌড়াবেন না। ২. কাছের উঁচু, শক্ত জায়গায় উঠুন। ৩. ছড়া, নালা ও খাদ থেকে দূরে থাকুন। ৪. সরতে না পারলে শরীর গুটিয়ে বলের মতো হন। দুই হাতে মাথা ঢাকুন। ৫. ঘরে আটকে গেলে শক্ত টেবিলের নিচে ঢুকুন। ৬. ধস থামার পরও কাছে যাবেন না। আবার ধস হতে পারে। ৭. কেউ চাপা পড়লে ৯৯৯ এ কল করুন, জায়গাটি দেখিয়ে দিন।",
+    "en": "When a landslide starts: 1. Move sideways out of its path. Do not run downhill ahead of it. 2. Climb to the nearest high, firm ground. 3. Stay away from streams, drains and gullies. 4. If you cannot get away, curl up like a ball. Cover your head with both hands. 5. If you are stuck indoors, get under a strong table. 6. Do not go near after it stops. It may slide again. 7. If someone is buried, call 999 and show the place.",
+    "keywords_bn": [
+      "পাহাড় ধস",
+      "পাহাড়ধস",
+      "ভূমিধস",
+      "ভুমিধস",
+      "মাটি চাপা",
+      "কাদা নামছে",
+      "পাথর পড়ছে",
+      "ধস"
+    ],
+    "keywords_en": [
+      "landslide",
+      "mudslide",
+      "run sideways",
+      "high ground",
+      "buried"
+    ],
+    "source_org": "CDC",
+    "source_title": "Landslides and Mudslides",
+    "source_url": "https://www.cdc.gov/landslides-and-mudslides/about/index.html",
+    "source_quote": "Move to the nearest high ground in a direction away from the path.",
+    "status": "unreviewed",
+    "notes": "Curling into a ball is from IFRC."
+  },
+  {
+    "id": "fire_escape_smoke",
+    "topic": "fire",
+    "priority": 1,
+    "bn": "ঘরে আগুন ও ধোঁয়া হলে: ১. চিৎকার করে সবাইকে জানান। সবাই বের হোন, জিনিস নেবেন না। ২. ধোঁয়ার নিচে নিচু হয়ে হামাগুড়ি দিন। নিচে বাতাস ভালো থাকে। ৩. ভেজা কাপড়ে নাক মুখ ঢাকুন। ৪. দরজা খোলার আগে হাতের পিঠ দিয়ে ছুঁয়ে দেখুন। গরম হলে খুলবেন না। ৫. বের হওয়ার সময় পেছনের দরজা বন্ধ করুন। ৬. লিফটে উঠবেন না। ৭. বাইরে গিয়ে ৯৯৯ বা ১৬১৬৩ নম্বরে কল করুন। ৮. আর ভেতরে ঢুকবেন না।",
+    "en": "If there is fire and smoke in the house: 1. Shout to warn everyone. Everyone gets out. Take nothing. 2. Crawl low under the smoke. The air is better down there. 3. Cover your nose and mouth with a wet cloth. 4. Before opening a door, touch it with the back of your hand. If it is hot, do not open it. 5. Close doors behind you as you leave. 6. Do not use the lift. 7. Once outside, call 999 or 16163. 8. Do not go back in.",
+    "keywords_bn": [
+      "আগুন",
+      "আগুন লেগেছে",
+      "ধোঁয়া",
+      "ধোয়া",
+      "ঘরে আগুন",
+      "ফায়ার সার্ভিস",
+      "আগুনে আটকা",
+      "লিফট",
+      "সিঁড়ি"
+    ],
+    "keywords_en": [
+      "fire",
+      "smoke",
+      "escape",
+      "crawl low",
+      "hot door",
+      "fire service"
+    ],
+    "source_org": "IFRC",
+    "source_title": "Public Awareness and Public Education for Disaster Risk Reduction: key messages, 2nd edition, 2018",
+    "source_url": "https://www.ifrc.org/sites/default/files/PAPE-2.0-English.pdf",
+    "source_quote": "Do not open the door if it feels hot.",
+    "status": "unreviewed",
+    "notes": ""
+  },
+  {
+    "id": "fire_trapped_room",
+    "topic": "fire",
+    "priority": 1,
+    "bn": "আগুনে ঘরে আটকে গেলে: ১. দরজা বন্ধ করে দিন। ২. দরজার নিচের ফাঁকে ভেজা কাপড় বা তোয়ালে গুঁজে দিন, যেন ধোঁয়া না ঢোকে। ৩. ৯৯৯ বা ১৬১৬৩ নম্বরে কল করুন। কোন তলা, কোন ঘর, বলুন। ৪. মেঝের কাছে নিচু হয়ে থাকুন। ৫. ভেজা কাপড়ে নাক মুখ ঢাকুন। ৬. জানালা একটু খুলুন। উজ্জ্বল কাপড় বা মোবাইলের আলো নেড়ে সংকেত দিন। ৭. ওপর থেকে লাফ দেবেন না, উদ্ধারের জন্য অপেক্ষা করুন।",
+    "en": "If fire traps you in a room: 1. Shut the door. 2. Push a wet cloth or towel into the gap under the door to keep smoke out. 3. Call 999 or 16163. Say which floor and which room. 4. Stay low, near the floor. 5. Cover your nose and mouth with a wet cloth. 6. Open the window a little. Wave a bright cloth or your phone light to signal. 7. Do not jump from a height. Wait to be rescued.",
+    "keywords_bn": [
+      "আগুনে আটকা",
+      "আগুন লেগেছে",
+      "ধোঁয়া",
+      "ধোয়া ঢুকছে",
+      "ঘরে আটকে গেছি",
+      "জানালা",
+      "লাফ",
+      "ফায়ার সার্ভিস"
+    ],
+    "keywords_en": [
+      "fire",
+      "trapped",
+      "smoke",
+      "wet towel",
+      "window signal",
+      "rescue"
+    ],
+    "source_org": "IFRC",
+    "source_title": "Public Awareness and Public Education for Disaster Risk Reduction: key messages, 2nd edition, 2018",
+    "source_url": "https://www.ifrc.org/sites/default/files/PAPE-2.0-English.pdf",
+    "source_quote": "Place a wet towel at the bottom of the door to prevent smoke from entering the room.",
+    "status": "unreviewed",
+    "notes": "The no jumping line is common fire-service advice, not in the opened text."
+  },
+  {
+    "id": "kitchen_oil_fire",
+    "topic": "fire",
+    "priority": 2,
+    "bn": "রান্নার তেলে আগুন লাগলে: ১. পানি দেবেন না। পানি দিলে আগুন ছিটকে ছড়ায়। ২. পারলে চুলা বন্ধ করুন। ৩. ঢাকনা বা ভেজা মোটা কাপড় চেপে হাঁড়ি ঢেকে দিন। কাপড় ভেজা হবে, কিন্তু পানি যেন না ঝরে। ৪. ঢাকনা তাড়াতাড়ি খুলবেন না, আবার জ্বলে উঠতে পারে। ৫. জ্বলন্ত হাঁড়ি হাতে নিয়ে হাঁটবেন না। ৬. বিদ্যুতের আগুনেও পানি দেবেন না। আগে মেইন সুইচ বন্ধ করুন। ৭. দুই মিনিটে না নিভলে বেরিয়ে যান। ৯৯৯ এ কল করুন।",
+    "en": "If cooking oil catches fire: 1. Do not use water. Water makes the fire splash and spread. 2. Turn off the stove if you can. 3. Cover the pan with a lid or a thick damp cloth. The cloth should be damp, not dripping. 4. Do not lift the lid soon. It may flare up again. 5. Do not walk around with a burning pan. 6. Do not use water on an electrical fire either. Turn off the main switch first. 7. If it is not out in two minutes, get out. Call 999.",
+    "keywords_bn": [
+      "তেলে আগুন",
+      "কড়াইয়ে আগুন",
+      "রান্নাঘরে আগুন",
+      "চুলায় আগুন",
+      "আগুন নেভানো",
+      "শর্ট সার্কিট"
+    ],
+    "keywords_en": [
+      "oil fire",
+      "kitchen fire",
+      "lid",
+      "no water",
+      "electrical fire"
+    ],
+    "source_org": "IFRC",
+    "source_title": "Public Awareness and Public Education for Disaster Risk Reduction: key messages, 2nd edition, 2018",
+    "source_url": "https://www.ifrc.org/sites/default/files/PAPE-2.0-English.pdf",
+    "source_quote": "In case of a stove-top fire, cover the burning pan with a fire blanket or damp (not wet) cloth and lid",
+    "status": "unreviewed",
+    "notes": ""
+  },
+  {
+    "id": "gas_leak",
+    "topic": "gas",
+    "priority": 1,
+    "bn": "গ্যাসের গন্ধ পেলে: ১. আগুন, দেশলাই বা চুলা জ্বালাবেন না। ২. বাতি বা ফ্যানের সুইচ চালু বা বন্ধ করবেন না। একটু স্ফুলিঙ্গেই আগুন ধরে। ৩. ঘরের ভেতরে ফোন ব্যবহার করবেন না। ৪. জানালা দরজা খুলে দিন। ৫. সবাইকে নিয়ে দূরে বেরিয়ে যান। ৬. সিলিন্ডারের গ্যাস নিচে মেঝের কাছে জমে থাকে, তাই নিচে শোবেন না। ৭. নিরাপদে পারলে সিলিন্ডারের চাবি বন্ধ করুন। ৮. বাইরে গিয়ে ৯৯৯ বা ১৬১৬৩ নম্বরে কল করুন।",
+    "en": "If you smell gas: 1. Do not light a fire, match or stove. 2. Do not turn a light or fan switch on or off. One small spark can start a fire. 3. Do not use a phone inside the room. 4. Open the windows and doors. 5. Get everyone out and far away. 6. Cylinder gas collects low, near the floor, so do not lie down there. 7. Shut the cylinder valve if you can do it safely. 8. Once outside, call 999 or 16163.",
+    "keywords_bn": [
+      "গ্যাসের গন্ধ",
+      "গ্যাস লিক",
+      "সিলিন্ডার",
+      "গ্যাস বের হচ্ছে",
+      "এলপি গ্যাস",
+      "চুলা",
+      "সিলিন্ডার লিক"
+    ],
+    "keywords_en": [
+      "gas leak",
+      "gas smell",
+      "cylinder",
+      "LPG",
+      "switch",
+      "spark"
+    ],
+    "source_org": "IFRC",
+    "source_title": "Public Awareness and Public Education for Disaster Risk Reduction: key messages, 2nd edition, 2018",
+    "source_url": "https://www.ifrc.org/sites/default/files/PAPE-2.0-English.pdf",
+    "source_quote": "If you smell gas, hear a blowing or hissing noise or see a broken gas line, open a window and get everyone outside and away from the area quickly.",
+    "status": "unreviewed",
+    "notes": ""
+  },
+  {
+    "id": "generator_fumes",
+    "topic": "generator",
+    "priority": 1,
+    "bn": "জেনারেটর ও কয়লার ধোঁয়ায় বিষ থাকে। এর গন্ধ নেই, চোখেও দেখা যায় না। ঘুমের মধ্যে মানুষ মারা যায়। ১. জেনারেটর কখনো ঘরে, বারান্দায় বা গ্যারেজে চালাবেন না। ২. ঘর থেকে অন্তত ২০ ফুট দূরে, খোলা জায়গায় রাখুন। ৩. ঘরের ভেতরে কয়লা জ্বালাবেন না। ৪. মাথাব্যথা, মাথা ঘোরা, বমি ভাব বা দুর্বল লাগলে এখনই খোলা বাতাসে যান। ৫. ৯৯৯ এ কল করুন। ৬. ভেতরে কেউ অজ্ঞান থাকলে বাইরে থেকে দরজা জানালা খুলে দিন। নিরাপদ না হলে নিজে ঢুকবেন না, উদ্ধারকারীর জন্য অপেক্ষা করুন।",
+    "en": "Generator and coal fumes hold a poison. It has no smell and cannot be seen. People die in their sleep. 1. Never run a generator in a room, veranda or garage. 2. Keep it in the open, at least 20 feet from the house. 3. Do not burn coal indoors. 4. If you get a headache, dizziness, sickness or weakness, go into open air now. 5. Call 999. 6. If someone is unconscious inside, open the doors and windows from outside. Do not go in if it is not safe. Wait for rescuers.",
+    "keywords_bn": [
+      "জেনারেটর",
+      "জেনারেটার",
+      "কয়লা",
+      "ধোঁয়া",
+      "ধোয়ায় বিষ",
+      "আইপিএস",
+      "মাথা ঘোরা",
+      "বদ্ধ ঘর",
+      "কার্বন মনোক্সাইড"
+    ],
+    "keywords_en": [
+      "generator",
+      "carbon monoxide",
+      "fumes",
+      "coal",
+      "headache",
+      "open air"
+    ],
+    "source_org": "CDC",
+    "source_title": "Carbon Monoxide Poisoning Basics",
+    "source_url": "https://www.cdc.gov/carbon-monoxide/about/index.html",
+    "source_quote": "Only use generators outside, more than 20 feet away from any windows, doors, and vents.",
+    "status": "unreviewed",
+    "notes": "Step 6 follows IFRC: move the person only if it is safe for the helper. Opening doors from outside is our wording."
+  },
+  {
+    "id": "drowning_prevent_home",
+    "topic": "drowning",
+    "priority": 1,
+    "bn": "শিশুকে পানিতে ডোবা থেকে বাঁচাতে: ১. পুকুর, ডোবা ও নালার চারপাশে বেড়া দিন। ২. ঘরের দরজায় ছোট বেড়া দিন, যেন শিশু একা বের হতে না পারে। ৩. কুয়া ও পানির ট্যাংক ঢেকে রাখুন। ৪. বালতি ও গামলা কাজ শেষে খালি করে উল্টে রাখুন। অল্প পানিতেও শিশু ডোবে। ৫. একজন বড় মানুষ সব সময় শিশুর দিকে নজর রাখুন, রান্নার সময়ও। ৬. বড় শিশুকে সাঁতার শেখান। ৭. শিশু না পেলে আগে পুকুরে খুঁজুন, ৯৯৯ এ কল করুন।",
+    "en": "To keep children from drowning: 1. Put a fence around ponds, ditches and drains. 2. Put a small barrier at the door so a child cannot go out alone. 3. Cover wells and water tanks. 4. Empty buckets and tubs after use and turn them over. A child can drown in very little water. 5. One adult must always watch the child, even at cooking time. 6. Teach older children to swim. 7. If a child is missing, look in the pond first and call 999.",
+    "keywords_bn": [
+      "পানিতে ডোবা",
+      "ডুবে যাওয়া",
+      "পুকুর",
+      "বাচ্চা পানিতে",
+      "বালতি",
+      "বেড়া",
+      "সাঁতার",
+      "পানিতে পড়া"
+    ],
+    "keywords_en": [
+      "drowning",
+      "prevent",
+      "pond",
+      "fence",
+      "bucket",
+      "child",
+      "swim"
+    ],
+    "source_org": "UNICEF",
+    "source_title": "Facts for Life, 4th edition, 2010",
+    "source_url": "https://www.unicef.org/madagascar/media/1206/file/Facts%20for%20life%20(EN).pdf",
+    "source_quote": "turn tubs and buckets upside down when not in use, and always supervise children taking a bath",
+    "status": "unreviewed",
+    "notes": "Looking in the pond first is a sensible local rule, not from a source."
+  },
+  {
+    "id": "boat_safety",
+    "topic": "boat",
+    "priority": 2,
+    "bn": "নৌকা বা লঞ্চে ওঠার আগে: ১. লাইফ জ্যাকেট পরুন। শিশুকেও মাপমতো পরান। ২. বেশি মানুষ বা মাল থাকলে উঠবেন না। ৩. আকাশ কালো হলে বা নদীবন্দরে সংকেত থাকলে যাত্রা থামান। ৪. চলার সময় দাঁড়াবেন না, এক পাশে সবাই ভিড় করবেন না। ৫. হাওয়া ভরা টিউব বা খেলনার ভরসা করবেন না। ৬. ঝড় বা মেঘ ডাকা শুরু হলে তাড়াতাড়ি পাড়ে ভিড়ুন। ৭. কেউ পানিতে পড়লে দড়ি, বাঁশ বা জ্যাকেট ছুড়ে দিন। বিপদে ৯৯৯ এ কল করুন।",
+    "en": "Before getting on a boat or launch: 1. Wear a life jacket. Put one that fits on children too. 2. Do not board if there are too many people or goods. 3. If the sky is dark or a river port signal is up, stop the trip. 4. Do not stand while it moves. Do not all crowd to one side. 5. Do not trust air-filled tubes or toys. 6. If a storm or thunder starts, get to the bank quickly. 7. If someone falls in, throw a rope, bamboo or jacket. In danger call 999.",
+    "keywords_bn": [
+      "নৌকা",
+      "লঞ্চ",
+      "ট্রলার",
+      "লাইফ জ্যাকেট",
+      "নৌকা ডুবি",
+      "লঞ্চ ডুবি",
+      "নদী পার",
+      "বেশি যাত্রী"
+    ],
+    "keywords_en": [
+      "boat",
+      "launch",
+      "life jacket",
+      "overloaded",
+      "river",
+      "storm"
+    ],
+    "source_org": "CDC",
+    "source_title": "Preventing Drowning",
+    "source_url": "https://www.cdc.gov/drowning/prevention/index.html",
+    "source_quote": "Life jackets reduce the risk of drowning while boating for people of all ages and swimming abilities.",
+    "status": "unreviewed",
+    "notes": "Not overloading, not standing and not crowding one side are common boat rules. WHO only says to set safe boat and ferry rules. Please check with the river transport authority."
+  },
+  {
+    "id": "flood_walking",
+    "topic": "flood",
+    "priority": 1,
+    "bn": "বন্যার পানিতে হাঁটার আগে ভাবুন: ১. মাত্র ৬ ইঞ্চি গভীর স্রোতও মানুষকে ফেলে দিতে পারে। ২. স্রোতের পানি গোড়ালির ওপরে উঠলে ফিরে যান। অন্য পথ খুঁজুন। ৩. রাতে পানিতে নামবেন না। ৪. নামতেই হলে জুতা পরুন। লাঠি দিয়ে সামনের গর্ত, নালা ও সাপ দেখুন। ৫. বিদ্যুতের খুঁটি বা পড়ে থাকা তার থেকে দূরে থাকুন। পানিতে বিদ্যুৎ থাকতে পারে। ৬. শিশুকে পানিতে খেলতে দেবেন না। ৭. আটকে গেলে উঁচু জায়গায় উঠে ৯৯৯ এ কল করুন।",
+    "en": "Think before you walk in flood water: 1. Moving water just 6 inches deep can knock a person down. 2. If moving water is above your ankles, turn back. Find another way. 3. Do not go into the water at night. 4. If you must, wear shoes. Use a stick to feel for holes, drains and snakes ahead. 5. Stay away from electric poles and fallen wires. The water may be live. 6. Do not let children play in the water. 7. If you are stuck, climb to a high place and call 999.",
+    "keywords_bn": [
+      "বন্যা",
+      "বন্যার পানি",
+      "স্রোত",
+      "পানিতে হাঁটা",
+      "বান",
+      "ঢল",
+      "গোড়ালি পানি",
+      "লাঠি",
+      "পানিতে কারেন্ট"
+    ],
+    "keywords_en": [
+      "flood",
+      "walking",
+      "moving water",
+      "current",
+      "stick",
+      "ankle deep"
+    ],
+    "source_org": "IFRC",
+    "source_title": "Public Awareness and Public Education for Disaster Risk Reduction: key messages, 2nd edition, 2018",
+    "source_url": "https://www.ifrc.org/sites/default/files/PAPE-2.0-English.pdf",
+    "source_quote": "Fast moving water only 15 centimetres or 6 inches deep can sweep a person off their feet.",
+    "status": "unreviewed",
+    "notes": ""
+  },
+  {
+    "id": "flood_driving",
+    "topic": "flood",
+    "priority": 2,
+    "bn": "বন্যার পানিতে গাড়ি, অটো বা মোটরসাইকেল: ১. পানি ঢাকা রাস্তা বা সেতু পার হবেন না। রাস্তা ভেঙে থাকতে পারে। ২. প্রায় ৫০ সেমি স্রোতের পানি বেশির ভাগ গাড়ি ভাসিয়ে নেয়। ৩. আন্ডারপাসে ঢুকবেন না, সেখানে পানি গভীর হয়। ৪. গাড়ি পানিতে বন্ধ হলে আবার চালু করার চেষ্টা না করে নেমে উঁচু জায়গায় যান। ৫. গাড়ি ডুবতে শুরু করলে জানালা খুলে বের হোন। ৬. রাস্তা বন্ধের বাঁশ বা বেড়া সরাবেন না। আটকে গেলে ৯৯৯ এ কল করুন।",
+    "en": "Cars, auto-rickshaws and motorcycles in flood water: 1. Do not cross a road or bridge covered by water. The road may be broken. 2. About 50 cm of moving water can carry away most vehicles. 3. Do not go into an underpass. The water there is deep. 4. If the vehicle stops in water, do not try to restart it. Get out and go to high ground. 5. If the car starts to sink, open the window and get out. 6. Do not move road barriers. If you are stuck, call 999.",
+    "keywords_bn": [
+      "বন্যা",
+      "বন্যায় গাড়ি",
+      "মোটরসাইকেল",
+      "বাইক",
+      "অটো",
+      "রাস্তা ডুবে গেছে",
+      "গাড়ি ডুবে গেছে",
+      "আন্ডারপাস"
+    ],
+    "keywords_en": [
+      "flood",
+      "driving",
+      "car",
+      "motorcycle",
+      "underpass",
+      "stalled"
+    ],
+    "source_org": "IFRC",
+    "source_title": "Public Awareness and Public Education for Disaster Risk Reduction: key messages, 2nd edition, 2018",
+    "source_url": "https://www.ifrc.org/sites/default/files/PAPE-2.0-English.pdf",
+    "source_quote": "If your vehicle is being submerged, open the windows to escape.",
+    "status": "unreviewed",
+    "notes": ""
+  },
+  {
+    "id": "flood_wounds",
+    "topic": "flood",
+    "priority": 2,
+    "bn": "বন্যার পানিতে কাটা বা ক্ষত হলে: ১. বন্যার পানিতে ময়লা, পায়খানা ও কেমিক্যাল থাকে। ক্ষতে ঢুকলে পচন ধরতে পারে। ২. যত তাড়াতাড়ি পারেন সাবান ও পরিষ্কার পানি দিয়ে ধুয়ে নিন। ৩. শুকনা পরিষ্কার কাপড়ে ঢাকুন। ৪. ক্ষত থাকলে পানিতে নামবেন না। নামতেই হলে পলিথিনে ঢাকুন, জুতা পরুন। ৫. টিটেনাসের টিকা লাগবে কি না স্বাস্থ্যকর্মীকে জিজ্ঞেস করুন। ৬. লাল হওয়া, ফোলা, পুঁজ বা জ্বর হলে হাসপাতালে যান। পরামর্শ পেতে ১৬২৬৩ নম্বরে কল করুন।",
+    "en": "If you get a cut or wound in flood water: 1. Flood water has dirt, human waste and chemicals. If it gets into a wound, the wound can go bad. 2. Wash with soap and clean water as soon as you can. 3. Cover with a dry clean cloth. 4. Do not go into the water with a wound. If you must, cover it with plastic and wear shoes. 5. Ask a health worker if you need a tetanus vaccine. 6. For redness, swelling, pus or fever, go to hospital. For advice call 16263.",
+    "keywords_bn": [
+      "বন্যা",
+      "কেটে গেছে",
+      "ক্ষত",
+      "ঘা",
+      "পচন",
+      "টিটেনাস",
+      "ধনুষ্টংকার",
+      "পায়ে কাটা",
+      "পুঁজ"
+    ],
+    "keywords_en": [
+      "flood",
+      "wound",
+      "cut",
+      "infection",
+      "tetanus",
+      "wash"
+    ],
+    "source_org": "CDC",
+    "source_title": "Safety Guidelines: Floodwater",
+    "source_url": "https://www.cdc.gov/floods/safety/floodwater-after-a-disaster-or-emergency-safety.html",
+    "source_quote": "Prompt first aid can help heal small wounds and prevent infection.",
+    "status": "unreviewed",
+    "notes": ""
+  },
+  {
+    "id": "leptospirosis_flood",
+    "topic": "flood",
+    "priority": 3,
+    "bn": "বন্যার পর ইঁদুর ও পশুর প্রস্রাব পানিতে মিশে জ্বর ছড়াতে পারে। ঠেকাতে: ১. বন্যার পানি বা কাদায় নামলে জুতা বা বুট পরুন। ২. কাটা বা আঁচড় পানিরোধী কাপড় বা পলিথিনে ঢাকুন। ৩. বন্যার পানি মুখে নেবেন না। ৪. কাজের পর সাবান দিয়ে গা ধুয়ে নিন। ৫. খাবার ঢেকে রাখুন, ইঁদুর যেন না পায়। পানিতে নামার ২ থেকে ৩০ দিনের মধ্যে জ্বর, মাথাব্যথা, গা ব্যথা বা বমি হলে ডাক্তার দেখান। বন্যার পানিতে নেমেছিলেন, সেটা বলুন। প্রস্রাব কমলে বা চোখ হলুদ হলে হাসপাতালে যান।",
+    "en": "After a flood, urine from rats and other animals gets into the water and can spread a fever. To prevent it: 1. Wear shoes or boots in flood water or mud. 2. Cover cuts and scratches with waterproof cloth or plastic. 3. Do not let flood water into your mouth. 4. Wash with soap after work. 5. Cover food so rats cannot reach it. If you get fever, headache, body ache or vomiting 2 to 30 days after being in the water, see a doctor. Say you were in flood water. If you pass little urine or your eyes turn yellow, go to hospital.",
+    "keywords_bn": [
+      "বন্যার পর জ্বর",
+      "ইঁদুর",
+      "ইদুর",
+      "ইঁদুরের প্রস্রাব",
+      "লেপ্টোস্পাইরোসিস",
+      "কাদা",
+      "চোখ হলুদ",
+      "জন্ডিস"
+    ],
+    "keywords_en": [
+      "leptospirosis",
+      "rat urine",
+      "flood fever",
+      "boots",
+      "jaundice"
+    ],
+    "source_org": "CDC",
+    "source_title": "About Leptospirosis",
+    "source_url": "https://www.cdc.gov/leptospirosis/about/index.html",
+    "source_quote": "Cover your cuts or scratches with waterproof bandages.",
+    "status": "unreviewed",
+    "notes": "Little urine and yellow eyes are our plain wording for the kidney and liver failure CDC names. Please check."
+  },
+  {
+    "id": "tubewell_after_flood",
+    "topic": "water",
+    "priority": 2,
+    "bn": "টিউবওয়েল বন্যার পানিতে ডুবে গেলে: ১. পানি নেমে গেলেও সেই পানি সরাসরি খাবেন না। পরিষ্কার দেখালেও জীবাণু থাকতে পারে। ২. আগে স্বাস্থ্যকর্মী বা ইউনিয়ন পরিষদকে জানান। টিউবওয়েল পরিষ্কার ও পরীক্ষা করাতে বলুন। ৩. ততদিন পানি ফুটিয়ে খান। ৪. ফোটাতে না পারলে পানি বিশুদ্ধ করার বড়ি ব্যবহার করুন, প্যাকেটের নিয়ম মেনে। ৫. তেল বা কীটনাশকের গন্ধ থাকলে ফুটিয়েও খাবেন না। অন্য জায়গার পানি নিন। ৬. শিশুর খাবার ও দাঁত মাজাতেও এই পানি দেবেন না।",
+    "en": "If a tube well has been under flood water: 1. Even after the water goes down, do not drink straight from it. It may have germs even if it looks clear. 2. First tell a health worker or the Union Parishad. Ask them to clean and test the well. 3. Until then, boil the water. 4. If you cannot boil it, use water purifying tablets as the packet says. 5. If it smells of oil or pesticide, do not drink it even after boiling. Get water from another place. 6. Do not use it for baby food or brushing teeth either.",
+    "keywords_bn": [
+      "টিউবওয়েল",
+      "টিউবয়েল",
+      "নলকূপ",
+      "চাপকল",
+      "ডুবে গেছে",
+      "বন্যার পানি",
+      "পানি ফোটানো",
+      "বিশুদ্ধ বড়ি"
+    ],
+    "keywords_en": [
+      "tube well",
+      "flood",
+      "contaminated",
+      "boil water",
+      "tablets"
+    ],
+    "source_org": "CDC",
+    "source_title": "Preparedness and Safety Messaging for Hurricanes, Flooding and Similar Disasters",
+    "source_url": "https://www.cdc.gov/hurricanes/media/pdfs/338199-A_NCEH_PUB_HurricaneKeyMsgs-English-508.pdf",
+    "source_quote": "If extensive flooding has occurred or you suspect that your well water may be contaminated",
+    "status": "unreviewed",
+    "notes": "Going to the Union Parishad is a local version of asking the health department. Arsenic is not covered: boiling does not remove it."
+  },
+  {
+    "id": "water_storage",
+    "topic": "water",
+    "priority": 2,
+    "bn": "নিরাপদ পানি আবার যেন নোংরা না হয়: ১. ঢাকনা দেওয়া পরিষ্কার পাত্রে রাখুন। ২. মুখ সরু পাত্র বা কল লাগানো বালতি সবচেয়ে ভালো। ৩. হাত বা মগ ডুবিয়ে পানি তুলবেন না। ঢেলে নিন। ৪. পানি ধরার আগে সাবান দিয়ে হাত ধুয়ে নিন। ৫. ঠান্ডা, ছায়া জায়গায় মাটি থেকে উঁচুতে রাখুন। ৬. পাত্র নিয়মিত সাবান দিয়ে ধুয়ে নিন। ৭. শিশু ও পশু থেকে দূরে রাখুন। ৮. কীটনাশক বা কেরোসিনের পুরোনো পাত্রে কখনো পানি রাখবেন না। পাতলা পায়খানা হলে ORS দিন।",
+    "en": "To keep safe water from getting dirty again: 1. Keep it in a clean container with a lid. 2. A narrow-necked pot or a bucket with a tap is best. 3. Do not dip your hand or a mug in. Pour it out. 4. Wash your hands with soap before you handle water. 5. Keep it in a cool, shady place, off the ground. 6. Wash the container often with soap. 7. Keep it away from children and animals. 8. Never keep water in an old pesticide or kerosene container. For loose stools, give ORS.",
+    "keywords_bn": [
+      "পানি রাখা",
+      "পানি জমা",
+      "কলসি",
+      "বালতি",
+      "ঢাকনা",
+      "নিরাপদ পানি",
+      "পানির পাত্র",
+      "জীবাণু"
+    ],
+    "keywords_en": [
+      "water storage",
+      "safe water",
+      "lid",
+      "tap",
+      "clean container"
+    ],
+    "source_org": "WHO",
+    "source_title": "Technical Note 5: Emergency treatment of drinking-water, 2013",
+    "source_url": "https://cdn.who.int/media/docs/default-source/wash-documents/who-tn-05-emergency-treatment-of-drinking-water-at-the-point-of-use.pdf",
+    "source_quote": "Water should be stored in clean, covered containers and kept in a cool dark place.",
+    "status": "unreviewed",
+    "notes": ""
+  },
+  {
+    "id": "latrine_flood",
+    "topic": "hygiene",
+    "priority": 2,
+    "bn": "দুর্যোগে পায়খানার নিয়ম: ১. ডায়রিয়া ঠেকাতে সবাই পায়খানা ব্যবহার করুন, শিশুরাও। ২. নতুন পায়খানা পানির উৎস থেকে অন্তত ১৫ মিটার দূরে আর নিচের দিকে করুন। ৩. ব্যবহারের পর ঢেকে রাখুন, নিয়মিত পরিষ্কার করুন। ৪. পায়খানা না থাকলে ঘর, রাস্তা, পানি ও শিশুর খেলার জায়গা থেকে দূরে যান। মল মাটি চাপা দিন। ৫. শিশুর মলেও জীবাণু থাকে। সেটাও পায়খানায় ফেলুন। ৬. বন্যার পানিতে মলত্যাগ করবেন না। ৭. প্রতিবার সাবান বা ছাই দিয়ে হাত ধুয়ে নিন।",
+    "en": "Toilet rules in a disaster: 1. To prevent diarrhoea, everyone should use a latrine, children too. 2. Build a new latrine at least 15 metres from a water source and on lower ground. 3. Cover it after use and clean it often. 4. If there is no latrine, go far from houses, paths, water and places where children play. Bury the stool in soil. 5. A child's stool has germs too. Put it in the latrine as well. 6. Do not pass stool in flood water. 7. Wash your hands with soap or ash every time.",
+    "keywords_bn": [
+      "পায়খানা",
+      "ল্যাট্রিন",
+      "টয়লেট",
+      "বাথরুম",
+      "মল",
+      "বন্যায় পায়খানা",
+      "হাত ধোয়া",
+      "ছাই"
+    ],
+    "keywords_en": [
+      "latrine",
+      "toilet",
+      "faeces",
+      "flood",
+      "hygiene",
+      "bury"
+    ],
+    "source_org": "UNICEF",
+    "source_title": "Facts for Life, 4th edition, 2010",
+    "source_url": "https://www.unicef.org/madagascar/media/1206/file/Facts%20for%20life%20(EN).pdf",
+    "source_quote": "building latrines at least 15 metres away and downhill from a water source",
+    "status": "unreviewed",
+    "notes": "WHO emergency guidance often uses 30 metres from ground water. UNICEF Facts for Life says 15. Please choose one."
+  },
+  {
+    "id": "handwashing_times",
+    "topic": "hygiene",
+    "priority": 3,
+    "bn": "কখন আর কীভাবে হাত ধোবেন: ১. পায়খানার পর ও শিশুর মল পরিষ্কারের পর। ২. রান্না, খাওয়া ও শিশুকে খাওয়ানোর আগে। ৩. পশু ধরার পর। ৪. রোগীর সেবা বা ক্ষত ধরার আগে ও পরে। ৫. হাত ভিজিয়ে সাবান নিন। আঙুলের ফাঁক, নখ ও হাতের পিঠ ২০ সেকেন্ড ঘষুন। ৬. পরিষ্কার পানিতে ধুয়ে পরিষ্কার কাপড়ে মুছুন। ৭. সাবান না থাকলে ছাই দিয়ে ঘষে ধুয়ে নিন। শুধু পানিতে আঙুল ভেজালে জীবাণু যায় না। আশ্রয়কেন্দ্রে পায়খানার পাশে সাবান রাখুন।",
+    "en": "When and how to wash hands: 1. After the toilet and after cleaning a child's stool. 2. Before cooking, eating and feeding a child. 3. After touching animals. 4. Before and after caring for a sick person or a wound. 5. Wet your hands and take soap. Rub between the fingers, the nails and the backs of the hands for 20 seconds. 6. Rinse with clean water and dry with a clean cloth. 7. If there is no soap, rub with ash and rinse. Just wetting the fingers does not remove germs. In a shelter, keep soap by the toilet.",
+    "keywords_bn": [
+      "হাত ধোয়া",
+      "হাত ধোওয়া",
+      "সাবান",
+      "ছাই",
+      "জীবাণু",
+      "পরিষ্কার",
+      "আশ্রয়কেন্দ্র",
+      "ডায়রিয়া ঠেকানো"
+    ],
+    "keywords_en": [
+      "handwashing",
+      "soap",
+      "ash",
+      "germs",
+      "20 seconds"
+    ],
+    "source_org": "IFRC",
+    "source_title": "International First Aid, Resuscitation and Education Guidelines, 2020",
+    "source_url": "https://www.ifrc.org/sites/default/files/2022-02/EN_GFARC_GUIDELINES_2020.pdf",
+    "source_quote": "When soap and water are not available to wash hands, ash might be used to clean hands.",
+    "status": "unreviewed",
+    "notes": ""
+  },
+  {
+    "id": "breastfeeding_stress",
+    "topic": "infant",
+    "priority": 2,
+    "bn": "দুর্যোগে বুকের দুধ নিয়ে ভুল ধারণা: ১. ভয় বা চিন্তায় দুধ কিছু সময়ের জন্য কম নামতে পারে। কিন্তু দুধ শেষ হয়ে যায় না। বারবার খাওয়াতে থাকুন। ২. মা কম খেলেও বুকের দুধ দিতে পারেন। ৩. মাকে আগে খাবার ও বেশি পানি দিন। ৪. আশ্রয়কেন্দ্রে মাকে আড়াল করা, শান্ত জায়গা দিন। ৫. জন্মের পর যত তাড়াতাড়ি পারেন দুধ দিন। প্রথম হলুদ দুধ ফেলবেন না। ৬. ৬ মাসের আগে পানি, মধু বা চিনি দেবেন না। শিশু নেতিয়ে পড়লে হাসপাতালে নিন।",
+    "en": "Wrong ideas about breast milk in a disaster: 1. Fear or worry can slow the milk for a while. But the milk does not run out. Keep feeding often. 2. A mother who eats little can still breastfeed. 3. Give the mother food first and extra water. 4. In a shelter, give her a quiet place with privacy. 5. Give milk as soon as you can after birth. Do not throw away the first yellow milk. 6. Before 6 months give no water, honey or sugar. If the baby becomes limp, go to hospital.",
+    "keywords_bn": [
+      "বুকের দুধ",
+      "দুধ আসছে না",
+      "দুধ কম",
+      "শালদুধ",
+      "বাচ্চার খাবার",
+      "মধু",
+      "স্তন্যপান",
+      "আশ্রয়কেন্দ্র"
+    ],
+    "keywords_en": [
+      "breastfeeding",
+      "milk supply",
+      "stress",
+      "colostrum",
+      "shelter"
+    ],
+    "source_org": "UNICEF",
+    "source_title": "Facts for Life, 4th edition, 2010",
+    "source_url": "https://www.unicef.org/madagascar/media/1206/file/Facts%20for%20life%20(EN).pdf",
+    "source_quote": "Mothers who lack food or who are undernourished can still breastfeed adequately.",
+    "status": "unreviewed",
+    "notes": "Part of this is in live infant_feeding. Not throwing away the first milk is standard UNICEF advice but is not in the quoted lines."
+  },
+  {
+    "id": "formula_safe",
+    "topic": "infant",
+    "priority": 3,
+    "bn": "মায়ের দুধ দেওয়া একেবারেই সম্ভব না হলে: ১. আগে স্বাস্থ্যকর্মীর সঙ্গে কথা বলুন। আবার দুধ আনা যায় কি না দেখুন। ২. ১ বছরের কম শিশুকে শিশুখাদ্যের গুঁড়া দুধ দিন, প্যাকেটের মাপ মেনে। পাতলা করবেন না। ৩. ফোটানো নিরাপদ পানি দিয়ে বানান। ৪. বোতল নয়, পরিষ্কার কাপে খাওয়ান। বোতল ধোয়া কঠিন, জীবাণু থেকে যায়। ৫. প্রতিবার নতুন করে বানান। বাকি দুধ ফেলে দিন। ৬. আগে হাত ধুয়ে নিন। পাতলা পায়খানা বা নেতিয়ে পড়া দেখলে হাসপাতালে নিন।",
+    "en": "If breastfeeding is truly not possible: 1. First talk to a health worker. See if the milk can be brought back. 2. For a child under 1 year, use infant formula as the packet says. Do not make it thin. 3. Make it with safe boiled water. 4. Feed from a clean cup, not a bottle. Bottles are hard to clean and keep germs. 5. Make it fresh each time. Throw away what is left. 6. Wash your hands first. For loose stools or a limp baby, go to hospital.",
+    "keywords_bn": [
+      "গুঁড়া দুধ",
+      "গুড়া দুধ",
+      "ফর্মুলা",
+      "কৌটার দুধ",
+      "শিশুর দুধ",
+      "কাপে খাওয়ানো",
+      "ফিডার",
+      "বোতল"
+    ],
+    "keywords_en": [
+      "infant formula",
+      "cup feeding",
+      "boiled water",
+      "no bottle"
+    ],
+    "source_org": "UNICEF",
+    "source_title": "Facts for Life, 4th edition, 2010",
+    "source_url": "https://www.unicef.org/madagascar/media/1206/file/Facts%20for%20life%20(EN).pdf",
+    "source_quote": "using a cup, not a bottle",
+    "status": "unreviewed",
+    "notes": ""
+  },
+  {
+    "id": "malnutrition_signs",
+    "topic": "nutrition",
+    "priority": 2,
+    "bn": "শিশু মারাত্মক অপুষ্টিতে ভুগছে কি না বুঝবেন যেভাবে: ১. শিশু খুব শুকনা। পাঁজর ও হাড় দেখা যায়। ২. দুই পায়ের পাতায় আঙুল দিয়ে ৩ সেকেন্ড চাপ দিন। গর্ত থেকে গেলে বিপদ। ৩. ৬ থেকে ৫৯ মাসের শিশুর বাহু রঙিন ফিতা দিয়ে মাপা হয়। হলুদ বা লাল হলে এখনই স্বাস্থ্যকেন্দ্রে নিন। ৪. শিশু খেতে চায় না, খুব নেতিয়ে থাকে। এমন হলে বাড়িতে জোর করে বেশি খাওয়াবেন না। বুকের দুধ চালিয়ে যান। হাসপাতালে নিন।",
+    "en": "How to tell if a child is badly malnourished: 1. The child is very thin. Ribs and bones show. 2. Press a finger on the top of both feet for 3 seconds. If a dent stays, it is dangerous. 3. For a child aged 6 to 59 months, the arm is measured with a coloured tape. If it shows yellow or red, go to a health centre now. 4. The child will not eat and is very limp. Then do not force large meals at home. Keep breastfeeding. Take the child to hospital.",
+    "keywords_bn": [
+      "অপুষ্টি",
+      "শুকিয়ে গেছে",
+      "রোগা শিশু",
+      "পা ফোলা",
+      "পাঁজর দেখা যায়",
+      "ওজন কম",
+      "খেতে চায় না",
+      "বাচ্চা দুর্বল"
+    ],
+    "keywords_en": [
+      "malnutrition",
+      "thin child",
+      "swollen feet",
+      "MUAC tape",
+      "wasting"
+    ],
+    "source_org": "UNICEF",
+    "source_title": "Signs of Wasting and Wasting Assessment",
+    "source_url": "https://www.unicef.org/indonesia/parenting-village/nutrition/articles/signs-of-wasting-and-wasting-assessment",
+    "source_quote": "Caregivers need to immediately bring their children to a health clinic if the MUAC tape indicates yellow or red.",
+    "status": "unreviewed",
+    "notes": "Not forcing large meals reflects refeeding risk and is not in the opened page. Please confirm."
+  },
+  {
+    "id": "child_fast_breathing",
+    "topic": "respiratory",
+    "priority": 1,
+    "bn": "কাশি বা জ্বরের সঙ্গে শিশু দ্রুত শ্বাস নিলে নিউমোনিয়া হতে পারে। এক মিনিট ধরে শ্বাস গুনুন, শিশু শান্ত থাকা অবস্থায়: ১. ২ মাসের কম: ৬০ বার বা বেশি হলে বিপদ। ২. ২ থেকে ১২ মাস: ৫০ বার বা বেশি। ৩. ১ থেকে ৫ বছর: ৪০ বার বা বেশি। এমন হলে এখনই স্বাস্থ্যকেন্দ্রে নিন। বুক দেবে গেলে, খেতে না পারলে বা ঠোঁট নীল হলে ৯৯৯ এ কল করুন। নিজে থেকে অ্যান্টিবায়োটিক দেবেন না। বুকের দুধ দিতে থাকুন।",
+    "en": "Fast breathing with cough or fever in a child can mean pneumonia. Count the breaths for one full minute while the child is calm: 1. Under 2 months: 60 or more is dangerous. 2. From 2 to 12 months: 50 or more. 3. From 1 to 5 years: 40 or more. Then go to a health centre now. If the chest sinks in, the child cannot feed or the lips are blue, call 999. Do not give antibiotics on your own. Keep breastfeeding.",
+    "keywords_bn": [
+      "নিউমোনিয়া",
+      "নিমোনিয়া",
+      "দ্রুত শ্বাস",
+      "বুক দেবে যায়",
+      "শিশুর কাশি",
+      "ঠান্ডা লেগেছে",
+      "শ্বাসকষ্ট",
+      "বাচ্চার কাশি"
+    ],
+    "keywords_en": [
+      "pneumonia",
+      "fast breathing",
+      "child cough",
+      "chest indrawing",
+      "breaths per minute"
+    ],
+    "source_org": "UNICEF",
+    "source_title": "Facts for Life, 4th edition, 2010",
+    "source_url": "https://www.unicef.org/madagascar/media/1206/file/Facts%20for%20life%20(EN).pdf",
+    "source_quote": "But sometimes a cough and a fever are signs of pneumonia, which needs to be treated by a trained health worker.",
+    "status": "unreviewed",
+    "notes": "Blue lips and a sinking chest are standard danger signs added by us; the breath counts are from the source."
+  },
+  {
+    "id": "pregnancy_danger_signs",
+    "topic": "pregnancy",
+    "priority": 1,
+    "bn": "গর্ভাবস্থায় বা সন্তান হওয়ার পর এক বছর পর্যন্ত এই লক্ষণগুলো বিপদের: ১. তীব্র মাথাব্যথা, যা কমছে না। ২. চোখে ঝাপসা দেখা বা আলোর ঝলকানি। ৩. মুখ ও হাত খুব ফুলে যাওয়া। ৪. জ্বর। ৫. শ্বাসকষ্ট বা বুকে ব্যথা। ৬. পেটে খুব ব্যথা। ৭. রক্ত যাওয়া বা পানি ভাঙা। ৮. বাচ্চার নড়াচড়া কমে যাওয়া। ৯. খিঁচুনি বা অজ্ঞান হওয়া। একটি থাকলেও অপেক্ষা করবেন না। এখনই হাসপাতালে যান বা ৯৯৯ এ কল করুন।",
+    "en": "During pregnancy, or up to one year after birth, these signs are dangerous: 1. A very bad headache that does not go away. 2. Blurred sight or flashes of light. 3. Very swollen face and hands. 4. Fever. 5. Trouble breathing or chest pain. 6. Severe belly pain. 7. Bleeding, or the waters breaking. 8. The baby moves less. 9. A fit or fainting. Do not wait, even for one sign. Go to hospital now or call 999.",
+    "keywords_bn": [
+      "গর্ভবতী",
+      "গর্ভাবস্থা",
+      "পোয়াতি",
+      "মাথাব্যথা",
+      "চোখে ঝাপসা",
+      "হাত মুখ ফোলা",
+      "বাচ্চা নড়ে না",
+      "পানি ভাঙা",
+      "রক্ত যাওয়া"
+    ],
+    "keywords_en": [
+      "pregnancy",
+      "danger signs",
+      "headache",
+      "blurred vision",
+      "swelling",
+      "baby not moving"
+    ],
+    "source_org": "CDC",
+    "source_title": "Urgent Maternal Warning Signs",
+    "source_url": "https://www.cdc.gov/hearher/maternal-warning-signs/index.html",
+    "source_quote": "Be aware of urgent maternal warning signs and symptoms during pregnancy and in the year after delivery.",
+    "status": "unreviewed",
+    "notes": "Overlaps with live pregnancy_emergency. This adds headache, sight, swelling and the year after birth."
+  },
+  {
+    "id": "eclampsia",
+    "topic": "pregnancy",
+    "priority": 1,
+    "bn": "গর্ভবতী মায়ের খিঁচুনি হলে মা ও শিশু দুজনেরই জীবনের ঝুঁকি। ১. এখনই ৯৯৯ এ কল করুন। ২. মাকে বাঁ কাতে শোয়ান। ৩. আশপাশের শক্ত জিনিস সরান। ৪. চেপে ধরবেন না, মুখে কিছু দেবেন না। ৫. খিঁচুনি থেমে গেলেও হাসপাতালে নিন। ৬. জিন ভূতের আছর ভেবে সময় নষ্ট করবেন না। আগে থেকে সাবধান হোন: তীব্র মাথাব্যথা, চোখে ঝাপসা দেখা, ওপরের পেটে ব্যথা বা মুখ হাত ফুলে গেলে সেদিনই প্রেসার মাপান।",
+    "en": "If a pregnant woman has a fit, both mother and baby may die. 1. Call 999 now. 2. Lay her on her left side. 3. Move hard things away. 4. Do not hold her down and put nothing in her mouth. 5. Go to hospital even if the fit stops. 6. Do not lose time thinking it is a spirit. Be careful early: for a very bad headache, blurred sight, pain in the upper belly or a swollen face and hands, get the blood pressure checked the same day.",
+    "keywords_bn": [
+      "গর্ভবতীর খিঁচুনি",
+      "খিচুনি",
+      "একলামশিয়া",
+      "এক্লাম্পসিয়া",
+      "প্রেসার",
+      "উচ্চ রক্তচাপ",
+      "মাথাব্যথা",
+      "চোখে ঝাপসা"
+    ],
+    "keywords_en": [
+      "eclampsia",
+      "pre-eclampsia",
+      "seizure in pregnancy",
+      "blood pressure"
+    ],
+    "source_org": "WHO",
+    "source_title": "Pre-eclampsia fact sheet",
+    "source_url": "https://www.who.int/news-room/fact-sheets/detail/pre-eclampsia",
+    "source_quote": "Severe pre-eclampsia may include symptoms such as severe headaches, visual disturbances and upper abdominal pain.",
+    "status": "unreviewed",
+    "notes": "The first aid steps come from IFRC and CDC seizure pages. Left side matches live pregnancy_emergency. The spirit line is local wording."
+  },
+  {
+    "id": "birth_plan",
+    "topic": "pregnancy",
+    "priority": 2,
+    "bn": "দুর্যোগের আগে গর্ভবতী মায়ের পরিবার এই কাজগুলো ঠিক করে রাখুন: ১. কোন হাসপাতালে সন্তান হবে, পথ বন্ধ হলে অন্য কোথায় যাবেন। ২. কোন গাড়ি বা নৌকায় যাবেন, চালকের নম্বর। ৩. কে সঙ্গে যাবেন, ঘরের শিশুদের কে দেখবেন। ৪. রক্ত দিতে পারবেন এমন দুই একজনের নাম। ৫. টাকা, কাগজ ও পরিষ্কার কাপড়ের ব্যাগ। ৬. প্রসবের তারিখ কাছে হলে ঝড় বা বন্যার আগেই হাসপাতালের কাছে চলে যান। ৭. ব্যথা ১২ ঘণ্টার বেশি চললে ৯৯৯ এ কল করুন।",
+    "en": "Before a disaster, the family of a pregnant woman should settle these things: 1. Which hospital she will use, and another one if the road is cut. 2. Which car or boat to take, and the driver's number. 3. Who goes with her and who looks after the children at home. 4. The names of one or two people who can give blood. 5. Money, papers and a bag of clean cloths. 6. If the birth is near, move close to the hospital before the storm or flood. 7. If labour lasts more than 12 hours, call 999.",
+    "keywords_bn": [
+      "গর্ভবতী",
+      "প্রসব",
+      "ডেলিভারি",
+      "হাসপাতাল ঠিক করা",
+      "রক্তদাতা",
+      "প্রস্তুতি",
+      "নৌকা",
+      "প্রসব ব্যথা"
+    ],
+    "keywords_en": [
+      "birth plan",
+      "pregnancy",
+      "blood donor",
+      "transport",
+      "prepare"
+    ],
+    "source_org": "UNICEF",
+    "source_title": "Facts for Life, 4th edition, 2010",
+    "source_url": "https://www.unicef.org/madagascar/media/1206/file/Facts%20for%20life%20(EN).pdf",
+    "source_quote": "who can donate blood if it is needed",
+    "status": "unreviewed",
+    "notes": ""
   }
 ]
