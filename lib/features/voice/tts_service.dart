@@ -51,10 +51,11 @@ class TtsService {
     }
   }
 
-  Future<void> speak(String text) async {
+  /// [locale] is for text that may not be in the app's language.
+  Future<void> speak(String text, {String? locale}) async {
     await init();
     // Re-apply locale in case the user switched languages since init().
-    await _applyLocale(localeController.languageCode);
+    await _applyLocale(locale ?? localeController.languageCode);
     await _tts.stop();
     await _tts.speak(text);
   }

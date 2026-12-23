@@ -19,9 +19,13 @@ import '../alerts/alert_controller.dart';
 import '../hazards/eonet_service.dart';
 import '../hazards/gdacs_service.dart';
 import '../hazards/usgs_earthquake_service.dart';
+import '../warnings/warning_check.dart';
+import '../places/place.dart';
+import '../places/places_store.dart';
 import '../shelter/nearest_shelter.dart';
 import '../shelter/shelter_model.dart';
 import '../shelter/shelter_repository.dart';
+import '../warnings/cap_alert.dart';
 import '../weather/weather_service.dart';
 import 'home_data.dart';
 
@@ -73,6 +77,36 @@ double? _cycloneKmFromCoast(double lat, double lon) {
       .reduce((a, b) => a < b ? a : b);
   return km > 150 ? km : null;
 }
+
+/// Official warnings to signals. The outline already says who is warned, so
+/// there is no distance to weigh: inside is 0 km. A danger for one of [places]
+/// is a crisis; anything quieter keeps the app at watch, and the cyclone
+/// season rule may raise it. Without a place nobody can say who is warned, so
+/// the most it can do is watch.
+List<HazardSignal> bmdSignals(
+  List<CapAlert> alerts,
+  List<Place> places, {
+  bool outdoors = false,
+  DateTime? now,
+}) =>
+    [
+      for (final a in liveWarnings(alerts, now ?? DateTime.now()))
+        if (a.loudness(outdoors: outdoors) != WarningLoudness.info)
+          if (places.isEmpty || a.affectsAny(places))
+            HazardSignal(
+              source: HazardSource.bmd,
+              type: a.event == WarningEvent.cyclone && places.isNotEmpty
+                  ? HazardType.cyclone
+                  : HazardType.other,
+              severity: places.isNotEmpty &&
+                      a.loudness(outdoors: outdoors) == WarningLoudness.danger
+                  ? SignalSeverity.high
+                  : SignalSeverity.moderate,
+              distanceKm: 0,
+              eventTime: a.sent,
+              isActive: true,
+            ),
+    ];
 
 /// GDACS alerts to signals. [GdacsAlert.isActiveAt] reads the feed's own
 /// lifetime fields; only alerts without them fall back to the evaluator's
@@ -212,7 +246,8 @@ class _LastGood<T> {
 
   /// Start from an answer kept on disk, with its real age.
   void seed(T? value, DateTime? at) {
-    if (value == null || at == null || _at != null) return;
+    if (value == null || at == null) return;
+    if (_at case final mine? when !at.isAfter(mine)) return;
     _value = value;
     _at = at;
   }
@@ -225,6 +260,8 @@ class _LastGood<T> {
 
 // Hazards: two 6-hourly cyclone bulletins. Weather goes stale much faster.
 const _hazardMaxAge = Duration(hours: 12);
+// Warnings end by their own expiry, not by the age of the answer.
+final _bmd = _LastGood<List<CapAlert>>(const Duration(days: 4));
 final _eonet = _LastGood<List<EonetEvent>>(_hazardMaxAge);
 final _quakes = _LastGood<List<EarthquakeEvent>>(_hazardMaxAge);
 final _gdacs = _LastGood<List<GdacsAlert>>(_hazardMaxAge);
@@ -237,17 +274,18 @@ bool _seeded = false;
 Future<void> _seedFromDisk() async {
   if (_gdacs._at != null || _weather._at != null) return;
   await homeData.restore();
+  _bmd.seed(homeData.bmd.value, homeData.bmd.at);
   _eonet.seed(homeData.eonet.value, homeData.eonet.at);
   _quakes.seed(homeData.quakes.value, homeData.quakes.at);
   _gdacs.seed(homeData.gdacs.value, homeData.gdacs.at);
   _weather.seed(homeData.weather.value, homeData.weather.at);
-  _seeded = [_eonet, _quakes, _gdacs, _weather].any((f) => f._at != null);
+  _seeded = [_bmd, _eonet, _quakes, _gdacs, _weather].any((f) => f._at != null);
 }
 
 @visibleForTesting
 void debugClearFeeds() {
   _seeded = false;
-  for (final feed in [_eonet, _quakes, _gdacs, _weather]) {
+  for (final feed in [_bmd, _eonet, _quakes, _gdacs, _weather]) {
     feed.clear();
   }
 }
@@ -257,6 +295,9 @@ void debugClearFeeds() {
 /// than signals, so distance and "still active" are worked out fresh.
 @visibleForTesting
 void applyFeeds({
+  List<CapAlert>? bmd,
+  List<Place> places = const [],
+  bool outdoors = false,
   List<EonetEvent>? eonet,
   List<EarthquakeEvent>? quakes,
   List<GdacsAlert>? gdacs,
@@ -267,7 +308,10 @@ void applyFeeds({
 }) {
   // Nothing answered => we learned nothing; the last level stands. Answers
   // kept from before a restart do count, once.
+  // So does a kept official warning: it says itself when it ends.
   if (!_seeded &&
+      _bmd._value == null &&
+      bmd == null &&
       eonet == null &&
       quakes == null &&
       gdacs == null &&
@@ -280,6 +324,8 @@ void applyFeeds({
 
   threatStateService.update(
     hazards: [
+      ...bmdSignals(_bmd.next(bmd, at) ?? const [], places,
+          outdoors: outdoors, now: at),
       ...eonetSignals(_eonet.next(eonet, at) ?? const [],
           userLat: userLat, userLon: userLon),
       ...usgsSignals(_quakes.next(quakes, at) ?? const [],
@@ -316,12 +362,19 @@ Future<void> updateThreatState({required bool isOnline}) async {
   // already shown before a restart would sound again.
   await AlertController.restore();
   await _seedFromDisk();
+  await homeData.rereadWarnings();
+  _bmd.seed(homeData.bmd.value, homeData.bmd.at);
+  final saved = await PlacesStore.load();
+  final outdoors = await PlacesStore.worksOutdoors();
   if (!isOnline) {
-    applyFeeds();
+    applyFeeds(places: [...saved, ?_here], outdoors: outdoors);
+    runWarningCheck(here: _here).ignore();
     return;
   }
 
   await homeData.refresh();
+  // The same warnings as notifications, for whoever is not looking at Home.
+  runWarningCheck(here: _here).ignore();
   final pos = homeData.position;
 
   // Nearest-shelter line first, so the crisis surface that may appear on the
@@ -333,6 +386,9 @@ Future<void> updateThreatState({required bool isOnline}) async {
 
   T? answer<T>(Feed<T> feed) => feed.failed ? null : feed.value;
   applyFeeds(
+    bmd: answer(homeData.bmd),
+    places: [...saved, ?_here],
+    outdoors: outdoors,
     eonet: answer(homeData.eonet),
     quakes: answer(homeData.quakes),
     gdacs: answer(homeData.gdacs),
@@ -341,6 +397,12 @@ Future<void> updateThreatState({required bool isOnline}) async {
     userLon: pos?.lon,
   );
 }
+
+/// Wherever this phone is now, watched like a saved place.
+Place? get _here => switch (homeData.position) {
+      null => null,
+      final p => Place(id: Place.hereId, name: '', lat: p.lat, lon: p.lon),
+    };
 
 /// Shelter distance formatted the way every shelter surface formats
 /// it (Bangla numerals in bn, one decimal, the km unit token), ready

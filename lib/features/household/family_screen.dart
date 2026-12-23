@@ -4,6 +4,7 @@ import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../app/ui.dart';
 import '../../l10n/app_localizations.dart';
+import '../places/places_screen.dart';
 import '../readiness/readiness_card.dart';
 import 'household_card.dart';
 
@@ -26,6 +27,12 @@ class FamilyScreen extends StatelessWidget {
           title: l10n.imSafe,
           subtitle: l10n.imSafeDesc,
           onTap: () => go(AppRoutes.safeBeacon),
+        ),
+        ActionTile(
+          icon: Icons.place_rounded,
+          title: l10n.placeTitle,
+          subtitle: l10n.placeDesc,
+          onTap: () => openPlaces(context),
         ),
         ActionTile(
           icon: Icons.contacts_rounded,

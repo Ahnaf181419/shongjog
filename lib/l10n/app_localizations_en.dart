@@ -1124,9 +1124,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sosSendFailed => 'SOS could not be sent — call 999 now.';
 
   @override
-  String get hazardsAllAlerts => 'All Alerts';
-
-  @override
   String get quickCardsTitle => 'Emergency Aid Cards';
 
   @override
@@ -2912,4 +2909,362 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get triageTitle => 'What do I do?';
+
+  @override
+  String get warnNotifyTitle => 'Warning alerts';
+
+  @override
+  String get warnNotifyChannelDanger => 'Danger warnings';
+
+  @override
+  String get warnNotifyChannelDangerDesc =>
+      'Loud alarm for serious danger where you are';
+
+  @override
+  String get warnNotifyChannelPrepare => 'Weather warnings';
+
+  @override
+  String get warnNotifyChannelPrepareDesc =>
+      'Warnings that give you time to prepare';
+
+  @override
+  String get warnNotifyChannelInfo => 'Minor weather news';
+
+  @override
+  String get warnNotifyChannelInfoDesc => 'At most once a week, without sound';
+
+  @override
+  String warnNotifySource(String when) {
+    return 'Source: BMD. In force until $when.';
+  }
+
+  @override
+  String warnNotifyWhen(String day, String month, String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'late': 'am',
+      'dawn': 'am',
+      'morning': 'am',
+      'other': 'pm',
+    });
+    return '$day/$month, $time $_temp0';
+  }
+
+  @override
+  String warnNotifyNoPlace(String areas) {
+    return 'We do not know where you are. Add your place in the app to get the warnings for it.\nWarned area: $areas';
+  }
+
+  @override
+  String warnNotifyOverTitle(String why) {
+    String _temp0 = intl.Intl.selectLogic(why, {
+      'cancelled': 'Warning taken back',
+      'changed': 'Warning lowered for your place',
+      'other': 'This warning\'s time is over',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get warnNotifyOverOthersTitle =>
+      'One warning is over, another is still in force';
+
+  @override
+  String warnNotifyOverBody(String why, String headlines) {
+    String _temp0 = intl.Intl.selectLogic(why, {
+      'cancelled': 'BMD has taken back this warning:',
+      'changed': 'BMD\'s newer message lowers this warning for your place:',
+      'other':
+          'The time given in this warning has passed. BMD has not said that the danger is over:',
+    });
+    return '$_temp0\n$headlines\n\nFollow what local officials say. Source: BMD.';
+  }
+
+  @override
+  String get warnNotifyWeeklyTitle => 'Minor weather news this week';
+
+  @override
+  String warnNotifyWeeklyBody(String count) {
+    return 'Low-risk BMD warnings for your places in the last week: $count.';
+  }
+
+  @override
+  String get warnNotifyLastCheck => 'Last successful check';
+
+  @override
+  String get warnNotifyNeverChecked =>
+      'No check has worked yet. Turn on the internet and open the app.';
+
+  @override
+  String get warnNotifyPermissionOn => 'Notifications are on';
+
+  @override
+  String get warnNotifyPermissionOff =>
+      'Notifications are off. No warning can reach you.';
+
+  @override
+  String get warnNotifyPermissionFix => 'Turn on notifications';
+
+  @override
+  String get warnNotifySpeak => 'Read danger warnings aloud';
+
+  @override
+  String get warnNotifySpeakDesc =>
+      'The phone tries to read them out even when the app is closed';
+
+  @override
+  String get warnNotifyTestSection => 'Try it';
+
+  @override
+  String get warnNotifyTestSend => 'Send me a test warning';
+
+  @override
+  String get warnNotifyTestLoud => 'Hear the loud one';
+
+  @override
+  String get warnNotifyTestTitle => 'TEST: this is not a real warning';
+
+  @override
+  String get warnNotifyTestBody =>
+      'This is only a test. There is no danger. A real warning will look like this.';
+
+  @override
+  String get warnNotifyTestSent => 'Test warning sent';
+
+  @override
+  String get warnNotifyTestFailed =>
+      'It could not be shown. Turn on notifications first.';
+
+  @override
+  String get warnNotifyKeepSection => 'Get warnings when the app is closed';
+
+  @override
+  String get warnNotifyKeepDesc =>
+      'Many phones stop apps to save battery. Do these steps once. Names can differ a little between phones.';
+
+  @override
+  String get warnNotifyOtherPhones => 'Steps for other phones';
+
+  @override
+  String get warnNotifyBrandOther => 'Other phones';
+
+  @override
+  String get warnNotifyStepsXiaomi =>
+      'Tap ‘App settings’ below\nTurn on ‘Autostart’\nOpen ‘Battery saver’ and choose ‘No restrictions’\nIn the recent apps list, hold this app and tap the lock';
+
+  @override
+  String get warnNotifyStepsVivo =>
+      'Open ‘Battery’ in the phone settings\nFind ‘Background power consumption’ and allow this app\nSearch the settings for ‘Autostart’ and turn this app on';
+
+  @override
+  String get warnNotifyStepsOppo =>
+      'Tap ‘App settings’ below\nOpen ‘Battery usage’\nTurn on ‘Allow background activity’\nTurn on ‘Allow auto launch’';
+
+  @override
+  String get warnNotifyStepsSamsung =>
+      'Tap ‘App settings’ below\nOpen ‘Battery’ and choose ‘Unrestricted’\nIn the phone settings open ‘Battery’, then ‘Background usage limits’\nAdd this app to ‘Never sleeping apps’';
+
+  @override
+  String get warnNotifyStepsOther =>
+      'Tap ‘App settings’ below\nOpen ‘Battery’ and choose ‘Unrestricted’\nIf there is ‘Autostart’ or ‘Auto launch’, turn it on';
+
+  @override
+  String get warnNotifyOpenBattery => 'Remove battery limits';
+
+  @override
+  String get warnNotifyOpenApp => 'App settings';
+
+  @override
+  String get warnNotifyHonest =>
+      'Phones can delay or block these alerts, so warnings are not guaranteed. While the app is closed, only your saved places are checked. Keep listening to radio, TV and local announcements too.';
+
+  @override
+  String get imOkAskTitle => 'Tell your family you\'re OK?';
+
+  @override
+  String get imOkAskBody =>
+      'This texts your family and saved contacts, with your location if the phone knows it. Nearby phones with this app get it too, and so do relief coordinators when there is internet.';
+
+  @override
+  String get imOkAskSend => 'Send';
+
+  @override
+  String get placeTitle => 'My places';
+
+  @override
+  String get placeDesc => 'Get warnings for home, village and family';
+
+  @override
+  String get placePrompt => 'Which places should we watch?';
+
+  @override
+  String get placePromptDesc => 'Choose a district and its warnings come first';
+
+  @override
+  String get placeAddDistrict => 'Add by district';
+
+  @override
+  String get placeAddHere => 'Add where I am now';
+
+  @override
+  String get placeHereNote =>
+      'Your exact spot is not kept. It is rounded to about 1 km.';
+
+  @override
+  String get placeLocating => 'Finding your location...';
+
+  @override
+  String get placeNameLabel => 'Name for this place (optional)';
+
+  @override
+  String get placeNameHint => 'e.g. Mother\'s home';
+
+  @override
+  String get placeRename => 'Rename';
+
+  @override
+  String get placeRemove => 'Remove';
+
+  @override
+  String placeRemoved(String name) {
+    return '$name removed';
+  }
+
+  @override
+  String get placeUndo => 'Undo';
+
+  @override
+  String placeFull(String count) {
+    return 'You can keep up to $count places. Remove one to add another.';
+  }
+
+  @override
+  String get placeExists => 'This place is already in your list';
+
+  @override
+  String placeNear(String district) {
+    return 'Near $district';
+  }
+
+  @override
+  String get placeHere => 'Where you are now';
+
+  @override
+  String get placeStatusQuiet => 'No warning';
+
+  @override
+  String get placeStatusUnknown => 'Not known yet';
+
+  @override
+  String get placeOutdoors => 'Loud lightning warnings';
+
+  @override
+  String get placeOutdoorsDesc =>
+      'For people who work in fields, on boats or on rooftops';
+
+  @override
+  String get warnTitle => 'Official warning';
+
+  @override
+  String get warnOfficial => 'Weather office (BMD) warnings';
+
+  @override
+  String get warnSource => 'Bangladesh Meteorological Department (BMD)';
+
+  @override
+  String get warnQuiet => 'No BMD warning for your places right now';
+
+  @override
+  String get warnUnknown => 'BMD warnings are not known yet';
+
+  @override
+  String get warnElsewhere => 'Elsewhere in the country';
+
+  @override
+  String get warnInternational => 'From international sources';
+
+  @override
+  String get warnDanger => 'Danger';
+
+  @override
+  String get warnPrepare => 'Prepare';
+
+  @override
+  String get warnInfo => 'Information';
+
+  @override
+  String warnUntil(String time) {
+    return 'Until $time';
+  }
+
+  @override
+  String warnFrom(String time) {
+    return 'From $time';
+  }
+
+  @override
+  String warnIssued(String time) {
+    return 'Issued: $time';
+  }
+
+  @override
+  String get warnTomorrow => 'Tomorrow';
+
+  @override
+  String warnClock(String time, String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'late': 'am',
+      'dawn': 'am',
+      'morning': 'am',
+      'other': 'pm',
+    });
+    return '$time $_temp0';
+  }
+
+  @override
+  String warnYourPlaces(String places) {
+    return 'Your places: $places';
+  }
+
+  @override
+  String get warnOutside => 'None of your places are in this warning';
+
+  @override
+  String get warnInstruction => 'Instructions from BMD';
+
+  @override
+  String get warnDetails => 'Details';
+
+  @override
+  String get warnAreas => 'Areas warned';
+
+  @override
+  String get warnOtherLanguage => 'BMD sent this part in Bangla only';
+
+  @override
+  String get warnReadAloud => 'Read aloud';
+
+  @override
+  String get warnReadFailed => 'Could not read this aloud';
+
+  @override
+  String get warnOriginal => 'See the original';
+
+  @override
+  String get warnOpen => 'See the full warning';
+
+  @override
+  String get warnHouse => 'What this means for my house';
+
+  @override
+  String get warnEnded => 'This warning has ended';
+
+  @override
+  String get warnEndedDesc => 'See which warnings are in force now';
+
+  @override
+  String get warnMissing => 'Could not load this warning';
+
+  @override
+  String get warnMissingDesc =>
+      'It may still be in force. Turn on the internet and try again.';
 }

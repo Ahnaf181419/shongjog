@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shongjog/app/main_shell.dart';
 import 'package:shongjog/app/ui.dart';
+import 'package:shongjog/core/launch_action.dart';
 import 'package:shongjog/features/chat/chat_screen.dart';
 import 'package:shongjog/features/help/help_screen.dart';
 import 'package:shongjog/features/household/family_screen.dart';
+import 'package:shongjog/features/household/household_card.dart';
 import 'package:shongjog/features/quick_cards/quick_cards_screen.dart';
 import 'package:shongjog/features/shelter/shelter_map_screen.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
@@ -99,5 +101,23 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(QuickCardsScreen), findsOneWidget);
     });
+  });
+
+  testWidgets('the widget\'s "I\'m OK" asks before anything is sent',
+      (tester) async {
+    await tester.pumpWidget(wrapShell());
+    await tester.pump();
+    launchAction.value = LaunchAction.imOk;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final l10n = lookupAppLocalizations(const Locale('bn'));
+    expect(find.text(l10n.imOkAskTitle), findsOneWidget);
+    expect(checkInRunning.value, isFalse);
+
+    await tester.tap(find.text(l10n.cancel));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(l10n.imOkAskTitle), findsNothing);
+    expect(checkInRunning.value, isFalse);
   });
 }

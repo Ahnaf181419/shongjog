@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/router.dart';
 import '../../app/theme.dart';
@@ -12,6 +11,10 @@ import '../environment/marine_service.dart';
 import '../hazards/eonet_service.dart';
 import '../hazards/gdacs_service.dart';
 import '../hazards/usgs_earthquake_service.dart';
+import '../places/my_places.dart';
+import '../places/places_screen.dart';
+import '../warnings/cap_alert.dart';
+import '../warnings/warning_screen.dart';
 import '../weather/weather_service.dart';
 import 'hazards_item.dart';
 import 'home_data.dart';
@@ -39,9 +42,8 @@ class TodayCard extends StatelessWidget {
   const TodayCard({super.key});
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-        listenable: homeData,
-        builder: (context, _) {
+  Widget build(BuildContext context) => MyPlacesBuilder(
+        builder: (context, mine) {
           final l10n = AppLocalizations.of(context);
           final weather = homeData.weather.value;
           return DecoratedBox(
@@ -50,6 +52,15 @@ class TodayCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Header(),
+                // Outside the big button below: each opens its own page.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: ShongjogTheme.space2,
+                    children: _officialForMe(context, mine),
+                  ),
+                ),
                 Material(
                   color: Colors.transparent,
                   child: InkWell(
@@ -65,6 +76,7 @@ class TodayCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         spacing: ShongjogTheme.space2,
                         children: [
+                          ..._officialElsewhere(context, mine),
                           if (weather != null) _WeatherNow(weather),
                           if (weather != null && !homeData.located)
                             Text(l10n.weatherFallbackLabel,
@@ -168,12 +180,16 @@ class _WeatherNow extends StatelessWidget {
 
 /// One fact: what it is about, how bad, in words as well as colour.
 class _Fact extends StatelessWidget {
-  const _Fact(this.icon, this.label, {this.tone, this.onTap});
+  const _Fact(this.icon, this.label,
+      {this.tone, this.onTap, this.inApp = false});
 
   final IconData icon;
   final String label;
   final SemanticTone? tone;
   final VoidCallback? onTap;
+
+  /// Whether [onTap] stays in the app rather than opening a web page.
+  final bool inApp;
 
   @override
   Widget build(BuildContext context) {
@@ -196,13 +212,82 @@ class _Fact extends StatelessWidget {
                       ?.copyWith(color: ShongjogTheme.body(context))),
             ),
             if (onTap != null)
-              Icon(Icons.open_in_new_rounded,
-                  size: 16, color: ShongjogTheme.bodySecondary(context)),
+              Icon(
+                  inApp
+                      ? Icons.chevron_right_rounded
+                      : Icons.open_in_new_rounded,
+                  size: inApp ? 24 : 16,
+                  color: ShongjogTheme.bodySecondary(context)),
           ],
         ),
       ),
     );
   }
+}
+
+/// BMD's warnings for this person's places, or an honest word about why there
+/// are none: "no warning" only when BMD answered lately and a place is known.
+List<Widget> _officialForMe(BuildContext context, MyPlaces? mine) {
+  if (mine == null) return const [];
+  final l10n = AppLocalizations.of(context);
+  final warnings = mine.warnings().mine;
+  return [
+    for (final a in warnings) WarningTile(a, mine),
+    if (!bmdAnswered)
+      _Fact(Icons.cloud_off_rounded, l10n.warnUnknown)
+    else if (warnings.isEmpty && mine.all.isNotEmpty)
+      _Fact(
+        Icons.check_circle_rounded,
+        '${l10n.warnQuiet} · '
+        '${l10n.lastUpdated(timeAgo(l10n, homeData.bmd.at!))}',
+        tone: SemanticTone.success,
+      ),
+    if (mine.saved.isEmpty)
+      ActionTile(
+        icon: Icons.add_location_alt_rounded,
+        title: l10n.placePrompt,
+        subtitle: l10n.placePromptDesc,
+        onTap: () => openPlaces(context),
+      ),
+  ];
+}
+
+/// BMD's other warnings: a count on the card, one line each with [links].
+List<Widget> _officialElsewhere(BuildContext context, MyPlaces? mine,
+    {bool links = false}) {
+  if (mine == null) return const [];
+  final others = mine.warnings().others;
+  if (others.isEmpty) return const [];
+  final l10n = AppLocalizations.of(context);
+  // Without a place nobody can say that these are somewhere else.
+  final title = mine.all.isEmpty ? l10n.warnOfficial : l10n.warnElsewhere;
+  if (!links) {
+    return [
+      _Fact(Icons.campaign_rounded,
+          '$title: ${numberForLocale(others.length, l10n.localeName)}'),
+    ];
+  }
+  return [
+    if (mine.all.isNotEmpty) SectionLabel(title),
+    AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final a in others)
+            _Fact(
+              loudnessIcon(a.loudness()),
+              [
+                loudnessWord(a.loudness(), l10n),
+                headlineOf(a, l10n.localeName).text,
+                warningPeriod(context, a),
+              ].join(' · '),
+              onTap: () => openWarning(context, a.id),
+              inApp: true,
+            ),
+        ],
+      ),
+    ),
+  ];
 }
 
 /// "No alerts" only when GDACS, the feed that carries cyclones and floods,
@@ -232,8 +317,8 @@ List<Widget> _hazardLines(BuildContext context,
     if (homeData.gdacs.value == null)
       _Fact(Icons.cloud_off_rounded, l10n.todayHazardsUnknown)
     else if (items.isEmpty)
-      _Fact(Icons.check_circle_rounded, l10n.hazardsNoAlerts,
-          tone: SemanticTone.success),
+      // Green would read as "all is well", which only BMD can say.
+      _Fact(Icons.public_rounded, l10n.hazardsNoAlerts),
   ];
 }
 
@@ -245,12 +330,7 @@ VoidCallback? _sourceOf(HazardsItem item) {
     GdacsAlert(:final link) => link,
     _ => null,
   };
-  final uri = url == null ? null : Uri.tryParse(url);
-  // The link comes from a feed: open web pages only.
-  if (uri == null || !(uri.isScheme('https') || uri.isScheme('http'))) {
-    return null;
-  }
-  return () => launchUrl(uri, mode: LaunchMode.externalApplication);
+  return webLink(url);
 }
 
 List<Widget> _seaAndAir(BuildContext context) {
@@ -316,9 +396,8 @@ class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-        listenable: homeData,
-        builder: (context, _) {
+  Widget build(BuildContext context) => MyPlacesBuilder(
+        builder: (context, mine) {
           final l10n = AppLocalizations.of(context);
           final text = Theme.of(context).textTheme;
           final weather = homeData.weather.value;
@@ -353,6 +432,9 @@ class TodayScreen extends StatelessWidget {
                       : l10n.lastUpdated(timeAgo(l10n, homeData.updatedAt!)),
                   style: text.bodySmall,
                 ),
+                SectionLabel(l10n.warnOfficial),
+                ..._officialForMe(context, mine),
+                ..._officialElsewhere(context, mine, links: true),
                 if (!homeData.located)
                   ActionTile(
                     icon: Icons.location_off_rounded,
@@ -382,7 +464,7 @@ class TodayScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                SectionLabel(l10n.hazardsAllAlerts),
+                SectionLabel(l10n.warnInternational),
                 AppCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

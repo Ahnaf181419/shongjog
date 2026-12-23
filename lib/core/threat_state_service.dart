@@ -24,6 +24,7 @@ extension ThreatLevelEscalation on ThreatLevel {
 /// ("GDACS reports…"), and debugging a wrong level without source tags is
 /// guesswork.
 enum HazardSource {
+  bmd('BMD'),
   gdacs('GDACS'),
   usgs('USGS'),
   eonet('NASA EONET');

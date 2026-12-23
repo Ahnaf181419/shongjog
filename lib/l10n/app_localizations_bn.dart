@@ -1121,9 +1121,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get sosSendFailed => 'SOS পাঠানো যায়নি — এখনই ৯৯৯ কল করুন।';
 
   @override
-  String get hazardsAllAlerts => 'সকল সতর্কতা';
-
-  @override
   String get quickCardsTitle => 'জরুরি সহায়তা কার্ড';
 
   @override
@@ -2913,4 +2910,369 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get triageTitle => 'জরুরি সহায়ক';
+
+  @override
+  String get warnNotifyTitle => 'বিপদের বার্তা';
+
+  @override
+  String get warnNotifyChannelDanger => 'বিপদের সতর্কবার্তা';
+
+  @override
+  String get warnNotifyChannelDangerDesc =>
+      'আপনার এলাকায় বড় বিপদ হলে জোরে বাজে';
+
+  @override
+  String get warnNotifyChannelPrepare => 'আবহাওয়ার সতর্কবার্তা';
+
+  @override
+  String get warnNotifyChannelPrepareDesc =>
+      'আগে থেকে প্রস্তুত হওয়ার সতর্কবার্তা';
+
+  @override
+  String get warnNotifyChannelInfo => 'আবহাওয়ার ছোট খবর';
+
+  @override
+  String get warnNotifyChannelInfoDesc => 'সপ্তাহে বড়জোর একবার, শব্দ ছাড়া';
+
+  @override
+  String warnNotifySource(String when) {
+    return 'সূত্র: আবহাওয়া অধিদপ্তর (BMD)। $when পর্যন্ত কার্যকর।';
+  }
+
+  @override
+  String warnNotifyWhen(String day, String month, String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'late': 'রাত',
+      'dawn': 'ভোর',
+      'morning': 'সকাল',
+      'noon': 'দুপুর',
+      'afternoon': 'বিকাল',
+      'evening': 'সন্ধ্যা',
+      'other': 'রাত',
+    });
+    return '$day/$month, $_temp0 $time';
+  }
+
+  @override
+  String warnNotifyNoPlace(String areas) {
+    return 'আপনি কোথায় আছেন তা আমরা জানি না। নিজের এলাকার সতর্কবার্তা পেতে অ্যাপে এলাকা যোগ করুন।\nসতর্কবার্তার এলাকা: $areas';
+  }
+
+  @override
+  String warnNotifyOverTitle(String why) {
+    String _temp0 = intl.Intl.selectLogic(why, {
+      'cancelled': 'সতর্কবার্তা তুলে নেওয়া হয়েছে',
+      'changed': 'আপনার এলাকায় সতর্কতা কমানো হয়েছে',
+      'other': 'এই সতর্কবার্তার সময় শেষ',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get warnNotifyOverOthersTitle =>
+      'একটি সতর্কবার্তার সময় শেষ, আরেকটি এখনো চলছে';
+
+  @override
+  String warnNotifyOverBody(String why, String headlines) {
+    String _temp0 = intl.Intl.selectLogic(why, {
+      'cancelled': 'আবহাওয়া অফিস এই সতর্কবার্তা তুলে নিয়েছে:',
+      'changed':
+          'আবহাওয়া অফিসের নতুন বার্তায় আপনার এলাকার এই সতর্কতা কমানো হয়েছে:',
+      'other':
+          'এই সতর্কবার্তায় দেওয়া সময় পার হয়েছে। বিপদ কেটে গেছে, এমন কথা আবহাওয়া অফিস বলেনি:',
+    });
+    return '$_temp0\n$headlines\n\nস্থানীয় প্রশাসনের কথা মেনে চলুন। সূত্র: আবহাওয়া অধিদপ্তর (BMD)।';
+  }
+
+  @override
+  String get warnNotifyWeeklyTitle => 'এই সপ্তাহের আবহাওয়ার ছোট খবর';
+
+  @override
+  String warnNotifyWeeklyBody(String count) {
+    return 'গত এক সপ্তাহে আপনার এলাকার জন্য BMD-র $countটি কম ঝুঁকির সতর্কবার্তা ছিল।';
+  }
+
+  @override
+  String get warnNotifyLastCheck => 'শেষবার খবর নেওয়া হয়েছে';
+
+  @override
+  String get warnNotifyNeverChecked =>
+      'এখনো একবারও খবর নেওয়া যায়নি। ইন্টারনেট চালু করে অ্যাপ খুলুন।';
+
+  @override
+  String get warnNotifyPermissionOn => 'নোটিফিকেশন চালু আছে';
+
+  @override
+  String get warnNotifyPermissionOff =>
+      'নোটিফিকেশন বন্ধ। কোনো সতর্কবার্তা আসবে না।';
+
+  @override
+  String get warnNotifyPermissionFix => 'নোটিফিকেশন চালু করুন';
+
+  @override
+  String get warnNotifySpeak => 'বড় বিপদের বার্তা পড়ে শোনাও';
+
+  @override
+  String get warnNotifySpeakDesc =>
+      'অ্যাপ বন্ধ থাকলেও ফোন জোরে পড়ে শোনানোর চেষ্টা করবে';
+
+  @override
+  String get warnNotifyTestSection => 'পরীক্ষা করে দেখুন';
+
+  @override
+  String get warnNotifyTestSend => 'পরীক্ষার বার্তা পাঠান';
+
+  @override
+  String get warnNotifyTestLoud => 'জোরে বাজা বার্তা শুনুন';
+
+  @override
+  String get warnNotifyTestTitle => 'পরীক্ষা: এটি আসল সতর্কবার্তা নয়';
+
+  @override
+  String get warnNotifyTestBody =>
+      'এটি শুধু পরীক্ষা। কোনো বিপদ নেই। আসল সতর্কবার্তা এভাবেই আসবে।';
+
+  @override
+  String get warnNotifyTestSent => 'পরীক্ষার বার্তা পাঠানো হয়েছে';
+
+  @override
+  String get warnNotifyTestFailed =>
+      'বার্তা দেখানো যায়নি। আগে নোটিফিকেশন চালু করুন।';
+
+  @override
+  String get warnNotifyKeepSection => 'অ্যাপ বন্ধ থাকলেও যেন বার্তা আসে';
+
+  @override
+  String get warnNotifyKeepDesc =>
+      'অনেক ফোন চার্জ বাঁচাতে অ্যাপ বন্ধ করে দেয়। ধাপগুলো একবার করে রাখুন। ফোনভেদে নাম একটু আলাদা হতে পারে।';
+
+  @override
+  String get warnNotifyOtherPhones => 'অন্য ফোনের ধাপ';
+
+  @override
+  String get warnNotifyBrandOther => 'অন্যান্য ফোন';
+
+  @override
+  String get warnNotifyStepsXiaomi =>
+      'নিচের ‘অ্যাপের সেটিংস’ বোতামে চাপুন\n‘Autostart’ চালু করুন\n‘Battery saver’ খুলে ‘No restrictions’ বেছে নিন\nসাম্প্রতিক অ্যাপের তালিকায় অ্যাপটি চেপে ধরে তালা চিহ্নে চাপুন';
+
+  @override
+  String get warnNotifyStepsVivo =>
+      'ফোনের সেটিংসে ‘Battery’ খুলুন\n‘Background power consumption’ খুঁজে এই অ্যাপকে অনুমতি দিন\nসেটিংসে ‘Autostart’ লিখে খুঁজে এই অ্যাপ চালু করুন';
+
+  @override
+  String get warnNotifyStepsOppo =>
+      'নিচের ‘অ্যাপের সেটিংস’ বোতামে চাপুন\n‘Battery usage’ খুলুন\n‘Allow background activity’ চালু করুন\n‘Allow auto launch’ চালু করুন';
+
+  @override
+  String get warnNotifyStepsSamsung =>
+      'নিচের ‘অ্যাপের সেটিংস’ বোতামে চাপুন\n‘Battery’ খুলে ‘Unrestricted’ বেছে নিন\nফোনের সেটিংসে ‘Battery’, তারপর ‘Background usage limits’ খুলুন\n‘Never sleeping apps’-এ এই অ্যাপ যোগ করুন';
+
+  @override
+  String get warnNotifyStepsOther =>
+      'নিচের ‘অ্যাপের সেটিংস’ বোতামে চাপুন\n‘Battery’ খুলে ‘Unrestricted’ বেছে নিন\n‘Autostart’ বা ‘Auto launch’ থাকলে চালু করুন';
+
+  @override
+  String get warnNotifyOpenBattery => 'ব্যাটারির বাধা তুলে দিন';
+
+  @override
+  String get warnNotifyOpenApp => 'অ্যাপের সেটিংস';
+
+  @override
+  String get warnNotifyHonest =>
+      'ফোন এই বার্তা দেরি করাতে বা আটকে দিতে পারে, তাই সতর্কবার্তা আসবেই এমন নিশ্চয়তা নেই। অ্যাপ বন্ধ থাকলে শুধু আপনার রাখা জায়গাগুলোর সতর্কতা দেখা হয়। রেডিও, টিভি ও স্থানীয় ঘোষণাও শুনুন।';
+
+  @override
+  String get imOkAskTitle => 'পরিবারকে জানাবেন যে আপনি ঠিক আছেন?';
+
+  @override
+  String get imOkAskBody =>
+      'পরিবার ও জমা রাখা নম্বরে এসএমএস যাবে। ফোন আপনার জায়গা জানলে সেটাও যাবে। কাছের যেসব ফোনে এই অ্যাপ আছে তারাও পাবে, আর ইন্টারনেট থাকলে ত্রাণকর্মীরাও।';
+
+  @override
+  String get imOkAskSend => 'পাঠান';
+
+  @override
+  String get placeTitle => 'আমার জায়গা';
+
+  @override
+  String get placeDesc => 'বাড়ি, গ্রাম বা আপনজনের এলাকার সতর্কতা পান';
+
+  @override
+  String get placePrompt => 'কোন জায়গার সতর্কতা চান?';
+
+  @override
+  String get placePromptDesc =>
+      'জেলা বেছে দিন, সেখানকার সতর্কতা সবার আগে দেখাব';
+
+  @override
+  String get placeAddDistrict => 'জেলা বেছে যোগ করুন';
+
+  @override
+  String get placeAddHere => 'এখন যেখানে আছি, তা যোগ করুন';
+
+  @override
+  String get placeHereNote =>
+      'একদম সঠিক অবস্থান রাখা হয় না, প্রায় ১ কিলোমিটার পর্যন্ত মোটামুটি করে রাখা হয়।';
+
+  @override
+  String get placeLocating => 'অবস্থান খোঁজা হচ্ছে...';
+
+  @override
+  String get placeNameLabel => 'এই জায়গার নাম (না দিলেও চলবে)';
+
+  @override
+  String get placeNameHint => 'যেমন: মায়ের বাড়ি';
+
+  @override
+  String get placeRename => 'নাম বদলান';
+
+  @override
+  String get placeRemove => 'বাদ দিন';
+
+  @override
+  String placeRemoved(String name) {
+    return '$name বাদ দেওয়া হয়েছে';
+  }
+
+  @override
+  String get placeUndo => 'ফিরিয়ে আনুন';
+
+  @override
+  String placeFull(String count) {
+    return 'সবচেয়ে বেশি $countটি জায়গা রাখা যায়। নতুন জায়গা দিতে একটি বাদ দিন।';
+  }
+
+  @override
+  String get placeExists => 'এই জায়গা আগে থেকেই আছে';
+
+  @override
+  String placeNear(String district) {
+    return '$district জেলার আশেপাশে';
+  }
+
+  @override
+  String get placeHere => 'এখন যেখানে আছেন';
+
+  @override
+  String get placeStatusQuiet => 'কোনো সতর্কতা নেই';
+
+  @override
+  String get placeStatusUnknown => 'এখনো জানা যায়নি';
+
+  @override
+  String get placeOutdoors => 'বজ্রপাতের সতর্কতা জোরে জানান';
+
+  @override
+  String get placeOutdoorsDesc =>
+      'যারা মাঠে, নৌকায় বা ছাদে কাজ করেন, তাদের জন্য';
+
+  @override
+  String get warnTitle => 'সরকারি সতর্কতা';
+
+  @override
+  String get warnOfficial => 'আবহাওয়া অফিসের সতর্কতা';
+
+  @override
+  String get warnSource => 'বাংলাদেশ আবহাওয়া অধিদপ্তর (BMD)';
+
+  @override
+  String get warnQuiet => 'আপনার জায়গায় এখন আবহাওয়া অফিসের কোনো সতর্কতা নেই';
+
+  @override
+  String get warnUnknown => 'আবহাওয়া অফিসের সতর্কতা এখনো জানা যায়নি';
+
+  @override
+  String get warnElsewhere => 'দেশের অন্য জায়গায়';
+
+  @override
+  String get warnInternational => 'আন্তর্জাতিক সূত্রের খবর';
+
+  @override
+  String get warnDanger => 'বিপদ';
+
+  @override
+  String get warnPrepare => 'প্রস্তুত হোন';
+
+  @override
+  String get warnInfo => 'জেনে রাখুন';
+
+  @override
+  String warnUntil(String time) {
+    return '$time পর্যন্ত';
+  }
+
+  @override
+  String warnFrom(String time) {
+    return '$time থেকে';
+  }
+
+  @override
+  String warnIssued(String time) {
+    return 'জানানো হয়েছে: $time';
+  }
+
+  @override
+  String get warnTomorrow => 'আগামীকাল';
+
+  @override
+  String warnClock(String time, String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'dawn': 'ভোর',
+      'morning': 'সকাল',
+      'noon': 'দুপুর',
+      'afternoon': 'বিকাল',
+      'evening': 'সন্ধ্যা',
+      'other': 'রাত',
+    });
+    return '$_temp0 $time';
+  }
+
+  @override
+  String warnYourPlaces(String places) {
+    return 'আপনার জায়গা: $places';
+  }
+
+  @override
+  String get warnOutside => 'আপনার কোনো জায়গা এই সতর্কতার মধ্যে নেই';
+
+  @override
+  String get warnInstruction => 'আবহাওয়া অফিসের নির্দেশ';
+
+  @override
+  String get warnDetails => 'বিস্তারিত';
+
+  @override
+  String get warnAreas => 'যেসব এলাকার জন্য';
+
+  @override
+  String get warnOtherLanguage => 'আবহাওয়া অফিস এটুকু শুধু ইংরেজিতে জানিয়েছে';
+
+  @override
+  String get warnReadAloud => 'পড়ে শোনান';
+
+  @override
+  String get warnReadFailed => 'পড়ে শোনানো যাচ্ছে না';
+
+  @override
+  String get warnOriginal => 'মূল সতর্কতা দেখুন';
+
+  @override
+  String get warnOpen => 'পুরো সতর্কতা দেখুন';
+
+  @override
+  String get warnHouse => 'আমার বাড়ির জন্য এর মানে';
+
+  @override
+  String get warnEnded => 'এই সতর্কতা শেষ হয়ে গেছে';
+
+  @override
+  String get warnEndedDesc => 'এখন কোন সতর্কতা চলছে, তা দেখে নিন';
+
+  @override
+  String get warnMissing => 'এই সতর্কতা এখন আনা যাচ্ছে না';
+
+  @override
+  String get warnMissingDesc =>
+      'এটি এখনো চালু থাকতে পারে। ইন্টারনেট চালু করে আবার চেষ্টা করুন।';
 }

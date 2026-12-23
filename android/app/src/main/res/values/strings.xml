@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="im_ok">I\'m OK</string>
+    <string name="number_999">999</string>
+    <string name="call_999">Call 999</string>
+    <string name="widget_name">Warnings and help</string>
+    <string name="widget_description">See the latest warning, say you are OK, or call 999</string>
+    <string name="status_unknown">Not checked yet</string>
+    <string name="status_open_app">Open the app to check</string>
+    <string name="status_stale">Check warnings again</string>
+    <string name="status_none">No warning for your saved places</string>
+    <string name="status_no_place">No place saved</string>
+    <string name="status_add_place">Add your place in the app</string>
+    <string name="status_info">Weather notice</string>
+    <string name="status_prepare">Warning: get ready</string>
+    <string name="status_danger">Danger warning</string>
+    <string name="status_checked">Checked %1$s</string>
+    <string name="status_last_checked">Last checked %1$s</string>
+    <string name="status_until">Until %1$s</string>
+</resources>

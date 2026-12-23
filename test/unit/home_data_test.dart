@@ -5,6 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/core/threat_state_service.dart';
 import 'package:shongjog/features/home/home_data.dart';
 import 'package:shongjog/features/home/threat_adapters.dart';
+import 'package:shongjog/features/warnings/cap_alert.dart';
+
+import '../fixtures/bmd_alert.dart';
 
 String _weather(double wind) => jsonEncode({
       'current': {
@@ -81,5 +84,20 @@ void main() {
   test('the sea forecast is for the nearest coast, and only near one', () {
     expect(nearestCoast((lat: 22.36, lon: 91.8))!.name, 'Chattogram');
     expect(nearestCoast((lat: 25.74, lon: 89.25)), isNull); // Rangpur
+  });
+
+  test('what the closed-app check found reaches the open app', () async {
+    await _restartWith({
+      'feed_bmd': '[]',
+      'feed_bmd_at': _ago(const Duration(hours: 2)),
+    });
+    await homeData.restore();
+    expect(homeData.bmd.value, isEmpty);
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('feed_bmd', CapAlert.encodeAll([bmdAlert(akvanRain)]));
+    await prefs.setInt('feed_bmd_at', _ago(const Duration(minutes: 1)));
+    await homeData.rereadWarnings();
+    expect(homeData.bmd.value!.single.id, akvanRain);
   });
 }

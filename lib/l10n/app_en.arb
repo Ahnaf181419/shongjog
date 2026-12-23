@@ -476,7 +476,6 @@
     }
   },
   "sosSendFailed": "SOS could not be sent — call 999 now.",
-  "hazardsAllAlerts": "All Alerts",
   "quickCardsTitle": "Emergency Aid Cards",
   "quickCardsSearchHint": "Search: first aid, snakebite, flood...",
   "adminLogoutTitle": "Log out?",
@@ -1326,5 +1325,160 @@
   "modelNeedsAndroid11": "Offline AI needs Android 11 or newer. The cards and the knowledge base still work on this phone.",
   "modelWifiOnly": "Download on Wi-Fi only",
   "modelWifiOnlyDesc": "Turned off, this can use 2.5 GB or more of mobile data",
-  "triageTitle": "What do I do?"
+  "triageTitle": "What do I do?",
+  "warnNotifyTitle": "Warning alerts",
+  "warnNotifyChannelDanger": "Danger warnings",
+  "warnNotifyChannelDangerDesc": "Loud alarm for serious danger where you are",
+  "warnNotifyChannelPrepare": "Weather warnings",
+  "warnNotifyChannelPrepareDesc": "Warnings that give you time to prepare",
+  "warnNotifyChannelInfo": "Minor weather news",
+  "warnNotifyChannelInfoDesc": "At most once a week, without sound",
+  "warnNotifySource": "Source: BMD. In force until {when}.",
+  "warnNotifyWhen": "{day}/{month}, {time} {period, select, late{am} dawn{am} morning{am} other{pm}}",
+  "warnNotifyNoPlace": "We do not know where you are. Add your place in the app to get the warnings for it.\nWarned area: {areas}",
+  "warnNotifyOverTitle": "{why, select, cancelled{Warning taken back} changed{Warning lowered for your place} other{This warning's time is over}}",
+  "warnNotifyOverOthersTitle": "One warning is over, another is still in force",
+  "warnNotifyOverBody": "{why, select, cancelled{BMD has taken back this warning:} changed{BMD's newer message lowers this warning for your place:} other{The time given in this warning has passed. BMD has not said that the danger is over:}}\n{headlines}\n\nFollow what local officials say. Source: BMD.",
+  "warnNotifyWeeklyTitle": "Minor weather news this week",
+  "warnNotifyWeeklyBody": "Low-risk BMD warnings for your places in the last week: {count}.",
+  "warnNotifyLastCheck": "Last successful check",
+  "warnNotifyNeverChecked": "No check has worked yet. Turn on the internet and open the app.",
+  "warnNotifyPermissionOn": "Notifications are on",
+  "warnNotifyPermissionOff": "Notifications are off. No warning can reach you.",
+  "warnNotifyPermissionFix": "Turn on notifications",
+  "warnNotifySpeak": "Read danger warnings aloud",
+  "warnNotifySpeakDesc": "The phone tries to read them out even when the app is closed",
+  "warnNotifyTestSection": "Try it",
+  "warnNotifyTestSend": "Send me a test warning",
+  "warnNotifyTestLoud": "Hear the loud one",
+  "warnNotifyTestTitle": "TEST: this is not a real warning",
+  "warnNotifyTestBody": "This is only a test. There is no danger. A real warning will look like this.",
+  "warnNotifyTestSent": "Test warning sent",
+  "warnNotifyTestFailed": "It could not be shown. Turn on notifications first.",
+  "warnNotifyKeepSection": "Get warnings when the app is closed",
+  "warnNotifyKeepDesc": "Many phones stop apps to save battery. Do these steps once. Names can differ a little between phones.",
+  "warnNotifyOtherPhones": "Steps for other phones",
+  "warnNotifyBrandOther": "Other phones",
+  "warnNotifyStepsXiaomi": "Tap ‘App settings’ below\nTurn on ‘Autostart’\nOpen ‘Battery saver’ and choose ‘No restrictions’\nIn the recent apps list, hold this app and tap the lock",
+  "warnNotifyStepsVivo": "Open ‘Battery’ in the phone settings\nFind ‘Background power consumption’ and allow this app\nSearch the settings for ‘Autostart’ and turn this app on",
+  "warnNotifyStepsOppo": "Tap ‘App settings’ below\nOpen ‘Battery usage’\nTurn on ‘Allow background activity’\nTurn on ‘Allow auto launch’",
+  "warnNotifyStepsSamsung": "Tap ‘App settings’ below\nOpen ‘Battery’ and choose ‘Unrestricted’\nIn the phone settings open ‘Battery’, then ‘Background usage limits’\nAdd this app to ‘Never sleeping apps’",
+  "warnNotifyStepsOther": "Tap ‘App settings’ below\nOpen ‘Battery’ and choose ‘Unrestricted’\nIf there is ‘Autostart’ or ‘Auto launch’, turn it on",
+  "warnNotifyOpenBattery": "Remove battery limits",
+  "warnNotifyOpenApp": "App settings",
+  "warnNotifyHonest": "Phones can delay or block these alerts, so warnings are not guaranteed. While the app is closed, only your saved places are checked. Keep listening to radio, TV and local announcements too.",
+  "imOkAskTitle": "Tell your family you're OK?",
+  "imOkAskBody": "This texts your family and saved contacts, with your location if the phone knows it. Nearby phones with this app get it too, and so do relief coordinators when there is internet.",
+  "imOkAskSend": "Send",
+  "placeTitle": "My places",
+  "placeDesc": "Get warnings for home, village and family",
+  "placePrompt": "Which places should we watch?",
+  "placePromptDesc": "Choose a district and its warnings come first",
+  "placeAddDistrict": "Add by district",
+  "placeAddHere": "Add where I am now",
+  "placeHereNote": "Your exact spot is not kept. It is rounded to about 1 km.",
+  "placeLocating": "Finding your location...",
+  "placeNameLabel": "Name for this place (optional)",
+  "placeNameHint": "e.g. Mother's home",
+  "placeRename": "Rename",
+  "placeRemove": "Remove",
+  "placeRemoved": "{name} removed",
+  "@placeRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "placeUndo": "Undo",
+  "placeFull": "You can keep up to {count} places. Remove one to add another.",
+  "@placeFull": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "placeExists": "This place is already in your list",
+  "placeNear": "Near {district}",
+  "@placeNear": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      }
+    }
+  },
+  "placeHere": "Where you are now",
+  "placeStatusQuiet": "No warning",
+  "placeStatusUnknown": "Not known yet",
+  "placeOutdoors": "Loud lightning warnings",
+  "placeOutdoorsDesc": "For people who work in fields, on boats or on rooftops",
+  "warnTitle": "Official warning",
+  "warnOfficial": "Weather office (BMD) warnings",
+  "warnSource": "Bangladesh Meteorological Department (BMD)",
+  "warnQuiet": "No BMD warning for your places right now",
+  "warnUnknown": "BMD warnings are not known yet",
+  "warnElsewhere": "Elsewhere in the country",
+  "warnInternational": "From international sources",
+  "warnDanger": "Danger",
+  "warnPrepare": "Prepare",
+  "warnInfo": "Information",
+  "warnUntil": "Until {time}",
+  "@warnUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "warnFrom": "From {time}",
+  "@warnFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "warnIssued": "Issued: {time}",
+  "@warnIssued": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "warnTomorrow": "Tomorrow",
+  "warnClock": "{time} {part, select, late{am} dawn{am} morning{am} other{pm}}",
+  "@warnClock": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "warnYourPlaces": "Your places: {places}",
+  "@warnYourPlaces": {
+    "placeholders": {
+      "places": {
+        "type": "String"
+      }
+    }
+  },
+  "warnOutside": "None of your places are in this warning",
+  "warnInstruction": "Instructions from BMD",
+  "warnDetails": "Details",
+  "warnAreas": "Areas warned",
+  "warnOtherLanguage": "BMD sent this part in Bangla only",
+  "warnReadAloud": "Read aloud",
+  "warnReadFailed": "Could not read this aloud",
+  "warnOriginal": "See the original",
+  "warnOpen": "See the full warning",
+  "warnHouse": "What this means for my house",
+  "warnEnded": "This warning has ended",
+  "warnEndedDesc": "See which warnings are in force now",
+  "warnMissing": "Could not load this warning",
+  "warnMissingDesc": "It may still be in force. Turn on the internet and try again."
 }

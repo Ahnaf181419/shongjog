@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_surface">#1E293B</color>
+    <color name="widget_ink">#F1F5F9</color>
+    <color name="widget_ink_secondary">#CBD5E1</color>
+    <color name="widget_tone_neutral">#0F172A</color>
+    <color name="widget_tone_none">#14532D</color>
+    <color name="widget_tone_info">#0C4A6E</color>
+    <color name="widget_tone_prepare">#78350F</color>
+    <color name="widget_tone_danger">#7F1D1D</color>
+</resources>

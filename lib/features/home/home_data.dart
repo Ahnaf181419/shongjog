@@ -12,6 +12,8 @@ import '../hazards/eonet_service.dart';
 import '../hazards/gdacs_service.dart';
 import '../hazards/usgs_earthquake_service.dart';
 import '../shelter/nearest_shelter.dart';
+import '../warnings/bmd_service.dart';
+import '../warnings/cap_alert.dart';
 import '../weather/weather_service.dart';
 
 /// One public feed: its last good answer and when that answer arrived.
@@ -50,8 +52,9 @@ class Feed<T> {
     _value = parsed;
     _at = DateTime.now();
     // The GDACS fallback feed is far too big for a preferences file.
-    if (prefs != null && body!.length < 100000) {
-      await prefs.setString('feed_$key', body);
+    // Warnings are kept whatever their size: the closed-app check reads them.
+    if (prefs != null && (key == 'bmd' || body!.length < 200000)) {
+      await prefs.setString('feed_$key', body!);
       await prefs.setInt('feed_${key}_at', _at!.millisecondsSinceEpoch);
     }
     return true;
@@ -60,9 +63,13 @@ class Feed<T> {
   void _restore(SharedPreferences prefs) {
     final body = prefs.getString('feed_$key');
     final at = prefs.getInt('feed_${key}_at');
-    if (_value != null || body == null || at == null) return;
-    _value = parse(body);
-    _at = DateTime.fromMillisecondsSinceEpoch(at);
+    if (body == null || at == null) return;
+    final kept = DateTime.fromMillisecondsSinceEpoch(at);
+    if (_at case final mine? when !kept.isAfter(mine)) return;
+    final parsed = parse(body);
+    if (parsed == null) return;
+    _value = parsed;
+    _at = kept;
   }
 }
 
@@ -74,6 +81,10 @@ class Feed<T> {
 class HomeData extends ChangeNotifier {
   static const _hazardAge = Duration(hours: 12);
 
+  /// Official warnings. Each carries its own expiry, so this age only covers
+  /// a phone that has been offline for days.
+  final bmd = Feed<List<CapAlert>>(
+      'bmd', BmdService.parse, const Duration(days: 4));
   final eonet =
       Feed<List<EonetEvent>>('eonet', EonetService.parse, _hazardAge);
   final quakes = Feed<List<EarthquakeEvent>>(
@@ -88,7 +99,7 @@ class HomeData extends ChangeNotifier {
       'marine', MarineService.parse, const Duration(hours: 24));
 
   late final List<Feed<Object>> _all = [
-    eonet, quakes, gdacs, weather, air, marine,
+    bmd, eonet, quakes, gdacs, weather, air, marine,
   ];
 
   /// Where this phone is, or null. Never written to disk.
@@ -143,6 +154,22 @@ class HomeData extends ChangeNotifier {
         notifyListeners();
       }();
 
+  /// Pick up what the closed-app check has learned since: it runs apart from
+  /// the open app and can only leave its answer on disk.
+  Future<void> rereadWarnings() async {
+    await restore();
+    final prefs = await _prefs();
+    if (prefs == null) return;
+    try {
+      await prefs.reload();
+    } catch (e) {
+      debugPrint('[HomeData] reload: $e');
+    }
+    final before = bmd.at;
+    bmd._restore(prefs);
+    if (bmd.at != before) notifyListeners();
+  }
+
   /// Fetch every feed once. A call during a refresh joins it.
   Future<void> refresh() => _running ??= _refresh().whenComplete(() {
         _running = null;
@@ -191,6 +218,7 @@ class HomeData extends ChangeNotifier {
     }
 
     await Future.wait([
+      load(bmd, BmdService.fetch(known: bmd._value ?? const [])),
       load(eonet, fetchBody(EonetService.uri())),
       load(quakes, fetchBody(UsgsEarthquakeService.uri())),
       load(gdacs, GdacsService.fetch()),

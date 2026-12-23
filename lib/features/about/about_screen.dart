@@ -26,6 +26,10 @@ class AboutScreen extends StatelessWidget {
         name: 'Bangladesh Meteorological Dept',
         bn: 'আবহাওয়া অধিদপ্তর (BMD)'),
     _Source(name: 'CDC', bn: 'সিডিসি'),
+    // The licence of the district points asks for this credit.
+    _Source(
+        name: 'geoBoundaries / BBS / OCHA (CC BY 3.0 IGO)',
+        bn: 'জেলার মানচিত্র'),
   ];
 
   @override

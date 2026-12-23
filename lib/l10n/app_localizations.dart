@@ -2159,12 +2159,6 @@ abstract class AppLocalizations {
   /// **'SOS পাঠানো যায়নি — এখনই ৯৯৯ কল করুন।'**
   String get sosSendFailed;
 
-  /// No description provided for @hazardsAllAlerts.
-  ///
-  /// In bn, this message translates to:
-  /// **'সকল সতর্কতা'**
-  String get hazardsAllAlerts;
-
   /// No description provided for @quickCardsTitle.
   ///
   /// In bn, this message translates to:
@@ -5488,6 +5482,582 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'জরুরি সহায়ক'**
   String get triageTitle;
+
+  /// No description provided for @warnNotifyTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিপদের বার্তা'**
+  String get warnNotifyTitle;
+
+  /// No description provided for @warnNotifyChannelDanger.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিপদের সতর্কবার্তা'**
+  String get warnNotifyChannelDanger;
+
+  /// No description provided for @warnNotifyChannelDangerDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার এলাকায় বড় বিপদ হলে জোরে বাজে'**
+  String get warnNotifyChannelDangerDesc;
+
+  /// No description provided for @warnNotifyChannelPrepare.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবহাওয়ার সতর্কবার্তা'**
+  String get warnNotifyChannelPrepare;
+
+  /// No description provided for @warnNotifyChannelPrepareDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'আগে থেকে প্রস্তুত হওয়ার সতর্কবার্তা'**
+  String get warnNotifyChannelPrepareDesc;
+
+  /// No description provided for @warnNotifyChannelInfo.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবহাওয়ার ছোট খবর'**
+  String get warnNotifyChannelInfo;
+
+  /// No description provided for @warnNotifyChannelInfoDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'সপ্তাহে বড়জোর একবার, শব্দ ছাড়া'**
+  String get warnNotifyChannelInfoDesc;
+
+  /// No description provided for @warnNotifySource.
+  ///
+  /// In bn, this message translates to:
+  /// **'সূত্র: আবহাওয়া অধিদপ্তর (BMD)। {when} পর্যন্ত কার্যকর।'**
+  String warnNotifySource(String when);
+
+  /// No description provided for @warnNotifyWhen.
+  ///
+  /// In bn, this message translates to:
+  /// **'{day}/{month}, {period, select, late{রাত} dawn{ভোর} morning{সকাল} noon{দুপুর} afternoon{বিকাল} evening{সন্ধ্যা} other{রাত}} {time}'**
+  String warnNotifyWhen(String day, String month, String period, String time);
+
+  /// No description provided for @warnNotifyNoPlace.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনি কোথায় আছেন তা আমরা জানি না। নিজের এলাকার সতর্কবার্তা পেতে অ্যাপে এলাকা যোগ করুন।\nসতর্কবার্তার এলাকা: {areas}'**
+  String warnNotifyNoPlace(String areas);
+
+  /// No description provided for @warnNotifyOverTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'{why, select, cancelled{সতর্কবার্তা তুলে নেওয়া হয়েছে} changed{আপনার এলাকায় সতর্কতা কমানো হয়েছে} other{এই সতর্কবার্তার সময় শেষ}}'**
+  String warnNotifyOverTitle(String why);
+
+  /// No description provided for @warnNotifyOverOthersTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'একটি সতর্কবার্তার সময় শেষ, আরেকটি এখনো চলছে'**
+  String get warnNotifyOverOthersTitle;
+
+  /// No description provided for @warnNotifyOverBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'{why, select, cancelled{আবহাওয়া অফিস এই সতর্কবার্তা তুলে নিয়েছে:} changed{আবহাওয়া অফিসের নতুন বার্তায় আপনার এলাকার এই সতর্কতা কমানো হয়েছে:} other{এই সতর্কবার্তায় দেওয়া সময় পার হয়েছে। বিপদ কেটে গেছে, এমন কথা আবহাওয়া অফিস বলেনি:}}\n{headlines}\n\nস্থানীয় প্রশাসনের কথা মেনে চলুন। সূত্র: আবহাওয়া অধিদপ্তর (BMD)।'**
+  String warnNotifyOverBody(String why, String headlines);
+
+  /// No description provided for @warnNotifyWeeklyTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই সপ্তাহের আবহাওয়ার ছোট খবর'**
+  String get warnNotifyWeeklyTitle;
+
+  /// No description provided for @warnNotifyWeeklyBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'গত এক সপ্তাহে আপনার এলাকার জন্য BMD-র {count}টি কম ঝুঁকির সতর্কবার্তা ছিল।'**
+  String warnNotifyWeeklyBody(String count);
+
+  /// No description provided for @warnNotifyLastCheck.
+  ///
+  /// In bn, this message translates to:
+  /// **'শেষবার খবর নেওয়া হয়েছে'**
+  String get warnNotifyLastCheck;
+
+  /// No description provided for @warnNotifyNeverChecked.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো একবারও খবর নেওয়া যায়নি। ইন্টারনেট চালু করে অ্যাপ খুলুন।'**
+  String get warnNotifyNeverChecked;
+
+  /// No description provided for @warnNotifyPermissionOn.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিফিকেশন চালু আছে'**
+  String get warnNotifyPermissionOn;
+
+  /// No description provided for @warnNotifyPermissionOff.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিফিকেশন বন্ধ। কোনো সতর্কবার্তা আসবে না।'**
+  String get warnNotifyPermissionOff;
+
+  /// No description provided for @warnNotifyPermissionFix.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিফিকেশন চালু করুন'**
+  String get warnNotifyPermissionFix;
+
+  /// No description provided for @warnNotifySpeak.
+  ///
+  /// In bn, this message translates to:
+  /// **'বড় বিপদের বার্তা পড়ে শোনাও'**
+  String get warnNotifySpeak;
+
+  /// No description provided for @warnNotifySpeakDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপ বন্ধ থাকলেও ফোন জোরে পড়ে শোনানোর চেষ্টা করবে'**
+  String get warnNotifySpeakDesc;
+
+  /// No description provided for @warnNotifyTestSection.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরীক্ষা করে দেখুন'**
+  String get warnNotifyTestSection;
+
+  /// No description provided for @warnNotifyTestSend.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরীক্ষার বার্তা পাঠান'**
+  String get warnNotifyTestSend;
+
+  /// No description provided for @warnNotifyTestLoud.
+  ///
+  /// In bn, this message translates to:
+  /// **'জোরে বাজা বার্তা শুনুন'**
+  String get warnNotifyTestLoud;
+
+  /// No description provided for @warnNotifyTestTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরীক্ষা: এটি আসল সতর্কবার্তা নয়'**
+  String get warnNotifyTestTitle;
+
+  /// No description provided for @warnNotifyTestBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'এটি শুধু পরীক্ষা। কোনো বিপদ নেই। আসল সতর্কবার্তা এভাবেই আসবে।'**
+  String get warnNotifyTestBody;
+
+  /// No description provided for @warnNotifyTestSent.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরীক্ষার বার্তা পাঠানো হয়েছে'**
+  String get warnNotifyTestSent;
+
+  /// No description provided for @warnNotifyTestFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'বার্তা দেখানো যায়নি। আগে নোটিফিকেশন চালু করুন।'**
+  String get warnNotifyTestFailed;
+
+  /// No description provided for @warnNotifyKeepSection.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপ বন্ধ থাকলেও যেন বার্তা আসে'**
+  String get warnNotifyKeepSection;
+
+  /// No description provided for @warnNotifyKeepDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনেক ফোন চার্জ বাঁচাতে অ্যাপ বন্ধ করে দেয়। ধাপগুলো একবার করে রাখুন। ফোনভেদে নাম একটু আলাদা হতে পারে।'**
+  String get warnNotifyKeepDesc;
+
+  /// No description provided for @warnNotifyOtherPhones.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্য ফোনের ধাপ'**
+  String get warnNotifyOtherPhones;
+
+  /// No description provided for @warnNotifyBrandOther.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্যান্য ফোন'**
+  String get warnNotifyBrandOther;
+
+  /// No description provided for @warnNotifyStepsXiaomi.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিচের ‘অ্যাপের সেটিংস’ বোতামে চাপুন\n‘Autostart’ চালু করুন\n‘Battery saver’ খুলে ‘No restrictions’ বেছে নিন\nসাম্প্রতিক অ্যাপের তালিকায় অ্যাপটি চেপে ধরে তালা চিহ্নে চাপুন'**
+  String get warnNotifyStepsXiaomi;
+
+  /// No description provided for @warnNotifyStepsVivo.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফোনের সেটিংসে ‘Battery’ খুলুন\n‘Background power consumption’ খুঁজে এই অ্যাপকে অনুমতি দিন\nসেটিংসে ‘Autostart’ লিখে খুঁজে এই অ্যাপ চালু করুন'**
+  String get warnNotifyStepsVivo;
+
+  /// No description provided for @warnNotifyStepsOppo.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিচের ‘অ্যাপের সেটিংস’ বোতামে চাপুন\n‘Battery usage’ খুলুন\n‘Allow background activity’ চালু করুন\n‘Allow auto launch’ চালু করুন'**
+  String get warnNotifyStepsOppo;
+
+  /// No description provided for @warnNotifyStepsSamsung.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিচের ‘অ্যাপের সেটিংস’ বোতামে চাপুন\n‘Battery’ খুলে ‘Unrestricted’ বেছে নিন\nফোনের সেটিংসে ‘Battery’, তারপর ‘Background usage limits’ খুলুন\n‘Never sleeping apps’-এ এই অ্যাপ যোগ করুন'**
+  String get warnNotifyStepsSamsung;
+
+  /// No description provided for @warnNotifyStepsOther.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিচের ‘অ্যাপের সেটিংস’ বোতামে চাপুন\n‘Battery’ খুলে ‘Unrestricted’ বেছে নিন\n‘Autostart’ বা ‘Auto launch’ থাকলে চালু করুন'**
+  String get warnNotifyStepsOther;
+
+  /// No description provided for @warnNotifyOpenBattery.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাটারির বাধা তুলে দিন'**
+  String get warnNotifyOpenBattery;
+
+  /// No description provided for @warnNotifyOpenApp.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপের সেটিংস'**
+  String get warnNotifyOpenApp;
+
+  /// No description provided for @warnNotifyHonest.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফোন এই বার্তা দেরি করাতে বা আটকে দিতে পারে, তাই সতর্কবার্তা আসবেই এমন নিশ্চয়তা নেই। অ্যাপ বন্ধ থাকলে শুধু আপনার রাখা জায়গাগুলোর সতর্কতা দেখা হয়। রেডিও, টিভি ও স্থানীয় ঘোষণাও শুনুন।'**
+  String get warnNotifyHonest;
+
+  /// No description provided for @imOkAskTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবারকে জানাবেন যে আপনি ঠিক আছেন?'**
+  String get imOkAskTitle;
+
+  /// No description provided for @imOkAskBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবার ও জমা রাখা নম্বরে এসএমএস যাবে। ফোন আপনার জায়গা জানলে সেটাও যাবে। কাছের যেসব ফোনে এই অ্যাপ আছে তারাও পাবে, আর ইন্টারনেট থাকলে ত্রাণকর্মীরাও।'**
+  String get imOkAskBody;
+
+  /// No description provided for @imOkAskSend.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাঠান'**
+  String get imOkAskSend;
+
+  /// No description provided for @placeTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার জায়গা'**
+  String get placeTitle;
+
+  /// No description provided for @placeDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাড়ি, গ্রাম বা আপনজনের এলাকার সতর্কতা পান'**
+  String get placeDesc;
+
+  /// No description provided for @placePrompt.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোন জায়গার সতর্কতা চান?'**
+  String get placePrompt;
+
+  /// No description provided for @placePromptDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'জেলা বেছে দিন, সেখানকার সতর্কতা সবার আগে দেখাব'**
+  String get placePromptDesc;
+
+  /// No description provided for @placeAddDistrict.
+  ///
+  /// In bn, this message translates to:
+  /// **'জেলা বেছে যোগ করুন'**
+  String get placeAddDistrict;
+
+  /// No description provided for @placeAddHere.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখন যেখানে আছি, তা যোগ করুন'**
+  String get placeAddHere;
+
+  /// No description provided for @placeHereNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'একদম সঠিক অবস্থান রাখা হয় না, প্রায় ১ কিলোমিটার পর্যন্ত মোটামুটি করে রাখা হয়।'**
+  String get placeHereNote;
+
+  /// No description provided for @placeLocating.
+  ///
+  /// In bn, this message translates to:
+  /// **'অবস্থান খোঁজা হচ্ছে...'**
+  String get placeLocating;
+
+  /// No description provided for @placeNameLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই জায়গার নাম (না দিলেও চলবে)'**
+  String get placeNameLabel;
+
+  /// No description provided for @placeNameHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'যেমন: মায়ের বাড়ি'**
+  String get placeNameHint;
+
+  /// No description provided for @placeRename.
+  ///
+  /// In bn, this message translates to:
+  /// **'নাম বদলান'**
+  String get placeRename;
+
+  /// No description provided for @placeRemove.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাদ দিন'**
+  String get placeRemove;
+
+  /// No description provided for @placeRemoved.
+  ///
+  /// In bn, this message translates to:
+  /// **'{name} বাদ দেওয়া হয়েছে'**
+  String placeRemoved(String name);
+
+  /// No description provided for @placeUndo.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফিরিয়ে আনুন'**
+  String get placeUndo;
+
+  /// No description provided for @placeFull.
+  ///
+  /// In bn, this message translates to:
+  /// **'সবচেয়ে বেশি {count}টি জায়গা রাখা যায়। নতুন জায়গা দিতে একটি বাদ দিন।'**
+  String placeFull(String count);
+
+  /// No description provided for @placeExists.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই জায়গা আগে থেকেই আছে'**
+  String get placeExists;
+
+  /// No description provided for @placeNear.
+  ///
+  /// In bn, this message translates to:
+  /// **'{district} জেলার আশেপাশে'**
+  String placeNear(String district);
+
+  /// No description provided for @placeHere.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখন যেখানে আছেন'**
+  String get placeHere;
+
+  /// No description provided for @placeStatusQuiet.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো সতর্কতা নেই'**
+  String get placeStatusQuiet;
+
+  /// No description provided for @placeStatusUnknown.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো জানা যায়নি'**
+  String get placeStatusUnknown;
+
+  /// No description provided for @placeOutdoors.
+  ///
+  /// In bn, this message translates to:
+  /// **'বজ্রপাতের সতর্কতা জোরে জানান'**
+  String get placeOutdoors;
+
+  /// No description provided for @placeOutdoorsDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'যারা মাঠে, নৌকায় বা ছাদে কাজ করেন, তাদের জন্য'**
+  String get placeOutdoorsDesc;
+
+  /// No description provided for @warnTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সরকারি সতর্কতা'**
+  String get warnTitle;
+
+  /// No description provided for @warnOfficial.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবহাওয়া অফিসের সতর্কতা'**
+  String get warnOfficial;
+
+  /// No description provided for @warnSource.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাংলাদেশ আবহাওয়া অধিদপ্তর (BMD)'**
+  String get warnSource;
+
+  /// No description provided for @warnQuiet.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার জায়গায় এখন আবহাওয়া অফিসের কোনো সতর্কতা নেই'**
+  String get warnQuiet;
+
+  /// No description provided for @warnUnknown.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবহাওয়া অফিসের সতর্কতা এখনো জানা যায়নি'**
+  String get warnUnknown;
+
+  /// No description provided for @warnElsewhere.
+  ///
+  /// In bn, this message translates to:
+  /// **'দেশের অন্য জায়গায়'**
+  String get warnElsewhere;
+
+  /// No description provided for @warnInternational.
+  ///
+  /// In bn, this message translates to:
+  /// **'আন্তর্জাতিক সূত্রের খবর'**
+  String get warnInternational;
+
+  /// No description provided for @warnDanger.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিপদ'**
+  String get warnDanger;
+
+  /// No description provided for @warnPrepare.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রস্তুত হোন'**
+  String get warnPrepare;
+
+  /// No description provided for @warnInfo.
+  ///
+  /// In bn, this message translates to:
+  /// **'জেনে রাখুন'**
+  String get warnInfo;
+
+  /// No description provided for @warnUntil.
+  ///
+  /// In bn, this message translates to:
+  /// **'{time} পর্যন্ত'**
+  String warnUntil(String time);
+
+  /// No description provided for @warnFrom.
+  ///
+  /// In bn, this message translates to:
+  /// **'{time} থেকে'**
+  String warnFrom(String time);
+
+  /// No description provided for @warnIssued.
+  ///
+  /// In bn, this message translates to:
+  /// **'জানানো হয়েছে: {time}'**
+  String warnIssued(String time);
+
+  /// No description provided for @warnTomorrow.
+  ///
+  /// In bn, this message translates to:
+  /// **'আগামীকাল'**
+  String get warnTomorrow;
+
+  /// No description provided for @warnClock.
+  ///
+  /// In bn, this message translates to:
+  /// **'{part, select, dawn{ভোর} morning{সকাল} noon{দুপুর} afternoon{বিকাল} evening{সন্ধ্যা} other{রাত}} {time}'**
+  String warnClock(String time, String part);
+
+  /// No description provided for @warnYourPlaces.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার জায়গা: {places}'**
+  String warnYourPlaces(String places);
+
+  /// No description provided for @warnOutside.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার কোনো জায়গা এই সতর্কতার মধ্যে নেই'**
+  String get warnOutside;
+
+  /// No description provided for @warnInstruction.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবহাওয়া অফিসের নির্দেশ'**
+  String get warnInstruction;
+
+  /// No description provided for @warnDetails.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিস্তারিত'**
+  String get warnDetails;
+
+  /// No description provided for @warnAreas.
+  ///
+  /// In bn, this message translates to:
+  /// **'যেসব এলাকার জন্য'**
+  String get warnAreas;
+
+  /// No description provided for @warnOtherLanguage.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবহাওয়া অফিস এটুকু শুধু ইংরেজিতে জানিয়েছে'**
+  String get warnOtherLanguage;
+
+  /// No description provided for @warnReadAloud.
+  ///
+  /// In bn, this message translates to:
+  /// **'পড়ে শোনান'**
+  String get warnReadAloud;
+
+  /// No description provided for @warnReadFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'পড়ে শোনানো যাচ্ছে না'**
+  String get warnReadFailed;
+
+  /// No description provided for @warnOriginal.
+  ///
+  /// In bn, this message translates to:
+  /// **'মূল সতর্কতা দেখুন'**
+  String get warnOriginal;
+
+  /// No description provided for @warnOpen.
+  ///
+  /// In bn, this message translates to:
+  /// **'পুরো সতর্কতা দেখুন'**
+  String get warnOpen;
+
+  /// No description provided for @warnHouse.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার বাড়ির জন্য এর মানে'**
+  String get warnHouse;
+
+  /// No description provided for @warnEnded.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই সতর্কতা শেষ হয়ে গেছে'**
+  String get warnEnded;
+
+  /// No description provided for @warnEndedDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখন কোন সতর্কতা চলছে, তা দেখে নিন'**
+  String get warnEndedDesc;
+
+  /// No description provided for @warnMissing.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই সতর্কতা এখন আনা যাচ্ছে না'**
+  String get warnMissing;
+
+  /// No description provided for @warnMissingDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'এটি এখনো চালু থাকতে পারে। ইন্টারনেট চালু করে আবার চেষ্টা করুন।'**
+  String get warnMissingDesc;
 }
 
 class _AppLocalizationsDelegate

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="im_ok">আমি ঠিক আছি</string>
+    <string name="number_999">৯৯৯</string>
+    <string name="call_999">৯৯৯ নম্বরে কল করুন</string>
+    <string name="widget_name">সতর্কতা ও সাহায্য</string>
+    <string name="widget_description">সতর্কতা দেখুন, ভালো আছেন জানান, বা ৯৯৯ নম্বরে কল করুন</string>
+    <string name="status_unknown">এখনো দেখা হয়নি</string>
+    <string name="status_open_app">দেখতে অ্যাপ খুলুন</string>
+    <string name="status_stale">সতর্কতা আবার দেখে নিন</string>
+    <string name="status_none">আপনার রাখা জায়গায় সতর্কতা নেই</string>
+    <string name="status_no_place">কোনো জায়গা রাখা নেই</string>
+    <string name="status_add_place">অ্যাপে আপনার জায়গা যোগ করুন</string>
+    <string name="status_info">আবহাওয়ার খবর</string>
+    <string name="status_prepare">সতর্কতা: তৈরি থাকুন</string>
+    <string name="status_danger">বিপদের সতর্কতা</string>
+    <string name="status_checked">দেখা হয়েছে %1$s</string>
+    <string name="status_last_checked">শেষ দেখা %1$s</string>
+    <string name="status_until">%1$s পর্যন্ত</string>
+</resources>
