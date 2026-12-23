@@ -110,4 +110,24 @@ void main() {
     await q.drain();
     expect(calls, 0);
   });
+
+  test('forget also drops what the previous launch left behind', () async {
+    final store = MemorySmsQueueStore();
+    final before = SmsQueue((b, p) async => false, store: store);
+    before.enqueue('help', 'p1', reportId: 'sos');
+    before.enqueue('help', 'p2', reportId: 'sos');
+    before.enqueue('other', 'p1', reportId: 'x');
+    await before.flushed;
+
+    final to = <String>[];
+    final after = SmsQueue((b, p) async {
+      to.add('$b $p');
+      return true;
+    }, store: store);
+    await after.forget('sos', 'p2');
+    expect(after.pending, 2);
+    await after.forget('sos');
+    await after.drain();
+    expect(to, ['other p1']);
+  });
 }

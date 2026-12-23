@@ -9,11 +9,16 @@ import 'package:shongjog/features/emergency/emergency_sheet.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
 
 import 'fake_url_launcher.dart';
-import 'test_app.dart' show mockSmsPermission;
+import 'sos_session_screen_test.dart'
+    show countDown, endSos, holdSos, mockVoice;
+import 'test_app.dart' show mockNoLocation, mockSmsPermission;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+  setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
+    pendingSmsService.useStore(MemorySmsQueueStore());
+  });
   Widget wrapEmergency() {
     return MaterialApp(
       locale: const Locale('bn'),
@@ -68,8 +73,8 @@ void main() {
 
   // ── Plan 008: the slide-to-confirm had no behavioural test ──────────────
   //
-  // The drag calls _confirmDial() (dials 999) or falls back to _sendSos().
-  // Neither was ever executed under test — the cases above assert static text
+  // The drag calls _confirmDial() (dials 999), which was never executed under
+  // test — the cases above assert static text
   // only. This repo has already shipped a "button does nothing" bug on the
   // sibling SOS composer (audit F2, 2026-09-08); the composer got a
   // regression test afterwards and this sheet did not.
@@ -125,10 +130,11 @@ void main() {
   group('EmergencySheet — SOS fallback', () {
     testWidgets('sends an SOS even when GPS is unavailable', (tester) async {
       // Indoors at an exhibition, and in a real flood, GPS often never
-      // resolves. _sendSos degrades to a gpsWarning and must still send.
+      // resolves. The SOS says so in its text and must still go.
       SharedPreferences.setMockInitialValues({});
       mockSmsPermission();
-      pendingSmsService.useStore(MemorySmsQueueStore());
+      mockNoLocation();
+      mockVoice();
       final sent = <Map<String, dynamic>>[];
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('dev.hackathon.shongjog/sms'),
@@ -148,15 +154,17 @@ void main() {
       await tester.pumpWidget(wrapEmergency());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('পরিবর্তে SOS পাঠান'));
-      await tester.pumpAndSettle();
+      await holdSos(tester);
+      expect(sent, isEmpty, reason: 'the countdown comes first');
+      await countDown(tester);
 
       expect(tester.takeException(), isNull,
-          reason: 'a GPS failure must not take the sheet down');
+          reason: 'a GPS failure must not take the SOS down');
       expect(sent.map((m) => m['to']), contains('999'));
-      // Still open, still pushing the call: 999 may not read texts.
-      expect(find.byType(EmergencySheet), findsOneWidget);
+      // Still pushing the call: 999 may not read texts.
       expect(find.textContaining('এখনই কল করুন'), findsOneWidget);
+      expect(find.text('৯৯৯ কল করুন'), findsOneWidget);
+      await endSos(tester);
     });
   });
 
@@ -164,16 +172,19 @@ void main() {
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     mockSmsPermission(granted: false);
+    mockNoLocation();
+    mockVoice();
     final launcher = installFakeUrlLauncher();
     await tester.pumpWidget(wrapEmergency());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('পরিবর্তে SOS পাঠান'));
-    await tester.pumpAndSettle();
+    await holdSos(tester);
+    await countDown(tester);
     final url = Uri.parse(launcher.launchedUrls.single);
     expect(url.scheme, 'sms');
     expect(url.path, contains('999'));
     expect(url.toString(), isNot(contains('+')));
     expect(find.textContaining('পাঠান" চাপুন'), findsOneWidget);
+    await endSos(tester);
   });
 
   group('EmergencySheet — reachable by everyone', () {

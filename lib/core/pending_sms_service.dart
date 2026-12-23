@@ -24,7 +24,8 @@ import 'sms_queue_store.dart';
 class PendingSmsService extends ChangeNotifier {
   PendingSmsService({SmsQueueStore? store, SendSms? sendSms})
       : _sendSms = sendSms ?? SmsChannel.send {
-    _queue = SmsQueue(_send, store: store ?? FileSmsQueueStore());
+    _queue = SmsQueue(_send,
+        store: store ?? FileSmsQueueStore(), onSent: notifyListeners);
   }
 
   final SendSms _sendSms;
@@ -45,6 +46,30 @@ class PendingSmsService extends ChangeNotifier {
   bool get isInitialized => _initialized;
 
   int get pending => _queue.pending;
+
+  /// Whether the radio confirmed the message [reportId] to [phone].
+  bool wasSent(String reportId, String phone) =>
+      _queue.wasSent(reportId, phone);
+
+  /// Give up on what is still unsent. See [SmsQueue.forget].
+  Future<void> forget(String reportId, [String? phone]) =>
+      _queue.forget(reportId, phone);
+
+  /// Try [body] once, now, and never later: for news that a newer message will
+  /// replace, such as where someone is. Never asks for permission. Returns the
+  /// phones the radio confirmed.
+  Future<Set<String>> sendOnce(String body, List<String> phones) async {
+    if (!await _permitted(ask: false)) return {};
+    final sent = <String>{};
+    await Future.wait(phones.map((phone) async {
+      try {
+        if (await _sendSms(phone, body)) sent.add(phone);
+      } catch (_) {
+        // Same as "not sent".
+      }
+    }));
+    return sent;
+  }
 
   Future<bool> _send(String body, String phone) => _sendSms(phone, body);
 
@@ -123,7 +148,6 @@ class PendingSmsService extends ChangeNotifier {
   Future<int> drain() async {
     if (_queue.pending == 0) return 0;
     final sent = await _queue.drain();
-    if (sent > 0) notifyListeners();
     _scheduleRetry();
     return sent;
   }

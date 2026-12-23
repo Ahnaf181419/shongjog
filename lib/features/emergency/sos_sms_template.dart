@@ -37,10 +37,36 @@ String dangerSmsBody(
     'জরুরি! আমি বিপদে আছি। সমস্যা: $danger। ${_sender(name, phone)}'
     '${_place(lat, lon)}${smsTime(at)}';
 
+/// A new position after an SOS, for the family only. [last] says that no more
+/// will come by themselves, so silence after it is not read as bad news.
+String sosUpdateSmsBody(String name, double? lat, double? lon,
+        {DateTime? at, bool last = false}) =>
+    'এখনো সাহায্য দরকার। ${_sender(name, '')}'
+    '${lat == null ? 'অবস্থান জানা যায়নি। ' : _place(lat, lon)}'
+    '${last ? 'আর অবস্থান যাবে না। ' : ''}${smsTime(at)}';
+
+/// Ends an SOS.
+String sosOverSmsBody(String name, {DateTime? at}) =>
+    'আমি এখন নিরাপদ। আগের SOS শেষ। ${_sender(name, '')}${smsTime(at)}';
+
+/// "Are you OK?". The answer comes back as a normal SMS that a person reads.
+String askOkSmsBody(String name, {DateTime? at}) =>
+    '${_sender(name, '')}আপনি ঠিক আছেন? উত্তর দিন: ১ = ঠিক আছি, '
+    '২ = সাহায্য চাই। ${smsTime(at)}';
+
+/// How many SMS the operator charges for [body]: Bangla fits 70 characters in
+/// one, 67 in each part of a longer one. Same rule as SmsSender.kt.
+int smsParts(String body) =>
+    body.length <= 70 ? 1 : (body.length / 67).ceil();
+
 /// Callers leave a space after the link: some SMS apps would otherwise make
 /// the following "।" part of the address.
-String mapsLink(double lat, double lon) =>
-    'https://maps.google.com/?q=$lat,$lon';
+///
+/// Five decimals is about a metre. More only makes the SMS cost another part.
+String mapsLink(double lat, double lon) {
+  double round(double v) => double.parse(v.toStringAsFixed(5));
+  return 'https://maps.google.com/?q=${round(lat)},${round(lon)}';
+}
 
 String smsTime([DateTime? at]) {
   final t = at ?? DateTime.now();
