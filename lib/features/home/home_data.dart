@@ -12,6 +12,8 @@ import '../hazards/eonet_service.dart';
 import '../hazards/gdacs_service.dart';
 import '../hazards/usgs_earthquake_service.dart';
 import '../shelter/nearest_shelter.dart';
+import '../warnings/bmd_service.dart';
+import '../warnings/cap_alert.dart';
 import '../weather/weather_service.dart';
 
 /// One public feed: its last good answer and when that answer arrived.
@@ -50,7 +52,7 @@ class Feed<T> {
     _value = parsed;
     _at = DateTime.now();
     // The GDACS fallback feed is far too big for a preferences file.
-    if (prefs != null && body!.length < 100000) {
+    if (prefs != null && body!.length < 200000) {
       await prefs.setString('feed_$key', body);
       await prefs.setInt('feed_${key}_at', _at!.millisecondsSinceEpoch);
     }
@@ -74,6 +76,10 @@ class Feed<T> {
 class HomeData extends ChangeNotifier {
   static const _hazardAge = Duration(hours: 12);
 
+  /// Official warnings. Each carries its own expiry, so this age only covers
+  /// a phone that has been offline for days.
+  final bmd = Feed<List<CapAlert>>(
+      'bmd', BmdService.parse, const Duration(days: 4));
   final eonet =
       Feed<List<EonetEvent>>('eonet', EonetService.parse, _hazardAge);
   final quakes = Feed<List<EarthquakeEvent>>(
@@ -88,7 +94,7 @@ class HomeData extends ChangeNotifier {
       'marine', MarineService.parse, const Duration(hours: 24));
 
   late final List<Feed<Object>> _all = [
-    eonet, quakes, gdacs, weather, air, marine,
+    bmd, eonet, quakes, gdacs, weather, air, marine,
   ];
 
   /// Where this phone is, or null. Never written to disk.
@@ -191,6 +197,7 @@ class HomeData extends ChangeNotifier {
     }
 
     await Future.wait([
+      load(bmd, BmdService.fetch()),
       load(eonet, fetchBody(EonetService.uri())),
       load(quakes, fetchBody(UsgsEarthquakeService.uri())),
       load(gdacs, GdacsService.fetch()),
