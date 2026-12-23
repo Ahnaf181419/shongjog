@@ -139,7 +139,7 @@ class SosSession extends ChangeNotifier {
   static const maxAge = Duration(hours: 24);
 
   static const prefKey = 'sos_session';
-  static const _noteId = 999002;
+  static const _noteId = 999003; // 999002 is the lock-screen card
 
   SosRecord? _record;
   SosRecord? get record => _record;

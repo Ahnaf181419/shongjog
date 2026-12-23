@@ -4014,4 +4014,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get askFinishPlan => 'Make a family plan';
+
+  @override
+  String get pairTileDesc => 'So you know a message is really from them';
 }

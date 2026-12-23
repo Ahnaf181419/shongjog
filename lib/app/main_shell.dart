@@ -8,6 +8,7 @@ import '../core/threat_state_service.dart';
 import '../features/alerts/alert_controller.dart';
 import '../features/alerts/alert_screen.dart';
 import '../features/chat/chat_screen.dart';
+import '../features/emergency/sos_session_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/help/help_screen.dart';
 import '../features/home/today.dart';
@@ -91,6 +92,7 @@ class _MainShellState extends State<MainShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _openTappedWarning();
       _onPairLink();
+      unawaited(offerSosSession(context));
     });
   }
 

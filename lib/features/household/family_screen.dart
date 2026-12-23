@@ -14,11 +14,15 @@ import '../emergency/emergency_actions.dart';
 import '../emergency/sms_feedback.dart';
 import '../emergency/sos_session_screen.dart' show clockTime;
 import '../emergency/sos_sms_template.dart';
+import '../pairing/pairing_screen.dart';
 import '../places/places_screen.dart';
 import '../readiness/readiness_card.dart';
 import '../safe_beacon/safety_status_service.dart';
 import 'ask_ok.dart';
 import 'household_card.dart';
+import 'household_check_in.dart' show phoneKey;
+import 'household_models.dart';
+import 'household_store.dart';
 
 /// The Family tab: how my people are, ask those who are silent, our places,
 /// and then everything else.
@@ -31,11 +35,13 @@ class FamilyScreen extends StatefulWidget {
 
 class _FamilyScreenState extends State<FamilyScreen> {
   List<Ask> _asks = [];
+  List<HouseholdMember> _members = const [];
   bool _asking = false;
 
   @override
   void initState() {
     super.initState();
+    HouseholdStore.changes.addListener(_loadMembers);
     safetyStatusService.addListener(_onReports);
     pendingSmsService.addListener(_onSms);
     unawaited(_load());
@@ -43,6 +49,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
 
   @override
   void dispose() {
+    HouseholdStore.changes.removeListener(_loadMembers);
     safetyStatusService.removeListener(_onReports);
     pendingSmsService.removeListener(_onSms);
     super.dispose();
@@ -53,12 +60,25 @@ class _FamilyScreenState extends State<FamilyScreen> {
     if (!mounted) return;
     setState(() => _asks = asks);
     _onSms();
+    await _loadMembers();
+  }
+
+  Future<void> _loadMembers() async {
+    final home = await HouseholdStore.load();
+    if (!mounted) return;
+    _members = home.members;
     _onReports();
   }
 
   void _onReports() {
-    if (!mounted || !fillFromReports(_asks, safetyStatusService.all)) return;
-    _keep(_asks);
+    if (!mounted) return;
+    final reports = safetyStatusService.everyReport;
+    final asks = withAlarms(_asks, _members, reports, DateTime.now());
+    final news = fillFromReports(asks, reports, keys: {
+      for (final m in _members)
+        if (m.publicKey case final key?) phoneKey(m.phone ?? ''): key,
+    });
+    if (news) _keep(asks);
   }
 
   void _onSms() {
@@ -203,6 +223,12 @@ class _FamilyScreenState extends State<FamilyScreen> {
           title: l10n.medicalCardTitle,
           subtitle: l10n.medicalCardSubtitle,
           onTap: () => go(AppRoutes.medicalCard),
+        ),
+        ActionTile(
+          icon: Icons.qr_code_rounded,
+          title: l10n.pairTitle,
+          subtitle: l10n.pairTileDesc,
+          onTap: () => openPairing(context),
         ),
         ActionTile(
           icon: Icons.wifi_tethering_rounded,

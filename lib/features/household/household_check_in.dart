@@ -1,5 +1,4 @@
 import '../contacts/contact_model.dart';
-import '../safe_beacon/safety_status_service.dart';
 import 'household_models.dart';
 
 /// Pure decision logic for the Phase 2 household check-in (plan §2.2) —
@@ -66,37 +65,6 @@ CheckInOutcome checkInOutcome({required int sent, required int pending}) {
   if (sent > 0) return CheckInOutcome.sent;
   if (pending > 0) return CheckInOutcome.queued;
   return CheckInOutcome.noRecipients;
-}
-
-/// Last check-in times implied by ingested safety reports: a household
-/// member is "ঠিক আছে at T" when a SAFE report carrying their exact name
-/// arrives (over the mesh relay, or Firestore for admin devices — the
-/// same `safetyStatusService` feed both). Danger reports and names that
-/// are not household members are ignored; several reports for one member
-/// resolve to the latest timestamp.
-///
-/// Name-keyed on purpose: members have no stable id (the model's honest
-/// handle is the list index, which reorders on edit) and a report only
-/// carries the sender's display name.
-/// shortcut: two members with the same name collapse into one line;
-/// give members ids if that ever bites.
-Map<String, DateTime> checkInsFromReports(
-    List<HouseholdMember> members, Iterable<SafetyReport> reports) {
-  final names = members
-      .map((m) => m.name.trim())
-      .where((n) => n.isNotEmpty)
-      .toSet();
-  final out = <String, DateTime>{};
-  for (final r in reports) {
-    if (!r.isSafe) continue;
-    final name = r.userName?.trim();
-    if (name == null || !names.contains(name)) continue;
-    final existing = out[name];
-    if (existing == null || r.timestamp.isAfter(existing)) {
-      out[name] = r.timestamp;
-    }
-  }
-  return out;
 }
 
 /// Merge check-in timestamps: an incoming time only overwrites a known

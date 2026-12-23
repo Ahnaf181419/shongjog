@@ -5,6 +5,7 @@ import 'package:shongjog/features/emergency/sos_sms_template.dart';
 import 'package:shongjog/features/household/household_check_in.dart';
 import 'package:shongjog/features/household/household_models.dart';
 import 'package:shongjog/features/household/household_store.dart';
+import 'package:shongjog/features/pairing/member_reports.dart';
 import 'package:shongjog/features/safe_beacon/safety_status_service.dart';
 
 void main() {
@@ -99,7 +100,7 @@ void main() {
     });
   });
 
-  group('checkInsFromReports', () {
+  group('claimedCheckIns', () {
     final members = [
       const HouseholdMember(name: 'আয়েশা বেগম', relation: 'মা'),
       const HouseholdMember(name: 'নূর', relation: 'ছেলে'),
@@ -120,7 +121,7 @@ void main() {
 
     test('a SAFE report matching a member name records their time', () {
       final at = DateTime(2026, 12, 22, 10, 30);
-      final out = checkInsFromReports(members, [
+      final out = claimedCheckIns(members, [
         report(name: 'আয়েশা বেগম', status: SafetyReport.safeStatus, at: at),
       ]);
       expect(out, {'আয়েশা বেগম': at});
@@ -128,7 +129,7 @@ void main() {
 
     test('danger reports and unknown names are ignored', () {
       final at = DateTime(2026, 12, 22, 10, 30);
-      final out = checkInsFromReports(members, [
+      final out = claimedCheckIns(members, [
         report(name: 'নূর', status: SafetyReport.dangerStatus, at: at),
         report(name: 'অচেনা লোক', status: SafetyReport.safeStatus, at: at),
       ]);
@@ -138,7 +139,7 @@ void main() {
     test('the latest of several matching reports wins', () {
       final older = DateTime(2026, 12, 22, 9);
       final newer = DateTime(2026, 12, 22, 11);
-      final out = checkInsFromReports(members, [
+      final out = claimedCheckIns(members, [
         report(name: 'নূর', status: SafetyReport.safeStatus, at: newer),
         report(name: 'নূর', status: SafetyReport.safeStatus, at: older),
       ]);

@@ -1922,5 +1922,6 @@
   "askPermAll": "Turn them on one by one",
   "askPermHint": "The app works without them. You can turn them on later in Settings.",
   "askFinishTry": "Try one thing now",
-  "askFinishPlan": "Make a family plan"
+  "askFinishPlan": "Make a family plan",
+  "pairTileDesc": "So you know a message is really from them"
 }

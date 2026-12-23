@@ -7336,6 +7336,12 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'পরিবারের পরিকল্পনা করুন'**
   String get askFinishPlan;
+
+  /// No description provided for @pairTileDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'বার্তাটি সত্যিই তাদের কি না, বোঝা যাবে'**
+  String get pairTileDesc;
 }
 
 class _AppLocalizationsDelegate

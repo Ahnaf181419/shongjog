@@ -4,8 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../emergency/emergency_actions.dart';
+import '../pairing/member_reports.dart';
 import '../safe_beacon/safety_status_service.dart';
 import 'household_check_in.dart';
+import 'household_models.dart';
 
 enum AskAnswer { fine, help }
 
@@ -154,17 +156,50 @@ List<Ask> withAsked(
   return out;
 }
 
+/// [asks] with everyone in [members] who reported danger without being asked,
+/// so that they get the same red card.
+List<Ask> withAlarms(List<Ask> asks, List<HouseholdMember> members,
+    List<SafetyReport> reports, DateTime now) {
+  final out = [...asks];
+  for (final m in members) {
+    final phone = m.phone?.trim() ?? '';
+    if (phone.isEmpty) continue;
+    if (out.any((a) => phoneKey(a.phone) == phoneKey(phone))) continue;
+    final (:proven, :claimed) = newsAbout(m, reports);
+    final r = [?claimed, ?proven].where((r) => r.isDanger).firstOrNull;
+    if (r == null || now.difference(r.timestamp) >= AskStore.keep) continue;
+    // Just before the report, which then counts as the answer.
+    out.add(Ask(
+        id: r.id,
+        name: m.name.trim(),
+        phone: phone,
+        at: r.timestamp.subtract(const Duration(milliseconds: 1)))
+      ..sent = true);
+  }
+  return out;
+}
+
 /// Fill in answers from statuses that came in through the app. True when
-/// something changed.
+/// something changed. [keys] are the family's signing keys by [phoneKey].
 ///
 /// Anyone nearby can forge a mesh report, so it may raise an alarm but not
-/// call one off: a mesh "safe" never replaces "needs help".
-bool fillFromReports(List<Ask> asks, Iterable<SafetyReport> reports) {
+/// call one off: a mesh "safe" replaces "needs help" only when that person's
+/// own phone signed it.
+bool fillFromReports(List<Ask> asks, Iterable<SafetyReport> reports,
+    {Map<String, String> keys = const {}}) {
   var changed = false;
   for (final r in reports) {
     final key = phoneKey(r.userPhone);
+    // Whose key signed it counts for more than whose number is in it.
+    final signers = [
+      if (r.signedBy != null)
+        for (final a in asks)
+          if (keys[phoneKey(a.phone)] == r.signedBy) a,
+    ];
     var who = [
-      if (key.isNotEmpty)
+      if (signers.isNotEmpty)
+        ...signers
+      else if (key.isNotEmpty)
         for (final a in asks)
           if (phoneKey(a.phone) == key) a,
     ];
@@ -183,7 +218,7 @@ bool fillFromReports(List<Ask> asks, Iterable<SafetyReport> reports) {
       // answer we have; "danger" counts even when it was held up on the way.
       final since = r.isDanger ? a.at : a.answeredAt ?? a.at;
       if (!r.timestamp.isAfter(since)) continue;
-      if (a.needsHelp && !r.isDanger && r.viaMesh) continue;
+      if (a.needsHelp && !r.isDanger && r.viaMesh && signers.isEmpty) continue;
       if (!a.seen.add(r.id)) continue;
       a
         ..set(r.isDanger ? AskAnswer.help : AskAnswer.fine, r.timestamp)

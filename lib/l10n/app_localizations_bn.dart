@@ -4014,4 +4014,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get askFinishPlan => 'পরিবারের পরিকল্পনা করুন';
+
+  @override
+  String get pairTileDesc => 'বার্তাটি সত্যিই তাদের কি না, বোঝা যাবে';
 }

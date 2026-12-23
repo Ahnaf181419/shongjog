@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 // new files should start piecemeal.
 //
 // ignore: deprecated_member_use
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/router.dart';
@@ -23,6 +24,7 @@ import '../contacts/contacts_repository.dart';
 import '../emergency/emergency_actions.dart';
 import '../emergency/sms_feedback.dart';
 import '../emergency/sos_sms_template.dart';
+import '../pairing/member_reports.dart';
 import '../mesh_comm/mesh_service.dart';
 import '../safe_beacon/safety_status_service.dart';
 import 'household_check_in.dart';
@@ -126,6 +128,9 @@ class _HouseholdCardState extends State<HouseholdCard> {
   bool _loading = true;
   Map<String, DateTime> _checkIns = {};
 
+  /// Newer "I'm safe" reports that nothing proves. Shown, never recorded.
+  Map<String, DateTime> _claims = {};
+
   /// Saved contacts can be told "I'm OK" before there is a household.
   bool _hasContacts = false;
 
@@ -179,7 +184,10 @@ class _HouseholdCardState extends State<HouseholdCard> {
   Future<void> _syncCheckIns() async {
     final profile = _profile;
     if (profile == null || profile.isEmpty) return;
-    final fresh = checkInsFromReports(profile.members, safetyStatusService.all);
+    final reports = safetyStatusService.everyReport;
+    final claims = claimedCheckIns(profile.members, reports);
+    if (!mapEquals(claims, _claims)) setState(() => _claims = claims);
+    final fresh = provenCheckIns(profile.members, reports);
     var changed = false;
     fresh.forEach((name, at) {
       final known = _checkIns[name];
@@ -399,49 +407,47 @@ class _HouseholdCardState extends State<HouseholdCard> {
             const SizedBox(height: ShongjogTheme.space4),
             const _CheckInButton(),
           ],
-          // Per-member last check-ins, when the store records one. Tap
-          // a line to edit that member (the editor's edit-by-index mode).
-          for (final m in profile.members)
-            if (_checkIns.containsKey(m.name))
-              Padding(
-                padding: const EdgeInsets.only(top: ShongjogTheme.space2),
-                child: InkWell(
-                  borderRadius:
-                      BorderRadius.circular(ShongjogTheme.radiusSm),
-                  onTap: () => _openEditor(profile.members.indexOf(m)),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        vertical: ShongjogTheme.space1),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.check_circle_rounded,
-                          size: 16,
-                          color: ShongjogTheme.toneInk(
-                              context, SemanticTone.success),
-                        ),
-                        const SizedBox(width: ShongjogTheme.space2),
-                        Expanded(
-                          child: Text(
-                            l10n.householdLastCheckIn(m.name,
-                                timeAgo(l10n, _checkIns[m.name]!)),
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: cs.onSurfaceVariant,
-                              height: 1.2,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+          // Per-member last check-ins. Tap a line to edit that member.
+          for (final (i, m) in profile.members.indexed) ...[
+            if (_checkIns[m.name] case final at?)
+              _checkInLine(i, Icons.check_circle_rounded, SemanticTone.success,
+                  l10n.householdLastCheckIn(m.name, timeAgo(l10n, at))),
+            if (_claims[m.name.trim()] case final at?
+                when !(_checkIns[m.name]?.isAfter(at) ?? false))
+              _checkInLine(
+                  i,
+                  Icons.help_outline_rounded,
+                  SemanticTone.warning,
+                  '${l10n.pairSafeClaimed(m.name)}, ${timeAgo(l10n, at)}. '
+                  '${l10n.pairNotVerified}'),
+          ],
         ],
       ),
     );
   }
+
+  Widget _checkInLine(
+          int member, IconData icon, SemanticTone tone, String words) =>
+      Padding(
+        padding: const EdgeInsets.only(top: ShongjogTheme.space2),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(ShongjogTheme.radiusSm),
+          onTap: () => _openEditor(member),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: ShongjogTheme.space1),
+            child: Row(
+              children: [
+                Icon(icon, size: 16, color: ShongjogTheme.toneInk(context, tone)),
+                const SizedBox(width: ShongjogTheme.space2),
+                Expanded(
+                  child:
+                      Text(words, style: Theme.of(context).textTheme.bodyMedium),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
 }
 
 /// THE check-in: full width, success fill.

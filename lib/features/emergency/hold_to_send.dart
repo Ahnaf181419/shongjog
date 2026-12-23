@@ -119,6 +119,7 @@ class _HoldToSendState extends State<HoldToSend>
                       const SizedBox(width: ShongjogTheme.space3),
                       Expanded(
                         child: Column(
+                          mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(widget.title,

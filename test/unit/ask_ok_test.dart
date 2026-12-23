@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/features/emergency/emergency_actions.dart';
 import 'package:shongjog/features/household/ask_ok.dart';
 import 'package:shongjog/features/household/household_check_in.dart';
+import 'package:shongjog/features/household/household_models.dart';
 import 'package:shongjog/features/safe_beacon/safety_status_service.dart';
 
 void main() {
@@ -18,7 +19,8 @@ void main() {
           String name = '',
           String phone = '',
           int at = 1,
-          bool viaMesh = true}) =>
+          bool viaMesh = true,
+          String? key}) =>
       SafetyReport(
         id: id,
         userId: 'u',
@@ -29,6 +31,7 @@ void main() {
         lon: 90.4,
         timestamp: later(at),
         viaMesh: viaMesh,
+        signedBy: key,
       );
   const safe = SafetyReport.safeStatus, danger = SafetyReport.dangerStatus;
 
@@ -97,6 +100,44 @@ void main() {
     fillFromReports(asks,
         [report(safe, id: 'v', phone: mother.phone, at: 6, viaMesh: false)]);
     expect(asks.single.answer, AskAnswer.fine);
+  });
+
+  test('only their own phone can call off "needs help"', () {
+    const people = <Person>[mother, brother];
+    final keys = {phoneKey(mother.phone): 'M', phoneKey(brother.phone): 'B'};
+    final asks = withAsked([], people, 'a', now);
+    for (final a in asks) {
+      a.set(AskAnswer.help, later(1));
+    }
+    // The brother's phone, giving the mother's number.
+    final trick = report(safe, phone: mother.phone, at: 5, key: 'B');
+    fillFromReports(asks, [trick], keys: keys);
+    expect(asks[0].needsHelp, isTrue);
+    expect(asks[1].answer, AskAnswer.fine);
+    fillFromReports(asks,
+        [report(safe, id: 'm', phone: mother.phone, at: 6, key: 'M')],
+        keys: keys);
+    expect(asks[0].answer, AskAnswer.fine);
+  });
+
+  test('a family member in danger gets a card without being asked', () {
+    final home = [
+      HouseholdMember(name: mother.name, relation: '', phone: mother.phone),
+      HouseholdMember(name: brother.name, relation: '', phone: brother.phone),
+    ];
+    final reports = [
+      report(danger, phone: mother.phone),
+      report(safe, id: 's', phone: brother.phone),
+    ];
+    final asks = withAlarms([], home, reports, later(2));
+    expect(fillFromReports(asks, reports), isTrue);
+    expect(asks.single.name, mother.name);
+    expect(asks.single.needsHelp, isTrue);
+    // Marked fine by hand: the same report raises no second alarm.
+    asks.single.set(AskAnswer.fine, later(3));
+    final again = withAlarms(asks, home, reports, later(4));
+    expect(fillFromReports(again, reports), isFalse);
+    expect(withAlarms([], home, reports, later(49 * 60)), isEmpty);
   });
 
   test('danger that was held up on the way still counts, once', () {

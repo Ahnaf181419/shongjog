@@ -57,6 +57,10 @@ const dataKeys = <String, DataKey>{
   'pref_places': DataKey(DataGroup.places, String),
   'pref_works_outdoors': DataKey(DataGroup.places, bool),
 
+  // An emergency going on right now; it ends within two days
+  'sos_session': DataKey.stays('an SOS that is on'),
+  'ask_ok': DataKey.stays('answers to "are you OK?"'),
+
   // Contacts
   'pref_custom_contacts': DataKey(DataGroup.contacts, String),
   'pref_saved_contacts': DataKey.stays('names of phones that were nearby'),
