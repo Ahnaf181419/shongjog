@@ -1635,7 +1635,7 @@
   "pairLockFailed": "Could not show the card. Check that notifications for this app are on in the phone’s settings.",
   "myDataTitle": "My data",
   "myDataTileDesc": "Keep a copy, bring it back or delete it",
-  "myDataIntro": "What you entered stays on this phone. Keep a copy to get it back if you lose or change the phone.",
+  "myDataIntro": "What you entered is kept on this phone. Some of it also goes online: your name, number and location when you say you are safe or in danger, and your questions to the online assistant. Keep a copy to get it back if you lose or change the phone.",
   "myDataBackup": "Keep a copy",
   "myDataBackupDesc": "Family, places, contacts, preparations and settings go into one file, locked with a password.",
   "myDataNotInside": "Not in the file: pictures, chats with nearby phones, this phone’s secret code and API keys. On a new phone you need to connect with your family again.",
@@ -1849,7 +1849,7 @@
       }
     }
   },
-  "askCost": "Each person costs the price of a normal SMS.",
+  "askCost": "Each person costs up to 2 SMS.",
   "askTooSoon": "You just asked. You can ask again after 5 minutes.",
   "askWaiting": "Asked at {time}, no answer yet",
   "@askWaiting": {
@@ -1918,10 +1918,22 @@
   "askRelation": "Family",
   "askPlaceMore": "You can add more places later.",
   "askPermTitle": "What each permission is for",
-  "askPermSms": "To text your family in an emergency. Each text costs the price of an SMS.",
+  "askPermSms": "To text your family in an emergency. One text can cost more than one SMS.",
   "askPermAll": "Turn them on one by one",
   "askPermHint": "The app works without them. You can turn them on later in Settings.",
   "askFinishTry": "Try one thing now",
   "askFinishPlan": "Make a family plan",
-  "pairTileDesc": "So you know a message is really from them"
+  "pairTileDesc": "So you know a message is really from them",
+  "sosFamilyUnread": "Your family's numbers could not be read. We are trying again. Call them if you can.",
+  "sosLateMessages": "SOS messages that had not left yet are going out now, with the time you sent them.",
+  "askProven": "Sent from their own phone.",
+  "askClaimsFine": "A message in their name says they are safe, {time}. Not verified: call to make sure.",
+  "@askClaimsFine": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pairMyPhoneMissing": "Your phone number is not in the code, so they cannot call you from it. Add it first."
 }

@@ -61,11 +61,15 @@ class SmsQueue {
   /// Stop trying to send [reportId], to everyone or only to [phone]. Also for
   /// messages left from the previous launch. One the radio already has cannot
   /// be called back.
-  Future<void> forget(String reportId, [String? phone]) async {
+  Future<void> forget(String reportId, [String? phone]) => forgetWhere(
+      (id, to) => id == reportId && (phone == null || to == phone));
+
+  /// The same for every message that [which] picks by report id and phone.
+  Future<void> forgetWhere(
+      bool Function(String reportId, String phone) which) async {
     void drop() => _pending.removeWhere((e) {
           final d = _decode(e);
-          return d?['reportId'] == reportId &&
-              (phone == null || d?['phone'] == phone);
+          return d != null && which('${d['reportId']}', '${d['phone']}');
         });
     drop(); // Now, however slow the disk is.
     await restore();

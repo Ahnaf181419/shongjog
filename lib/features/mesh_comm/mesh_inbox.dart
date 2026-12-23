@@ -58,8 +58,12 @@ class MeshInbox {
     final read = await readReport(msg.text);
     if (read == null) return; // Chat text that merely starts with "DANGER:".
     final (:report, :member) = read;
-    // The word in front is not signed: somebody could have changed it.
-    if (!report.isDanger && !msg.text.startsWith('DANGER:')) return;
+    // The word in front is not signed: somebody could have changed it. What is
+    // signed counts; without a signature either one is enough for an alarm.
+    if (!report.isDanger &&
+        (report.signedBy != null || !msg.text.startsWith('DANGER:'))) {
+      return;
+    }
     // An old report still reaches the chat, but must not raise an alarm. One
     // from the future does: that phone's clock is wrong, not its owner.
     if (DateTime.now().difference(report.timestamp) >

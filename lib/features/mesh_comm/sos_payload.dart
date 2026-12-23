@@ -73,7 +73,10 @@ class SosPayload {
       try {
         final m = jsonDecode(message.substring(message.indexOf(':') + 1))
             as Map<String, dynamic>;
-        content = [reportContent(m), m['pk'], m['sig']];
+        content = [
+          message.substring(0, message.indexOf(':')),
+          reportContent(m), m['pk'], m['sig'], //
+        ];
       } catch (_) {
         // Hand-typed words after "DANGER:".
       }

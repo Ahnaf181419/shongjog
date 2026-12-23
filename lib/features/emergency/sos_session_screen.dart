@@ -41,11 +41,49 @@ Future<bool?> openSosSession(BuildContext context, {bool countdown = false}) {
 }
 
 /// Call once when the app has started: an SOS that was cut off is shown again,
-/// and the person decides. Nothing is sent before they do.
+/// and the person decides about new locations. A call for help that had not left
+/// yet does go out: it carries its time, and holding it back could cost a life.
 Future<void> offerSosSession(BuildContext context) async {
   if (await sosSession.restore() && context.mounted) {
     await openSosSession(context);
   }
+}
+
+/// Before "I'm safe" goes out some other way: an SOS that is on has to end
+/// first, or the family would next hear "still need help". False when the
+/// person wants to keep it on.
+Future<bool> endSosFirst(BuildContext context) async {
+  if (sosSession.record == null) return true;
+  if (!await _sure(context, safe: true)) return false;
+  await sosSession.finish(safe: false);
+  return true;
+}
+
+/// Both ways out ask first: a false "I am safe" calls off the people who are
+/// coming, and a silent stop leaves them looking.
+Future<bool> _sure(BuildContext context, {required bool safe}) async {
+  final l10n = AppLocalizations.of(context);
+  final yes = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      scrollable: true,
+      title: Text(safe ? l10n.sosSafeAsk : l10n.sosStopAsk),
+      content: Text(safe ? l10n.sosSafeAskBody : l10n.sosStopAskBody),
+      actions: [
+        TextButton(
+          style: ShongjogTheme.dialogAction(),
+          onPressed: () => Navigator.pop(ctx),
+          child: Text(l10n.sosKeepOn),
+        ),
+        FilledButton(
+          style: ShongjogTheme.dialogAction(),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(safe ? l10n.sosSafeNow : l10n.sosStop),
+        ),
+      ],
+    ),
+  );
+  return yes == true;
 }
 
 /// `3:10` in the reader's language; with the date when it was not today.
@@ -85,6 +123,9 @@ class _SosSessionScreenState extends State<SosSessionScreen> {
   bool _starting = false;
   bool _ending = false;
 
+  /// An SOS has been on this page.
+  bool _shown = false;
+
   final _tts = TtsService();
   int _saying = 0;
 
@@ -92,11 +133,14 @@ class _SosSessionScreenState extends State<SosSessionScreen> {
   void initState() {
     super.initState();
     sosSession.addListener(_changed);
+    _shown = sosSession.record != null;
     if (!widget.countdown || sosSession.record != null) return;
     _left = SosSessionScreen.seconds;
     _begun = DateTime.now();
     // Use the wait to find the place. No permission dialog may cover "cancel".
     _early = quickLocation(ask: false);
+    // The first read of the encrypted store is slow on some phones.
+    unawaited(EmergencyActions.family());
     _tick = Timer.periodic(const Duration(seconds: 1), (_) => _count());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_left != null) _sayNumber();
@@ -111,7 +155,11 @@ class _SosSessionScreenState extends State<SosSessionScreen> {
   }
 
   void _changed() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    final on = sosSession.record != null;
+    // Ended somewhere else, by "I'm OK" on the widget for example.
+    if (_shown && !on && !_ending) return _leave(true);
+    setState(() => _shown = on);
   }
 
   /// Only the newest words matter: a slow voice must not say "3" after
@@ -203,31 +251,9 @@ class _SosSessionScreenState extends State<SosSessionScreen> {
     }
   }
 
-  /// Both ways out ask first: a false "I am safe" calls off the people who are
-  /// coming, and a silent stop leaves them looking.
   Future<void> _end({required bool safe}) async {
     final l10n = AppLocalizations.of(context);
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        scrollable: true,
-        title: Text(safe ? l10n.sosSafeAsk : l10n.sosStopAsk),
-        content: Text(safe ? l10n.sosSafeAskBody : l10n.sosStopAskBody),
-        actions: [
-          TextButton(
-            style: ShongjogTheme.dialogAction(),
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.sosKeepOn),
-          ),
-          FilledButton(
-            style: ShongjogTheme.dialogAction(),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(safe ? l10n.sosSafeNow : l10n.sosStop),
-          ),
-        ],
-      ),
-    );
-    if (yes != true || !mounted || _ending) return;
+    if (!await _sure(context, safe: safe) || !mounted || _ending) return;
     setState(() => _ending = true);
     final report = await sosSession.finish(safe: safe);
     if (!mounted) return;
@@ -362,6 +388,8 @@ class _SosSessionScreenState extends State<SosSessionScreen> {
             children: [
               Text(l10n.sosWasStoppedDesc(clockTime(context, r.at)),
                   style: text.bodyLarge),
+              if (!r.handedOff && r.told.length <= r.family.length)
+                Text(l10n.sosLateMessages, style: text.bodyLarge),
               FilledButton.icon(
                 onPressed: sosSession.resume,
                 icon: const Icon(Icons.play_arrow_rounded),
@@ -455,7 +483,11 @@ class _SosSessionScreenState extends State<SosSessionScreen> {
       BuildContext context, AppLocalizations l10n, SosRecord r) {
     String n(int v) => numberForLocale(v, l10n.localeName);
     String at(DateTime t) => clockTime(context, t);
-    if (r.family.isEmpty) return [l10n.sosNoFamily];
+    if (r.family.isEmpty) {
+      return [
+        sosSession.familyUnread ? l10n.sosFamilyUnread : l10n.sosNoFamily,
+      ];
+    }
     return [
       if (sosSession.gap case (final from, final to))
         l10n.sosUpdateGap(at(from), at(to)),

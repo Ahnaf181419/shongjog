@@ -8,6 +8,15 @@ import 'package:shongjog/features/household/household_store.dart';
 import 'package:shongjog/features/pairing/member_reports.dart';
 import 'package:shongjog/features/safe_beacon/safety_status_service.dart';
 
+/// Who only "says" they are safe, as the household card shows it.
+Map<String, DateTime> claimedCheckIns(
+        List<HouseholdMember> members, Iterable<SafetyReport> reports) =>
+    {
+      for (final m in members)
+        if (newsAbout(m, reports).claimed case final r? when r.isSafe)
+          m.name: r.timestamp,
+    };
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 

@@ -8,7 +8,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 // new files should start piecemeal.
 //
 // ignore: deprecated_member_use
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/router.dart';
@@ -23,6 +22,7 @@ import '../../l10n/app_localizations.dart';
 import '../contacts/contacts_repository.dart';
 import '../emergency/emergency_actions.dart';
 import '../emergency/sms_feedback.dart';
+import '../emergency/sos_session_screen.dart' show endSosFirst;
 import '../emergency/sos_sms_template.dart';
 import '../pairing/member_reports.dart';
 import '../mesh_comm/mesh_service.dart';
@@ -49,6 +49,7 @@ Future<void> checkInFamily(BuildContext context,
   final onSent = ShongjogTheme.onToneFill(context, SemanticTone.success);
   checkInRunning.value = true;
   try {
+    if (!await endSosFirst(context)) return;
     final phones = await EmergencyActions.familyPhones();
     if (phones.isEmpty && setUpIfNobody) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.homeSafeNeedsFamily)));
@@ -128,9 +129,6 @@ class _HouseholdCardState extends State<HouseholdCard> {
   bool _loading = true;
   Map<String, DateTime> _checkIns = {};
 
-  /// Newer "I'm safe" reports that nothing proves. Shown, never recorded.
-  Map<String, DateTime> _claims = {};
-
   /// Saved contacts can be told "I'm OK" before there is a household.
   bool _hasContacts = false;
 
@@ -184,10 +182,9 @@ class _HouseholdCardState extends State<HouseholdCard> {
   Future<void> _syncCheckIns() async {
     final profile = _profile;
     if (profile == null || profile.isEmpty) return;
-    final reports = safetyStatusService.everyReport;
-    final claims = claimedCheckIns(profile.members, reports);
-    if (!mapEquals(claims, _claims)) setState(() => _claims = claims);
-    final fresh = provenCheckIns(profile.members, reports);
+    if (mounted) setState(() {}); // the lines below read the reports directly
+    final fresh =
+        provenCheckIns(profile.members, safetyStatusService.othersReports);
     var changed = false;
     fresh.forEach((name, at) {
       final known = _checkIns[name];
@@ -373,7 +370,7 @@ class _HouseholdCardState extends State<HouseholdCard> {
                     const SizedBox(height: ShongjogTheme.space1),
                     Text(
                       l10n.householdMembersCount(
-                          numberForLocale(profile.members.length, lang)),
+                          numberForLocale(profile.people, lang)),
                       style: TextStyle(
                         fontSize: 14,
                         color: cs.onSurfaceVariant,
@@ -407,23 +404,38 @@ class _HouseholdCardState extends State<HouseholdCard> {
             const SizedBox(height: ShongjogTheme.space4),
             const _CheckInButton(),
           ],
-          // Per-member last check-ins. Tap a line to edit that member.
-          for (final (i, m) in profile.members.indexed) ...[
-            if (_checkIns[m.name] case final at?)
-              _checkInLine(i, Icons.check_circle_rounded, SemanticTone.success,
-                  l10n.householdLastCheckIn(m.name, timeAgo(l10n, at))),
-            if (_claims[m.name.trim()] case final at?
-                when !(_checkIns[m.name]?.isAfter(at) ?? false))
-              _checkInLine(
-                  i,
-                  Icons.help_outline_rounded,
-                  SemanticTone.warning,
-                  '${l10n.pairSafeClaimed(m.name)}, ${timeAgo(l10n, at)}. '
-                  '${l10n.pairNotVerified}'),
-          ],
+          // What each member's phone last said. Tap a line to edit them.
+          for (final (i, m) in profile.members.indexed) ..._newsLines(i, m),
         ],
       ),
     );
+  }
+
+  /// A danger takes the place of an older "OK". What nothing proves is said to
+  /// be so, and is never recorded.
+  List<Widget> _newsLines(int i, HouseholdMember m) {
+    final l10n = AppLocalizations.of(context);
+    final (:proven, :claimed) =
+        newsAbout(m, safetyStatusService.othersReports);
+    final okAt = _checkIns[m.publicKey];
+    String line(String words, DateTime at) => '$words, ${timeAgo(l10n, at)}';
+    return [
+      if (proven != null && proven.isDanger)
+        _checkInLine(i, Icons.warning_rounded, SemanticTone.danger,
+            line(l10n.meshDangerTitle(m.name), proven.timestamp))
+      else if (okAt != null)
+        _checkInLine(i, Icons.check_circle_rounded, SemanticTone.success,
+            l10n.householdLastCheckIn(m.name, timeAgo(l10n, okAt))),
+      if (claimed != null)
+        _checkInLine(
+            i,
+            claimed.isDanger
+                ? Icons.warning_rounded
+                : Icons.help_outline_rounded,
+            claimed.isDanger ? SemanticTone.danger : SemanticTone.warning,
+            '${line(claimed.isDanger ? l10n.meshDangerTitle(m.name) : l10n.pairSafeClaimed(m.name), claimed.timestamp)}. '
+            '${l10n.pairNotVerified}'),
+    ];
   }
 
   Widget _checkInLine(

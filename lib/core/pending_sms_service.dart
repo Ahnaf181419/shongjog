@@ -88,6 +88,7 @@ class PendingSmsService extends ChangeNotifier {
     List<String> phones, {
     required String reportId,
   }) async {
+    await _dropOpposite(reportId);
     if (phones.isEmpty) return (sent: 0, pending: 0, handedOff: false);
     if (!await _permitted(ask: true) && await _openSmsApp(body, phones)) {
       return (sent: 0, pending: 0, handedOff: true);
@@ -99,6 +100,29 @@ class PendingSmsService extends ChangeNotifier {
     await drain().timeout(_uiWait, onTimeout: () => 0);
     final sent = phones.where((p) => _queue.wasSent(reportId, p)).length;
     return (sent: sent, pending: phones.length - sent, handedOff: false);
+  }
+
+  /// Whether a report id stands for "I'm safe" or for a call for help. Null for
+  /// anything else, such as a question.
+  static bool? _saysSafe(String id) =>
+      id.endsWith('-safe') || id.startsWith('safe-') || id.startsWith('household-')
+          ? true
+          : id.startsWith('sos-') || id.startsWith('danger-')
+              ? false
+              : null;
+
+  /// "Help" that was still waiting for a signal must not arrive after "I'm
+  /// safe", nor the other way round. A slow disk must not hold up the new one.
+  Future<void> _dropOpposite(String reportId) async {
+    final safe = _saysSafe(reportId);
+    if (safe == null) return;
+    try {
+      await _queue
+          .forgetWhere((id, _) => _saysSafe(id) == !safe)
+          .timeout(const Duration(seconds: 2), onTimeout: () {});
+    } catch (e) {
+      debugPrint('PendingSmsService: queue unreadable: ${e.runtimeType}');
+    }
   }
 
   static Future<bool> _permitted({required bool ask}) async {

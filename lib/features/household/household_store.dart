@@ -228,9 +228,8 @@ class HouseholdStore {
   //
   // `name → last known "ঠিক আছে" time`, kept under its own key rather
   // than inside the profile blob so the profile's persisted shape — and
-  // every existing test on it — stays byte-identical. Keyed by member
-  // NAME (members have no stable id); see `provenCheckIns` in
-  // member_reports.dart for how a report is matched to a member.
+  // every existing test on it — stays byte-identical. Keyed by
+  // the member's signing key; see `provenCheckIns` in member_reports.dart.
   static const _checkInKey = 'pref_household_checkins';
 
   /// Whole-map read. Any failure → an empty map (never throws).

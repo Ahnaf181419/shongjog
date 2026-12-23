@@ -3534,7 +3534,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get myDataIntro =>
-      'আপনার লেখা তথ্য এই ফোনেই থাকে। ফোন হারালে বা বদলালে তা ফিরে পেতে একটি কপি রাখুন।';
+      'আপনার লেখা তথ্য এই ফোনে থাকে। কিছু তথ্য ইন্টারনেটেও যায়: নিরাপদ বা বিপদে আছেন জানালে আপনার নাম, নম্বর ও অবস্থান, আর অনলাইন সহায়ককে করা প্রশ্ন। ফোন হারালে বা বদলালে তথ্য ফিরে পেতে একটি কপি রাখুন।';
 
   @override
   String get myDataBackup => 'কপি রাখুন';
@@ -3903,7 +3903,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get askCost => 'প্রত্যেকের জন্য সাধারণ এসএমএসের খরচ লাগবে।';
+  String get askCost => 'প্রত্যেকের জন্য ২টি পর্যন্ত এসএমএসের খরচ লাগবে।';
 
   @override
   String get askTooSoon =>
@@ -4000,7 +4000,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get askPermSms =>
-      'বিপদে পরিবারকে মেসেজ পাঠাতে। প্রতিটি মেসেজে এসএমএসের খরচ লাগে।';
+      'বিপদে পরিবারকে মেসেজ পাঠাতে। একটি মেসেজে একাধিক এসএমএসের খরচ লাগতে পারে।';
 
   @override
   String get askPermAll => 'একে একে সব চালু করুন';
@@ -4017,4 +4017,24 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get pairTileDesc => 'বার্তাটি সত্যিই তাদের কি না, বোঝা যাবে';
+
+  @override
+  String get sosFamilyUnread =>
+      'পরিবারের নম্বরগুলো পড়া যায়নি। আবার চেষ্টা হচ্ছে। পারলে নিজে কল করুন।';
+
+  @override
+  String get sosLateMessages =>
+      'যে SOS মেসেজ তখন যায়নি, তা এখন যাচ্ছে। মেসেজে আগের সময় লেখা আছে।';
+
+  @override
+  String get askProven => 'তার নিজের ফোন থেকে পাঠানো।';
+
+  @override
+  String askClaimsFine(String time) {
+    return 'তার নামে আসা একটি খবরে লেখা, নিরাপদ আছেন, $time। যাচাই হয়নি, কল করে নিশ্চিত হোন।';
+  }
+
+  @override
+  String get pairMyPhoneMissing =>
+      'কোডে আপনার ফোন নম্বর নেই, তাই তারা এখান থেকে কল করতে পারবেন না। আগে নম্বর যোগ করুন।';
 }

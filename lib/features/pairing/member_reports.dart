@@ -35,22 +35,14 @@ MemberNews newsAbout(HouseholdMember m, Iterable<SafetyReport> reports) {
   );
 }
 
-/// When each member's own phone last said they are safe, by name.
+/// When each member's own phone last said they are safe, by its key. Names
+/// can repeat and change.
 Map<String, DateTime> provenCheckIns(
         List<HouseholdMember> members, Iterable<SafetyReport> reports) =>
-    _safeTimes(members, (m) => newsAbout(m, reports).proven);
-
-/// When somebody using their name or number last said so.
-Map<String, DateTime> claimedCheckIns(
-        List<HouseholdMember> members, Iterable<SafetyReport> reports) =>
-    _safeTimes(members, (m) => newsAbout(m, reports).claimed);
-
-Map<String, DateTime> _safeTimes(List<HouseholdMember> members,
-        SafetyReport? Function(HouseholdMember) pick) =>
     {
       for (final m in members)
-        if (pick(m) case final r? when r.isSafe && m.name.trim().isNotEmpty)
-          m.name.trim(): r.timestamp,
+        if (newsAbout(m, reports).proven case final r? when r.isSafe)
+          m.publicKey!: r.timestamp,
     };
 
 /// A `SAFE:`/`DANGER:` message, and the family member whose phone signed it.

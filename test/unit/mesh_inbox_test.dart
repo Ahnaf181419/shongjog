@@ -130,4 +130,16 @@ void main() {
     expect(shown.last, contains('Rahim'));
     expect(shown.last, isNot(contains('Sent from their own phone')));
   });
+
+  test('a signed "safe" with another word in front raises no alarm', () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    Identity.debugForget();
+    await HouseholdStore.addMember(HouseholdMember(
+        name: 'Father', relation: '', publicKey: await Identity.publicKey()));
+    final safe = await signReport(danger(DateTime.now())
+        .replaceFirst('DANGER:', 'SAFE:')
+        .replaceFirst('"status":"danger"', '"status":"safe"'));
+    await meshInbox.handle(incoming(safe.replaceFirst('SAFE:', 'DANGER:')));
+    expect(shown, isEmpty);
+  });
 }

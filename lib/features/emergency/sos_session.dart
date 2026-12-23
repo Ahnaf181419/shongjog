@@ -11,6 +11,7 @@ import '../../core/locale_controller.dart';
 import '../../core/pending_sms_service.dart';
 import '../../core/quick_location.dart';
 import '../../l10n/app_localizations.dart';
+import '../household/household_check_in.dart' show phoneKey;
 import '../shelter/nearest_shelter.dart' show haversineKm;
 import 'emergency_actions.dart';
 import 'sos_sms_template.dart';
@@ -164,12 +165,15 @@ class SosSession extends ChangeNotifier {
   bool _checking = false;
   int _failures = 0;
 
+  /// The family's numbers could not all be read. Tried again until they are.
+  bool familyUnread = false;
+  int _reads = 0;
+
   bool get watching {
     final r = _record;
     return r != null &&
         !interrupted &&
         !r.handedOff &&
-        r.family.isNotEmpty &&
         r.updates < maxUpdates;
   }
 
@@ -180,7 +184,9 @@ class SosSession extends ChangeNotifier {
       if (!interrupted) return null;
       await _forget(old);
     }
-    final family = await EmergencyActions.family();
+    final (people: family, :complete) = await EmergencyActions.readFamily();
+    familyUnread = !complete;
+    _reads = 0;
     var name = '', phone = '';
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -317,6 +323,8 @@ class SosSession extends ChangeNotifier {
         gap = (last, now);
       }
       _lastCheck = now;
+      await _lookAgain(r);
+      if (_record != r || r.family.isEmpty) return;
       final here = await _locate();
       noLocation = here == null;
       if (_record != r || !sosUpdateDue(r, here, now)) return;
@@ -347,11 +355,44 @@ class SosSession extends ChangeNotifier {
     }
   }
 
+  /// Tell the people who were not on the list when the SOS went out: saved
+  /// since, or in a store that did not answer in time.
+  Future<void> _lookAgain(SosRecord r) async {
+    final (:people, :complete) = await EmergencyActions.readFamily(
+        within: const Duration(seconds: 10));
+    if (_record != r) return;
+    familyUnread = !complete;
+    _reads++;
+    final known = {for (final p in r.family) phoneKey(p.phone)};
+    final late = [
+      for (final p in people)
+        if (known.add(phoneKey(p.phone))) p,
+    ];
+    if (late.isEmpty) return;
+    r.family.addAll(late);
+    unawaited(_save());
+    await pendingSmsService.sendNow(
+      sosSmsBody(
+          name: r.name,
+          phone: '',
+          lat: r.where?.lat,
+          lon: r.where?.lon,
+          at: r.at),
+      [for (final p in late) p.phone],
+      reportId: r.id,
+    );
+  }
+
   void _arm() {
     _timer?.cancel();
     if (!watching) return;
     // No signal for a while: trying every two minutes only drains the battery.
-    _timer = Timer(_failures < 3 ? checkEvery : updateEvery,
+    final wait = familyUnread && _reads < 6
+        ? const Duration(seconds: 10)
+        : _failures < 3
+            ? checkEvery
+            : updateEvery;
+    _timer = Timer(wait,
         () => unawaited(check()));
   }
 
@@ -386,7 +427,7 @@ class SosSession extends ChangeNotifier {
 
   /// Nobody looks at a screen that is off, so say it where it is seen.
   void _onHide() {
-    if (!watching) return;
+    if (!watching || _record!.family.isEmpty) return;
     final l10n = lookupAppLocalizations(Locale(localeController.languageCode));
     unawaited(localNotificationService.show(
         id: _noteId, title: l10n.sosIsOn, body: l10n.sosAwayBody));

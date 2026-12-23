@@ -63,6 +63,28 @@ void main() {
     expect(shown, isNull);
   });
 
+  test('follows a corrected name, and tells two people with one name apart',
+      () async {
+    await HouseholdStore.addMember(
+        salma.copyWith(bloodGroup: 'B+', relation: 'aunt'));
+    final members = (await HouseholdStore.load()).members;
+    await LockCard.start();
+    expect(
+        await LockCard.set(LockCardChoice(
+            person: LockCardChoice.idOf(members.last),
+            fields: {LockCardField.blood})),
+        isTrue);
+    expect(shown, contains('B+'));
+    await HouseholdStore.updateMemberAt(
+        2, members.last.copyWith(name: 'Salma Begum'));
+    await pumpEventQueue();
+    expect(shown, allOf(contains('Salma Begum'), contains('B+')));
+    // Gone for good: never another person's blood group in its place.
+    await HouseholdStore.removeMemberAt(2);
+    await pumpEventQueue();
+    expect(shown, isNull);
+  });
+
   test('does not say it is on when the phone refuses it', () async {
     phoneShowsIt = false;
     expect(await LockCard.set(choice), isFalse);

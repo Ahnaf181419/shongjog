@@ -31,6 +31,15 @@ Future<Map<String, dynamic>> _signedBy(
   };
 }
 
+/// Who only "says" they are safe, as the household card shows it.
+Map<String, DateTime> claimedCheckIns(
+        List<HouseholdMember> members, Iterable<SafetyReport> reports) =>
+    {
+      for (final m in members)
+        if (newsAbout(m, reports).claimed case final r? when r.isSafe)
+          m.name: r.timestamp,
+    };
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late SafetyStatusService svc;
@@ -228,7 +237,7 @@ void main() {
 
       await svc.ingestJson(
           jsonEncode(await _signedBy(pair, report('safe', minute: 2))));
-      expect(provenCheckIns(members, svc.everyReport).keys, ['Rahim']);
+      expect(provenCheckIns(members, svc.everyReport).keys, [key]);
       expect(claimedCheckIns(members, svc.everyReport), isEmpty,
           reason: 'older than what is proven');
     });

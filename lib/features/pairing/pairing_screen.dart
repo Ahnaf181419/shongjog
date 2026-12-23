@@ -89,6 +89,15 @@ class _PairingScreenState extends State<PairingScreen> {
     await openPairLink(context, text);
   }
 
+  Widget _profileButton(AppLocalizations l10n) => FilledButton.icon(
+        onPressed: () async {
+          await pushNamedSafe(context, AppRoutes.profile);
+          await _load();
+        },
+        icon: const Icon(Icons.person_rounded),
+        label: Text(l10n.profileTitle),
+      );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -102,6 +111,10 @@ class _PairingScreenState extends State<PairingScreen> {
               Text(l10n.pairWhy, style: text.bodyMedium),
               SectionLabel(l10n.pairMine),
               if (mine != null) ...[
+                if (mine.phone.isEmpty) ...[
+                  Text(l10n.pairMyPhoneMissing, style: text.bodyMedium),
+                  _profileButton(l10n),
+                ],
                 Text(l10n.pairHow, style: text.bodyMedium),
                 AppCard(
                   // Cameras need dark on white, also in the dark theme.
@@ -131,14 +144,7 @@ class _PairingScreenState extends State<PairingScreen> {
                 ),
               ] else if (_hasKey) ...[
                 Text(l10n.pairNeedsName, style: text.bodyMedium),
-                FilledButton.icon(
-                  onPressed: () async {
-                    await pushNamedSafe(context, AppRoutes.profile);
-                    await _load();
-                  },
-                  icon: const Icon(Icons.person_rounded),
-                  label: Text(l10n.profileTitle),
-                ),
+                _profileButton(l10n),
               ] else
                 Text(l10n.pairNoKey, style: text.bodyMedium),
               SectionLabel(l10n.pairTheirs),

@@ -32,14 +32,21 @@ class _LockCardScreenState extends State<LockCardScreen> {
 
   Future<void> _load() async {
     final members = (await HouseholdStore.load()).members;
+    // What is really showing, not what was once chosen. This also follows a
+    // changed name.
+    final on = await LockCard.refresh();
     final saved = await LockCard.choice();
     if (!mounted) return;
-    bool has(String? name) => members.any((m) => m.name == name);
+    String? id(String? who) => switch (LockCardChoice.find(members, who)) {
+          final m? => LockCardChoice.idOf(m),
+          null => null,
+        };
     setState(() {
       _members = members;
-      _on = saved != null;
-      _person = has(saved?.person) ? saved!.person : members.firstOrNull?.name;
-      _call = has(saved?.callName) ? saved!.callName : null;
+      _on = on;
+      _person = id(saved?.person) ??
+          (members.isEmpty ? null : LockCardChoice.idOf(members.first));
+      _call = id(saved?.callName);
       if (saved != null) _fields = saved.fields;
     });
   }
@@ -78,7 +85,7 @@ class _LockCardScreenState extends State<LockCardScreen> {
     }
     final card = lockCardText(l10n, _choice, members);
     final callable = members.where((m) =>
-        m.name != _person && (m.phone?.trim().isNotEmpty ?? false));
+        LockCardChoice.idOf(m) != _person && (m.phone?.trim().isNotEmpty ?? false));
     String field(LockCardField f) => switch (f) {
           LockCardField.age => l10n.householdMemberAge,
           LockCardField.blood => l10n.householdMemberBloodGroup,
@@ -102,7 +109,8 @@ class _LockCardScreenState extends State<LockCardScreen> {
               }),
               child: Column(children: [
                 for (final m in members)
-                  RadioListTile<String>(value: m.name, title: Text(m.name)),
+                  RadioListTile<String>(
+                      value: LockCardChoice.idOf(m), title: Text(m.name)),
               ]),
             ),
           ]),
@@ -126,7 +134,7 @@ class _LockCardScreenState extends State<LockCardScreen> {
                 child: Column(children: [
                   for (final m in callable)
                     RadioListTile<String>(
-                      value: m.name,
+                      value: LockCardChoice.idOf(m),
                       title: Text(m.name),
                       subtitle: Text(m.phone!),
                     ),

@@ -209,6 +209,13 @@ void main() {
       expect(emitted.last.text, real);
     });
 
+    test('nor does a copy with another word in front', () async {
+      final real = danger();
+      await receive(real.replaceFirst('DANGER:', 'SAFE:'));
+      await receive(real);
+      expect(emitted.last.text, real);
+    });
+
     test('hand-typed chat text with the prefix passes through', () async {
       listener.markOwn('DANGER: water rising');
       await receive('DANGER: water rising');

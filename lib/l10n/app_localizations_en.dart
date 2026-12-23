@@ -3528,7 +3528,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myDataIntro =>
-      'What you entered stays on this phone. Keep a copy to get it back if you lose or change the phone.';
+      'What you entered is kept on this phone. Some of it also goes online: your name, number and location when you say you are safe or in danger, and your questions to the online assistant. Keep a copy to get it back if you lose or change the phone.';
 
   @override
   String get myDataBackup => 'Keep a copy';
@@ -3904,7 +3904,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get askCost => 'Each person costs the price of a normal SMS.';
+  String get askCost => 'Each person costs up to 2 SMS.';
 
   @override
   String get askTooSoon => 'You just asked. You can ask again after 5 minutes.';
@@ -4000,7 +4000,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get askPermSms =>
-      'To text your family in an emergency. Each text costs the price of an SMS.';
+      'To text your family in an emergency. One text can cost more than one SMS.';
 
   @override
   String get askPermAll => 'Turn them on one by one';
@@ -4017,4 +4017,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pairTileDesc => 'So you know a message is really from them';
+
+  @override
+  String get sosFamilyUnread =>
+      'Your family\'s numbers could not be read. We are trying again. Call them if you can.';
+
+  @override
+  String get sosLateMessages =>
+      'SOS messages that had not left yet are going out now, with the time you sent them.';
+
+  @override
+  String get askProven => 'Sent from their own phone.';
+
+  @override
+  String askClaimsFine(String time) {
+    return 'A message in their name says they are safe, $time. Not verified: call to make sure.';
+  }
+
+  @override
+  String get pairMyPhoneMissing =>
+      'Your phone number is not in the code, so they cannot call you from it. Add it first.';
 }

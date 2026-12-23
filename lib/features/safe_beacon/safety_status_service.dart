@@ -219,6 +219,12 @@ class SafetyStatusService extends ChangeNotifier {
         ..._claimsSafe.values,
       ];
 
+  /// The same without our own: what other people's phones say.
+  List<SafetyReport> get othersReports => [
+        for (final r in everyReport)
+          if (r.userId != _myReport?.userId) r,
+      ];
+
   int get totalUsers => all.length;
 
   /// People known to be safe. [claimedSafeCount] are the ones where only an

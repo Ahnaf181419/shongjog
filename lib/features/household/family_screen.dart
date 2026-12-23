@@ -72,11 +72,13 @@ class _FamilyScreenState extends State<FamilyScreen> {
 
   void _onReports() {
     if (!mounted) return;
-    final reports = safetyStatusService.everyReport;
+    final reports = safetyStatusService.othersReports;
     final asks = withAlarms(_asks, _members, reports, DateTime.now());
     final news = fillFromReports(asks, reports, keys: {
       for (final m in _members)
-        if (m.publicKey case final key?) phoneKey(m.phone ?? ''): key,
+        if ((m.publicKey, phoneKey(m.phone ?? '')) case (final key?, final phone)
+            when phone.isNotEmpty)
+          phone: key,
     });
     if (news) _keep(asks);
   }
@@ -285,17 +287,18 @@ class _FamilyScreenState extends State<FamilyScreen> {
               l10n.askHelp(clockTime(context, a.answeredAt ?? a.at)),
               if (a.answeredAt case final t? when a.at.isAfter(t))
                 l10n.askAgain(clockTime(context, a.at)),
-              if (a.fromApp) l10n.askFromApp,
+              if (a.fromApp) a.proven ? l10n.askProven : l10n.askFromApp,
               if (lat == null || lon == null) l10n.askNoPlace,
             ].join('\n'),
             style: text.bodyLarge?.copyWith(color: ink),
           ),
-          FilledButton.icon(
-            style: red,
-            onPressed: () => _call(a),
-            icon: const Icon(Icons.phone_rounded),
-            label: Text(l10n.callTooltip),
-          ),
+          if (a.phone.isNotEmpty)
+            FilledButton.icon(
+              style: red,
+              onPressed: () => _call(a),
+              icon: const Icon(Icons.phone_rounded),
+              label: Text(l10n.callTooltip),
+            ),
           if (lat != null && lon != null)
             FilledButton.icon(
               style: red,
@@ -369,6 +372,9 @@ class _FamilyScreenState extends State<FamilyScreen> {
                     ? l10n.askHandedOff(at)
                     : l10n.askNotGone(at),
             style: text.bodyMedium),
+        if (a.claimedAt case final said?)
+          Text(l10n.askClaimsFine(clockTime(context, said)),
+              style: text.bodyMedium),
         const SizedBox(height: ShongjogTheme.space2),
         // Named as a group, so TalkBack says whose buttons these are.
         Semantics(
@@ -383,9 +389,11 @@ class _FamilyScreenState extends State<FamilyScreen> {
                   () => _answer(a, AskAnswer.fine)),
               button(Icons.warning_rounded, l10n.askSaidHelp,
                   () => _answer(a, AskAnswer.help)),
-              button(Icons.forum_rounded, l10n.askOpenMessages,
-                  () => _open(() => EmergencyActions.openMessages(a.phone))),
-              button(Icons.phone_rounded, l10n.callTooltip, () => _call(a)),
+              if (a.phone.isNotEmpty) ...[
+                button(Icons.forum_rounded, l10n.askOpenMessages,
+                    () => _open(() => EmergencyActions.openMessages(a.phone))),
+                button(Icons.phone_rounded, l10n.callTooltip, () => _call(a)),
+              ],
             ],
           ),
         ),
@@ -409,7 +417,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
               Text(
                   [
                     l10n.askFine(clockTime(context, a.answeredAt ?? a.at)),
-                    if (a.fromApp) l10n.askFromApp,
+                    if (a.fromApp) l10n.askProven,
                   ].join('\n'),
                   style: text.bodySmall),
             ],

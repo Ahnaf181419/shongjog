@@ -12,10 +12,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/core/connectivity_provider.dart';
 import 'package:shongjog/core/pending_sms_service.dart';
 import 'package:shongjog/core/sms_queue_store.dart';
+import 'package:shongjog/features/emergency/sos_session.dart';
 import 'package:shongjog/features/household/household_card.dart';
 import 'package:shongjog/features/household/household_models.dart';
 import 'package:shongjog/features/household/household_store.dart';
 import 'package:shongjog/features/safe_beacon/safety_status_service.dart';
+import 'package:shongjog/l10n/app_localizations.dart';
 
 import 'test_app.dart';
 
@@ -156,6 +158,53 @@ void main() {
     // did not take it → one queued SMS, and the card says it has NOT gone.
     expect(pendingSmsService.pending, 1);
     expect(find.textContaining('এখনো জানানো যায়নি'), findsOneWidget);
+  });
+
+  testWidgets('"I am OK" during an SOS ends it first, or sends nothing',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'pref_household_profile': HouseholdProfile.encode(populatedProfile),
+    });
+    mockSmsPermission();
+    pendingSmsService.useStore(MemorySmsQueueStore());
+    const sms = MethodChannel('dev.hackathon.shongjog/sms');
+    final sent = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(sms,
+        (call) async {
+      sent.add((call.arguments as Map)['body'] as String);
+      return true;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(sms, null));
+    GeolocatorPlatform.instance = _FakeGeolocator(
+      permission: LocationPermission.deniedForever,
+      position: null,
+    );
+    await tester.pumpWidget(
+        localizedApp(const Scaffold(body: HouseholdCard())));
+    await tester.pump();
+    await tester.pump();
+    await tester.runAsync(() => sosSession.start(null));
+    sent.clear();
+
+    final l10n = lookupAppLocalizations(const Locale('bn'));
+    Future<void> press(String label) async {
+      await tester.tap(find.text(label));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.runAsync(pumpEventQueue); // the queue began out there
+      }
+    }
+
+    await press('সবাইকে জানান: আমি ঠিক আছি');
+    await press(l10n.sosKeepOn);
+    expect(sent, isEmpty);
+    expect(sosSession.record, isNotNull);
+
+    await press('সবাইকে জানান: আমি ঠিক আছি');
+    await press(l10n.sosSafeNow);
+    expect(sosSession.record, isNull);
+    expect(sent.single, contains('নিরাপদ'));
   });
 }
 

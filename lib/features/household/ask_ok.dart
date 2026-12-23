@@ -21,6 +21,7 @@ class Ask {
     required this.name,
     required this.phone,
     required this.at,
+    this.key,
   });
 
   /// The report id of the question in the SMS queue.
@@ -28,6 +29,9 @@ class Ask {
   final String name;
   final String phone;
   DateTime at;
+
+  /// Their signing key, kept for a paired person whose number we do not have.
+  final String? key;
 
   /// The radio confirmed the question.
   bool sent = false;
@@ -38,8 +42,15 @@ class Ask {
   AskAnswer? answer;
   DateTime? answeredAt;
 
-  /// The answer came through the app, where nothing proves who wrote it.
+  /// The answer came through the app. [proven]: from their own phone.
   bool fromApp = false;
+  bool proven = false;
+
+  /// An unproven "I'm safe" since the question. A note, never an answer.
+  DateTime? claimedAt;
+
+  /// When they were last known to be fine, also from before the question.
+  DateTime? fineAt;
   double? lat;
   double? lon;
 
@@ -51,20 +62,25 @@ class Ask {
   void set(AskAnswer? value, DateTime when) {
     answer = value;
     answeredAt = value == null ? null : when;
-    fromApp = false;
-    lat = lon = null;
+    fromApp = proven = false;
+    lat = lon = claimedAt = null;
+    if (value == AskAnswer.fine) fineAt = when;
   }
 
   Map<String, dynamic> toJson() => {
         'id': id,
         'name': name,
         'phone': phone,
+        'key': key,
         'at': at.toIso8601String(),
         'sent': sent,
         'handedOff': handedOff,
         'answer': answer?.name,
         'answeredAt': answeredAt?.toIso8601String(),
         'fromApp': fromApp,
+        'proven': proven,
+        'claimedAt': claimedAt?.toIso8601String(),
+        'fineAt': fineAt?.toIso8601String(),
         'lat': lat,
         'lon': lon,
         'seen': seen.toList(),
@@ -75,12 +91,16 @@ class Ask {
         name: j['name'] as String,
         phone: j['phone'] as String,
         at: DateTime.parse(j['at'] as String),
+        key: j['key'] as String?,
       )
         ..sent = j['sent'] as bool
         ..handedOff = j['handedOff'] as bool
         ..answer = AskAnswer.values.asNameMap()[j['answer']]
         ..answeredAt = DateTime.tryParse(j['answeredAt'] as String? ?? '')
         ..fromApp = j['fromApp'] as bool
+        ..proven = j['proven'] == true
+        ..claimedAt = DateTime.tryParse(j['claimedAt'] as String? ?? '')
+        ..fineAt = DateTime.tryParse(j['fineAt'] as String? ?? '')
         ..lat = (j['lat'] as num?)?.toDouble()
         ..lon = (j['lon'] as num?)?.toDouble()
         ..seen.addAll((j['seen'] as List).cast<String>());
@@ -101,7 +121,10 @@ abstract final class AskStore {
           // One bad row must not hide the others.
         }
       }
-      return stillKept(asks, now ?? DateTime.now());
+      final kept = stillKept(asks, now ?? DateTime.now());
+      // Names, numbers and places do not stay on disk past their time.
+      if (kept.length < asks.length) await save(kept);
+      return kept;
     } catch (e) {
       debugPrint('AskStore: load failed: ${e.runtimeType}');
       return [];
@@ -142,12 +165,15 @@ List<Ask> withAsked(
     final key = phoneKey(p.phone);
     final before = out.where((a) => phoneKey(a.phone) == key).firstOrNull;
     out.remove(before);
-    final next = Ask(id: id, name: p.name, phone: p.phone, at: now);
+    final next = Ask(id: id, name: p.name, phone: p.phone, at: now)
+      ..fineAt = before?.fineAt
+      ..seen.addAll(before?.seen ?? const {});
     if (before != null && before.needsHelp) {
       next
         ..answer = before.answer
         ..answeredAt = before.answeredAt
         ..fromApp = before.fromApp
+        ..proven = before.proven
         ..lat = before.lat
         ..lon = before.lon;
     }
@@ -163,16 +189,21 @@ List<Ask> withAlarms(List<Ask> asks, List<HouseholdMember> members,
   final out = [...asks];
   for (final m in members) {
     final phone = m.phone?.trim() ?? '';
-    if (phone.isEmpty) continue;
-    if (out.any((a) => phoneKey(a.phone) == phoneKey(phone))) continue;
+    final name = m.name.trim();
+    if (out.any((a) => phone.isNotEmpty && a.phone.isNotEmpty
+        ? phoneKey(a.phone) == phoneKey(phone)
+        : a.key != null && a.key == m.publicKey || a.name == name)) {
+      continue;
+    }
     final (:proven, :claimed) = newsAbout(m, reports);
     final r = [?claimed, ?proven].where((r) => r.isDanger).firstOrNull;
     if (r == null || now.difference(r.timestamp) >= AskStore.keep) continue;
     // Just before the report, which then counts as the answer.
     out.add(Ask(
         id: r.id,
-        name: m.name.trim(),
+        name: name,
         phone: phone,
+        key: m.publicKey,
         at: r.timestamp.subtract(const Duration(milliseconds: 1)))
       ..sent = true);
   }
@@ -183,26 +214,28 @@ List<Ask> withAlarms(List<Ask> asks, List<HouseholdMember> members,
 /// something changed. [keys] are the family's signing keys by [phoneKey].
 ///
 /// Anyone nearby can forge a mesh report, so it may raise an alarm but not
-/// call one off: a mesh "safe" replaces "needs help" only when that person's
-/// own phone signed it.
+/// call one off: only a "safe" that the person's own phone signed counts as
+/// their answer.
 bool fillFromReports(List<Ask> asks, Iterable<SafetyReport> reports,
     {Map<String, String> keys = const {}}) {
   var changed = false;
-  for (final r in reports) {
-    final key = phoneKey(r.userPhone);
+  // Oldest first, so that the newest has the last word.
+  for (final r in [...reports]
+    ..sort((a, b) => a.timestamp.compareTo(b.timestamp))) {
+    final phone = phoneKey(r.userPhone);
     // Whose key signed it counts for more than whose number is in it.
-    final signers = [
+    var who = [
       if (r.signedBy != null)
         for (final a in asks)
-          if (keys[phoneKey(a.phone)] == r.signedBy) a,
+          if ((keys[phoneKey(a.phone)] ?? a.key) == r.signedBy) a,
     ];
-    var who = [
-      if (signers.isNotEmpty)
-        ...signers
-      else if (key.isNotEmpty)
+    final proven = who.isNotEmpty;
+    if (!proven && phone.isNotEmpty) {
+      who = [
         for (final a in asks)
-          if (phoneKey(a.phone) == key) a,
-    ];
+          if (phoneKey(a.phone) == phone) a,
+      ];
+    }
     if (who.isEmpty) {
       final name = r.userName?.trim() ?? '';
       who = [
@@ -214,18 +247,48 @@ bool fillFromReports(List<Ask> asks, Iterable<SafetyReport> reports,
       if (who.length > 1 && !r.isDanger) continue;
     }
     for (final a in who) {
-      // Only news since the question. "Safe" must also be newer than the
-      // answer we have; "danger" counts even when it was held up on the way.
-      final since = r.isDanger ? a.at : a.answeredAt ?? a.at;
-      if (!r.timestamp.isAfter(since)) continue;
-      if (a.needsHelp && !r.isDanger && r.viaMesh && signers.isEmpty) continue;
-      if (!a.seen.add(r.id)) continue;
+      final at = r.timestamp;
+      final answeredAt = a.answeredAt;
+      if (r.isDanger) {
+        // One that was held up on the way, or written just before the
+        // question, still counts. Not one from before they were last fine.
+        if (!at.isAfter(a.at) &&
+            (at.isBefore(a.at.subtract(AskStore.keep)) ||
+                !at.isAfter(a.fineAt ?? at.subtract(AskStore.keep)))) {
+          continue;
+        }
+        // Their own phone has the last word: over an older danger, and over
+        // one that only claims to be theirs.
+        if (a.proven &&
+            (a.needsHelp ? !proven : !at.isAfter(answeredAt ?? a.at))) {
+          continue;
+        }
+      } else if (!at.isAfter(answeredAt ?? a.at)) {
+        continue;
+      } else if (!proven) {
+        final claimed = a.claimedAt;
+        if (a.answer == null && (claimed == null || at.isAfter(claimed))) {
+          a.claimedAt = at;
+          changed = true;
+        }
+        continue;
+      }
+      // All three: a forged copy must not use up the id of the real one.
+      if (!a.seen.add('${r.id}|${r.status}|${r.signedBy ?? ''}')) continue;
+      changed = true;
+      if (!r.isDanger && !at.isAfter(a.at)) {
+        // Ends the older danger, but does not answer the newer question.
+        a
+          ..set(null, at)
+          ..fineAt = at;
+        continue;
+      }
       a
-        ..set(r.isDanger ? AskAnswer.help : AskAnswer.fine, r.timestamp)
+        ..set(r.isDanger ? AskAnswer.help : AskAnswer.fine, at)
         ..fromApp = true
+        ..proven = proven
         ..lat = r.lat
         ..lon = r.lon;
-      changed = true;
     }
   }
   return changed;

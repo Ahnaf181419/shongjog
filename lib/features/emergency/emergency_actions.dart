@@ -40,24 +40,34 @@ class EmergencyActions {
   /// Everyone who should hear "I'm safe" or "I'm in danger": household
   /// members with a phone, then saved contacts. Reading them must never hold
   /// up a message, so a slow or broken store counts as empty.
-  static Future<List<Person>> family() async {
-    Future<T> quick<T>(Future<T> f, T fallback) =>
-        f.timeout(const Duration(seconds: 2)).catchError((_) => fallback);
+  static Future<List<Person>> family() async => (await readFamily()).people;
+
+  /// The same, and whether all of it could be read in time.
+  static Future<({List<Person> people, bool complete})> readFamily(
+      {Duration within = const Duration(seconds: 2)}) async {
+    Future<T?> quick<T>(Future<T?> f) =>
+        f.timeout(within).then<T?>((v) => v, onError: (_) => null);
     final (household, contacts) = await (
-      quick(HouseholdStore.load(), const HouseholdProfile()),
-      quick(ContactsRepository.loadCustom(), const <Contact>[]),
+      quick(HouseholdStore.tryLoad()),
+      quick<List<Contact>>(ContactsRepository.loadCustom()),
     ).wait;
+    final members = household?.members ?? const <HouseholdMember>[];
+    final saved = contacts ?? const <Contact>[];
     final names = {
-      for (final c in contacts) c.phone.trim(): c.nameBn.trim(),
-      for (final m in household.members) m.phone?.trim(): m.name.trim(),
+      for (final c in saved) c.phone.trim(): c.nameBn.trim(),
+      for (final m in members) m.phone?.trim(): m.name.trim(),
     };
     // Some people save 999 as a contact. It is not family. One number written
     // two ways is still one person, and one message to pay for.
     final seen = {police};
-    return [
-      for (final phone in checkInPhones(household.members, contacts))
-        if (seen.add(phoneKey(phone))) (name: names[phone] ?? '', phone: phone),
-    ];
+    return (
+      people: [
+        for (final phone in checkInPhones(members, saved))
+          if (seen.add(phoneKey(phone)))
+            (name: names[phone] ?? '', phone: phone),
+      ],
+      complete: household != null && contacts != null,
+    );
   }
 
   static Future<List<String>> familyPhones() async =>

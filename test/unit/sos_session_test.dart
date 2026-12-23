@@ -191,6 +191,20 @@ void main() {
     expect([for (final (p, _) in sent) p], ['01711111111', '01822222222']);
   });
 
+  test('after a restart a call for help that never left still goes', () async {
+    unreachable = {'01711111111'};
+    final first = session();
+    await first.start(here);
+    await pumpEventQueue();
+    first.dispose();
+    sessions.remove(first);
+    sent.clear();
+    unreachable = {};
+    await session().restore();
+    await pendingSmsService.drain();
+    expect([for (final (p, _) in sent) p], ['01711111111']);
+  });
+
   test('after a day it is not offered any more', () async {
     final first = session();
     await first.start(here);
@@ -213,6 +227,46 @@ void main() {
     expect([for (final (p, _) in sent) p], ['01711111111', '01822222222']);
     expect(sent.map((m) => m.$2), everyElement(contains('আমি এখন নিরাপদ')));
     expect(await session().restore(), isFalse);
+  });
+
+  test('"I am OK" from anywhere drops help that is still waiting, and the '
+      'other way round', () async {
+    unreachable = {'01711111111'};
+    await pendingSmsService.sendNow('help', ['01711111111'],
+        reportId: 'danger-1');
+    await pendingSmsService.sendNow('are you OK?', ['01711111111'],
+        reportId: 'ask-1');
+    await pendingSmsService.sendNow('safe', ['01711111111'],
+        reportId: 'household-1');
+    unreachable = {};
+    await pendingSmsService.drain();
+    expect(to('01711111111'), ['are you OK?', 'safe']);
+
+    sent.clear();
+    unreachable = {'01711111111'};
+    await pendingSmsService.sendNow('safe', ['01711111111'],
+        reportId: 'household-2');
+    unreachable = {};
+    await session().start(here);
+    await pendingSmsService.drain();
+    expect(to('01711111111').single, isNot('safe'));
+  });
+
+  test('family that was not on the list is told as soon as it is', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final home = prefs.getString('pref_household_profile')!;
+    await prefs.remove('pref_household_profile');
+    final s = session();
+    await s.start(here);
+    expect([for (final (p, _) in sent) p], ['999']);
+    expect(s.watching, isTrue);
+
+    await prefs.setString('pref_household_profile', home);
+    now = now.add(const Duration(minutes: 2));
+    await s.check();
+    expect(to('01711111111').first, contains('23.81,90.41'));
+    expect(s.record!.told, contains('01822222222'));
+    expect(to('999'), hasLength(1));
   });
 
   test('"stop" sends nothing', () async {

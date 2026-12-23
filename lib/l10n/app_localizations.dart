@@ -6506,7 +6506,7 @@ abstract class AppLocalizations {
   /// No description provided for @myDataIntro.
   ///
   /// In bn, this message translates to:
-  /// **'আপনার লেখা তথ্য এই ফোনেই থাকে। ফোন হারালে বা বদলালে তা ফিরে পেতে একটি কপি রাখুন।'**
+  /// **'আপনার লেখা তথ্য এই ফোনে থাকে। কিছু তথ্য ইন্টারনেটেও যায়: নিরাপদ বা বিপদে আছেন জানালে আপনার নাম, নম্বর ও অবস্থান, আর অনলাইন সহায়ককে করা প্রশ্ন। ফোন হারালে বা বদলালে তথ্য ফিরে পেতে একটি কপি রাখুন।'**
   String get myDataIntro;
 
   /// No description provided for @myDataBackup.
@@ -7148,7 +7148,7 @@ abstract class AppLocalizations {
   /// No description provided for @askCost.
   ///
   /// In bn, this message translates to:
-  /// **'প্রত্যেকের জন্য সাধারণ এসএমএসের খরচ লাগবে।'**
+  /// **'প্রত্যেকের জন্য ২টি পর্যন্ত এসএমএসের খরচ লাগবে।'**
   String get askCost;
 
   /// No description provided for @askTooSoon.
@@ -7310,7 +7310,7 @@ abstract class AppLocalizations {
   /// No description provided for @askPermSms.
   ///
   /// In bn, this message translates to:
-  /// **'বিপদে পরিবারকে মেসেজ পাঠাতে। প্রতিটি মেসেজে এসএমএসের খরচ লাগে।'**
+  /// **'বিপদে পরিবারকে মেসেজ পাঠাতে। একটি মেসেজে একাধিক এসএমএসের খরচ লাগতে পারে।'**
   String get askPermSms;
 
   /// No description provided for @askPermAll.
@@ -7342,6 +7342,36 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'বার্তাটি সত্যিই তাদের কি না, বোঝা যাবে'**
   String get pairTileDesc;
+
+  /// No description provided for @sosFamilyUnread.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবারের নম্বরগুলো পড়া যায়নি। আবার চেষ্টা হচ্ছে। পারলে নিজে কল করুন।'**
+  String get sosFamilyUnread;
+
+  /// No description provided for @sosLateMessages.
+  ///
+  /// In bn, this message translates to:
+  /// **'যে SOS মেসেজ তখন যায়নি, তা এখন যাচ্ছে। মেসেজে আগের সময় লেখা আছে।'**
+  String get sosLateMessages;
+
+  /// No description provided for @askProven.
+  ///
+  /// In bn, this message translates to:
+  /// **'তার নিজের ফোন থেকে পাঠানো।'**
+  String get askProven;
+
+  /// No description provided for @askClaimsFine.
+  ///
+  /// In bn, this message translates to:
+  /// **'তার নামে আসা একটি খবরে লেখা, নিরাপদ আছেন, {time}। যাচাই হয়নি, কল করে নিশ্চিত হোন।'**
+  String askClaimsFine(String time);
+
+  /// No description provided for @pairMyPhoneMissing.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোডে আপনার ফোন নম্বর নেই, তাই তারা এখান থেকে কল করতে পারবেন না। আগে নম্বর যোগ করুন।'**
+  String get pairMyPhoneMissing;
 }
 
 class _AppLocalizationsDelegate

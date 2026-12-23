@@ -254,19 +254,28 @@ class _ReadinessCardState extends State<ReadinessCard> {
         builder: (context, value, _) => Stack(
           alignment: Alignment.center,
           children: [
-            CircularProgressIndicator(
-              value: value,
-              strokeWidth: 5,
-              strokeCap: StrokeCap.round,
-              backgroundColor: ShongjogTheme.hairline(context),
-              color: ShongjogTheme.toneFill(context, tone),
+            // The count below already says it.
+            ExcludeSemantics(
+              child: CircularProgressIndicator(
+                value: value,
+                strokeWidth: 5,
+                strokeCap: StrokeCap.round,
+                backgroundColor: ShongjogTheme.hairline(context),
+                color: ShongjogTheme.toneFill(context, tone),
+              ),
             ),
-            Text(
-              '${numberForLocale(done, lang)}/${numberForLocale(total, lang)}',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: ShongjogTheme.body(context),
+            Padding(
+              padding: const EdgeInsets.all(ShongjogTheme.space2),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '${numberForLocale(done, lang)}/${numberForLocale(total, lang)}',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: ShongjogTheme.body(context),
+                  ),
+                ),
               ),
             ),
           ],

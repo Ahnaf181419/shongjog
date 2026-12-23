@@ -77,8 +77,10 @@ void main() {
     expect(
         fillFromReports(asks, [
           report(danger, phone: '+8801711111111'),
-          report(safe, id: 'r2', name: 'ভাই'),
-        ]),
+          report(safe, id: 'r2', name: 'ভাই', key: 'B'),
+        ], keys: {
+          phoneKey(brother.phone): 'B',
+        }),
         isTrue);
     expect(asks[0].needsHelp, isTrue);
     expect(asks[0].lat, 23.8);
@@ -99,7 +101,76 @@ void main() {
     expect(asks.single.needsHelp, isTrue);
     fillFromReports(asks,
         [report(safe, id: 'v', phone: mother.phone, at: 6, viaMesh: false)]);
-    expect(asks.single.answer, AskAnswer.fine);
+    expect(asks.single.needsHelp, isTrue);
+  });
+
+  test('an unproven "safe" is a note, and the person still has not answered',
+      () {
+    final asks = withAsked([], [mother], 'a', now);
+    expect(fillFromReports(asks, [report(safe, phone: mother.phone, at: 5)]),
+        isTrue);
+    expect(asks.single.answer, isNull);
+    expect(asks.single.claimedAt, later(5));
+  });
+
+  test('danger from just before the question counts, unless they were fine '
+      'since', () {
+    final asks = withAsked([], [mother, brother], 'a', now);
+    asks[1].set(AskAnswer.fine, later(-3));
+    final again = withAsked(asks, [mother, brother], 'b', later(6));
+    final held = [
+      report(danger, phone: mother.phone, at: -5),
+      report(danger, id: 'b', phone: brother.phone, at: -5),
+    ];
+    fillFromReports(again, held);
+    expect(again[0].needsHelp, isTrue);
+    expect(again[1].answer, isNull);
+    // Dismissed by hand: asking once more does not bring it back.
+    again[0].set(AskAnswer.fine, later(7));
+    final third = withAsked(again, [mother], 'c', later(13));
+    expect(fillFromReports(third, held), isFalse);
+  });
+
+  test('their own newer "safe" ends an older danger, without answering a '
+      'newer question', () {
+    final asks = withAsked([], [mother], 'a', now);
+    fillFromReports(asks, [
+      report(safe, id: 's', phone: mother.phone, at: -2, key: 'M'),
+      report(danger, id: 'd', phone: mother.phone, at: -9),
+    ], keys: {phoneKey(mother.phone): 'M'});
+    expect(asks.single.answer, isNull);
+    expect(asks.single.fineAt, later(-2));
+  });
+
+  test('a forged copy does not use up the id of a real danger', () {
+    final keys = {phoneKey(mother.phone): 'M'};
+    final asks = withAsked([], [mother], 'a', now);
+    fillFromReports(asks, [report(safe, phone: mother.phone, at: 5)],
+        keys: keys);
+    fillFromReports(asks, [report(danger, phone: mother.phone, at: 5, key: 'M')],
+        keys: keys);
+    expect(asks.single.needsHelp, isTrue);
+    expect(asks.single.proven, isTrue);
+    // Nor does a forged danger replace what their phone said.
+    fillFromReports(asks, [report(danger, id: 'x', phone: mother.phone, at: 6)],
+        keys: keys);
+    expect(asks.single.proven, isTrue);
+  });
+
+  test('a paired person without a number gets the red card too', () {
+    const home = [
+      HouseholdMember(name: 'মা', relation: '', publicKey: 'M'),
+      HouseholdMember(name: 'ভাই', relation: ''),
+    ];
+    final reports = [
+      report(danger, name: 'Amma', key: 'M'),
+      report(danger, id: 'b', name: 'ভাই'),
+    ];
+    final asks = withAlarms([], home, reports, later(2));
+    expect(fillFromReports(asks, reports), isTrue);
+    expect([for (final a in asks) (a.name, a.needsHelp, a.proven)],
+        [('মা', true, true), ('ভাই', true, false)]);
+    expect(withAlarms(asks, home, reports, later(3)), hasLength(2));
   });
 
   test('only their own phone can call off "needs help"', () {
