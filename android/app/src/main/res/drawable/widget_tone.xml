@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One level per StatusKind, in the same order. The launcher picks the colour,
+     so it follows light and dark without a redraw by the app. -->
+<level-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:maxLevel="0">
+        <shape>
+            <corners android:radius="12dp"/>
+            <solid android:color="@color/widget_tone_neutral"/>
+        </shape>
+    </item>
+    <item android:maxLevel="1">
+        <shape>
+            <corners android:radius="12dp"/>
+            <solid android:color="@color/widget_tone_neutral"/>
+        </shape>
+    </item>
+    <item android:maxLevel="2">
+        <shape>
+            <corners android:radius="12dp"/>
+            <solid android:color="@color/widget_tone_none"/>
+        </shape>
+    </item>
+    <item android:maxLevel="3">
+        <shape>
+            <corners android:radius="12dp"/>
+            <solid android:color="@color/widget_tone_info"/>
+        </shape>
+    </item>
+    <item android:maxLevel="4">
+        <shape>
+            <corners android:radius="12dp"/>
+            <solid android:color="@color/widget_tone_prepare"/>
+        </shape>
+    </item>
+    <item android:maxLevel="5">
+        <shape>
+            <corners android:radius="12dp"/>
+            <solid android:color="@color/widget_tone_danger"/>
+        </shape>
+    </item>
+</level-list>

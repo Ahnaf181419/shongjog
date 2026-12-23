@@ -1,4 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#006CD5</color>
+
+    <!-- Widget. Same values as lib/app/theme.dart, named after them. -->
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_ink">#0F172A</color>
+    <color name="widget_ink_secondary">#475569</color>
+    <color name="widget_tone_neutral">#F1F5F9</color>
+    <color name="widget_tone_none">#DCFCE7</color>
+    <color name="widget_tone_info">#E0F2FE</color>
+    <color name="widget_tone_prepare">#FEF3C7</color>
+    <color name="widget_tone_danger">#FEE2E2</color>
+    <!-- Buttons carry white text in both modes. successInk, because plain
+         success is too pale under white. -->
+    <color name="widget_ok">#166534</color>
+    <color name="widget_alert">#DC2626</color>
+    <color name="widget_on_button">#FFFFFF</color>
 </resources>
