@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  One layout for 2x2 up to 4x2. Both halves share the height and every text
+  shrinks to its box, so small cells and large system fonts fit. At the smallest
+  size each button is still 48dp. The background id lets Android 12+ round the
+  corners like the launcher's other widgets.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:orientation="vertical"
+    android:padding="4dp">
+
+    <FrameLayout
+        android:id="@+id/widget_status"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ImageView
+            android:id="@+id/widget_tone"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY"
+            android:src="@drawable/widget_tone"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="2dp">
+
+            <TextView
+                android:id="@+id/widget_title"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="3"
+                android:autoSizeMaxTextSize="20sp"
+                android:autoSizeMinTextSize="12dp"
+                android:autoSizeStepGranularity="1dp"
+                android:autoSizeTextType="uniform"
+                android:ellipsize="end"
+                android:gravity="bottom|start"
+                android:maxLines="2"
+                android:text="@string/status_unknown"
+                android:textColor="@color/widget_ink"
+                android:textStyle="bold"/>
+
+            <TextView
+                android:id="@+id/widget_detail"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="2"
+                android:autoSizeMaxTextSize="16sp"
+                android:autoSizeMinTextSize="10dp"
+                android:autoSizeStepGranularity="1dp"
+                android:autoSizeTextType="uniform"
+                android:ellipsize="end"
+                android:gravity="top|start"
+                android:maxLines="2"
+                android:text="@string/status_open_app"
+                android:textColor="@color/widget_ink_secondary"/>
+        </LinearLayout>
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="4dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/widget_ok"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:autoSizeMaxTextSize="22sp"
+            android:autoSizeMinTextSize="12dp"
+            android:autoSizeStepGranularity="1dp"
+            android:autoSizeTextType="uniform"
+            android:background="@drawable/widget_button_ok"
+            android:gravity="center"
+            android:maxLines="2"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="4dp"
+            android:stateListAnimator="@null"
+            android:text="@string/im_ok"
+            android:textAllCaps="false"
+            android:textColor="@color/widget_on_button"
+            android:textStyle="bold"/>
+
+        <Button
+            android:id="@+id/widget_999"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:autoSizeMaxTextSize="22sp"
+            android:autoSizeMinTextSize="12dp"
+            android:autoSizeStepGranularity="1dp"
+            android:autoSizeTextType="uniform"
+            android:background="@drawable/widget_button_999"
+            android:gravity="center"
+            android:maxLines="2"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="4dp"
+            android:stateListAnimator="@null"
+            android:text="@string/number_999"
+            android:textAllCaps="false"
+            android:textColor="@color/widget_on_button"
+            android:textStyle="bold"/>
+    </LinearLayout>
+</LinearLayout>
