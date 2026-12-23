@@ -1480,5 +1480,63 @@
   "warnEnded": "This warning has ended",
   "warnEndedDesc": "See which warnings are in force now",
   "warnMissing": "Could not load this warning",
-  "warnMissingDesc": "It may still be in force. Turn on the internet and try again."
+  "warnMissingDesc": "It may still be in force. Turn on the internet and try again.",
+  "planTitle": "Our plan",
+  "planSteps": "What we do",
+  "planKit": "What goes in the emergency bag",
+  "planAiWritten": "AI wrote the text below. It can be wrong.",
+  "planAiNotCounted": "What AI wrote does not count towards your progress.",
+  "planAiWriting": "AI is writing more. You can use what is above right now.",
+  "planAiFailed": "AI could not write this time. Your plan is still here.",
+  "planAskAi": "Get more from AI",
+  "planMadeAt": "Made: {when}",
+  "@planMadeAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "planCheckAgain": "When to check it again?",
+  "planCheckOn": "Check again: {date}",
+  "@planCheckOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planCheckNow": "Time to check this again",
+  "planCheckClear": "Remove the date",
+  "planCheckDue": "Things in the emergency bag to check again: {count}",
+  "@planCheckDue": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "planShare": "Send by SMS",
+  "planShareSms": "Open SMS",
+  "planShareHealth": "Include illnesses",
+  "planShareFailed": "The SMS app could not be opened",
+  "planNotSaved": "It could not be saved. Please try again.",
+  "planUnreadable": "Your household cannot be read right now. It has not been deleted. Try again in a moment.",
+  "planChooseHome": "Choose your home type",
+  "planNamedCounted": "Already counted: {names}",
+  "@planNamedCounted": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "planOneOfCounted": "One of the {count} people already counted",
+  "@planOneOfCounted": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

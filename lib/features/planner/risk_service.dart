@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../../core/model_manager.dart';
+import 'planner_service.dart';
 import 'risk_prompt_builder.dart';
 
 /// Bengali digit → ASCII digit map. The risk prompt explicitly instructs
@@ -22,39 +22,15 @@ class RiskService {
   const RiskService();
 
   Future<RiskResult> assess(RiskInputs inputs) async {
-    final prompt = RiskPromptBuilder.buildPrompt(inputs);
-    if (prompt == null) return RiskPromptBuilder.fallbackScore(inputs);
-
-    try {
-      final shouldTryDevice =
-          modelManager.isReady || await modelManager.isAnyOnDisk();
-      if (shouldTryDevice) {
-        final raw = await modelManager.generate(prompt);
-        final cleaned = _clean(raw);
-        if (cleaned.isNotEmpty) {
-          return RiskResult(
-            score: extractScore(cleaned) ??
-                RiskPromptBuilder.fallbackScore(inputs).score,
-            summary: cleaned,
-            improvements: RiskPromptBuilder.fallbackScore(inputs).improvements,
-          );
-        }
-      }
-    } catch (e) {
-      debugPrint('[RiskService] model failed, using fallback: $e');
-    }
-
-    return RiskPromptBuilder.fallbackScore(inputs);
-  }
-
-  String _clean(String raw) {
-    var s = raw;
-    s = s.replaceAll(
-        RegExp(r'<\|channel\|>thinking.*?(?=<\|channel\|>final|$)',
-            dotAll: true),
-        '');
-    s = s.replaceAll(RegExp(r'<\|[^|]*\|>'), '');
-    return s.trim();
+    final builtIn = RiskPromptBuilder.fallbackScore(inputs);
+    final text = await askDeviceModel(RiskPromptBuilder.buildPrompt(inputs));
+    if (text == null) return builtIn;
+    return RiskResult(
+      score: extractScore(text) ?? builtIn.score,
+      summary: text,
+      improvements: builtIn.improvements,
+      byAi: true,
+    );
   }
 
   /// Try to find an integer 1-10 in the model output. Returns null

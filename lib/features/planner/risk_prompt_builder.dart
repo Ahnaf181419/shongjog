@@ -9,6 +9,7 @@ import 'package:shongjog/l10n/app_localizations.dart';
 import 'planner_strings_loader.dart' show fillTemplate;
 import 'risk_strings_loader.dart';
 import '../../core/bangla_numerals.dart';
+import '../household/household_models.dart';
 
 enum HomeMaterial {
   tinShed,
@@ -111,6 +112,20 @@ class RiskInputs {
 
   static const empty = RiskInputs();
 
+  /// What the household already says. An unknown home counts as the weakest.
+  factory RiskInputs.of(HouseholdProfile home) => RiskInputs(
+        homeMaterial: HomeMaterial.values.asNameMap()[home.homeType.name] ??
+            HomeMaterial.tinShed,
+        previousFloods: FloodHistory.values.asNameMap()[home.floodHistory] ??
+            FloodHistory.none,
+        elevation:
+            Elevation.values.asNameMap()[home.elevation] ?? Elevation.mid,
+        nearRiver: home.nearRiver,
+        nearCoast: home.nearCoast,
+        hasElderly: home.elderly > 0,
+        hasInfants: home.children > 0,
+      );
+
   /// Has the user filled in any meaningful data beyond the defaults?
   bool get hasContent =>
       previousFloods != FloodHistory.none ||
@@ -126,10 +141,14 @@ class RiskResult {
   final String summary;  // Bangla one-sentence explanation
   final String improvements; // suggestions
 
+  /// [summary] was written by a model.
+  final bool byAi;
+
   const RiskResult({
     required this.score,
     required this.summary,
     required this.improvements,
+    this.byAi = false,
   });
 }
 

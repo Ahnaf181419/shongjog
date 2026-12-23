@@ -3267,4 +3267,87 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get warnMissingDesc =>
       'It may still be in force. Turn on the internet and try again.';
+
+  @override
+  String get planTitle => 'Our plan';
+
+  @override
+  String get planSteps => 'What we do';
+
+  @override
+  String get planKit => 'What goes in the emergency bag';
+
+  @override
+  String get planAiWritten => 'AI wrote the text below. It can be wrong.';
+
+  @override
+  String get planAiNotCounted =>
+      'What AI wrote does not count towards your progress.';
+
+  @override
+  String get planAiWriting =>
+      'AI is writing more. You can use what is above right now.';
+
+  @override
+  String get planAiFailed =>
+      'AI could not write this time. Your plan is still here.';
+
+  @override
+  String get planAskAi => 'Get more from AI';
+
+  @override
+  String planMadeAt(String when) {
+    return 'Made: $when';
+  }
+
+  @override
+  String get planCheckAgain => 'When to check it again?';
+
+  @override
+  String planCheckOn(String date) {
+    return 'Check again: $date';
+  }
+
+  @override
+  String get planCheckNow => 'Time to check this again';
+
+  @override
+  String get planCheckClear => 'Remove the date';
+
+  @override
+  String planCheckDue(String count) {
+    return 'Things in the emergency bag to check again: $count';
+  }
+
+  @override
+  String get planShare => 'Send by SMS';
+
+  @override
+  String get planShareSms => 'Open SMS';
+
+  @override
+  String get planShareHealth => 'Include illnesses';
+
+  @override
+  String get planShareFailed => 'The SMS app could not be opened';
+
+  @override
+  String get planNotSaved => 'It could not be saved. Please try again.';
+
+  @override
+  String get planUnreadable =>
+      'Your household cannot be read right now. It has not been deleted. Try again in a moment.';
+
+  @override
+  String get planChooseHome => 'Choose your home type';
+
+  @override
+  String planNamedCounted(String names) {
+    return 'Already counted: $names';
+  }
+
+  @override
+  String planOneOfCounted(String count) {
+    return 'One of the $count people already counted';
+  }
 }

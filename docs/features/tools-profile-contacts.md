@@ -36,10 +36,10 @@ User profile state is managed across three specialized layers:
 - **District Taxonomy**: Mapped against all 64 districts across the 8 administrative divisions of Bangladesh using [`assets/geo/districts.json`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/assets/geo/districts.json).
 - **Emergency Injection**: The user's name, phone, and district are automatically injected into the SOS SMS message template and live safety reports.
 
-### B. Household Family Profile (`FamilyProfile`)
-- **File Location**: [`lib/features/planner/family_profile.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/planner/family_profile.dart)
-- **Fields**: Total family headcount, infants count, elderly count, pregnant members, family pets, special medical needs (insulin, dialysis, oxygen), and dwelling structural construction.
-- **Consumption**: Consumed by the Family Disaster Planner and Kit Generator to produce calibrated emergency supply and evacuation calculations.
+### B. Household (`HouseholdProfile`)
+- **File Location**: `lib/features/household/household_models.dart`, stored by `household_store.dart` in the encrypted store.
+- **Fields**: Named members, people known only as a number, home type and floor, river and coast nearby, pets, illnesses not tied to one member, and the risk-check answers.
+- **Consumption**: The only source for the planner, kit, risk check, warning steps, medical card and the assistant's household block. The planner's old `family_*` preferences are folded in on the first read and deleted once the household reads back with them.
 
 ### C. Behavioral Intelligence Engine (`UserProfile`)
 - **File Location**: [`lib/features/intelligence/user_profile.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/intelligence/user_profile.dart)

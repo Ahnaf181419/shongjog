@@ -5,12 +5,19 @@ import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 import '../../app/ui.dart';
 import '../../l10n/app_localizations.dart';
+import '../household/household_models.dart';
+import '../household/household_store.dart';
+import 'family_form.dart';
+import 'form_widgets.dart';
+import 'planner_service.dart';
 import 'risk_prompt_builder.dart';
 import 'risk_service.dart';
+import 'risk_strings_loader.dart';
 import '../../core/model_manager.dart';
 import '../../core/bangla_numerals.dart';
 
-/// AI Risk Assessment screen (Module C).
+/// Risk check of the home. The score is worked out on the phone from the
+/// household, at once; a model may add an explanation below it.
 class RiskScreen extends StatefulWidget {
   const RiskScreen({super.key});
 
@@ -19,6 +26,17 @@ class RiskScreen extends StatefulWidget {
 }
 
 class _RiskScreenState extends State<RiskScreen> {
+  final _svc = const RiskService();
+
+  bool _loading = true;
+
+  /// Null when it cannot be read.
+  HouseholdProfile? _home;
+  bool _editing = false;
+  bool _writing = false;
+  String? _ai;
+  String? _locale;
+
   @override
   void initState() {
     super.initState();
@@ -26,137 +44,105 @@ class _RiskScreenState extends State<RiskScreen> {
     unawaited(modelManager.warmUp());
   }
 
-  final _svc = const RiskService();
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = AppLocalizations.of(context).localeName;
+    if (locale == _locale) return;
+    _locale = locale;
+    _load();
+  }
 
-  HomeMaterial _material = HomeMaterial.tinShed;
-  FloodHistory _floods = FloodHistory.none;
-  Elevation _elevation = Elevation.mid;
-  bool _river = false;
-  bool _coast = false;
-  bool _elderly = false;
-  bool _infants = false;
-
-  RiskResult? _result;
-  bool _loading = false;
-
-  RiskInputs get _inputs => RiskInputs(
-        homeMaterial: _material,
-        previousFloods: _floods,
-        elevation: _elevation,
-        nearRiver: _river,
-        nearCoast: _coast,
-        hasElderly: _elderly,
-        hasInfants: _infants,
-      );
-
-  Future<void> _assess() async {
-    setState(() => _loading = true);
-    final r = await _svc.assess(_inputs);
-    if (!mounted) return;
+  Future<void> _load() async {
+    final locale = _locale;
+    cachedRisk = await loadRiskStrings(locale);
+    final home = await HouseholdStore.tryLoad();
+    if (!mounted || locale != _locale) return;
     setState(() {
-      _result = r;
+      _home = home;
       _loading = false;
+    });
+  }
+
+  static bool _answered(HouseholdProfile home) =>
+      home.people > 0 &&
+      home.homeType != HomeType.unknown &&
+      home.floodHistory != null &&
+      home.elevation != null;
+
+  Future<void> _assess(
+      HouseholdProfile Function(HouseholdProfile) change) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final saved = await HouseholdStore.update(change);
+    final home = await HouseholdStore.tryLoad();
+    if (!mounted) return;
+    if (!saved || home == null) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.planNotSaved)));
+      return;
+    }
+    setState(() {
+      _home = home;
+      _editing = false;
+      _ai = null;
+    });
+    if (!await hasDeviceModel() || !mounted) return;
+    setState(() => _writing = true);
+    final r = await _svc.assess(RiskInputs.of(home));
+    // A newer answer has started its own round.
+    if (!mounted || !identical(_home, home)) return;
+    setState(() {
+      _writing = false;
+      _ai = r.byAi ? r.summary : null;
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final home = _home;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.riskTitle)),
+      appBar: AppBar(title: Text(l10n.homeToolRisk)),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : _result != null
-              ? ResultView(
-                  header: _RiskScore(_result!),
-                  body: '${_result!.summary}\n\n${_result!.improvements}',
-                  retryLabel: l10n.riskRetry,
-                  doneLabel: l10n.riskDone,
-                  onRetry: () => setState(() => _result = null),
-                )
-              : _buildForm(l10n),
+          : home == null
+              ? HomeUnreadable(onRetry: _load)
+              : _editing || !_answered(home)
+                  ? FamilyForm(
+                      key: ValueKey(_editing),
+                      home: home,
+                      risk: true,
+                      missingOnly: !_editing,
+                      saveLabel: l10n.riskAssessButton,
+                      onSave: _assess,
+                    )
+                  : _result(l10n, home),
     );
   }
 
-  Widget _buildForm(AppLocalizations l10n) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionLabel(l10n.riskHomeType),
-          Wrap(
-            spacing: 8,
-            children: HomeMaterial.values
-                .map((m) => ChoiceChip(
-                      label: Text(m.label(l10n)),
-                      selected: _material == m,
-                      onSelected: (_) => setState(() => _material = m),
-                    ))
-                .toList(),
-          ),
-          const SizedBox(height: 16),
-          SectionLabel(l10n.riskFloodHistory),
-          Wrap(
-            spacing: 8,
-            children: FloodHistory.values
-                .map((f) => ChoiceChip(
-                      label: Text(f.label(l10n)),
-                      selected: _floods == f,
-                      onSelected: (_) => setState(() => _floods = f),
-                    ))
-                .toList(),
-          ),
-          const SizedBox(height: 16),
-          SectionLabel(l10n.riskElevation),
-          Wrap(
-            spacing: 8,
-            children: Elevation.values
-                .map((e) => ChoiceChip(
-                      label: Text(e.label(l10n)),
-                      selected: _elevation == e,
-                      onSelected: (_) => setState(() => _elevation = e),
-                    ))
-                .toList(),
-          ),
-          const SizedBox(height: 16),
-          SectionLabel(l10n.riskOther),
-          SwitchListTile(
-            title: Text(l10n.riskNearbyRiver),
-            value: _river,
-            onChanged: (v) => setState(() => _river = v),
-            contentPadding: EdgeInsets.zero,
-          ),
-          SwitchListTile(
-            title: Text(l10n.riskNearCoast),
-            value: _coast,
-            onChanged: (v) => setState(() => _coast = v),
-            contentPadding: EdgeInsets.zero,
-          ),
-          SwitchListTile(
-            title: Text(l10n.riskHasElderly),
-            value: _elderly,
-            onChanged: (v) => setState(() => _elderly = v),
-            contentPadding: EdgeInsets.zero,
-          ),
-          SwitchListTile(
-            title: Text(l10n.riskHasChildren),
-            value: _infants,
-            onChanged: (v) => setState(() => _infants = v),
-            contentPadding: EdgeInsets.zero,
-          ),
-          const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: _assess,
-              icon: const Icon(Icons.auto_awesome_rounded),
-              label: Text(l10n.riskAssessButton),
-            ),
-          ),
-        ],
+  Widget _result(AppLocalizations l10n, HouseholdProfile home) {
+    final r = RiskPromptBuilder.fallbackScore(RiskInputs.of(home),
+        locale: l10n.localeName);
+    final body = Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.6);
+    return AppList(children: [
+      _RiskScore(r),
+      AppCard(child: Text('${r.summary}\n\n${r.improvements}'.trim(), style: body)),
+      if (_writing) const AiLabel(writing: true),
+      if (_ai != null) ...[
+        const AiLabel(),
+        AppCard(child: Text(_ai!, style: body)),
+      ],
+      OutlinedButton.icon(
+        onPressed: () => setState(() => _editing = true),
+        icon: const Icon(Icons.edit_rounded),
+        label: Text(l10n.kitEditFamily),
       ),
-    );
+      FilledButton.icon(
+        onPressed: () => Navigator.pop(context),
+        icon: const Icon(Icons.check_rounded),
+        label: Text(l10n.riskDone),
+      ),
+    ]);
   }
 }
 
