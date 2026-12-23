@@ -3070,4 +3070,14 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get warnNotifyHonest =>
       'ফোন এই বার্তা দেরি করাতে বা আটকে দিতে পারে, তাই সতর্কবার্তা আসবেই এমন নিশ্চয়তা নেই। রেডিও, টিভি ও স্থানীয় ঘোষণাও শুনুন।';
+
+  @override
+  String get imOkAskTitle => 'পরিবারকে জানাবেন যে আপনি ঠিক আছেন?';
+
+  @override
+  String get imOkAskBody =>
+      'পরিবার ও জমা রাখা নম্বরে এসএমএস যাবে। ফোন আপনার জায়গা জানলে সেটাও যাবে।';
+
+  @override
+  String get imOkAskSend => 'পাঠান';
 }

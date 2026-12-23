@@ -19,6 +19,7 @@ import '../alerts/alert_controller.dart';
 import '../hazards/eonet_service.dart';
 import '../hazards/gdacs_service.dart';
 import '../hazards/usgs_earthquake_service.dart';
+import '../warnings/warning_check.dart';
 import '../places/place.dart';
 import '../places/places_store.dart';
 import '../shelter/nearest_shelter.dart';
@@ -368,6 +369,8 @@ Future<void> updateThreatState({required bool isOnline}) async {
   }
 
   await homeData.refresh();
+  // The same warnings as notifications, for whoever is not looking at Home.
+  runWarningCheck().ignore();
   final pos = homeData.position;
 
   // Nearest-shelter line first, so the crisis surface that may appear on the

@@ -5734,6 +5734,24 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'ফোন এই বার্তা দেরি করাতে বা আটকে দিতে পারে, তাই সতর্কবার্তা আসবেই এমন নিশ্চয়তা নেই। রেডিও, টিভি ও স্থানীয় ঘোষণাও শুনুন।'**
   String get warnNotifyHonest;
+
+  /// No description provided for @imOkAskTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবারকে জানাবেন যে আপনি ঠিক আছেন?'**
+  String get imOkAskTitle;
+
+  /// No description provided for @imOkAskBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবার ও জমা রাখা নম্বরে এসএমএস যাবে। ফোন আপনার জায়গা জানলে সেটাও যাবে।'**
+  String get imOkAskBody;
+
+  /// No description provided for @imOkAskSend.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাঠান'**
+  String get imOkAskSend;
 }
 
 class _AppLocalizationsDelegate

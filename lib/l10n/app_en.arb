@@ -1367,5 +1367,8 @@
   "warnNotifyStepsOther": "Tap ‘App settings’ below\nOpen ‘Battery’ and choose ‘Unrestricted’\nIf there is ‘Autostart’ or ‘Auto launch’, turn it on",
   "warnNotifyOpenBattery": "Remove battery limits",
   "warnNotifyOpenApp": "App settings",
-  "warnNotifyHonest": "Phones can delay or block these alerts, so warnings are not guaranteed. Keep listening to radio, TV and local announcements too."
+  "warnNotifyHonest": "Phones can delay or block these alerts, so warnings are not guaranteed. Keep listening to radio, TV and local announcements too.",
+  "imOkAskTitle": "Tell your family you're OK?",
+  "imOkAskBody": "This texts your family and saved contacts, with your location if the phone knows it.",
+  "imOkAskSend": "Send"
 }

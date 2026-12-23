@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/haptics.dart';
+import '../core/launch_action.dart';
 import '../core/local_notification_service.dart';
 import '../core/pending_chat_prompt.dart';
 import '../core/threat_state_service.dart';
@@ -9,7 +10,11 @@ import '../features/alerts/alert_screen.dart';
 import '../features/chat/chat_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/help/help_screen.dart';
+import '../features/home/today.dart';
 import '../features/household/family_screen.dart';
+import '../features/household/household_card.dart';
+import '../features/places/places_store.dart';
+import '../features/warnings/warning_check.dart';
 import 'dart:async';
 import '../features/shelter/shelter_map_screen.dart';
 import '../l10n/app_localizations.dart';
@@ -73,14 +78,57 @@ class _MainShellState extends State<MainShell> {
       _showIncomingCall(sig);
     });
     unawaited(localNotificationService.askPermission());
+    unawaited(scheduleWarningCheck());
+    PlacesStore.changes.addListener(_onPlacesChanged);
+    launchAction.addListener(_onLaunchAction);
+    unawaited(launchAction.start());
   }
 
   @override
   void dispose() {
     threatStateService.removeListener(_onThreatChanged);
+    PlacesStore.changes.removeListener(_onPlacesChanged);
+    launchAction.removeListener(_onLaunchAction);
     _connectionSub?.cancel();
     _incomingCallSub?.cancel();
     super.dispose();
+  }
+
+  void _onPlacesChanged() => runWarningCheck().ignore();
+
+  /// A tap on the home-screen widget or the quick-settings tile.
+  Future<void> _onLaunchAction() async {
+    final action = launchAction.take();
+    if (action == null || !mounted) return;
+    if (action == LaunchAction.warnings) {
+      await Navigator.push(
+          context, AppPageRoute<void>(builder: (_) => const TodayScreen()));
+      return;
+    }
+    // A pocket can press a widget, so nothing goes out without a yes.
+    final l10n = AppLocalizations.of(context);
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.imOkAskTitle),
+        content: Text(l10n.imOkAskBody),
+        actions: [
+          TextButton(
+            style: ShongjogTheme.dialogAction(),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: ShongjogTheme.dialogAction(),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.imOkAskSend),
+          ),
+        ],
+      ),
+    );
+    if (yes == true && mounted) {
+      await checkInFamily(context, setUpIfNobody: true);
+    }
   }
 
   void _onThreatChanged() {

@@ -3066,4 +3066,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get warnNotifyHonest =>
       'Phones can delay or block these alerts, so warnings are not guaranteed. Keep listening to radio, TV and local announcements too.';
+
+  @override
+  String get imOkAskTitle => 'Tell your family you\'re OK?';
+
+  @override
+  String get imOkAskBody =>
+      'This texts your family and saved contacts, with your location if the phone knows it.';
+
+  @override
+  String get imOkAskSend => 'Send';
 }

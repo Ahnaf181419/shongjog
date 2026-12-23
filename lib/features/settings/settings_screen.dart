@@ -18,6 +18,7 @@ import '../chat/chat_store.dart';
 import '../household/household_store.dart';
 import '../mesh_comm/mesh_service.dart';
 import '../profile/profile_screen.dart';
+import '../warnings/warning_settings_screen.dart';
 import 'model_picker_section.dart';
 import '../../core/admin_broadcast_service.dart';
 import '../../features/admin/campaign_request.dart';
@@ -152,6 +153,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const _Divider(),
           _SectionHeader(AppLocalizations.of(context).sectionEmergency),
+          ListTile(
+            leading: const Icon(Icons.notifications_active_rounded),
+            title: Text(AppLocalizations.of(context).warnNotifyTitle),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => Navigator.push(
+              context,
+              AppPageRoute<void>(builder: (_) => const WarningSettingsScreen()),
+            ),
+          ),
           ListTile(
             leading: const Icon(Icons.contacts_rounded),
             title: Text(AppLocalizations.of(context).emergencyContacts),

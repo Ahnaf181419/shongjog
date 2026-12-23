@@ -74,12 +74,14 @@ abstract final class PlacesStore {
     }
     final at = districtFromCanonicalId(en, id);
     if (at == null) return null;
-    final points = await TextLoader.loadJson<Map<String, dynamic>>(
+    // One interior point per district, computed from geoBoundaries BGD ADM2
+    // (Bangladesh Bureau of Statistics, OCHA ROAP), CC BY 3.0 IGO.
+    final points = await TextLoader.loadJson<List<dynamic>>(
       'assets/data/district_points.json',
-      (raw, _) => (jsonDecode(raw) as Map<String, dynamic>)['points']
-          as Map<String, dynamic>,
+      (raw, _) => jsonDecode(raw) as List<dynamic>,
     );
-    final [lat, lon] = (points[at.district] as List).cast<num>();
+    final [_, num lat, num lon] =
+        points.cast<List<dynamic>>().firstWhere((p) => p[0] == at.district);
     return Place(
       id: id,
       name: name,

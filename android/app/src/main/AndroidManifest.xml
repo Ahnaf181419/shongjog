@@ -23,6 +23,9 @@
          with sound and heads-up display even when app is backgrounded. -->
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+    <!-- Lets warning settings ask the owner to exempt the app from battery
+         saving, which otherwise delays the closed-app warning check. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <!-- CAMERA: AI Damage Scanner (Module D). Runtime-requested via
          permission_handler before opening the camera. -->
     <uses-permission android:name="android.permission.CAMERA"/>

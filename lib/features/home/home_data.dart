@@ -52,8 +52,9 @@ class Feed<T> {
     _value = parsed;
     _at = DateTime.now();
     // The GDACS fallback feed is far too big for a preferences file.
-    if (prefs != null && body!.length < 200000) {
-      await prefs.setString('feed_$key', body);
+    // Warnings are kept whatever their size: the closed-app check reads them.
+    if (prefs != null && (key == 'bmd' || body!.length < 200000)) {
+      await prefs.setString('feed_$key', body!);
       await prefs.setInt('feed_${key}_at', _at!.millisecondsSinceEpoch);
     }
     return true;
