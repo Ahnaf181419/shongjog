@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../core/haptics.dart';
 import '../core/local_notification_service.dart';
 import '../core/pending_chat_prompt.dart';
+import '../core/threat_state_service.dart';
+import '../features/alerts/alert_controller.dart';
+import '../features/alerts/alert_screen.dart';
 import '../features/chat/chat_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/quick_cards/quick_cards_screen.dart';
@@ -44,12 +47,22 @@ class _MainShellState extends State<MainShell> {
   /// arrival (or the notification tap) is a no-op.
   String? _activeIncomingCallFromId;
 
+  /// Phase 3.1 — the alert takeover. Same shape as the call guard above:
+  /// one alert at a time, cleared when it pops.
+  late final AlertController _alerts;
+  bool _alertPresented = false;
+
   StreamSubscription? _connectionSub;
   StreamSubscription? _incomingCallSub;
 
   @override
   void initState() {
     super.initState();
+    // Seed with the level standing right now: a level carried over from a
+    // previous session must never re-alarm on launch — only changes
+    // while running do.
+    _alerts = AlertController(initialLevel: threatStateService.level);
+    threatStateService.addListener(_onThreatChanged);
     _connectionSub = meshService.connectionRequests.listen((event) {
       if (!mounted) return;
       _showConnectionDialog(event);
@@ -62,9 +75,41 @@ class _MainShellState extends State<MainShell> {
 
   @override
   void dispose() {
+    threatStateService.removeListener(_onThreatChanged);
     _connectionSub?.cancel();
     _incomingCallSub?.cancel();
     super.dispose();
+  }
+
+  void _onThreatChanged() {
+    if (!mounted) return;
+    final level = threatStateService.level;
+    if (!_alerts.shouldAlert(level, DateTime.now())) return;
+    // A rise while an alert is already up is recorded but not
+    // re-presented — that screen already shows the three actions.
+    if (_alertPresented) return;
+    _alertPresented = true;
+
+    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    Navigator.push(
+      context,
+      PageRouteBuilder<void>(
+        fullscreenDialog: true,
+        // Reduced motion is mandatory (design.md §5.5): the alert lands
+        // instantly instead of sliding in.
+        transitionDuration:
+            reduceMotion ? Duration.zero : ShongjogTheme.durSlow,
+        pageBuilder: (_, _, _) => AlertScreen(
+          level: level,
+          onNavigateToTab: _goToTab,
+        ),
+        transitionsBuilder: (_, anim, _, child) =>
+            reduceMotion ? child : FadeTransition(opacity: anim, child: child),
+      ),
+    ).then((_) {
+      if (!mounted) return;
+      _alertPresented = false;
+    });
   }
 
   void _showConnectionDialog(ConnectionRequestEvent event) {
@@ -127,10 +172,14 @@ class _MainShellState extends State<MainShell> {
     // clears when the call screen pops (disposed lifecycle hook).
     if (_activeIncomingCallFromId == sig.fromId) return;
 
-    // Vibrate immediately for tactile feedback.
-    try {
-      HapticFeedback.vibrate();
-    } catch (_) {}
+    // Tactile feedback for the incoming call. The legacy one-shot
+    // HapticFeedback.vibrate() was a long buzzy rumble — Android's haptics
+    // guidance says a long buzz reads worse than no buzz at all, and it
+    // flattens to the same weak thud on cheap actuators. A short
+    // medium-tap sequence is distinguishable and respects the
+    // importance-frequency rule (the strongest pattern is reserved for a
+    // confirmed SOS, not for a ring).
+    unawaited(HapticService.alertIncoming());
 
     _activeIncomingCallFromId = sig.fromId;
 
@@ -177,7 +226,16 @@ class _MainShellState extends State<MainShell> {
   int _index = 0;
   final Map<int, Widget> _tabCache = {};
 
-  void _goToTab(int i) => setState(() => _index = i);
+  /// Tabs mount on first VISIT, not on first shell frame. Eager mounting
+  /// made ChatScreen's bootstrap (Keystore, STT IPC, KB load) and
+  /// ShelterMapScreen's GPS permission dialog fire from an invisible tab
+  /// while the user looked at Home.
+  final Set<int> _visited = {0};
+
+  void _goToTab(int i) => setState(() {
+        _visited.add(i);
+        _index = i;
+      });
 
   /// Shared tap handler for both real touch (via [InkWell] below) and
   /// screen-reader activation (via the [Semantics.onTap] above).
@@ -187,10 +245,17 @@ class _MainShellState extends State<MainShell> {
   /// users tapping the pill got no response. The fix is a shared method
   /// bound by both surfaces so the haptic + tab switch run identically.
   void _handleTabTap(int i) {
-    try {
-      HapticFeedback.lightImpact();
-    } catch (_) {}
+    unawaited(HapticService.lightTap());
     _goToTab(i);
+  }
+
+  /// Reduced motion silences haptics too — the OS setting covers sensory
+  /// sensitivity, not just animation. The service cannot see a
+  /// BuildContext, so the shell (the app's root) hands it the flag.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    HapticService.setEnabled(!MediaQuery.of(context).disableAnimations);
   }
 
   void _onRequestAiChat(String prompt) {
@@ -361,10 +426,19 @@ class _MainShellState extends State<MainShell> {
         body: Stack(
           children: [
             for (int i = 0; i < 5; i++)
-              Offstage(
-                offstage: _index != i,
-                child: _buildTab(i),
-              ),
+              if (_visited.contains(i))
+                Offstage(
+                  offstage: _index != i,
+                  // WHY: Offstage skips paint but NOT tickers — the
+                  // AnimationControllers inside hidden tabs (status dot,
+                  // map pulse, glow tile) kept scheduling frames forever.
+                  // TickerMode mutes them so a backgrounded tab costs
+                  // nothing per frame.
+                  child: TickerMode(
+                    enabled: _index == i,
+                    child: _buildTab(i),
+                  ),
+                ),
           ],
         ),
         bottomNavigationBar: _buildFloatingNavBar(context),

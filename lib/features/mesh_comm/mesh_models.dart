@@ -27,6 +27,15 @@ class MeshMessage {
   final DateTime? timestamp;
   final int? hopCount;
 
+  /// Endpoint this message was addressed to, or null for a broadcast.
+  ///
+  /// Only meaningful on self-authored messages: an incoming message is
+  /// already scoped by its [senderId]. Without it, [belongsToChatWith]
+  /// matched every self-authored message on `isMe` alone, so a message sent
+  /// privately to one peer also appeared — marked as sent — in every other
+  /// peer's conversation.
+  final String? recipientId;
+
   MeshMessage({
     required this.senderId,
     required this.senderName,
@@ -34,15 +43,23 @@ class MeshMessage {
     required this.type,
     this.filePath,
     this.hopCount,
+    this.recipientId,
     DateTime? timestamp,
   }) : timestamp = timestamp ?? DateTime.now();
 
   bool get isMe => senderId == kMeshSelfId;
 
   /// Whether this message belongs in a 1-on-1 chat with [endpointId]:
-  /// either sent by this device or received from that peer.
-  bool belongsToChatWith(String endpointId) =>
-      isMe || senderId == endpointId;
+  /// received from that peer, or sent by this device to it.
+  ///
+  /// A self-authored message with a null [recipientId] is treated as a
+  /// broadcast and shown in every conversation — which is both correct for
+  /// SOS/beacon traffic and what keeps history persisted before this field
+  /// existed rendering exactly as it did before.
+  bool belongsToChatWith(String endpointId) {
+    if (isMe) return recipientId == null || recipientId == endpointId;
+    return senderId == endpointId;
+  }
 }
 
 @immutable

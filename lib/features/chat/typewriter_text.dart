@@ -74,6 +74,13 @@ class _TypewriterTextState extends State<TypewriterText> {
   }
 
   void _startTyping() {
+    // Long answers used to reveal one cluster every 33ms — a 300-cluster
+    // Bangla answer kept "typing" for ~10s AFTER the model had already
+    // finished: pure fake latency in a crisis app. Cap the total reveal
+    // at ~1.5s: short answers keep the calm one-cluster-per-tick feel,
+    // long ones reveal proportionally more per tick.
+    final ticks = (1500 / widget.stepDuration.inMilliseconds).ceil();
+    final step = (_clusters.length / ticks).ceil().clamp(1, _clusters.length);
     _timer = Timer.periodic(widget.stepDuration, (t) {
       if (_clustersShown >= _clusters.length) {
         t.cancel();
@@ -81,7 +88,7 @@ class _TypewriterTextState extends State<TypewriterText> {
         widget.onComplete?.call();
         return;
       }
-      setState(() => _clustersShown += 1);
+      setState(() => _clustersShown += step);
     });
   }
 

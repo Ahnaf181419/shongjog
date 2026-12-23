@@ -1,15 +1,15 @@
-package dev.frostflux.shongjog
+package dev.hackathon.shongjog
 
-import android.telephony.SmsManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
 
-    private val SMS_CHANNEL = "com.example.shongjog/sms"
-    private val AUDIO_CHANNEL = "com.example.shongjog/audio_track"
+    private val SMS_CHANNEL = "dev.hackathon.shongjog/sms"
+    private val AUDIO_CHANNEL = "dev.hackathon.shongjog/audio_track"
 
+    private val smsSender by lazy { SmsSender(applicationContext) }
     private lateinit var audioPlugin: AudioTrackPlugin
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -20,13 +20,7 @@ class MainActivity : FlutterActivity() {
                 if (call.method == "sendSms") {
                     val to = call.argument<String>("to") ?: ""
                     val body = call.argument<String>("body") ?: ""
-                    try {
-                        val smsManager = SmsManager.getDefault()
-                        smsManager.sendTextMessage(to, null, body, null, null)
-                        result.success(true)
-                    } catch (e: Exception) {
-                        result.error("SMS_FAILED", e.message, null)
-                    }
+                    smsSender.send(to, body) { ok -> result.success(ok) }
                 } else {
                     result.notImplemented()
                 }

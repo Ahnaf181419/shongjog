@@ -13,6 +13,11 @@ import 'shelter_model.dart';
 /// geometry, missing coordinate, unexpected nesting) is logged and skipped
 /// rather than poisoning the whole list — the map's primary layer must
 /// survive a bad row.
+///
+/// **Every point must be traceable.** A feature with neither a `source_url`
+/// nor a `verified_by` property is rejected: people walk to these places in a
+/// storm surge, so a point nobody can check is worse than no point. The asset
+/// ships empty until a verified list exists.
 class ShelterRepository {
   Future<List<Shelter>> loadAll() async {
     final raw =
@@ -31,6 +36,12 @@ class ShelterRepository {
       try {
         final p =
             (f as Map<String, dynamic>)['properties'] as Map<String, dynamic>;
+        final provenance = [p['verified_by'], p['source_url']]
+            .map((v) => v?.toString().trim() ?? '')
+            .firstWhere((v) => v.isNotEmpty, orElse: () => '');
+        if (provenance.isEmpty) {
+          throw const FormatException('no source_url or verified_by');
+        }
         final g = f['geometry'] as Map<String, dynamic>;
         final coords = (g['coordinates'] as List).cast<num>();
         if (coords.length < 2) {
@@ -46,10 +57,10 @@ class ShelterRepository {
           lon: coords[0].toDouble(),
           capacity: (p['capacity'] as num?)?.toInt(),
           type: p['type']?.toString() ?? 'multi',
-          source: p['source']?.toString() ?? 'OSM',
+          source: p['source']?.toString() ?? provenance,
         ));
       } catch (e) {
-        debugPrint('[ShelterRepository] skipped malformed feature: $e');
+        debugPrint('[ShelterRepository] skipped feature: $e');
       }
     }
     return results;

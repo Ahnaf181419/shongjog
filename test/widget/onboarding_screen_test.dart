@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shongjog/app/theme.dart';
 import 'package:shongjog/features/onboarding/onboarding_screen.dart';
 import 'package:shongjog/features/settings/settings_screen.dart';
 
@@ -33,6 +35,45 @@ void main() {
       await tester.pumpWidget(wrapOnboarding());
       await settle(tester);
       expect(find.text('সংযোগে স্বাগতম'), findsOneWidget);
+    });
+
+    testWidgets('the speak button reads the page aloud, then guidance '
+        'continues on the next page', (tester) async {
+      // Capture what actually reaches the speech engine.
+      final spoken = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('flutter_tts'),
+        (call) async {
+          if (call.method == 'speak') {
+            spoken.add('${call.arguments}');
+          }
+          return true;
+        },
+      );
+      addTearDown(() {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          const MethodChannel('flutter_tts'),
+          null,
+        );
+      });
+
+      await tester.pumpWidget(wrapOnboarding());
+      await settle(tester);
+
+      // Nothing is spoken before the user asks for it — no auto-playing
+      // audio without consent.
+      expect(spoken, isEmpty);
+
+      await tester.tap(find.text('কথা বলুন'));
+      await settle(tester);
+      expect(spoken.length, 1);
+      expect(spoken.first, contains('সংযোগে স্বাগতম'));
+
+      // Having opted in, the next page reads itself aloud.
+      await tester.tap(find.byIcon(Icons.arrow_forward_rounded));
+      await settle(tester);
+      expect(spoken.length, 2);
+      expect(spoken.last, isNot(contains('সংযোগে স্বাগতম')));
     });
 
     testWidgets('shows skip button on first page', (tester) async {
@@ -71,6 +112,29 @@ void main() {
       expect(find.text('অনুমতি প্রয়োজন'), findsOneWidget);
       expect(find.text('মাইক্রোফোন'), findsOneWidget);
       expect(find.text('অবস্থান (GPS)'), findsOneWidget);
+    });
+
+    testWidgets('each permission has a visible Allow button on a small phone',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      // The real theme: its buttons are full-width unless told otherwise.
+      await tester.pumpWidget(localizedApp(Theme(
+        data: ShongjogTheme.light(),
+        child: OnboardingScreen(onComplete: () {}),
+      )));
+      await settle(tester);
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.byIcon(Icons.arrow_forward_rounded));
+        await settle(tester);
+      }
+      final allow = find.text('অনুমতি দিন', skipOffstage: false);
+      expect(allow, findsNWidgets(3));
+      for (var i = 0; i < 3; i++) {
+        final r = tester.getRect(allow.at(i));
+        expect(r.left >= 0 && r.right <= 360, isTrue, reason: '$r');
+      }
     });
 
     testWidgets('navigates back from permissions page via back arrow',

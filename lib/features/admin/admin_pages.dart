@@ -1,15 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../core/admin_broadcast_service.dart';
+import '../../core/community_report_service.dart';
 import '../../core/device_registry_service.dart';
 import '../../features/mesh_comm/mesh_service.dart';
 import '../../features/safe_beacon/safety_status_service.dart';
 import '../../l10n/app_localizations.dart';
 import 'admin_widgets.dart';
 import 'campaign_request.dart';
+import '../community/community_report_models.dart';
+import '../community/community_report_strings_loader.dart';
 import '../../core/bangla_numerals.dart';
 
 /// "3 hours ago", in the caller's language and numeral system.
@@ -189,7 +194,6 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
             name: d.name.isNotEmpty ? d.name : l10n.adminUnknownDevice,
             detail: _lastSeenLabel(l10n, lang, d.lastSeen),
             isOnline: d.isOnline,
-            isAdmin: d.isAdmin,
             isNearby: d.name.isNotEmpty && meshNames.contains(d.name),
           );
         }
@@ -221,7 +225,6 @@ class _DeviceTile extends StatelessWidget {
   final String detail;
   final bool detailIsMonospace;
   final bool isOnline;
-  final bool isAdmin;
   final bool isNearby;
 
   const _DeviceTile({
@@ -229,7 +232,6 @@ class _DeviceTile extends StatelessWidget {
     required this.detail,
     this.detailIsMonospace = false,
     required this.isOnline,
-    this.isAdmin = false,
     this.isNearby = false,
   });
 
@@ -258,10 +260,6 @@ class _DeviceTile extends StatelessWidget {
         title: Row(
           children: [
             Flexible(child: Text(name, overflow: TextOverflow.ellipsis)),
-            if (isAdmin) ...[
-              const SizedBox(width: 8),
-              _Chip(label: l10n.adminDeviceAdmin, tint: cs.primary),
-            ],
             if (isNearby) ...[
               const SizedBox(width: 8),
               _Chip(label: l10n.adminDeviceNearby, tint: cs.tertiary),
@@ -363,6 +361,88 @@ class _AdminCampaignsPageState extends State<AdminCampaignsPage> {
   }
 }
 
+/// Admin Damage Reports page — citizen-submitted damage reports awaiting
+/// review.
+///
+/// The community layer's admin half. A volunteer files a report from the app
+/// and it lands here as `pending`; a coordinator approves or rejects it, and
+/// the volunteer sees the outcome in their own report list.
+///
+/// The flow is the campaign approval flow, because it is the same flow —
+/// citizen submits, admin reviews, everybody else sees the result — so the
+/// page reuses the same tiles, the same confirm dialog and the same tones.
+class AdminDamageReportsPage extends StatefulWidget {
+  const AdminDamageReportsPage({super.key});
+
+  @override
+  State<AdminDamageReportsPage> createState() => _AdminDamageReportsPageState();
+}
+
+class _AdminDamageReportsPageState extends State<AdminDamageReportsPage> {
+  CommunityReportStrings _strings = cachedCommunityReport;
+  bool _stringsLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // The admin flag decides which slice of the collection this device may
+    // read, so the subscription is re-scoped to the admin's query when the
+    // page opens.
+    communityReportService.refreshSubscription();
+    communityReportService.addListener(_onChange);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_stringsLoaded) return;
+    _stringsLoaded = true;
+    unawaited(_loadStrings(Localizations.localeOf(context).languageCode));
+  }
+
+  @override
+  void dispose() {
+    communityReportService.removeListener(_onChange);
+    super.dispose();
+  }
+
+  Future<void> _loadStrings(String locale) async {
+    final strings = await ensureCommunityReportStrings(locale);
+    if (!mounted) return;
+    setState(() => _strings = strings);
+  }
+
+  void _onChange() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AdminScaffold(
+      title: AppLocalizations.of(context).communityReportTitle,
+      body: _buildBody(context),
+    );
+  }
+
+  Widget _buildBody(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final pending = communityReportService.pendingReports();
+
+    if (pending.isEmpty) {
+      return AdminEmptyState(
+        icon: Icons.report_problem_rounded,
+        message: l10n.communityNoReports,
+      );
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      itemCount: pending.length,
+      itemBuilder: (context, i) =>
+          _CommunityReportTile(report: pending[i], strings: _strings),
+    );
+  }
+}
+
 /// Admin Broadcast page — writes to every install at once.
 ///
 /// This is the highest-consequence control in the app. `firestore.rules`
@@ -376,7 +456,10 @@ class _AdminCampaignsPageState extends State<AdminCampaignsPage> {
 /// It now asks once, shows the message in the shape it will actually
 /// arrive in, and keeps the log visible underneath.
 class AdminBroadcastPage extends StatefulWidget {
-  const AdminBroadcastPage({super.key});
+  const AdminBroadcastPage({super.key, this.service});
+
+  /// Injectable for tests; the app uses the shared [adminBroadcastService].
+  final AdminBroadcastService? service;
 
   @override
   State<AdminBroadcastPage> createState() => _AdminBroadcastPageState();
@@ -388,6 +471,8 @@ class _AdminBroadcastPageState extends State<AdminBroadcastPage> {
   static const int _maxChars = 280;
 
   final _controller = TextEditingController();
+  late final AdminBroadcastService _service =
+      widget.service ?? adminBroadcastService;
   bool _sending = false;
 
   @override
@@ -395,12 +480,12 @@ class _AdminBroadcastPageState extends State<AdminBroadcastPage> {
     super.initState();
     // Drives the live counter and the Send button's enabled state.
     _controller.addListener(_onTextChanged);
-    adminBroadcastService.addListener(_onTextChanged);
+    _service.addListener(_onTextChanged);
   }
 
   @override
   void dispose() {
-    adminBroadcastService.removeListener(_onTextChanged);
+    _service.removeListener(_onTextChanged);
     _controller.removeListener(_onTextChanged);
     _controller.dispose();
     super.dispose();
@@ -424,13 +509,20 @@ class _AdminBroadcastPageState extends State<AdminBroadcastPage> {
     if (confirmed != true || !mounted) return;
 
     setState(() => _sending = true);
-    await adminBroadcastService.addMessage(text);
+    final result = await _service.addMessage(text);
     if (!mounted) return;
-    _controller.clear();
+    // A failed broadcast keeps the draft so the admin can try again.
+    if (result != BroadcastResult.failed) _controller.clear();
     setState(() => _sending = false);
     final l10n = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.adminBroadcastSuccess)),
+      SnackBar(
+        content: Text(switch (result) {
+          BroadcastResult.sent => l10n.adminBroadcastSuccess,
+          BroadcastResult.queued => l10n.adminBroadcastQueued,
+          BroadcastResult.failed => l10n.adminBroadcastFailed,
+        }),
+      ),
     );
   }
 
@@ -449,7 +541,7 @@ class _AdminBroadcastPageState extends State<AdminBroadcastPage> {
     final lang = Localizations.localeOf(context).languageCode;
     final used = _controller.text.characters.length;
     final over = used > _maxChars;
-    final sent = adminBroadcastService.messages;
+    final sent = _service.messages;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -730,6 +822,20 @@ class _QuickActions extends StatelessWidget {
               route: AppRoutes.adminBroadcast,
             ),
             _QuickChip(
+              icon: Icons.report_problem_rounded,
+              label: l10n.communityReportTitle,
+              // Not a named route: the damage-reports page has no entry in
+              // the app's route table, so it is pushed directly — on the
+              // app's shared fade-through transition.
+              onTap: () => Navigator.push(
+                context,
+                AppPageRoute<void>(
+                  builder: (_) => const AdminDamageReportsPage(),
+                ),
+              ),
+              badgeCount: communityReportService.pendingCount,
+            ),
+            _QuickChip(
               icon: Icons.warning_rounded,
               label: safetyStatusService.dangerCount > 0
                   ? l10n.adminSafetyDanger
@@ -747,12 +853,19 @@ class _QuickActions extends StatelessWidget {
 class _QuickChip extends StatelessWidget {
   final IconData icon;
   final String label;
-  final String route;
+
+  /// A named destination. Null when [onTap] pushes the page directly.
+  final String? route;
+
+  /// Overrides [route] for pages that are not in the app's route table.
+  final VoidCallback? onTap;
+
   final int badgeCount;
   const _QuickChip({
     required this.icon,
     required this.label,
-    required this.route,
+    this.route,
+    this.onTap,
     this.badgeCount = 0,
   });
 
@@ -771,7 +884,15 @@ class _QuickChip extends StatelessWidget {
       borderRadius: BorderRadius.circular(ShongjogTheme.radiusLg),
       child: InkWell(
         borderRadius: BorderRadius.circular(ShongjogTheme.radiusLg),
-        onTap: () => pushNamedSafe(context, route),
+        onTap: () {
+          final tap = onTap;
+          if (tap != null) {
+            tap();
+            return;
+          }
+          final target = route;
+          if (target != null) pushNamedSafe(context, target);
+        },
         child: Container(
           // §6 puts the floor for a tap target at 48dp. These chips were
           // 8dp of padding around a 16px icon — about 32dp tall, and the
@@ -938,6 +1059,162 @@ class _CampaignRequestTile extends StatelessWidget {
                 ],
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Community report tile (admin review) ───────────────────────
+
+class _CommunityReportTile extends StatelessWidget {
+  final CommunityReport report;
+  final CommunityReportStrings strings;
+
+  const _CommunityReportTile({required this.report, required this.strings});
+
+  /// Both decisions are other people's map, so both ask first — the same
+  /// shared confirm dialog the campaign approval uses.
+  Future<void> _decide(
+    BuildContext context,
+    CommunityReportStatus status,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final approving = status == CommunityReportStatus.approved;
+    final ok = await confirmAdminAction(
+      context,
+      title: approving
+          ? strings.approveConfirmTitle
+          : strings.rejectConfirmTitle,
+      body: approving ? strings.approveConfirmBody : strings.rejectConfirmBody,
+      confirmLabel: approving ? l10n.adminApprove : l10n.adminReject,
+      tone: approving ? SemanticTone.success : SemanticTone.danger,
+    );
+    if (!ok) return;
+    if (approving) {
+      await communityReportService.approve(report.id);
+    } else {
+      await communityReportService.reject(report.id);
+    }
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(approving ? l10n.adminApproved : l10n.adminRejected),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
+
+    // Same status reading as the campaign tile: pending = still in progress
+    // (brand colour), approved = genuinely positive (success), rejected =
+    // closed, not alarming (muted outline — red means emergency here).
+    final (tint, statusIcon) = switch (report.status) {
+      CommunityReportStatus.pending => (cs.primary, Icons.hourglass_top_rounded),
+      CommunityReportStatus.approved => (
+          ShongjogTheme.toneFill(context, SemanticTone.success),
+          Icons.check_rounded
+        ),
+      CommunityReportStatus.rejected => (cs.outline, Icons.block_rounded),
+    };
+
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: ShongjogTheme.iconBadge(context, tint: tint),
+                  child: Icon(statusIcon, color: tint, size: 20),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        report.damageType.label(l10n),
+                        style: tt.titleMedium,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        report.locationLabel,
+                        style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (report.description.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(report.description, style: tt.bodyMedium),
+            ],
+            if (report.hasPin) ...[
+              const SizedBox(height: 4),
+              Text(
+                '${report.latitude.toStringAsFixed(4)}, '
+                '${report.longitude.toStringAsFixed(4)}',
+                style: tt.bodySmall?.copyWith(
+                  color: cs.onSurfaceVariant,
+                  fontFamily: 'monospace',
+                ),
+              ),
+            ],
+            if (report.needsHelp || report.injuredCount > 0) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  if (report.needsHelp) ...[
+                    Icon(Icons.priority_high_rounded, size: 16, color: cs.error),
+                    const SizedBox(width: 4),
+                    Text(
+                      l10n.communityNeedHelp,
+                      style: tt.labelMedium?.copyWith(color: cs.error),
+                    ),
+                  ],
+                  if (report.needsHelp && report.injuredCount > 0)
+                    const SizedBox(width: 12),
+                  if (report.injuredCount > 0)
+                    Text(
+                      '${l10n.communityInjured}: '
+                      '${numberForLocale(report.injuredCount, Localizations.localeOf(context).languageCode)}',
+                      style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                ],
+              ),
+            ],
+            // Actions sit on their own row rather than in a ListTile
+            // trailing slot — two buttons could not fit there, and a Bangla
+            // label in a cramped trailing widget was already ellipsising.
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () =>
+                      _decide(context, CommunityReportStatus.rejected),
+                  child: Text(l10n.adminReject),
+                ),
+                const SizedBox(width: 8),
+                FilledButton.tonal(
+                  onPressed: () =>
+                      _decide(context, CommunityReportStatus.approved),
+                  child: Text(l10n.adminApprove),
+                ),
+              ],
+            ),
           ],
         ),
       ),

@@ -83,6 +83,26 @@ class ShongjogTheme {
   static const Color dangerInk = Color(0xFF991B1B); // red-800
   static const Color dangerInkDark = Color(0xFFFCA5A5); // red-300
 
+  // ─── Semantic CONTAINERS (ColorScheme tertiary / errorContainer) ──
+  //
+  // Solid -100 / -900 steps for the ColorScheme's tertiary and error
+  // containers — the same construction as [tonalFill]/[tonalFillDark]
+  // (sky-100 / sky-900), one hue family per semantic tone: green carries
+  // "safe", red carries "alert".
+  //
+  // WHY they exist: the theme used to leave those scheme roles undefined,
+  // and Flutter fills undefined roles with baseline Material violet — so
+  // the "আমি ঠিক আছি" tile rendered off-brand on the most-seen screen.
+  // Mapping the roles onto the existing token families keeps every
+  // container on-brand. Measured against the ink steps above:
+  // successInk on green-100 6.5:1, dangerInk on red-100 6.8:1,
+  // successInkDark on green-900 6.5:1, dangerInkDark on red-900 5.3:1 —
+  // all past the 4.5:1 AAA body-text floor.
+  static const Color successContainer = Color(0xFFDCFCE7); // green-100
+  static const Color successContainerDark = Color(0xFF14532D); // green-900
+  static const Color alertContainer = Color(0xFFFEE2E2); // red-100
+  static const Color alertContainerDark = Color(0xFF7F1D1D); // red-900
+
   /// Info ink. Deliberately a step darker than [ocean]: the brand primary is
   /// 5.93:1 flat but only 4.37:1 once it sits on a 15% tint of itself, so it
   /// cannot double as its own chip label. Same locked hue (~205°).
@@ -123,6 +143,45 @@ class ShongjogTheme {
   static const double radiusSm = 12.0;
   static const double radius = 16.0;
   static const double radiusLg = 20.0;
+
+  // ─── Motion (interruptible, calm) ─────────────────────────
+  //
+  // docs/design.md §1: "Motion is restrained — fades and small shifts,
+  // never bounce or elastic." Three durations cover every case in the app;
+  // anything past durSlow is a design review, not a token. Reduced motion
+  // is honoured per call site via MediaQuery.disableAnimations (see
+  // AppPageRoute in router.dart for the page-level example) — never by
+  // retuning these values.
+  //
+  // 150/250/350, not design.md §5.5's 180/240: the BLAST plan §4.1's round
+  // numbers on the same scale, so sheets, cards and pages share one rhythm
+  // with the sheet's 400ms splash crossfade at the top of the family.
+  static const Duration durFast = Duration(milliseconds: 150); // taps, chips, icon swaps
+  static const Duration durBase = Duration(milliseconds: 250); // cards, sheets, page fades
+  static const Duration durSlow = Duration(milliseconds: 350); // hero moments, full-screen
+
+  /// One decelerating curve family — everything enters fast and settles
+  /// slow, so the app answers instantly without ever feeling playful.
+  /// [curveEmphasis] is for what the user is waiting on (page transitions);
+  /// [curveStandard] is the workhorse for entrances.
+  static const Curve curveEmphasis = Cubic(0.2, 0, 0, 1);
+  static const Curve curveStandard = Curves.easeOutCubic;
+
+  // ─── Spacing (4-based scale) ──────────────────────────────
+  //
+  // The scale behind every gap the app paints. Exists so the ~350
+  // magic-number SizedBoxes can migrate to tokens over time without any
+  // visual change — the values were already 4-multiples in practice.
+  // Tight pairs (4/8) for icon↔label and within-list rhythm; 16 is the
+  // standard screen padding; 24+ separates sections, never widgets.
+  static const double space1 = 4.0; // icon↔label, within-chip
+  static const double space2 = 8.0; // tight list rhythm, chip padding
+  static const double space3 = 12.0; // dense card internals
+  static const double space4 = 16.0; // standard screen padding
+  static const double space5 = 24.0; // between sections
+  static const double space6 = 32.0; // hero padding, sheet gutters
+  static const double space7 = 48.0; // section→CTA breathing room
+  static const double space8 = 64.0; // splash/empty-state air
 
   // ─── Helpers for custom widgets ───────────────────────────
 
@@ -408,11 +467,27 @@ class ShongjogTheme {
       // dark enough to read on it restores the middle step.
       secondaryContainer: isLight ? tonalFill : tonalFillDark,
       onSecondaryContainer: isLight ? infoInk : infoInkDark,
+      // tertiary carries the SUCCESS family — the "আমি ঠিক আছি" (I'm
+      // safe) tile is semantically safe=green, and these roles were
+      // previously undefined, so Flutter's baseline violet leaked onto
+      // the most-seen screen. onTertiary is ink, not white: white on
+      // the success fill measures 3.30:1 while ink measures 5.42:1 (see
+      // [onToneFill]), and slate-900 wins on the bright dark-mode fill
+      // as well.
+      tertiary: isLight ? success : successBright,
+      onTertiary: ink,
+      tertiaryContainer: isLight ? successContainer : successContainerDark,
+      onTertiaryContainer: isLight ? successInk : successInkDark,
       surface: surfaceColor,
       onSurface: textPrimary,
       surfaceContainerHighest: isLight ? surfaceDim : surfaceDimDark,
       error: errorColor,
       onError: onPrimaryColor,
+      // Same leak on the alert side: undefined errorContainer /
+      // onErrorContainer fell back to baseline pink instead of the alert
+      // family the triage tile and error chips semantically are.
+      errorContainer: isLight ? alertContainer : alertContainerDark,
+      onErrorContainer: isLight ? dangerInk : dangerInkDark,
       outline: isLight ? inkMuted : inkMutedDark,
       outlineVariant: borderColor,
     );

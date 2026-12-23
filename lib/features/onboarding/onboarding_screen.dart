@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../core/locale_controller.dart';
+import '../../features/voice/tts_service.dart';
 import '../../l10n/app_localizations.dart';
 
 /// First-run onboarding: welcome → permissions rationale → model download hint.
@@ -22,9 +24,64 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final _pageController = PageController();
   final _nameController = TextEditingController();
+  final _tts = TtsService();
   int _page = 0;
 
+  /// Voice guidance is OFF until the user taps "কথা বলুন". That tap IS
+  /// the consent: after it, every page is read aloud as it appears, so
+  /// a user who cannot read Bangla can follow the whole flow. Nothing
+  /// is ever spoken before that (no auto-playing audio without consent).
+  bool _voiceGuidance = false;
+
   static const _pages = 4;
+
+  final Set<Permission> _granted = {};
+
+  /// One permission per tap, next to the reason for it. Asking here, while
+  /// the user is calm, is what lets an SOS leave without a system dialog.
+  Future<void> _ask(Permission permission) async {
+    try {
+      final status = await permission.request();
+      if (status.isPermanentlyDenied) await openAppSettings();
+      if (mounted && status.isGranted) {
+        setState(() => _granted.add(permission));
+      }
+    } catch (e) {
+      debugPrint('[Onboarding] permission request failed: $e');
+    }
+  }
+
+  /// The spoken text for [page] — title plus the lines that matter,
+  /// built from the same l10n strings the page shows.
+  String _pageSpeech(int page) {
+    final l10n = AppLocalizations.of(context);
+    switch (page) {
+      case 0:
+        return '${l10n.onboardingWelcome}. ${l10n.onboardingDesc}';
+      case 1:
+        return '${l10n.onboardingYourName}. ${l10n.onboardingNameDesc}';
+      case 2:
+        return '${l10n.onboardingPermRequired}. '
+            '${l10n.onboardingMic}: ${l10n.onboardingMicDesc}. '
+            '${l10n.onboardingGps}: ${l10n.onboardingGpsDesc}. '
+            '${l10n.onboardingPhone}: ${l10n.onboardingPhoneDesc}. '
+            '${l10n.onboardingPermHint}';
+      default:
+        return '${l10n.onboardingModelTitle}. ${l10n.onboardingModelDesc}';
+    }
+  }
+
+  /// Read the current page aloud and turn voice guidance on for the rest
+  /// of the flow. Fire-and-forget: a missing TTS engine must never block
+  /// the onboarding.
+  Future<void> _speakCurrentPage() async {
+    _voiceGuidance = true;
+    try {
+      await _tts.speak(_pageSpeech(_page));
+    } catch (e) {
+      debugPrint('[Onboarding] TTS failed: $e');
+    }
+  }
 
   Future<void> _saveName() async {
     final name = _nameController.text.trim();
@@ -38,6 +95,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void dispose() {
     _nameController.dispose();
     _pageController.dispose();
+    // Stop any in-flight speech — the flow is over.
+    try {
+      _tts.stop();
+    } catch (_) {}
     super.dispose();
   }
 
@@ -97,7 +158,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Expanded(
               child: PageView(
                 controller: _pageController,
-                onPageChanged: (i) => setState(() => _page = i),
+                onPageChanged: (i) {
+                  setState(() => _page = i);
+                  // Voice guidance continues once the user has opted in.
+                  if (_voiceGuidance) _speakCurrentPage();
+                },
                 children: [
                   _welcomePage(),
                   _profilePage(),
@@ -246,16 +311,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             icon: Icons.mic_rounded,
             title: AppLocalizations.of(context).onboardingMic,
             desc: AppLocalizations.of(context).onboardingMicDesc,
+            permission: Permission.microphone,
           ),
           _permissionItem(
             icon: Icons.location_on_rounded,
             title: AppLocalizations.of(context).onboardingGps,
             desc: AppLocalizations.of(context).onboardingGpsDesc,
+            permission: Permission.locationWhenInUse,
           ),
           _permissionItem(
-            icon: Icons.phone_rounded,
+            icon: Icons.sms_rounded,
             title: AppLocalizations.of(context).onboardingPhone,
             desc: AppLocalizations.of(context).onboardingPhoneDesc,
+            permission: Permission.sms,
           ),
           const SizedBox(height: 24),
           Text(
@@ -279,14 +347,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.downloading_rounded,
+          // The flow ENDS on a success, not on a chore: the model is an
+          // optional extra that comes after the user already feels ready.
+          Icon(Icons.check_circle_rounded,
               size: 64, color: Theme.of(context).colorScheme.primary),
           const SizedBox(height: 24),
           Text(
-            AppLocalizations.of(context).onboardingModelTitle,
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+            AppLocalizations.of(context).onboardingReady,
+            style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
+          Text(
+            AppLocalizations.of(context).onboardingModelTitle,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 8),
           Text(
             AppLocalizations.of(context).onboardingModelDesc,
             textAlign: TextAlign.center,
@@ -316,6 +391,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     required IconData icon,
     required String title,
     required String desc,
+    required Permission permission,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -343,6 +419,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ],
             ),
           ),
+          const SizedBox(width: 8),
+          if (_granted.contains(permission))
+            Icon(Icons.check_circle_rounded,
+                color: ShongjogTheme.success, semanticLabel: title)
+          else
+            Semantics(
+              label: title,
+              child: FilledButton.tonal(
+                // The theme's buttons fill the width; in a row that leaves
+                // no room for the text.
+                style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: () => _ask(permission),
+                child: Text(AppLocalizations.of(context).permissionAllow),
+              ),
+            ),
         ],
       ),
     );
@@ -376,7 +467,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   icon: const Icon(Icons.arrow_back_rounded),
                 ),
               ],
-              const Spacer(),
+              // Voice guidance: the one affordance a user who cannot read
+              // Bangla needs. Tapping it reads the page aloud AND turns
+              // guidance on for the pages that follow.
+              // Takes the free space and wraps, so large text can never push
+              // the Next button off the screen.
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: OutlinedButton.icon(
+                    onPressed: _speakCurrentPage,
+                    icon: const Icon(Icons.volume_up_rounded, size: 20),
+                    label: Text(AppLocalizations.of(context).onboardingSpeak),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
               IconButton.filledTonal(
                 tooltip: AppLocalizations.of(context).next,
                 onPressed: _next,
@@ -423,13 +529,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ],
           ),
           const SizedBox(height: 4),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: _back,
-              icon: const Icon(Icons.arrow_back_rounded, size: 18),
-              label: Text(AppLocalizations.of(context).back),
-            ),
+          Row(
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: _back,
+                  icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                  label: Text(AppLocalizations.of(context).back),
+                ),
+              ),
+              const Spacer(),
+              // Voice guidance stays available on the last page too.
+              OutlinedButton.icon(
+                onPressed: _speakCurrentPage,
+                icon: const Icon(Icons.volume_up_rounded, size: 20),
+                label: Text(AppLocalizations.of(context).onboardingSpeak),
+              ),
+            ],
           ),
         ],
       ),

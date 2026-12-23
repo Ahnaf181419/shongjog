@@ -10,12 +10,8 @@ import 'situation_summary_service.dart';
 /// AI Situation Summary screen (Module E in docs/AI-FIRST-FEATURES.md).
 ///
 /// Aggregates reports from the live chat history + the safety status
-/// service. (Audit F4, 2026-09-08 — used to summarize 3 hardcoded
-/// sample queries, which made a demo look real but was fiction; this
-/// is now the real path. The samples are kept as an empty-state seed
-/// only, when there is genuinely nothing to summarize.)
-/// In a fuller iteration this would feed from
-/// the chat history store + the SOS dispatcher.
+/// service. With nothing to summarize it says so: no sample reports are ever
+/// shown, because "SOS, trapped" on this screen must mean a real person.
 class SituationSummaryScreen extends StatefulWidget {
   const SituationSummaryScreen({super.key});
 
@@ -36,11 +32,7 @@ class _SituationSummaryScreenState extends State<SituationSummaryScreen> {
 
   /// Aggregate the live data sources into a single report list for the
   /// summarizer. Empty in a fresh install; filled when there is chat
-  /// history or a safety report. Three placeholder reports are returned
-  /// only when the list would otherwise be empty, so a brand-new user
-  /// still sees a meaningful demo summary rather than a blank screen —
-  /// those samples are clearly marked [demo seed] in the prompt so the
-  /// model output stays grounded in real, not fictional, content.
+  /// history or a safety report.
   Future<List<SituationReport>> _collectReports() async {
     final out = <SituationReport>[];
 
@@ -73,23 +65,7 @@ class _SituationSummaryScreenState extends State<SituationSummaryScreen> {
       // reports. Don't fail the whole summary for a chat-history glitch.
     }
 
-    if (out.isNotEmpty) return out;
-
-    // Empty-state demo seed (audit F4) — only when nothing real exists.
-    return [
-      SituationReport.now(
-        query: 'ডেমো: নিকটস্থ সাইক্লোন শেল্টার',
-        source: 'demo seed',
-      ),
-      SituationReport.now(
-        query: 'ডেমো: বন্যার পানি কতদিন থাকবে?',
-        source: 'demo seed',
-      ),
-      SituationReport.now(
-        query: 'ডেমো: SOS — আটকা পড়েছি',
-        source: 'demo seed',
-      ),
-    ];
+    return out;
   }
 
   Future<void> _generate() async {
@@ -124,39 +100,41 @@ class _SituationSummaryScreenState extends State<SituationSummaryScreen> {
     );
   }
 
-  FutureBuilder<int> _buildCountFuture() =>
-      FutureBuilder<int>(
-        future: _reportCountFuture,
-        builder: (ctx, snap) {
-          final n = snap.data;
-          if (n == null) return const SizedBox.shrink();
-          final l10n = AppLocalizations.of(context);
-          return Text(
-            l10n.situationIntro(numberForLocale(n, l10n.localeName)),
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 16, height: 1.5),
-          );
-        },
-      );
-
   Widget _buildIntro() {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.summarize_outlined,
-                size: 72, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(height: 16),
-            _buildCountFuture(),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: _generate,
-              icon: const Icon(Icons.auto_awesome_rounded),
-              label: Text(AppLocalizations.of(context).situationGenerate),
-            ),
-          ],
+        child: FutureBuilder<int>(
+          future: _reportCountFuture,
+          builder: (context, snap) {
+            final n = snap.data;
+            if (n == null) return const SizedBox.shrink();
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.summarize_outlined,
+                    size: 72, color: Theme.of(context).colorScheme.primary),
+                const SizedBox(height: 16),
+                Text(
+                  n == 0
+                      ? l10n.summaryEmpty
+                      : l10n.situationIntro(
+                          numberForLocale(n, l10n.localeName)),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 16, height: 1.5),
+                ),
+                if (n > 0) ...[
+                  const SizedBox(height: 24),
+                  FilledButton.icon(
+                    onPressed: _generate,
+                    icon: const Icon(Icons.auto_awesome_rounded),
+                    label: Text(l10n.situationGenerate),
+                  ),
+                ],
+              ],
+            );
+          },
         ),
       ),
     );

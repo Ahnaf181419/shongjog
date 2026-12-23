@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../core/model_manager.dart';
 import 'situation_summary_strings_loader.dart';
 import '../../core/bangla_numerals.dart';
 
@@ -95,16 +96,43 @@ Future<String> generateSituationSummary(
     return fallbackSituationSummary(const [], s: strings, locale: locale);
   }
 
-  buildSituationPrompt(reports, s: strings);
-  debugPrint('[SitSummary] entered with ${reports.length} reports');
-  // For now we use the deterministic fallback as the model path
-  // isn't wired into this service in the current build.
+  // Same tier discipline as the planner/kit/risk services: try the
+  // on-device model when a variant is on disk, else (or on any failure)
+  // the deterministic aggregation. The prompt used to be built and
+  // discarded here — the model path is now actually wired.
+  final prompt = buildSituationPrompt(reports, s: strings);
+  if (prompt != null) {
+    try {
+      final shouldTryDevice =
+          modelManager.isReady || await modelManager.isAnyOnDisk();
+      if (shouldTryDevice) {
+        final raw = await modelManager.generate(prompt);
+        final cleaned = _clean(raw);
+        if (cleaned.isNotEmpty) {
+          debugPrint('[SitSummary] model len=${cleaned.length}');
+          return cleaned;
+        }
+      }
+    } catch (e) {
+      debugPrint('[SitSummary] model failed, using fallback: $e');
+    }
+  }
+
   final summary = fallbackSituationSummary(reports, s: strings, locale: locale);
-  debugPrint('[SitSummary] generated len=${summary.length}');
+  debugPrint('[SitSummary] fallback len=${summary.length}');
   return summary;
-  // prompt is intentionally built but unused here — kept for the future
-  // model-driven path.
-  // ignore: dead_code
-  // ignore: unused_local_variable
-  // final _ = prompt;
+}
+
+/// Strip control tokens + turn markers from the model output.
+/// Same cleanup the planner/kit/risk services apply to raw generations.
+String _clean(String raw) {
+  var s = raw;
+  // Remove thinking-channel leaks.
+  s = s.replaceAll(
+      RegExp(r'<\|channel\|>thinking.*?(?=<\|channel\|>final|$)',
+          dotAll: true),
+      '');
+  // Remove any remaining channel tags.
+  s = s.replaceAll(RegExp(r'<\|[^|]*\|>'), '');
+  return s.trim();
 }

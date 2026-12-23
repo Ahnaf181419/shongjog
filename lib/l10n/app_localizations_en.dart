@@ -55,13 +55,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingGps => 'Location (GPS)';
 
   @override
-  String get onboardingGpsDesc => 'To find nearby shelters';
+  String get onboardingGpsDesc =>
+      'To tell your family where you are in an emergency';
 
   @override
-  String get onboardingPhone => 'Phone & SMS';
+  String get onboardingPhone => 'SOS messages (SMS)';
 
   @override
-  String get onboardingPhoneDesc => 'For emergency calls and SOS';
+  String get onboardingPhoneDesc => 'To tell your family even without internet';
 
   @override
   String get onboardingPermHint => 'You can change these anytime from Settings';
@@ -71,7 +72,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingModelDesc =>
-      'Download the Gemma 4 E2B model (~1.5 GB) for a fully offline AI assistant.\n\nCloud AI works when online. Offline, you\'ll get quick answers from cards and the knowledge base without cloud AI.';
+      'Download the Gemma 4 E2B model (~2.5 GB) for a fully offline AI assistant.\n\nCloud AI works when online. Offline, you\'ll get quick answers from cards and the knowledge base without cloud AI.';
 
   @override
   String get onboardingModelHint =>
@@ -91,6 +92,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTitle => 'Settings';
+
+  @override
+  String get privacyCloudHousehold =>
+      'Let the cloud assistant use my family details';
+
+  @override
+  String get privacyCloudHouseholdDesc =>
+      'When on, your family\'s ages and health details go over the internet to the online AI. When off, they stay on this phone.';
 
   @override
   String get sectionAppearance => 'Appearance';
@@ -145,13 +154,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get soundHintDesc => 'A chime when AI answer is ready';
-
-  @override
-  String get prepTips => 'Preparation Tips';
-
-  @override
-  String get prepTipsDesc =>
-      'Tip cards on the home screen based on chat history';
 
   @override
   String get meshAutoSaveMedia => 'Save mesh media to gallery';
@@ -211,12 +213,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutAppDesc => 'Credits, license, version';
-
-  @override
-  String get adminLogin => 'Admin Login';
-
-  @override
-  String get adminLoginDesc => 'Broadcast messages and management';
 
   @override
   String get clearCacheConfirmTitle => 'Clear Cache?';
@@ -298,9 +294,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusOffline => 'Offline';
 
   @override
-  String get dataReady => 'Data Ready';
-
-  @override
   String get emergencyCards => 'Emergency Cards';
 
   @override
@@ -338,7 +331,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeTip1 =>
-      'During flood season, boil drinking water for at least 1 minute. Keep ORS in stock to prevent waterborne illness.';
+      'During flood season, boil drinking water for at least 1 minute. Keep ORS in stock to treat diarrhoea.';
 
   @override
   String get homeTip2 =>
@@ -358,7 +351,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeTip6 =>
-      'Make ORS at home for diarrhoea: mix 1 teaspoon sugar and half a teaspoon salt into 1 litre of boiled, cooled water.';
+      'Make ORS at home for diarrhoea: mix 6 level teaspoons of sugar and half a level teaspoon of salt into 1 litre of boiled, cooled water.';
 
   @override
   String get homeTip7 =>
@@ -382,7 +375,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeTip12 =>
-      'Caught outside in a severe storm, lie flat on low ground. Do not stand beside trees.';
+      'Caught outside in a storm, get quickly to a shelter or the upper floor of a solid building. Do not stay on low ground, the storm surge can drown you. Keep away from trees and electricity poles.';
 
   @override
   String get homeTip13 =>
@@ -402,11 +395,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeTip17 =>
-      'For fever, sponge the body with a wet cloth and drink plenty of water. Above 40°C, go to hospital.';
+      'For fever, sponge the body with a wet cloth, drink plenty of water and take only paracetamol. It could be dengue, so do not take ibuprofen or aspirin. See a doctor if it is above 102°F or lasts more than 3 days.';
 
   @override
   String get homeTip18 =>
-      'During a sea storm, stay away from the coast. If the waves look abnormal, move to high ground at once.';
+      'When a sea storm signal is given, leave the coast and go to a shelter or high ground. Do not wait for the waves to rise.';
 
   @override
   String get homeTip19 =>
@@ -531,13 +524,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String smsSent(Object count) {
-    return '$count SMS sent.';
-  }
-
-  @override
   String willNotifyOnReconnect(Object count) {
-    return '$count will be notified when connected.';
+    return '$count people have not been told yet. We will try again when there is signal.';
   }
 
   @override
@@ -620,7 +608,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Searching for nearby devices...\nKeep Wi-Fi on. If Shongjog\nusers are nearby, they\'ll appear here.';
 
   @override
-  String get meshWifiOff => 'Wi-Fi is off — turn it on and try again';
+  String meshDangerTitle(String name) {
+    return '$name is in danger';
+  }
+
+  @override
+  String meshDangerBody(String danger, String phone) {
+    return '$danger · $phone\nReceived over the offline mesh, not verified';
+  }
 
   @override
   String get meshPermissions =>
@@ -838,16 +833,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get triageCalling999 => 'Call 999 — Dialing in phone app';
 
   @override
-  String get shelterTitle => 'Nearby Shelter';
+  String get shelterTitle => 'Shelter and map';
 
   @override
-  String get shelterSearchTooltip => 'Search Shelter';
+  String get shelterSearchTooltip => 'Search the map';
 
   @override
   String get shelterClearRoute => 'Clear Route';
 
   @override
-  String get shelterOfflineBanner => 'Offline — Showing cached tiles';
+  String get shelterOfflineBanner => 'Offline';
 
   @override
   String get shelterMapView => 'Map';
@@ -897,7 +892,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shelterDetails => 'Details';
 
   @override
-  String get shelterNoData => 'No shelter information';
+  String get shelterNoData =>
+      'There is no verified shelter list on this phone yet.';
+
+  @override
+  String get shelterAskLocal =>
+      'Ask your Union Parishad or a CPP volunteer where to go. If you cannot reach them, call 999 or 333.';
+
+  @override
+  String get shelterSearchMap => 'Search for a place on the map';
+
+  @override
+  String get shelterMapResultsNote =>
+      'These are OpenStreetMap search results, not a list of official shelters.';
+
+  @override
+  String get summaryEmpty =>
+      'There is nothing to summarise yet. Ask the AI a question or report your status, and you can create a summary here.';
 
   @override
   String get shelterBriefLoading => 'Loading shelter information.';
@@ -916,7 +927,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shelterKm => 'km';
 
   @override
-  String get shelterSearchHint => 'Search shelters...';
+  String get shelterSearchHint =>
+      'Search for an area, hospital or police station';
 
   @override
   String get shelterSelectDistrict => 'Select district';
@@ -1054,21 +1066,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emergencyCallButton => 'Call';
 
   @override
-  String get emergencyDefaultUser => 'User';
-
-  @override
-  String get emergencyDefaultPhone => 'Unknown';
-
-  @override
-  String get emergencyGpsDenied => 'GPS permission not granted';
-
-  @override
-  String get emergencyGpsNotFound => 'GPS not found (no satellite signal?)';
-
-  @override
-  String get emergencySosFailed => 'SOS not sent — messaging app not found';
-
-  @override
   String get emergencyCallFallback => 'Call someone or 999.';
 
   @override
@@ -1141,7 +1138,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sosAiSuccess => 'AI generated — please review.';
 
   @override
-  String get sosSentOk => 'SOS report sent to 999.';
+  String sosSentOk(String count) {
+    return 'SOS message sent to $count numbers. 999 may not see texts, so call now.';
+  }
+
+  @override
+  String get smsHandedOff => 'Your message is ready. Now press Send.';
+
+  @override
+  String get emergencyDialFailed =>
+      'Could not open the dialer. Open your phone app and dial 999.';
+
+  @override
+  String get permissionAllow => 'Allow';
 
   @override
   String get sosSendFailed => 'SOS could not be sent — call 999 now.';
@@ -1263,6 +1272,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminBroadcastSuccess => 'Message sent';
 
   @override
+  String get adminBroadcastQueued =>
+      'Not delivered yet. It will be sent when the internet is back.';
+
+  @override
+  String get adminBroadcastFailed => 'Message not sent. Nobody received it.';
+
+  @override
   String get adminBroadcastSection => 'Global Broadcast';
 
   @override
@@ -1275,7 +1291,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminBroadcastButton => 'Send Message';
 
   @override
-  String get adminLoginError => 'Wrong username or password.';
+  String get adminLoginError => 'Wrong email or password.';
+
+  @override
+  String get adminLoginNotAdmin => 'This account does not have admin access.';
+
+  @override
+  String get adminLoginOffline =>
+      'Could not reach the server. Check your internet and try again.';
 
   @override
   String get adminLoginTitle => 'Admin Login';
@@ -1287,10 +1310,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminLoginSubtitle => 'Please provide your correct credentials.';
 
   @override
-  String get adminUsernameLabel => 'Username';
+  String get adminUsernameLabel => 'Email';
 
   @override
-  String get adminUsernameValidator => 'Enter username';
+  String get adminUsernameValidator => 'Enter your email';
 
   @override
   String get adminPasswordLabel => 'Password';
@@ -1649,7 +1672,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get safetyStatusDesc =>
-      'Report your current status. Notify your contacts and emergency services.';
+      'Tell your family and emergency contacts by SMS. For emergency services, call 999.';
 
   @override
   String get safetySafeButton => 'I\'m Safe';
@@ -1663,17 +1686,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dangerSmsSummary(Object pending, Object sent) {
-    return '$sent SMS sent, $pending pending.';
+    return '$sent people told, $pending not yet. We will keep trying.';
   }
 
   @override
-  String get safetyDangerSent => 'Danger alert sent.';
-
-  @override
   String get safetyStatusSent => 'Safe status sent';
-
-  @override
-  String get dangerAlertSent => 'Danger alert sent — help is coming';
 
   @override
   String get safetyStatusNone => 'No status reported yet';
@@ -1745,7 +1762,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get triageRouteBleeding => 'Stop bleeding';
 
   @override
-  String get triageRouteDrowning => 'Drowning — extraction & CPR';
+  String get triageRouteDrowning => 'Drowning — get them out, check breathing';
 
   @override
   String get triageRouteSnakebite => 'Snakebite — seek medical help';
@@ -1757,35 +1774,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get triageRouteBurn => 'Severe burn — cool with water';
 
   @override
-  String get triageRouteChoking => 'Choking — back & abdominal thrusts';
+  String get triageRouteChoking => 'Choking — start with 5 back blows';
 
   @override
   String get triageRouteEscalation => 'Emergency help needed';
 
   @override
-  String get triageStepCpr => 'Press chest 110 times/min. Ratio 30:2.';
+  String get triageStepCpr =>
+      'Push hard on the center of the chest, 100–120 per minute. 30 compressions, then 2 breaths.';
 
   @override
   String get triageStepBleeding =>
-      'Apply pressure with clean cloth to stop bleeding.';
+      'Press hard with a clean cloth. Do not let go.';
 
   @override
-  String get triageStepDrowning => 'Check if breathing. CPR if needed.';
+  String get triageStepDrowning =>
+      'Check if breathing. If not, first give 5 rescue breaths, then CPR.';
 
   @override
   String get triageStepSnakebite =>
-      'Stay calm, don\'t cut or suck. Get to hospital fast.';
+      'Keep them calm and still. Do not cut, suck or tie tightly. Go to hospital now.';
 
   @override
   String get triageStepRecovery => 'Turn on side. Check breathing.';
 
   @override
   String get triageStepBurn =>
-      'Cool with lukewarm water for 20 minutes continuously.';
+      'Cool under cool running water for 20 minutes. No ice.';
 
   @override
   String get triageStepChoking =>
-      '5 back blows, then 5 abdominal thrusts (Heimlich).';
+      '5 firm back blows, then 5 abdominal thrusts. Under 1 year, chest thrusts instead.';
 
   @override
   String get triageStepEscalation =>
@@ -2031,7 +2050,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shelterOfflineTiles =>
-      'Offline — map tiles won\'t load, but shelter locations are visible';
+      'Offline — map tiles won\'t load. Only areas you have opened before will show';
 
   @override
   String get shelterNoResults => 'No shelters found';
@@ -2568,32 +2587,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get modelInfoRamE4b => '~5 GB';
 
   @override
-  String get demoSeedQ1Question => 'How do I make ORS?';
-
-  @override
-  String get demoSeedQ1Answer =>
-      'Mix 6 teaspoons of sugar and half a teaspoon of salt into 1 litre of clean water. Stir well and drink within 24 hours. Feed children small spoonfuls often.';
-
-  @override
-  String get demoSeedQ2Question => 'Where is the nearest shelter?';
-
-  @override
-  String get demoSeedQ2Answer =>
-      'Open the Shelter map (Home → Shelter) to see the nearest cyclone shelters. With GPS permission on, you get a sorted list by distance.';
-
-  @override
-  String get demoSeedQ3Question => 'What do I do for a snakebite?';
-
-  @override
-  String get demoSeedQ3Answer =>
-      'Keep the patient calm. Don\'t cut, suck, or use a tourniquet. Immobilize the bitten limb and get to the nearest hospital quickly.';
-
-  @override
   String get insightCycloneTitle => 'Cyclone preparation';
 
   @override
   String get insightCycloneBody =>
-      'Check your nearest shelter on the map before the storm arrives.';
+      'Ask your Union Parishad or a CPP volunteer where to shelter before the storm arrives.';
 
   @override
   String get insightFloodTitle => 'Flood alert';
@@ -2688,7 +2686,180 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String emergencyGpsFallbackNotice(String warning, String phone) {
-    return '$warning — call $phone';
+  String get threatLevelPeace => 'Normal';
+
+  @override
+  String get threatLevelWatch => 'Stay alert';
+
+  @override
+  String get threatLevelWarning => 'High risk';
+
+  @override
+  String get threatLevelCrisis => 'Extreme danger';
+
+  @override
+  String get threatBannerWatch =>
+      'Hazard activity detected — finish your preparations';
+
+  @override
+  String get threatBannerWarning =>
+      'Serious danger likely — find out now where you will shelter';
+
+  @override
+  String get threatBannerCrisis => 'Move to safety now';
+
+  @override
+  String get crisisModeTitle => 'Emergency';
+
+  @override
+  String get crisisActionHelp => 'I need help';
+
+  @override
+  String get crisisActionImSafe => 'I\'m safe';
+
+  @override
+  String get crisisActionShelter => 'Shelter';
+
+  @override
+  String crisisNearestShelter(String distance) {
+    return 'Nearest shelter: $distance';
   }
+
+  @override
+  String get crisisTapToAct => 'Tap the large buttons';
+
+  @override
+  String get householdCardTitle => 'My household';
+
+  @override
+  String householdMembersCount(String count) {
+    return '$count members';
+  }
+
+  @override
+  String householdNeedsHelpCount(String count) {
+    return '$count need help moving';
+  }
+
+  @override
+  String get householdSetupTitle => 'Add your household';
+
+  @override
+  String get householdSetupDesc =>
+      'Reach everyone in your family with one tap in an emergency';
+
+  @override
+  String get householdCheckIn => 'Tell everyone: I\'m safe';
+
+  @override
+  String householdCheckInSent(String count) {
+    return 'Notified $count people';
+  }
+
+  @override
+  String householdLastCheckIn(String name, String time) {
+    return '$name — safe at $time';
+  }
+
+  @override
+  String get householdEmpty => 'No members added yet';
+
+  @override
+  String get householdMemberAdd => 'Add member';
+
+  @override
+  String get householdMemberName => 'Name';
+
+  @override
+  String get householdMemberRelation => 'Relation';
+
+  @override
+  String get householdMemberAge => 'Age';
+
+  @override
+  String get householdMemberNeedsHelp => 'Needs help moving';
+
+  @override
+  String get householdMemberBloodGroup => 'Blood group';
+
+  @override
+  String get householdMemberMedicalNotes => 'Medical notes';
+
+  @override
+  String get householdMemberSave => 'Save';
+
+  @override
+  String get householdMemberRemove => 'Remove member';
+
+  @override
+  String answerSourceWith(String source) {
+    return 'Source: $source';
+  }
+
+  @override
+  String get answerShare => 'Share';
+
+  @override
+  String get onboardingSpeak => 'Speak';
+
+  @override
+  String get onboardingAreaSaved => 'Your area is saved';
+
+  @override
+  String get medicalCardTitle => 'Emergency medical card';
+
+  @override
+  String get medicalCardBloodGroup => 'Blood group';
+
+  @override
+  String get medicalCardAllergies => 'Allergies';
+
+  @override
+  String get medicalCardMedications => 'Medications';
+
+  @override
+  String get medicalCardEmergencyContact => 'Emergency contact';
+
+  @override
+  String get medicalCardAddPrompt => 'Add details';
+
+  @override
+  String get medicalCardWidgetHint =>
+      'Keep the card on your home screen — responders can read it even while your phone is locked';
+
+  @override
+  String get communityReportTitle => 'Damage report';
+
+  @override
+  String get communityReportSubmit => 'Submit report';
+
+  @override
+  String get communityMyReports => 'My reports';
+
+  @override
+  String get communityReportSent => 'Report sent — waiting for verification';
+
+  @override
+  String get communityReportPending => 'Awaiting verification';
+
+  @override
+  String get communityReportApproved => 'Approved';
+
+  @override
+  String get communityNeedHelp => 'Needs help';
+
+  @override
+  String get communityInjured => 'Injured';
+
+  @override
+  String get communityNoReports => 'No reports yet';
+
+  @override
+  String get onboardingReady => 'You\'re ready';
+
+  @override
+  String get medicalCardSubtitle => 'Blood group and medical details';
+
+  @override
+  String get sosSendButton => 'Send SOS';
 }

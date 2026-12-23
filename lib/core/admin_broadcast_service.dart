@@ -36,9 +36,27 @@ class AdminMessage {
       );
 }
 
+/// What happened to a broadcast the admin sent.
+enum BroadcastResult {
+  /// The server accepted it.
+  sent,
+
+  /// No answer yet (usually offline). Firestore keeps it and sends it later.
+  queued,
+
+  /// It was not sent and will not be.
+  failed,
+}
+
 class AdminBroadcastService extends ChangeNotifier {
-  AdminBroadcastService({FirebaseFirestore? firestore})
-      : _injectedFirestore = firestore;
+  AdminBroadcastService({
+    FirebaseFirestore? firestore,
+    this.sendTimeout = const Duration(seconds: 8),
+  }) : _injectedFirestore = firestore;
+
+  /// How long [addMessage] waits for the server before reporting `queued`.
+  /// Offline, a Firestore write never completes, so it cannot just be awaited.
+  final Duration sendTimeout;
 
   static const _fileName = 'admin_broadcasts.json';
   static const _collection = 'broadcasts';
@@ -165,7 +183,10 @@ class AdminBroadcastService extends ChangeNotifier {
   static int _notificationId(String messageId) =>
       messageId.hashCode & 0x7fffffff;
 
-  Future<void> addMessage(String text) async {
+  /// Send a broadcast and say what became of it. A message the server refuses
+  /// is taken back out of [messages], so the sent log never lists it — also
+  /// when the refusal only arrives after [sendTimeout].
+  Future<BroadcastResult> addMessage(String text) async {
     await initialize();
     final msg = AdminMessage(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
@@ -177,9 +198,21 @@ class AdminBroadcastService extends ChangeNotifier {
     await _save();
     notifyListeners();
     try {
-      await _firestore.collection(_collection).doc(msg.id).set(msg.toJson());
+      return await _firestore
+          .collection(_collection)
+          .doc(msg.id)
+          .set(msg.toJson())
+          .then((_) => BroadcastResult.sent, onError: (Object e) async {
+        debugPrint('AdminBroadcastService: broadcast rejected: $e');
+        _messages.removeWhere((m) => m.id == msg.id);
+        await _save();
+        notifyListeners();
+        return BroadcastResult.failed;
+      }).timeout(sendTimeout, onTimeout: () => BroadcastResult.queued);
     } catch (e) {
+      // No Firebase app at all: nothing was queued.
       debugPrint('AdminBroadcastService: Firestore submit failed: $e');
+      return BroadcastResult.failed;
     }
   }
 

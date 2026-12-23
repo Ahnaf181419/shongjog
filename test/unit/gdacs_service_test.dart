@@ -178,6 +178,23 @@ void main() {
       expect(alerts.first.isBangladesh, isTrue);
     });
 
+    test('only cyclones are kept from the wider Bay of Bengal box', () {
+      String item(String type, String point) => '''
+  <item>
+    <title>$type $point</title>
+    <georss:point>$point</georss:point>
+    <gdacs:eventtype>$type</gdacs:eventtype>
+  </item>''';
+      final alerts = GdacsService.parseRssForTest([
+        '<rss><channel>',
+        item('TC', '10.0 86.0'),
+        item('FL', '10.0 86.0'),
+        item('TC', '10.0 70.0'), // Arabian Sea
+        '</channel></rss>',
+      ].join());
+      expect(alerts!.map((a) => a.title), ['TC 10.0 86.0']);
+    });
+
     test('returns empty list when feed has no items', () {
       const xml = '<rss><channel></channel></rss>';
       final alerts = GdacsService.parseRssForTest(xml);
@@ -221,6 +238,31 @@ void main() {
       expect(alerts!.length, 1);
       expect(alerts.first.title, 'Heavy rain alert: 400mm expected in Bangladesh');
       expect(alerts.first.severity, GdacsSeverity.red);
+    });
+  });
+
+  group('GdacsAlert.isActiveAt', () {
+    final now = DateTime.utc(2026, 12, 10, 12);
+    bool? active(String type, {bool? current, int? hoursAgo}) => GdacsAlert(
+          title: 't',
+          latitude: 22,
+          longitude: 90,
+          severity: GdacsSeverity.red,
+          eventType: type,
+          isCurrent: current,
+          toDate:
+              hoursAgo == null ? null : now.subtract(Duration(hours: hoursAgo)),
+        ).isActiveAt(now);
+
+    test('follows iscurrent, except where it lies', () {
+      expect(active('FL', current: false, hoursAgo: 1), isFalse);
+      // Real floods stay current with a todate three days old.
+      expect(active('FL', current: true, hoursAgo: 80), isTrue);
+      expect(active('TC', current: true, hoursAgo: 6), isTrue);
+      expect(active('TC', current: true, hoursAgo: 25), isFalse);
+      // GDACS keeps a quake "current" for days; a quake is one moment.
+      expect(active('EQ', current: true, hoursAgo: 40), isNull);
+      expect(active('FL'), isNull);
     });
   });
 

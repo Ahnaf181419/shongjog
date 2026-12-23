@@ -154,3 +154,11 @@ Shongjog-*.apk
 # Internal advisor / skill audit plans — local-only design notes, not
 # repo source. Reviewer-facing design lives in docs/ instead.
 /advisor-plans/
+
+# Scratch artefacts that were committed once by accident (audit 2026-09-15).
+# `default.profraw` is an LLVM coverage dump; BEFORE* were one-off baselines
+# captured during the text-consolidation sweep.
+*.profraw
+BEFORE.md
+BEFORE-bangla-count.txt
+logo_prompt.txt

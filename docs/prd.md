@@ -52,7 +52,11 @@ voice — directly addresses a recurring, high-stakes, real-world failure.
 Shongjog is a **Flutter mobile app with Gemma 4 running fully on-device.** The user asks
 an emergency question in Bangla — by voice or text — and the app:
 
-1. Understands the question (Vosk-Bangla speech-to-text, fully offline).
+1. Understands the question (speech-to-text). NOTE: the offline Vosk path is
+   still a stub — `vosk_flutter` 0.1.2 ships `compileSdk 33`, which AGP 9.x
+   rejects — so this currently runs through the platform recogniser, which
+   needs a network on many Android builds. See `docs/architecture.md` §Voice
+   in. Voice input is the one part of the offline thesis not yet delivered.
 2. Retrieves the most relevant, **verified** emergency guidance from an on-device
    knowledge base (RAG via EmbeddingGemma 300M).
 3. Uses **Gemma 4 E2B** to generate a clear, grounded, step-by-step answer in simple
@@ -157,7 +161,7 @@ answer using **Retrieval-Augmented Generation** over a curated, on-device knowle
 
 | # | Feature |
 |---|---|
-| S5 | **Voice input** — speak your emergency hands-free (Vosk-Bangla, fully offline) |
+| S5 | **Voice input** — speak your emergency hands-free (online STT today; offline Vosk is a documented stub — see §3 note) |
 | S6 | **Offline shelter locator** — bundled GeoJSON of cyclone shelters + device GPS, triggered by a Gemma function call |
 | S7 | **One-tap emergency dial** (999 / 333) and a **pre-drafted location SOS SMS** (SMS often works on the cellular voice channel when data is down) |
 
@@ -215,8 +219,11 @@ These are the product-level decisions; technical rationale lives in
   hybrid) for offline-first top-k. Brute-force cosine over ~23 vectors, no HNSW at this
   scale. EmbeddingGemma 300M is the planned on-device embedder once `flutter_gemma`
   exposes that API (see `docs/architecture.md` §5).
-- **Voice in:** Vosk-Bangla model bundled in assets (true offline, no Google STT
-  dependency). See `docs/architecture.md` §Voice for the tradeoffs.
+- **Voice in:** today the online `speech_to_text` provider with locale resolution
+  and failure classification. The bundled Vosk-Bangla offline path is a documented
+  stub (`vosk_flutter` 0.1.2 ships compileSdk 33, which AGP 9.x rejects) — see
+  §3 note and `lib/features/voice/vosk_stt_provider.dart` for the unblock options.
+  shortcut: copy updated ahead of the code; remove when offline STT ships.
 - **Voice out:** `flutter_tts` with `bn-BD` locale; `bn-IN` fallback.
 - **Maps:** `flutter_map` + bundled GeoJSON cyclone shelters; offline MBTiles for the
   regions we cover.

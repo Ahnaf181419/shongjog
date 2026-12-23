@@ -104,34 +104,48 @@ class _TriageWizardScreenState extends State<TriageWizardScreen> {
               Padding(
                 padding: const EdgeInsetsDirectional.only(end: 4),
                 child: Center(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 6),
-                    decoration: ShongjogTheme.statusChip(context),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.timer_outlined,
-                            size: 14, color: cs.onSurfaceVariant),
-                        const SizedBox(width: 4),
-                        Text(
-                          _state.elapsedFor(
-                              AppLocalizations.of(context).localeName),
-                          style: TextStyle(
-                            color: cs.onSurfaceVariant,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
+                  // The bare clock ("০:৩০") says nothing on its own — the
+                  // label names it as the elapsed triage time.
+                  child: Semantics(
+                    container: true,
+                    label: '${AppLocalizations.of(context).triageSummaryTime} '
+                        '${_state.elapsedFor(AppLocalizations.of(context).localeName)}',
+                    child: ExcludeSemantics(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
+                        decoration: ShongjogTheme.statusChip(context),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.timer_outlined,
+                                size: 14, color: cs.onSurfaceVariant),
+                            const SizedBox(width: 4),
+                            Text(
+                              _state.elapsedFor(
+                                  AppLocalizations.of(context).localeName),
+                              style: TextStyle(
+                                color: cs.onSurfaceVariant,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
               ),
             IconButton(
               tooltip: AppLocalizations.of(context).triageRestart,
+              // Icon-only button — the semantic label is the name
+              // TalkBack reads (a tooltip is not).
+              icon: Icon(
+                Icons.refresh_rounded,
+                semanticLabel: AppLocalizations.of(context).triageRestart,
+              ),
               onPressed: _reset,
-              icon: const Icon(Icons.refresh_rounded),
             ),
           ],
         ],
@@ -139,6 +153,24 @@ class _TriageWizardScreenState extends State<TriageWizardScreen> {
       body: SafeArea(
         child: route == null ? _buildQuestion(context) : _buildRoute(context, route),
       ),
+      // Pinned outside the scroll view so calling for help never needs a
+      // scroll, however long the step list is.
+      bottomNavigationBar: route == null
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                child: FilledButton.icon(
+                  onPressed: () => _call999(context),
+                  icon: const Icon(Icons.phone_rounded),
+                  label: Text(AppLocalizations.of(context).triageCall999),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(64),
+                    backgroundColor: cs.error,
+                  ),
+                ),
+              ),
+            ),
     );
   }
 
@@ -169,6 +201,8 @@ class _TriageWizardScreenState extends State<TriageWizardScreen> {
   Widget _buildQuestion(BuildContext context) {
     final q = _currentQuestion!;
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
+    final question = q.questionBuilder(context);
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -179,11 +213,9 @@ class _TriageWizardScreenState extends State<TriageWizardScreen> {
           ),
           const SizedBox(height: 32),
           Text(
-            AppLocalizations.of(context).triageQuestion(
-              numberForLocale(_answers.length + 1,
-                  AppLocalizations.of(context).localeName),
-              numberForLocale(TriageTree.questions.length,
-                  AppLocalizations.of(context).localeName),
+            l10n.triageQuestion(
+              numberForLocale(_answers.length + 1, l10n.localeName),
+              numberForLocale(TriageTree.questions.length, l10n.localeName),
             ),
             style: TextStyle(
               fontSize: 14,
@@ -191,13 +223,19 @@ class _TriageWizardScreenState extends State<TriageWizardScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          Text(
-            q.questionBuilder(context),
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.w600,
-              height: 1.4,
+          // The question is carried by the answer buttons' labels
+          // ("হ্যাঁ — ব্যক্তি কি সচেতন?"), so a screen reader knows what
+          // it is answering at the moment it answers. Announcing it here
+          // as well would make TalkBack read the same sentence twice.
+          ExcludeSemantics(
+            child: Text(
+              question,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 32,
+                fontWeight: FontWeight.w600,
+                height: 1.4,
+              ),
             ),
           ),
           const Spacer(),
@@ -205,7 +243,8 @@ class _TriageWizardScreenState extends State<TriageWizardScreen> {
             children: [
               Expanded(
                 child: _BigAnswerButton(
-                  label: AppLocalizations.of(context).triageYes,
+                  label: l10n.triageYes,
+                  semanticsLabel: '${l10n.triageYes} — $question',
                   color: cs.primary,
                   onPressed: () => _answer(true),
                 ),
@@ -213,7 +252,8 @@ class _TriageWizardScreenState extends State<TriageWizardScreen> {
               const SizedBox(width: 16),
               Expanded(
                 child: _BigAnswerButton(
-                  label: AppLocalizations.of(context).triageNo,
+                  label: l10n.triageNo,
+                  semanticsLabel: '${l10n.triageNo} — $question',
                   color: cs.error,
                   onPressed: () => _answer(false),
                 ),
@@ -265,36 +305,27 @@ class _TriageWizardScreenState extends State<TriageWizardScreen> {
             const SizedBox(height: 12),
             _RecapChip(state: _state),
             const SizedBox(height: 16),
-            _InlineSteps(cardId: _cardIdFor(route)),
+            _InlineSteps(
+              cardId: _cardIdFor(route),
+              onViewCard: () => _openMatchingCard(context, route),
+            ),
             const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: () => _openMatchingCard(context, route),
-              icon: const Icon(Icons.check_rounded),
-              label: Text(l10n.triageViewCard),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(64),
-                backgroundColor: cs.primary,
-              ),
-            ),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: () => _call999(context),
-              icon: const Icon(Icons.phone_rounded),
-              label: Text(l10n.triageCall999),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(64),
-                backgroundColor: cs.error,
-              ),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: () => _handoffTo999(context),
-              icon: const Icon(Icons.forward_to_inbox_rounded),
-              label: Text(l10n.triageNotify999),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(56),
-                foregroundColor: cs.primary,
-                side: BorderSide(color: cs.primary),
+            Semantics(
+              button: true,
+              enabled: true,
+              label: '${l10n.triageNotify999} — ${l10n.sosReportTitle}',
+              onTap: () => _handoffTo999(context),
+              child: ExcludeSemantics(
+                child: OutlinedButton.icon(
+                  onPressed: () => _handoffTo999(context),
+                  icon: const Icon(Icons.forward_to_inbox_rounded),
+                  label: Text(l10n.triageNotify999),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                    foregroundColor: cs.primary,
+                    side: BorderSide(color: cs.primary),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -423,32 +454,48 @@ class _TriageWizardScreenState extends State<TriageWizardScreen> {
 
 class _BigAnswerButton extends StatelessWidget {
   final String label;
+
+  /// What the button answers — the visible word plus the question it
+  /// applies to. A bare "হ্যাঁ" gives a screen-reader user nothing.
+  final String semanticsLabel;
   final Color color;
   final VoidCallback onPressed;
 
   const _BigAnswerButton({
     required this.label,
+    required this.semanticsLabel,
     required this.color,
     required this.onPressed,
   });
 
   @override
   Widget build(BuildContext context) {
-    return FilledButton(
-      onPressed: onPressed,
-      style: FilledButton.styleFrom(
-        backgroundColor: color,
-        foregroundColor: Colors.white,
-        minimumSize: const Size.fromHeight(120),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(ShongjogTheme.radius),
-        ),
-        textStyle: const TextStyle(
-          fontSize: 32,
-          fontWeight: FontWeight.w700,
+    // main_shell pattern (audit F13): the label names the action, and the
+    // inner button keeps handling sighted taps ([Semantics.onTap] alone
+    // is accessibility-only).
+    return Semantics(
+      button: true,
+      enabled: true,
+      label: semanticsLabel,
+      onTap: onPressed,
+      child: ExcludeSemantics(
+        child: FilledButton(
+          onPressed: onPressed,
+          style: FilledButton.styleFrom(
+            backgroundColor: color,
+            foregroundColor: Colors.white,
+            minimumSize: const Size.fromHeight(120),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(ShongjogTheme.radius),
+            ),
+            textStyle: const TextStyle(
+              fontSize: 32,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          child: Text(label),
         ),
       ),
-      child: Text(label),
     );
   }
 }
@@ -506,13 +553,14 @@ class _RecapChipState extends State<_RecapChip> {
   }
 }
 
-/// Compact "act now" list on the terminal screen — renders the first
-/// three steps of the matching [QuickCard] inline so the bystander
-/// can begin care without navigating away. The full card is still
-/// one tap away via the "View Card" CTA.
+/// "Act now" list on the terminal screen — renders every step of the
+/// matching [QuickCard] inline. A cut-off list is dangerous: the later
+/// steps carry the warnings (infants, when to start CPR). The full card
+/// is still one tap away via the "View Card" CTA in the header.
 class _InlineSteps extends StatelessWidget {
   final String cardId;
-  const _InlineSteps({required this.cardId});
+  final VoidCallback onViewCard;
+  const _InlineSteps({required this.cardId, required this.onViewCard});
 
   @override
   Widget build(BuildContext context) {
@@ -522,23 +570,23 @@ class _InlineSteps extends StatelessWidget {
       future: loadQuickCards(l10n.localeName),
       builder: (context, snap) {
         final card = _InlineStepsLookup._findCard(cardId, snap.data, l10n);
-        final steps = card.steps.take(3).toList();
-        return _InlineStepsBody(steps: steps, card: card, l10n: l10n, cs: cs);
+        return _InlineStepsBody(
+            card: card, l10n: l10n, cs: cs, onViewCard: onViewCard);
       },
     );
   }
 }
 
 class _InlineStepsBody extends StatelessWidget {
-  final List<String> steps;
   final QuickCardEntry card;
   final AppLocalizations l10n;
   final ColorScheme cs;
+  final VoidCallback onViewCard;
   const _InlineStepsBody({
-    required this.steps,
     required this.card,
     required this.l10n,
     required this.cs,
+    required this.onViewCard,
   });
 
   @override
@@ -558,18 +606,38 @@ class _InlineStepsBody extends StatelessWidget {
             children: [
               Icon(Icons.flash_on_rounded, size: 16, color: cs.primary),
               const SizedBox(width: 6),
-              Text(
-                l10n.triageDoNow,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: cs.onPrimaryContainer,
+              Expanded(
+                child: Text(
+                  l10n.triageDoNow,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: cs.onPrimaryContainer,
+                  ),
+                ),
+              ),
+              // main_shell pattern (audit F13): the label names the action
+              // AND its destination. The inner button keeps handling
+              // sighted taps.
+              Semantics(
+                button: true,
+                enabled: true,
+                label: '${l10n.triageViewCard} — ${l10n.quickCardsTitle}',
+                onTap: onViewCard,
+                child: ExcludeSemantics(
+                  child: TextButton(
+                    onPressed: onViewCard,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
+                    child: Text(l10n.triageViewCard),
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          ...steps.asMap().entries.map((entry) {
+          ...card.steps.asMap().entries.map((entry) {
             return Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: Row(

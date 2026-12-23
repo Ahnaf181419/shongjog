@@ -1,9 +1,40 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shongjog/core/admin_broadcast_service.dart';
 import 'package:shongjog/core/local_notification_service.dart';
+
+/// Offline Firestore: a write is accepted locally and never answered.
+class _SilentFirestore extends Fake implements FirebaseFirestore {
+  @override
+  CollectionReference<Map<String, dynamic>> collection(String path) =>
+      _SilentCollection();
+}
+
+// ignore: subtype_of_sealed_class
+class _SilentCollection extends Fake
+    implements CollectionReference<Map<String, dynamic>> {
+  @override
+  Stream<QuerySnapshot<Map<String, dynamic>>> snapshots({
+    bool includeMetadataChanges = false,
+    ListenSource source = ListenSource.defaultSource,
+  }) =>
+      const Stream.empty();
+
+  @override
+  DocumentReference<Map<String, dynamic>> doc([String? path]) => _SilentDoc();
+}
+
+// ignore: subtype_of_sealed_class
+class _SilentDoc extends Fake
+    implements DocumentReference<Map<String, dynamic>> {
+  @override
+  Future<void> set(Map<String, dynamic> data, [SetOptions? options]) =>
+      Completer<void>().future;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -232,6 +263,39 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(svc.messages.first.isRead, isTrue);
+    });
+  });
+
+  group('AdminBroadcastService send result', () {
+    setUp(() => AdminBroadcastService.debugFilesDirOverride = tempDir.path);
+
+    test('an accepted broadcast reports sent', () async {
+      final svc = AdminBroadcastService(firestore: FakeFirebaseFirestore());
+      expect(await svc.addMessage('ঠিক আছে'), BroadcastResult.sent);
+    });
+
+    test('a rejected broadcast reports failed and is not listed as sent',
+        () async {
+      final fs = FakeFirebaseFirestore(
+          securityRules: 'service cloud.firestore {'
+              ' match /databases/{database}/documents {'
+              ' match /broadcasts/{id} {'
+              ' allow read: if true; allow write: if false; } } }');
+      final svc = AdminBroadcastService(firestore: fs);
+      expect(await svc.addMessage('প্রত্যাখ্যাত'), BroadcastResult.failed);
+      expect(svc.messages, isEmpty);
+      final saved =
+          await File('${tempDir.path}/admin_broadcasts.json').readAsString();
+      expect(saved, isNot(contains('প্রত্যাখ্যাত')));
+    });
+
+    test('a write the server never answers reports queued', () async {
+      final svc = AdminBroadcastService(
+        firestore: _SilentFirestore(),
+        sendTimeout: const Duration(milliseconds: 10),
+      );
+      expect(await svc.addMessage('অফলাইন'), BroadcastResult.queued);
+      expect(svc.messages, hasLength(1));
     });
   });
 

@@ -97,7 +97,11 @@ class DailyForecast {
 class WeatherSnapshot {
   final double tempC;
   final int humidityPct;
-  final double precipitationMm;
+
+  /// Rain rate in mm per hour. Open-Meteo's `current.precipitation` is the
+  /// total over the preceding `current.interval` seconds (900, i.e. 15
+  /// minutes), so it is scaled up here once, for every reader.
+  final double precipitationMmPerHour;
   final int weatherCode;
   final double windKph;
 
@@ -110,16 +114,20 @@ class WeatherSnapshot {
   /// Up to 4 days: today + 3 ahead. Empty if the API didn't return any.
   final List<DailyForecast> daily;
 
+  /// When the current conditions were measured. Null if the API sent no time.
+  final DateTime? observedAt;
+
   const WeatherSnapshot({
     required this.tempC,
     required this.humidityPct,
-    required this.precipitationMm,
+    required this.precipitationMmPerHour,
     required this.weatherCode,
     required this.windKph,
     required this.tempMaxC,
     required this.tempMinC,
     required this.precipProbabilityPct,
     required this.daily,
+    this.observedAt,
   });
 
   factory WeatherSnapshot.fromOpenMeteo(Map<String, dynamic> json) {
@@ -145,18 +153,25 @@ class WeatherSnapshot {
       );
     }
 
+    final intervalSeconds = (current['interval'] as num?)?.toDouble() ?? 900;
+
     final first = dailyList.isNotEmpty ? dailyList.first : null;
     return WeatherSnapshot(
       tempC: (current['temperature_2m'] as num?)?.toDouble() ?? 0,
       humidityPct: (current['relative_humidity_2m'] as num?)?.toInt() ?? 0,
-      precipitationMm:
-          (current['precipitation'] as num?)?.toDouble() ?? 0,
+      precipitationMmPerHour: intervalSeconds <= 0
+          ? 0
+          : ((current['precipitation'] as num?)?.toDouble() ?? 0) *
+              3600 /
+              intervalSeconds,
       weatherCode: (current['weather_code'] as num?)?.toInt() ?? 0,
       windKph: (current['wind_speed_10m'] as num?)?.toDouble() ?? 0,
       tempMaxC: first?.maxC ?? 0,
       tempMinC: first?.minC ?? 0,
       precipProbabilityPct: first?.precipProbabilityPct ?? 0,
       daily: dailyList,
+      // The request pins timezone=Asia/Dhaka and the reply has no offset.
+      observedAt: DateTime.tryParse('${current['time']}+06:00'),
     );
   }
 

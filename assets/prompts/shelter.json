@@ -19,7 +19,7 @@
     "tool_title": "নিকটস্থ শেল্টারসমূহ:",
     "tool_entry": "{index}. {name} — {km} কিমি",
     "tool_entry_with_capacity": "{index}. {name} — {km} কিমি (ধারণক্ষমতা {capacity})",
-    "tool_empty": "আমার কাছে এই এলাকার কোনো শেল্টারের তথ্য নেই। জরুরি সাহায্যের জন্য ৯৯৯ এ কল করুন।",
+    "tool_empty": "এই ফোনে এখনো কোনো শেল্টারের যাচাই করা তালিকা নেই। কোথায় যাবেন, তা ইউনিয়ন পরিষদ বা সিপিপি স্বেচ্ছাসেবকের কাছে জেনে নিন। না পেলে ৯৯৯ বা ৩৩৩ নম্বরে ফোন করুন।",
     "tool_map_hint": "মানচিত্রে দেখতে আশ্রয় ট্যাবে যান।"
   },
   "en": {
@@ -41,7 +41,7 @@
     "tool_title": "Nearest shelters:",
     "tool_entry": "{index}. {name} — {km} km",
     "tool_entry_with_capacity": "{index}. {name} — {km} km (capacity {capacity})",
-    "tool_empty": "I don't have shelter info for this area. Call 999 for emergency help.",
+    "tool_empty": "There is no verified shelter list on this phone yet. Ask your Union Parishad or a CPP volunteer where to go. If you cannot reach them, call 999 or 333.",
     "tool_map_hint": "Go to the Shelter tab to see on the map."
   }
 }

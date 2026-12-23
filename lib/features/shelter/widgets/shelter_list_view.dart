@@ -4,6 +4,7 @@ import '../../../core/bangla_numerals.dart';
 
 import '../../../app/theme.dart';
 import '../nearest_shelter.dart';
+import 'no_shelter_list_notice.dart';
 
 /// List view (when the map/list SegmentedButton is in list mode)
 /// showing all [shelters] ranked by distance. Tapping a row calls
@@ -12,10 +13,14 @@ class ShelterListView extends StatelessWidget {
   final List<RankedShelter> shelters;
   final ValueChanged<dynamic /* Shelter */ > onTap;
 
+  /// Opens the online place search from the empty state.
+  final VoidCallback? onSearchMap;
+
   const ShelterListView({
     super.key,
     required this.shelters,
     required this.onTap,
+    this.onSearchMap,
   });
 
   @override
@@ -23,15 +28,9 @@ class ShelterListView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     if (shelters.isEmpty) {
       return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.shield_outlined,
-                size: 56,
-                color: Theme.of(context).colorScheme.onSurfaceVariant),
-            const SizedBox(height: 16),
-            Text(l10n.shelterNoData),
-          ],
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: NoShelterListNotice(onSearch: onSearchMap),
         ),
       );
     }

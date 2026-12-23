@@ -1,7 +1,7 @@
 name: shongjog
 description: "Offline Bangla voice-first emergency companion powered by on-device Gemma 4."
 publish_to: 'none'
-version: 1.0.0+1
+version: 0.0.1+1
 
 environment:
   sdk: ^3.12.0
@@ -11,7 +11,7 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  intl: any
+  intl: ^0.20.2
   cupertino_icons: ^1.0.8
 
   # On-device LLM
@@ -38,9 +38,6 @@ dependencies:
   latlong2: ^0.9.1
   http: ^1.2.0
 
-  # SHA-256 for the admin credential gate. Already in the tree as a
-  # transitive dependency; declared here because we import it directly.
-  crypto: ^3.0.6
 
   # Actions (tel: on the cellular voice channel, sms: via method channel)
   url_launcher: ^6.3.0

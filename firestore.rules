@@ -1,31 +1,24 @@
 // Firestore security rules for Shongjog's admin-panel backend.
 //
-// Scope: exactly 4 collections/docs — campaigns, broadcasts, safety_reports,
-// users/{uid}. See docs/firebase-backend-plan.md for the (unimplemented)
-// full superset this is scoped down from (that plan also covers FCM push,
-// Remote Config, Analytics — none of that is wired up; these rules only
-// cover what the app actually reads/writes today).
+// Scope: config, users/{uid}, campaigns, campaign_contacts, broadcasts,
+// safety_reports, community_reports. See docs/firebase-backend-plan.md for
+// the (unimplemented) full superset this is scoped down from.
 //
-// Auth model: every device signs in anonymously (no SMS/OTP). "Admin" is a
-// role a device claims on its OWN users/{uid} doc after passing the app's
-// local hardcoded PIN screen (see lib/features/admin/admin_login_screen.dart
-// + lib/core/firebase_auth_service.dart). This is a CLIENT-ASSERTED,
-// NON-CRYPTOGRAPHIC gate — any signed-in (even anonymous) user could in
-// theory call the same Firestore write directly and grant themselves admin.
-// That's an accepted, documented limitation for hackathon demo scope; a
-// production version would need a server-side check (e.g. a Cloud Function
-// gated on an invite code) before setting role: 'admin'.
+// Auth model: every device signs in anonymously (no SMS/OTP), so
+// `isSignedIn()` means "anyone who installed the APK". An admin signs in with
+// a Firebase email/password account whose ID token carries the custom claim
+// `admin: true`. Only a service account can set that claim
+// (tools/admin_access.py), so no client write can grant it. Steps for the
+// project owner: docs/operations/admin-access.md.
 //
-// KNOW WHAT THAT UNLOCKS before shipping this anywhere real. The PIN itself
-// is a literal in the APK, recoverable with one `strings` run, and admin
-// grants `broadcasts` create — which lib/main.dart wires straight into
-// LocalNotificationService. So the gate above is all that stands between an
-// attacker and a tray notification on every install, during exactly the
-// emergency when people are most likely to act on one. It is a
-// misinformation channel, not merely a settings panel. The rules below are
-// tightened as far as they can be without a server: they no longer let a
-// signed-in device forge or rewrite other people's data, but they cannot
-// stop a device from claiming the role in the first place.
+// Admin is worth guarding: it grants `broadcasts` create, which lib/main.dart
+// wires straight into LocalNotificationService — a tray notification on every
+// install, during exactly the emergency when people act on one.
+//
+// Every client write is checked three ways: only known keys, the right types,
+// and bounded sizes. String limits count code points, and one visible Bangla
+// character is often two or three of them, so they sit well above the limits
+// the app's own text fields show.
 //
 // Manually paste this into the Firebase console: Firestore Database → Rules.
 rules_version = '2';
@@ -37,8 +30,7 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isSignedIn() &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      return isSignedIn() && request.auth.token.admin == true;
     }
 
     // Does the document being written claim THIS caller as its owner?
@@ -69,18 +61,38 @@ service cloud.firestore {
       return request.resource.data.userId == request.auth.uid;
     }
 
-    // Free-text a client controls. Unbounded strings are a cost DoS when
-    // anonymous auth hands out unlimited identities for free.
+    function onlyKeys(keys) {
+      return request.resource.data.keys().hasOnly(keys);
+    }
+
+    // Optional text. The app writes an unset name as an explicit null, and
+    // Firestore counts that key as present, so null is allowed here.
     function sane(field, max) {
-      return !(field in request.resource.data) ||
-             (request.resource.data[field] is string &&
-              request.resource.data[field].size() <= max);
+      return request.resource.data.get(field, null) == null ||
+             text(field, max);
+    }
+
+    // Required text. Unbounded strings are a cost DoS when anonymous auth
+    // hands out unlimited identities for free.
+    function text(field, max) {
+      return request.resource.data[field] is string &&
+             request.resource.data[field].size() <= max;
     }
 
     function inRange(field, lo, hi) {
       return request.resource.data[field] is int &&
              request.resource.data[field] >= lo &&
              request.resource.data[field] <= hi;
+    }
+
+    function coordinate(field, limit) {
+      return request.resource.data[field] is number &&
+             request.resource.data[field] >= -limit &&
+             request.resource.data[field] <= limit;
+    }
+
+    function optionalCoordinate(field, limit) {
+      return !(field in request.resource.data) || coordinate(field, limit);
     }
 
     // Shared cloud-AI credential, delivered to installed apps instead of
@@ -102,20 +114,39 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Bootstrap doc for the client-asserted admin role. Self-writable only
-    // — see the auth-model note above for why this is nominal, not secure.
+    // One row per device: its uid, the user's self-entered name and a
+    // heartbeat (lib/core/device_registry_service.dart). READ is
+    // self-or-admin, because the collection is a roster of real names.
+    //
+    // `role` cannot be written. Rows from older versions may still hold one;
+    // nothing trusts it. The update rule looks at CHANGED keys, not all keys,
+    // so those older devices can still send their heartbeat.
     match /users/{uid} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn() && request.auth.uid == uid;
+      function validDevice() {
+        return isSignedIn() && request.auth.uid == uid
+               && request.resource.data.uid == uid
+               && text('name', 400)
+               && text('lastSeen', 40);
+      }
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if validDevice() && onlyKeys(['uid', 'name', 'lastSeen']);
+      allow update: if validDevice()
+                    && request.resource.data.diff(resource.data)
+                           .affectedKeys().hasOnly(['uid', 'name', 'lastSeen']);
+      allow delete: if false;
     }
 
-    // A campaign request carries the submitter's name, PHONE NUMBER and
-    // coordinates. Reading the whole collection is therefore admin-only; a
-    // normal device may only read APPROVED campaigns, which is all it ever
-    // renders (the relief-camp markers on the shelter map). Firestore
-    // rejects a query it cannot prove is fully readable, so the client asks
-    // for `where('status', == approved)` — see
+    // Reading the whole collection is admin-only; a normal device may only
+    // read APPROVED campaigns, which is all it ever renders (the relief-camp
+    // markers on the shelter map). Firestore rejects a query it cannot prove
+    // is fully readable, so the client asks for
+    // `where('status', == approved)` — see
     // CampaignRequestService._subscribeFirestore.
+    //
+    // Because approved documents are public, the submitter's name and phone
+    // are not in them: they go to campaign_contacts/{id}. An update that
+    // would leave either field here is refused, so a document from an older
+    // version cannot be approved without its contact being moved out.
     //
     // On create: `status` is pinned to pending and the admin-only review
     // fields must be absent. Without that, `create` had no field validation
@@ -132,20 +163,50 @@ service cloud.firestore {
       allow read: if isAdmin() ||
                      (isSignedIn() && resource.data.status == 1);
       allow create: if ownsIncoming() && claimsOwnIdentity()
+                    && onlyKeys(['id', 'userId', 'ownerUid', 'type',
+                                 'latitude', 'longitude', 'address',
+                                 'landmark', 'description', 'timestamp',
+                                 'status'])
+                    && request.resource.data.id == id
                     && inRange('type', 0, 5)
                     && request.resource.data.status == 0
-                    && !('adminNotes' in request.resource.data)
-                    && !('reviewedAt' in request.resource.data)
-                    && request.resource.data.latitude is number
-                    && request.resource.data.longitude is number
-                    && sane('userName', 120)
-                    && sane('userPhone', 32)
-                    && sane('address', 300)
-                    && sane('landmark', 200)
-                    && sane('description', 2000);
+                    && coordinate('latitude', 90)
+                    && coordinate('longitude', 180)
+                    && text('address', 1000)
+                    && text('landmark', 1000)
+                    && text('description', 4000)
+                    && text('timestamp', 40);
       allow update: if isAdmin()
+                    && request.resource.data.diff(resource.data)
+                           .affectedKeys().hasOnly(['status', 'adminNotes',
+                                                    'reviewedAt', 'userName',
+                                                    'userPhone'])
+                    && !('userName' in request.resource.data)
+                    && !('userPhone' in request.resource.data)
                     && inRange('status', 0, 2)
-                    && sane('adminNotes', 2000);
+                    && sane('adminNotes', 4000)
+                    && sane('reviewedAt', 40);
+      allow delete: if false;
+    }
+
+    // Who submitted a campaign and how to reach them. Written in the same
+    // batch as the campaign, by the same owner — getAfter() sees the campaign
+    // as it will be once the batch lands. An admin may write one when moving
+    // the contact out of an older document.
+    match /campaign_contacts/{id} {
+      function validContact() {
+        return onlyKeys(['ownerUid', 'userName', 'userPhone'])
+               && text('ownerUid', 128)
+               && text('userName', 400)
+               && text('userPhone', 32);
+      }
+      allow read: if isAdmin() || ownsExisting();
+      allow create: if validContact() &&
+                       (isAdmin() ||
+                        (ownsIncoming() &&
+                         getAfter(/databases/$(database)/documents/campaigns/$(id))
+                           .data.ownerUid == request.auth.uid));
+      allow update: if isAdmin() && validContact();
       allow delete: if false;
     }
 
@@ -153,7 +214,13 @@ service cloud.firestore {
     // reads the broadcast feed.
     match /broadcasts/{id} {
       allow read: if isSignedIn();
-      allow create: if isAdmin();
+      allow create: if isAdmin()
+                    && onlyKeys(['id', 'text', 'ts', 'isRead'])
+                    && request.resource.data.id == id
+                    && text('text', 2000)
+                    && request.resource.data.text.size() > 0
+                    && text('ts', 40)
+                    && request.resource.data.isRead == false;
       allow update, delete: if false;
     }
 
@@ -180,12 +247,69 @@ service cloud.firestore {
     match /safety_reports/{id} {
       allow read: if isAdmin();
       allow create: if ownsIncoming() && claimsOwnIdentity()
+                    && onlyKeys(['id', 'userId', 'ownerUid', 'userName',
+                                 'userPhone', 'status', 'dangerType', 'note',
+                                 'lat', 'lon', 'timestamp', 'hopCount'])
+                    && request.resource.data.id == id
                     && request.resource.data.status in ['safe', 'danger']
-                    && sane('userName', 120)
+                    && sane('userName', 400)
                     && sane('userPhone', 32)
-                    && sane('note', 1000)
-                    && sane('dangerType', 40);
+                    && sane('note', 4000)
+                    && sane('dangerType', 40)
+                    && optionalCoordinate('lat', 90)
+                    && optionalCoordinate('lon', 180)
+                    && text('timestamp', 40)
+                    && inRange('hopCount', 0, 100);
       allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Citizen-submitted damage reports (Phase 5 — the community layer).
+    //
+    // A damage report says where the damage is and whether somebody needs
+    // help. It is written by ONE citizen and read by that citizen plus an
+    // admin — nobody else's, ever.
+    //
+    // `ownerUid` is stamped at the write site by `withOwnerUid()` and is the
+    // only field a rule can verify; `reporterUid` is the app-level
+    // attribution and must ALSO be the caller, or a device could file a
+    // report it owns in somebody else's name.
+    //
+    // On create: `status` is pinned to 'pending'. Only an admin may move it
+    // afterwards, and only to one of the two decisions — so a client cannot
+    // file a report that is already approved and walk straight past the
+    // review flow.
+    match /community_reports/{id} {
+      // What a citizen may write, on create and on correction alike.
+      function validReport() {
+        return ownsIncoming()
+               && onlyKeys(['id', 'ownerUid', 'reporterUid', 'damageType',
+                            'latitude', 'longitude', 'locationLabel',
+                            'description', 'needsHelp', 'injuredCount',
+                            'createdAt', 'status'])
+               && request.resource.data.id == id
+               && request.resource.data.reporterUid == request.auth.uid
+               && request.resource.data.status == 'pending'
+               && text('damageType', 40)
+               && coordinate('latitude', 90)
+               && coordinate('longitude', 180)
+               && request.resource.data.needsHelp is bool
+               && inRange('injuredCount', 0, 1000000)
+               && text('locationLabel', 1000)
+               && text('description', 4000)
+               && text('createdAt', 40);
+      }
+      allow read: if isAdmin() || ownsExisting();
+      allow create: if validReport();
+      allow update: if isAdmin()
+                    && request.resource.data.status in ['approved', 'rejected']
+                    && request.resource.data.diff(resource.data)
+                           .affectedKeys().hasOnly(['status']);
+      // The owner may still correct their own report while it is pending.
+      // The status must not move and the report must not change hands: the
+      // review is the coordinator's.
+      allow update: if validReport() && ownsExisting()
+                    && resource.data.status == 'pending';
       allow delete: if false;
     }
   }

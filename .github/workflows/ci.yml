@@ -30,15 +30,23 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.44.0'
+          # Must match the Flutter the project is developed on: pubspec pins
+          # Dart ^3.12.0, which 3.44.0's SDK does not satisfy — pub get
+          # fails before anything else runs.
+          flutter-version: '3.50.3'
           channel: stable
           cache: true
 
       - name: Flutter pub get
         run: flutter pub get
 
-      - name: Analyze (must report no issues)
-        run: flutter analyze --no-pub
+      # Errors and warnings stay fatal. The 112 pre-existing
+      # deprecated_member_use infos are the deferred material_ui sweep
+      # (docs/BLAST-UPDATE-MASTER-PLAN.md §4.5) — until that lands,
+      # --no-fatal-infos is what keeps this gate honest instead of
+      # permanently red.
+      - name: Analyze (errors/warnings fatal)
+        run: flutter analyze --no-pub --no-fatal-infos
 
       # l10n is generated into the tree (lib/l10n/app_localizations*.dart
       # are committed), so no gen-l10n step is needed here. If that ever

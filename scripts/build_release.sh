@@ -97,6 +97,26 @@ else
   PRE_FAILED=1
 fi
 
+# c. A release build falls back to the DEBUG keystore when
+#    android/key.properties is absent (android/app/build.gradle.kts), and the
+#    debug key ships with every Android SDK install — it is not developer-
+#    specific. Every other gate in this script inspects the artifact; none of
+#    them look at who signed it, so a missing keystore produced a fully green
+#    "demo-safe" build signed with a key anyone can forge against.
+if [[ -f "$REPO_ROOT/android/key.properties" ]]; then
+  echo "  ✓ Release keystore configured"
+else
+  echo "  ✗ android/key.properties is missing — this build would be signed"
+  echo "    with the shared Android DEBUG key. Create the keystore, or set"
+  echo "    ALLOW_DEBUG_SIGNING=1 to build a local-testing APK you must not"
+  echo "    distribute."
+  if [[ "${ALLOW_DEBUG_SIGNING:-0}" == "1" ]]; then
+    echo "    ALLOW_DEBUG_SIGNING=1 — continuing, DO NOT PUBLISH THIS APK."
+  else
+    PRE_FAILED=1
+  fi
+fi
+
 if [[ "$PRE_FAILED" -ne 0 ]]; then
   echo "==> Source is not demo-safe — fix the ✗ lines above before building."
   exit 1

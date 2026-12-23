@@ -1,12 +1,12 @@
 # Shongjog (সংযোগ)
 
-![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter) ![Dart](https://img.shields.io/badge/Dart-%5E3.12.0-0175C2?logo=dart) ![Android](https://img.shields.io/badge/Android-arm64--v8a-3DDC84?logo=android) ![Tests](https://img.shields.io/badge/tests-878%20passing-brightgreen) ![Gemma](https://img.shields.io/badge/Gemma%204-on--device-4285F4?logo=google)
+![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter) ![Dart](https://img.shields.io/badge/Dart-%5E3.12.0-0175C2?logo=dart) ![Android](https://img.shields.io/badge/Android-arm64--v8a-3DDC84?logo=android) ![Gemma](https://img.shields.io/badge/Gemma%204-on--device-4285F4?logo=google)
 
 *"it works when the internet doesn't."*
 
 [![Download APK](https://img.shields.io/badge/Download-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Ahnaf181419/shongjog/releases/latest)
 
-Shongjog is an offline-first, Bangla, voice-first emergency companion for Bangladesh, covering **12 hazard types** and **13 first-aid topics**. **Gemma 4 runs entirely on-device** via LiteRT-LM over a verified Bangla RAG corpus, so grounded guidance is available in airplane mode. Online it enriches that core with 13 live endpoints; with no internet at all it forms a Bluetooth / Wi-Fi Direct mesh carrying text, media and full-duplex voice calls between nearby phones.
+Shongjog is an offline-first Bangla emergency companion for Bangladesh, covering **12 hazard types** and **13 first-aid topics**. **Gemma 4 runs entirely on-device** via LiteRT-LM over a verified Bangla RAG corpus, so guidance is available in airplane mode. Voice input uses the phone's own speech recogniser, which on many phones needs internet for Bangla. Online it enriches that core with 13 live endpoints; with no internet at all it forms a Bluetooth / Wi-Fi Direct mesh carrying text, media and full-duplex voice calls between nearby phones.
 
 Targets Android `arm64-v8a` only — local model inference requires it.
 
@@ -27,7 +27,7 @@ Grab the latest APK from [**Releases**](https://github.com/Ahnaf181419/shongjog/
 
 - Requires an **arm64-v8a** Android device (nearly all phones from the last several years), **minSdk 26**.
 - Not on the Play Store — allow "Install from unknown sources" for your browser or file manager.
-- On first launch the app downloads Gemma 4 E2B (**2.47 GB**; keep ~3 GB free). Everything else — quick cards, triage wizard, shelter map, offline directory — works immediately.
+- The offline AI model (Gemma 4 E2B, **2.47 GB**; keep ~3 GB free) downloads only when you choose it. Quick cards, the triage wizard and the offline directory work without it.
 
 ---
 
@@ -50,14 +50,14 @@ Every on-device module falls back to a deterministic result rather than an error
 
 ### Core
 
-- **Offline RAG** — 48 verified Bangla chunks across 22 topics, each tagged to a named source (WHO, BDRCS, CDC, MoDMR, IFRC, UNICEF, BMD). Keyword retrieval primary; brute-force cosine over bundled 768-dim L2-normalized fp32 vectors as a second path.
-- **Voice-first** — Bangla STT with locale resolution and failure classification; Bangla TTS (bn-BD, bn-IN fallback), opt-in auto-read.
-- **Bilingual** — Bangla-first with a complete English locale (834 strings) behind a toggle.
-- **Shelter map** — 263 bundled shelter locations, GPS ranking, cached tiles, OSRM turn-by-turn routing, Nominatim/Overpass search. No Google Maps dependency.
-- **Mesh comms** — text, images, video, voice notes and **full-duplex 8 kHz voice calls** over `nearby_connections` (P2P_CLUSTER) with a GMS-free Wi-Fi Direct fallback. Multi-hop SOS relay: LRU dedup over 256 ids, 5-hop cap, 1-hour TTL.
-- **Triage wizard** — pure-Dart decision tree to 8 terminal first-aid routes. No model, cannot hallucinate.
+- **Offline RAG** — 48 Bangla chunks across 22 topics, each tagged to a named source (WHO, BDRCS, CDC, MoDMR, IFRC, UNICEF, BMD). **Not yet reviewed by a clinician.** Keyword retrieval primary; brute-force cosine over bundled 768-dim L2-normalized fp32 vectors as a second path.
+- **Voice** — Bangla STT through the phone's recogniser, with locale resolution and failure classification; Bangla TTS (bn-BD, bn-IN fallback), opt-in auto-read.
+- **Bilingual** — Bangla-first with a complete English locale behind a toggle.
+- **Shelter map** — GPS ranking of shelters, cached tiles, OSRM turn-by-turn routing, Nominatim/Overpass search. No Google Maps dependency. **The app ships no shelter list yet:** earlier builds carried invented locations, which were removed. A verified list is needed before shelters show offline.
+- **Mesh comms** — text, images, video, voice notes and **full-duplex 8 kHz voice calls** over `nearby_connections` (P2P_CLUSTER) with a GMS-free Wi-Fi Direct fallback. Multi-hop SOS relay (dedup, 5-hop cap, 1-hour TTL) is unit-tested, but has not been proven across three real phones.
+- **Triage wizard** — pure-Dart decision tree to 8 terminal first-aid routes. No model involved.
 - **Live hazard feeds** — GDACS, NASA EONET, USGS, Open-Meteo weather / marine surge / air quality. All key-less, all fail soft.
-- **Safety net** — 25 quick cards, slide-to-confirm 999 dialer, SOS SMS with GPS, 22-entry offline directory.
+- **Safety net** — 25 quick cards, slide-to-confirm 999 dialer, 22-entry offline directory. SOS, danger and "I'm safe" messages go by SMS to family and saved contacts, with GPS when available, and need a cell signal but no internet. SOS also goes to 999, but we found no confirmation that 999 reads SMS, so **always call**.
 - **Coordinator panel** — Firestore-backed live safe/danger counts, danger list, campaign approval, broadcasts.
 
 ---
@@ -89,7 +89,7 @@ flutter run -d <arm64-device-id> --release
 
 **A fresh clone will not compile without this step.** `android/app/build.gradle.kts` applies the `com.google.gms.google-services` plugin, which needs `android/app/google-services.json` at build time. That file is **gitignored** — it is per-developer and never committed.
 
-1. Create a Firebase project, add an Android app with applicationId **`dev.frostflux.shongjog`**.
+1. Create a Firebase project, add an Android app with applicationId **`dev.hackathon.shongjog`**.
 2. Download `google-services.json` into `android/app/`.
 3. Enable **Anonymous** sign-in (Authentication → Sign-in method).
 4. Create a **Firestore** database.
@@ -127,12 +127,12 @@ flutter build appbundle --release      # Play Store bundle
 
 ```bash
 flutter analyze                        # must report "No issues found!"
-flutter test                           # 878 pass, 1 intentional skip
+flutter test
 flutter test test/unit/                # unit only
 flutter test test/widget/              # widget only
 ```
 
-**100 test files.** Coverage includes WCAG contrast ratios, 1.5× text scaling, Bangla numeral conversion, STT locale resolution, admin layout under stress, mesh path-traversal resistance, mesh link stability, Firestore access control, and the tier-fallback chain.
+Coverage includes WCAG contrast ratios, 1.5× text scaling, Bangla numeral conversion, STT locale resolution, admin layout under stress, mesh path-traversal resistance, mesh link stability, Firestore access control, and the tier-fallback chain.
 
 ---
 
@@ -157,20 +157,20 @@ lib/
 3. **Singleton access** — go through `modelManager` (implements `LocalLlm`). Never call `FlutterGemma.getActiveModel()` from UI code.
 4. **Context window** — `maxTokens` is exactly `1024`; `.litertlm` refuses to allocate tensors below it. Reply cap is `maxOutputTokens: 256`.
 5. **Session lifecycle** — one session per query, closed in a `finally`. Native sessions hold a KV cache; leaking them exhausts memory in a handful of questions.
-6. **Tier order** — on-device Gemma runs **first, even when online**. Cloud is a fallback, never the primary path.
+6. **Tier order** — cloud first when online, then on-device Gemma, then the corpus. Household facts go to the cloud only if the user turns that on in Settings.
 
 ### Generation tiers
 
 ```
 shelter-shaped query → pure-Dart haversine ranker (microseconds, no model)
         ↓
-TIER 1  Gemma 4 E2B on-device          (90s ceiling, falls through on failure)
-TIER 2  gemini-3.1-flash-lite → -preview → gemma-4-26b-a4b-it   (online only)
-TIER 3  verified corpus chunk, verbatim
+TIER 1  gemini-3.1-flash-lite → -preview → gemma-4-26b-a4b-it   (online only)
+TIER 2  Gemma 4 E2B on-device          (90s ceiling, falls through on failure)
+TIER 3  corpus chunk, verbatim
 TIER 4  "call 999"
 ```
 
-Tiers 1, 3 and 4 need no network.
+Tiers 2, 3 and 4 need no network.
 
 ---
 
@@ -201,11 +201,11 @@ For local development only, `.env` / `--dart-define=GEMINI_API_KEY=…` still wo
 | `scripts/build_release.sh` | Build + 10-gate APK verification |
 | `android/app/proguard-rules.pro` | Load-bearing R8 `-keep` rules for MediaPipe/Protobuf/ODML |
 | `android/app/src/main/AndroidManifest.xml` | 19 permissions + `<queries>` for speech, TTS, camera, pickers |
-| `assets/kb/corpus.json` | 48 verified Bangla chunks, 22 topics |
+| `assets/data/corpus.json` | 48 Bangla chunks, 22 topics |
 | `assets/kb/vectors.bin` | 768-dim L2-normalized fp32 vectors |
-| `assets/shelter/cyclone_shelters.geojson` | 263 shelter locations |
-| `assets/emergency/directory.json` | 22-entry emergency directory |
-| `lib/l10n/app_bn.arb`, `app_en.arb` | 834 EN / 888 BN strings |
+| `assets/shelter/cyclone_shelters.geojson` | Shelter locations (empty until a verified list is added) |
+| `assets/data/emergency_directory.json` | 22-entry emergency directory |
+| `lib/l10n/app_bn.arb`, `app_en.arb` | UI strings |
 | `training/`, `eval/` | LoRA SFT dataset (179 examples) + 50-query eval harness |
 
 ---

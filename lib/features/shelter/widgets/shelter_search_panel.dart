@@ -10,6 +10,7 @@ import '../nearest_shelter.dart';
 import '../nominatim_service.dart';
 import '../overpass_service.dart';
 import '../semantic_search_service.dart';
+import 'no_shelter_list_notice.dart';
 
 /// Memoized bn→en district-name map, built positionally from
 /// `districts.json` (the bn and en blocks share division order and
@@ -303,7 +304,13 @@ class _ShelterSearchPanelState extends State<ShelterSearchPanel> {
                   hintText: l10n.shelterSearchHint,
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: IconButton(
-                    icon: const Icon(Icons.close_rounded),
+                    // Icon-only button — without a tooltip TalkBack
+                    // announces a nameless "button".
+                    tooltip: l10n.cancel,
+                    icon: Icon(
+                      Icons.close_rounded,
+                      semanticLabel: l10n.cancel,
+                    ),
                     onPressed: widget.onClose,
                   ),
                 ),
@@ -400,6 +407,12 @@ class _ShelterSearchPanelState extends State<ShelterSearchPanel> {
       return _buildSemanticSection(context);
     }
 
+    if (widget.ranked.isEmpty) {
+      return const SingleChildScrollView(
+        padding: EdgeInsets.all(16),
+        child: NoShelterListNotice(),
+      );
+    }
     if (_displayed.isEmpty) {
       return Center(child: Text(l10n.shelterNoResults));
     }
@@ -453,17 +466,23 @@ class _ShelterSearchPanelState extends State<ShelterSearchPanel> {
             Icon(Icons.search_off_rounded, size: 48,
                 color: Theme.of(context).colorScheme.onSurfaceVariant),
             const SizedBox(height: 12),
-            Text(l10n.shelterNoSearchResults,
+            // Null = offline, server failure or no position. "No results"
+            // would claim we looked.
+            Text(
+                _semanticHits == null
+                    ? l10n.hazardsLoadError
+                    : l10n.shelterNoSearchResults,
                 style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurfaceVariant)),
             const SizedBox(height: 4),
-            Text(l10n.shelterTryDifferentWords,
-                style: const TextStyle(fontSize: 14)),
+            if (_semanticHits != null)
+              Text(l10n.shelterTryDifferentWords,
+                  style: const TextStyle(fontSize: 14)),
           ],
         ),
       );
     }
-    return ListView.separated(
+    final list = ListView.separated(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       itemCount: hits.length,
       separatorBuilder: (_, _) => const Divider(height: 1),
@@ -505,6 +524,23 @@ class _ShelterSearchPanelState extends State<ShelterSearchPanel> {
           onTap: () => widget.onPoiSelect!(lat, lon, label),
         );
       },
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          child: Text(
+            l10n.shelterMapResultsNote,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.4,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        Expanded(child: list),
+      ],
     );
   }
 }

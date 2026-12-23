@@ -47,13 +47,7 @@ void main() {
       final d = RegisteredDevice.fromJson('doc-abc', const {});
       expect(d.uid, 'doc-abc');
       expect(d.name, '');
-      expect(d.isAdmin, isFalse);
       expect(d.lastSeen, isNull);
-    });
-
-    test('reads the admin role written by claimAdminRole on the same doc', () {
-      final d = RegisteredDevice.fromJson('u1', const {'role': 'admin'});
-      expect(d.isAdmin, isTrue);
     });
   });
 
@@ -72,17 +66,14 @@ void main() {
       expect(doc.data()!['lastSeen'], isA<String>());
     });
 
-    test('registerSelf merges, so a heartbeat never wipes the admin role '
-        'claimed on the same doc', () async {
+    test('registerSelf writes only the keys firestore.rules allows', () async {
       final fs = FakeFirebaseFirestore();
-      await fs.collection('users').doc('u1').set({'role': 'admin'});
       final svc = DeviceRegistryService(firestore: fs, uidProvider: () => 'u1');
 
       await svc.registerSelf();
 
       final doc = await fs.collection('users').doc('u1').get();
-      expect(doc.data()!['role'], 'admin');
-      expect(doc.data()!['lastSeen'], isNotNull);
+      expect(doc.data()!.keys, unorderedEquals(['uid', 'name', 'lastSeen']));
     });
 
     test('registerSelf is a no-op before anonymous sign-in lands', () async {
@@ -123,6 +114,11 @@ void main() {
 
       final svc = DeviceRegistryService(firestore: fs, uidProvider: () => 'u1');
       await svc.initialize();
+      // The roster stream is no longer opened by initialize() — every install
+      // calls that at boot, and firestore.rules now restricts reading the
+      // users collection to self-or-admin. The admin panel calls
+      // refreshSubscription() on login; these tests stand in for it.
+      svc.refreshSubscription();
       await Future<void>.delayed(Duration.zero);
       addTearDown(svc.dispose);
 
@@ -148,6 +144,11 @@ void main() {
       final svc =
           DeviceRegistryService(firestore: fs, uidProvider: () => null);
       await svc.initialize();
+      // The roster stream is no longer opened by initialize() — every install
+      // calls that at boot, and firestore.rules now restricts reading the
+      // users collection to self-or-admin. The admin panel calls
+      // refreshSubscription() on login; these tests stand in for it.
+      svc.refreshSubscription();
       await Future<void>.delayed(Duration.zero);
       addTearDown(svc.dispose);
 
@@ -160,6 +161,11 @@ void main() {
       final svc =
           DeviceRegistryService(firestore: fs, uidProvider: () => null);
       await svc.initialize();
+      // The roster stream is no longer opened by initialize() — every install
+      // calls that at boot, and firestore.rules now restricts reading the
+      // users collection to self-or-admin. The admin panel calls
+      // refreshSubscription() on login; these tests stand in for it.
+      svc.refreshSubscription();
       await Future<void>.delayed(Duration.zero);
       addTearDown(svc.dispose);
 
@@ -183,6 +189,35 @@ void main() {
       await svc.initialize();
       addTearDown(svc.dispose);
       expect(svc.isInitialized, isTrue);
+    });
+  });
+
+  group('roster is admin-gated', () {
+    // The users collection carries every user's real name and the role flag
+    // identifying the current admin. firestore.rules now allows reading it
+    // only for self-or-admin, so initialize() — which EVERY install runs at
+    // boot — must not open the roster stream.
+    test('initialize registers this device but does not read the roster',
+        () async {
+      final fs = FakeFirebaseFirestore();
+      await fs.collection('users').doc('other-1').set({
+        'uid': 'other-1',
+        'name': 'করিম',
+        'lastSeen': DateTime.now().toUtc().toIso8601String(),
+      });
+
+      final svc = DeviceRegistryService(firestore: fs, uidProvider: () => 'u1');
+      await svc.initialize();
+      await Future<void>.delayed(Duration.zero);
+      addTearDown(svc.dispose);
+
+      expect(svc.totalDevices, 0,
+          reason: 'no roster should be held before the admin role is claimed');
+
+      // Claiming admin opens it.
+      svc.refreshSubscription();
+      await Future<void>.delayed(Duration.zero);
+      expect(svc.totalDevices, greaterThan(0));
     });
   });
 }

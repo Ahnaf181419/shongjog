@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:nearby_connections/nearby_connections.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/locale_controller.dart';
@@ -12,8 +11,11 @@ import '../features/emergency/directory_screen.dart';
 import '../features/triage/triage_tts.dart';
 import '../features/voice/tts_service.dart';
 import '../features/emergency/sos_composer_screen.dart';
+import '../features/community/community_report_screen.dart';
+import '../features/community/community_reports_list.dart';
+import '../features/medical_card/medical_card_screen.dart';
 import '../features/mesh_comm/mesh_radar_screen.dart';
-import '../features/mesh_comm/mesh_call_service.dart';
+import '../features/mesh_comm/mesh_inbox.dart';
 import '../features/mesh_comm/mesh_service.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/quick_cards/quick_card_detail_screen.dart';
@@ -30,6 +32,7 @@ import '../features/planner/planner_screen.dart';
 import '../features/planner/kit_screen.dart';
 import '../features/planner/risk_screen.dart';
 import '../features/profile/profile_screen.dart';
+import '../features/household/household_member_editor_screen.dart';
 import '../features/splash/splash_screen.dart';
 import '../main.dart';
 import 'main_shell.dart';
@@ -56,6 +59,61 @@ class ShongjogApp extends StatelessWidget {
   /// chosen that, and nothing here should override it upward.
   static const double maxTextScale = 1.5;
 
+  /// The named-route table (§ router.dart [AppRoutes]). `static final`, not
+  /// const, because entries are closures; [TriageWizardScreen] closes over
+  /// the app-local [_TriageTtsBridge].
+  static final Map<String, WidgetBuilder> _namedRoutes = {
+    AppRoutes.settings: (_) => const SettingsScreen(),
+    AppRoutes.emergencyContacts: (_) => const EmergencyContactsScreen(),
+    AppRoutes.about: (_) => const AboutScreen(),
+    AppRoutes.meshRadar: (_) => const MeshRadarScreen(),
+    AppRoutes.triage: (_) => TriageWizardScreen(
+          tts: _TriageTtsBridge(),
+        ),
+    AppRoutes.safeBeacon: (_) => const SafetyStatusScreen(),
+    AppRoutes.directory: (_) => const DirectoryScreen(),
+    AppRoutes.sosComposer: (_) => const SosComposerScreen(),
+    AppRoutes.adminLogin: (_) => const AdminLoginScreen(),
+    AppRoutes.adminPanel: (_) => const AdminPanelScreen(),
+    AppRoutes.adminDashboard: (_) => const AdminDashboardPage(),
+    AppRoutes.adminUsers: (_) => const AdminUsersPage(),
+    AppRoutes.adminCampaigns: (_) => const AdminCampaignsPage(),
+    AppRoutes.adminBroadcast: (_) => const AdminBroadcastPage(),
+    AppRoutes.adminDangerList: (_) => const AdminDangerListPage(),
+    AppRoutes.notifications: (_) => const NotificationsScreen(),
+    AppRoutes.profile: (_) => const ProfileScreen(),
+    AppRoutes.planner: (_) => const PlannerScreen(),
+    AppRoutes.kit: (_) => const KitScreen(),
+    AppRoutes.risk: (_) => const RiskScreen(),
+    AppRoutes.damageScanner: (_) => const DamageScannerScreen(),
+    AppRoutes.situationSummary: (_) => const SituationSummaryScreen(),
+    AppRoutes.quickCardDetail: (ctx) {
+      final cardId = ModalRoute.of(ctx)?.settings.arguments;
+      return QuickCardDetailScreen(
+        cardId: cardId is String ? cardId : '',
+      );
+    },
+    AppRoutes.householdMemberEditor: (ctx) {
+      // Same argument shape as quickCardDetail: the editor reads its
+      // optional member index (edit mode) from the route settings.
+      final index = ModalRoute.of(ctx)?.settings.arguments;
+      return HouseholdMemberEditorScreen(
+        memberIndex: index is int ? index : null,
+      );
+    },
+    AppRoutes.medicalCard: (ctx) => const MedicalCardScreen(),
+    AppRoutes.communityReport: (ctx) => const CommunityReportScreen(),
+    AppRoutes.communityReports: (ctx) => const CommunityReportsList(),
+  };
+
+  /// Resolves a named route onto the shared fade-through [AppPageRoute].
+  /// Returns null for unknown names so [onUnknownRoute] takes over.
+  static Route<dynamic>? _namedRoute(RouteSettings settings) {
+    final builder = _namedRoutes[settings.name];
+    if (builder == null) return null;
+    return AppPageRoute<void>(builder: builder, settings: settings);
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -80,40 +138,13 @@ class ShongjogApp extends StatelessWidget {
             );
           },
           home: const _SplashBoot(),
-          routes: {
-            AppRoutes.settings: (_) => const SettingsScreen(),
-            AppRoutes.emergencyContacts: (_) =>
-                const EmergencyContactsScreen(),
-            AppRoutes.about: (_) => const AboutScreen(),
-            AppRoutes.meshRadar: (_) => const MeshRadarScreen(),
-            AppRoutes.triage: (_) => TriageWizardScreen(
-                  tts: _TriageTtsBridge(),
-                ),
-            AppRoutes.safeBeacon: (_) => const SafetyStatusScreen(),
-            AppRoutes.directory: (_) => const DirectoryScreen(),
-            AppRoutes.sosComposer: (_) => const SosComposerScreen(),
-            AppRoutes.adminLogin: (_) => const AdminLoginScreen(),
-            AppRoutes.adminPanel: (_) => const AdminPanelScreen(),
-            AppRoutes.adminDashboard: (_) => const AdminDashboardPage(),
-            AppRoutes.adminUsers: (_) => const AdminUsersPage(),
-            AppRoutes.adminCampaigns: (_) => const AdminCampaignsPage(),
-            AppRoutes.adminBroadcast: (_) => const AdminBroadcastPage(),
-            AppRoutes.adminDangerList: (_) => const AdminDangerListPage(),
-            AppRoutes.notifications: (_) => const NotificationsScreen(),
-            AppRoutes.profile: (_) => const ProfileScreen(),
-            AppRoutes.planner: (_) => const PlannerScreen(),
-            AppRoutes.kit: (_) => const KitScreen(),
-            AppRoutes.risk: (_) => const RiskScreen(),
-            AppRoutes.damageScanner: (_) => const DamageScannerScreen(),
-            AppRoutes.situationSummary: (_) =>
-                const SituationSummaryScreen(),
-            AppRoutes.quickCardDetail: (ctx) {
-              final cardId = ModalRoute.of(ctx)?.settings.arguments;
-              return QuickCardDetailScreen(
-                cardId: cardId is String ? cardId : '',
-              );
-            },
-          },
+          // Named routes go through onGenerateRoute — not the `routes` map —
+          // because MaterialApp wraps map entries in MaterialPageRoute
+          // (slide-from-right on iOS, fade-upward elsewhere). Returning an
+          // [AppPageRoute] here puts every named destination on the shared
+          // fade-through transition instead. Unknown names fall through to
+          // [onUnknownRoute].
+          onGenerateRoute: _namedRoute,
           onUnknownRoute: (settings) => MaterialPageRoute(
             builder: (ctx) => Scaffold(
               appBar: AppBar(
@@ -220,6 +251,7 @@ class _StartupGateState extends State<_StartupGate> {
     // Start mesh service once after onboarding (idempotent).
     if (!_meshStarted) {
       _meshStarted = true;
+      meshInbox.start();
       meshService.start().then((result) {
         if (!result.ok) {
           debugPrint(
@@ -227,16 +259,6 @@ class _StartupGateState extends State<_StartupGate> {
             'wifiOn=${result.wifiOn})',
           );
         }
-        // Wire the SOS relay engine regardless — the relay listener is
-        // idempotent and only sends when peers are connected, so wiring
-        // it on a failed start is harmless.
-        meshService.ensureRelayEngine();
-        // C1 FIX: initialize the call service so recorder/player open and
-        // the signalling listener wires up. Without this, voice calls are
-        // permanently dead (_recorderReady / _playerReady stay false).
-        meshCallService.initialize().catchError(
-          (e) => debugPrint('StartupGate: meshCallService init failed: $e'),
-        );
       });
     }
 
@@ -252,31 +274,9 @@ class _MeshLifecycleObserver extends WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused) {
-      // App going to background — stop discovery to save battery.
-      // Keep advertising so other peers can still find us.
-      try {
-        Nearby().stopDiscovery();
-      } catch (e) { debugPrint("[Catch] app: $e"); }
+      meshService.pause();
     } else if (state == AppLifecycleState.resumed) {
-      // App coming to foreground — resume the scan, but NOT underneath a
-      // live connection.
-      //
-      // `resumed` is not rare: it fires for a pulled-down notification
-      // shade, a dismissed permission dialog, the screen waking, or any app
-      // that briefly took focus. This handler used to restart discovery AND
-      // advertising on every one of those, and on `P2P_CLUSTER` both tear
-      // down radio state that an established link is sitting on — so a mesh
-      // chat dropped every time a notification arrived.
-      //
-      // Advertising is deliberately not restarted at all: `paused` above
-      // only stops *discovery*, so advertising was never interrupted and
-      // bouncing it is pure harm. Discovery resumes only when there is no
-      // link to protect; while peers are connected there is nothing to
-      // hunt for, and the radar screen's refresh button stays available for
-      // an explicit user-initiated rescan.
-      if (meshService.isRunning && !meshService.hasLiveLink) {
-        meshService.restartDiscovery();
-      }
+      meshService.resume();
     }
   }
 }

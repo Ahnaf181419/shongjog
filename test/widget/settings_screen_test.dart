@@ -22,6 +22,7 @@ void main() {
         AppRoutes.about: (_) => const Scaffold(body: Text('About')),
         AppRoutes.emergencyContacts: (_) =>
             const Scaffold(body: Text('Contacts')),
+        AppRoutes.adminLogin: (_) => const Scaffold(body: Text('AdminLogin')),
       },
     );
   }
@@ -58,6 +59,9 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('জরুরি'), findsOneWidget);
+      // Lay out the new scroll position first, or the next search starts from
+      // the old one and can drag straight past its target.
+      await tester.pump();
       await tester.scrollUntilVisible(
         find.text('জরুরি পরিচিতি'),
         200,
@@ -82,6 +86,41 @@ void main() {
 
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getBool('pref_auto_read'), false);
+    });
+
+    testWidgets('cloud household sharing is off until switched on',
+        (tester) async {
+      await tester.pumpWidget(wrapSettings());
+      await tester.pumpAndSettle();
+
+      final sw = find.widgetWithText(
+          SwitchListTile, 'ক্লাউড সহায়ককে পরিবারের তথ্য দিন');
+      await tester.scrollUntilVisible(sw, 200);
+      await tester.ensureVisible(sw);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(sw).value, isFalse);
+
+      await tester.tap(sw);
+      await tester.pumpAndSettle();
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('pref_cloud_household'), isTrue);
+    });
+
+    testWidgets('admin login opens only from a long press on the version row',
+        (tester) async {
+      await tester.pumpWidget(wrapSettings());
+      await tester.pumpAndSettle();
+
+      final row = find.widgetWithText(ListTile, 'তথ্যকোষ সংস্করণ');
+      await tester.scrollUntilVisible(row, 200);
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.text('AdminLogin'), findsNothing);
+      await tester.longPress(row);
+      await tester.pumpAndSettle();
+      expect(find.text('AdminLogin'), findsOneWidget);
     });
 
     testWidgets('shows clear cache option', (tester) async {

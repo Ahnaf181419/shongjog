@@ -1,10 +1,49 @@
 import 'dart:convert';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../core/text_loader.dart';
 
 const _kAssetPath = 'assets/data/districts.json';
 
+/// Saved ids are positional (`__district_<div>_<dist>`), so correcting the
+/// list changed what six of them mean. Old id -> same district's new id.
+/// Tongi is a town in Gazipur, not a district. The bare names are values
+/// saved before ids existed.
+///
+/// ponytail: only append to a division in districts.json. Reordering or
+/// removing needs another one-time map here (or name-based ids).
+const _kMovedDistricts = <String, String>{
+  '__district_0_11': '__district_7_3', // Netrokona -> Mymensingh
+  '__district_0_12': '__district_0_1', // Tongi -> Gazipur
+  '__district_0_13': '__district_1_8', // Cumilla -> Chattogram
+  '__district_0_14': '__district_1_9', // Chandpur -> Chattogram
+  '__district_0_15': '__district_1_7', // Lakshmipur -> Chattogram
+  '__district_7_4': '__district_0_12', // Tangail -> Dhaka
+  'টঙ্গী': '__district_0_1',
+  'Tongi': '__district_0_1',
+};
+
+/// Runs once per install, before any screen can save a new id: after the
+/// correction `__district_0_12` is Tangail, so a second pass would be wrong.
+Future<void> _migrateSavedDistrict() async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool('pref_districts_64') ?? false) return;
+    final moved = _kMovedDistricts[prefs.getString('user_district')];
+    // No await between the check and the writes, so concurrent loads
+    // cannot both migrate (the prefs cache updates synchronously).
+    await Future.wait([
+      if (moved != null) prefs.setString('user_district', moved),
+      prefs.setBool('pref_districts_64', true),
+    ]);
+  } catch (_) {
+    // Never block the district list on a storage failure.
+  }
+}
+
 Future<Map<String, List<String>>> loadDistricts(String? activeLocale) async {
+  await _migrateSavedDistrict();
   // We always load BOTH blocks so callers can resolve a canonical id to
   // the display name in any locale. TextLoader caches the raw asset
   // string per-locale; the bundle is small (<5 KB).

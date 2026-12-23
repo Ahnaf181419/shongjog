@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
 
 /// Thin wrapper around a platform MethodChannel that calls Android's
-/// SmsManager.sendTextMessage() for silent background SMS sending.
+/// SmsManager for silent SMS sending (SmsSender.kt).
 class SmsChannel {
-  static const _channel = MethodChannel('com.example.shongjog/sms');
+  static const _channel = MethodChannel('dev.hackathon.shongjog/sms');
 
   /// Send an SMS to [to] with [body] via SmsManager.
-  /// Returns true on success, false on platform error.
+  /// True only when the radio confirmed every part of the message.
   static Future<bool> send(String to, String body) async {
     try {
       final result = await _channel.invokeMethod<bool>(
@@ -15,6 +15,8 @@ class SmsChannel {
       );
       return result ?? false;
     } on PlatformException {
+      return false;
+    } on MissingPluginException {
       return false;
     }
   }

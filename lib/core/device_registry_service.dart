@@ -8,9 +8,8 @@ import 'firebase_auth_service.dart';
 
 /// One device that has run Shongjog and signed in anonymously.
 ///
-/// Written to `users/{uid}` by the device itself — the same doc the admin
-/// role is claimed on, so a device's registration and its role live
-/// together rather than in two collections that could drift apart.
+/// Written to `users/{uid}` by the device itself. It says nothing about admin
+/// rights: those live only in the signed-in account's token.
 class RegisteredDevice {
   final String uid;
   final String name;
@@ -18,17 +17,11 @@ class RegisteredDevice {
   /// Last time this device wrote its heartbeat. Drives [isOnline].
   final DateTime? lastSeen;
 
-  /// `'admin'` for a device that has passed the admin PIN gate, else null.
-  final String? role;
-
   const RegisteredDevice({
     required this.uid,
     required this.name,
     this.lastSeen,
-    this.role,
   });
-
-  bool get isAdmin => role == 'admin';
 
   /// A device is "online" if its heartbeat is fresher than
   /// [DeviceRegistryService.onlineWindow]. Android suspends timers for a
@@ -45,7 +38,6 @@ class RegisteredDevice {
         'uid': uid,
         'name': name,
         'lastSeen': lastSeen?.toIso8601String(),
-        if (role != null) 'role': role,
       };
 
   static RegisteredDevice fromJson(String uid, Map<String, dynamic> m) =>
@@ -53,7 +45,6 @@ class RegisteredDevice {
         uid: m['uid'] as String? ?? uid,
         name: m['name'] as String? ?? '',
         lastSeen: DateTime.tryParse(m['lastSeen'] as String? ?? '')?.toUtc(),
-        role: m['role'] as String?,
       );
 }
 
@@ -130,7 +121,27 @@ class DeviceRegistryService extends ChangeNotifier {
   Future<void> initialize() async {
     if (_initialized) return;
     _initialized = true;
-    await registerSelf();
+    // Not awaited: offline, a Firestore write completes only when the server
+    // answers, which would stall everything that boots after this.
+    unawaited(registerSelf());
+    // NOTE: the roster stream is deliberately NOT started here. Every install
+    // calls initialize() at boot, and this collection carries every user's
+    // real name — subscribing unconditionally meant
+    // each device downloaded and held the entire roster. `firestore.rules`
+    // now allows read only for self-or-admin, so the roster is fetched by
+    // [refreshSubscription], which the admin panel calls on login, exactly
+    // like campaignRequestService and safetyStatusService already do.
+    _heartbeat = Timer.periodic(heartbeatInterval, (_) => registerSelf());
+  }
+
+  /// (Re)subscribe to the roster. Called when this device claims or releases
+  /// the admin role; a non-admin device holds only its own heartbeat.
+  ///
+  /// Safe to call repeatedly — the previous subscription is cancelled first.
+  void refreshSubscription() {
+    if (!_initialized) return;
+    _sub?.cancel();
+    _sub = null;
     try {
       _sub = _firestore.collection(_collection).snapshots().listen((snap) {
         for (final doc in snap.docs) {
@@ -138,17 +149,19 @@ class DeviceRegistryService extends ChangeNotifier {
         }
         notifyListeners();
       }, onError: (e) {
-        debugPrint('DeviceRegistryService: stream failed: $e');
+        // A non-admin device is expected to be denied here; that is the rule
+        // working, not a failure. Drop whatever roster we may still hold.
+        debugPrint('DeviceRegistryService: roster stream closed: $e');
+        _byUid.clear();
+        notifyListeners();
       });
     } catch (e) {
       debugPrint('DeviceRegistryService: subscribe failed: $e');
     }
-    _heartbeat = Timer.periodic(heartbeatInterval, (_) => registerSelf());
   }
 
-  /// Write this device's row. Uses `merge` so it never clobbers the
-  /// `role: 'admin'` field [FirebaseAuthService.claimAdminRole] writes to
-  /// the same doc.
+  /// Write this device's row. Exactly these three keys: `firestore.rules`
+  /// refuses any other.
   ///
   /// Everything is inside the try: reading the uid goes through
   /// `FirebaseAuth.instance`, which *throws synchronously* when no Firebase

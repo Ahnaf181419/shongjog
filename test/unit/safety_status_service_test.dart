@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -216,6 +218,67 @@ void main() {
     });
   });
 
+  group('forgery guard', () {
+    final t0 = DateTime(2026, 7, 25, 10);
+    SafetyReport at(int hour, {required bool safe, bool viaMesh = false}) =>
+        SafetyReport(
+          id: '$hour$safe$viaMesh', userId: 'u1', userPhone: '',
+          status: safe ? SafetyReport.safeStatus : SafetyReport.dangerStatus,
+          timestamp: t0.add(Duration(hours: hour)),
+          viaMesh: viaMesh,
+        );
+
+    test('refuses mesh reports dated more than 5 minutes ahead', () {
+      final now = DateTime.now();
+      SafetyReport ahead(String user, int minutes) => SafetyReport(
+            id: user,
+            userId: user,
+            userPhone: '',
+            status: SafetyReport.dangerStatus,
+            timestamp: now.add(Duration(minutes: minutes)),
+            viaMesh: true,
+          );
+      svc.ingest(ahead('far', 6));
+      svc.ingest(ahead('near', 4));
+      expect(svc.all.single.userId, 'near');
+    });
+
+    test('a mesh SAFE does not clear a Firestore DANGER', () {
+      svc.ingest(at(0, safe: false));
+      svc.ingest(at(1, safe: true, viaMesh: true));
+      expect(svc.dangerCount, 1);
+    });
+
+    test('nor does it with a mesh DANGER slipped in between', () {
+      svc.ingest(at(0, safe: false));
+      svc.ingest(at(1, safe: false, viaMesh: true));
+      svc.ingest(at(2, safe: true, viaMesh: true));
+      expect(svc.dangerCount, 1);
+    });
+
+    test('nor when the mesh SAFE arrives first', () {
+      svc.ingest(at(1, safe: true, viaMesh: true));
+      svc.ingest(at(0, safe: false));
+      expect(svc.dangerCount, 1);
+    });
+
+    test('a Firestore SAFE does clear it, and mesh works again after', () {
+      svc.ingest(at(0, safe: false));
+      svc.ingest(at(1, safe: true));
+      expect(svc.safeCount, 1);
+      // Firestore replays every document on each snapshot.
+      svc.ingest(at(0, safe: false));
+      svc.ingest(at(2, safe: true, viaMesh: true));
+      expect(svc.all.single.viaMesh, isTrue);
+    });
+
+    test('mesh reports are marked unverified, whatever the wire claims', () {
+      svc.ingestJson(
+          jsonEncode({...at(0, safe: false).toJson(), 'viaMesh': false}));
+      expect(svc.all.single.viaMesh, isTrue);
+    });
+  });
+
   group('SafetyStatusService Firestore sync', () {
     test('setMyReport writes the report to Firestore', () async {
       final fakeFs = FakeFirebaseFirestore();
@@ -325,6 +388,22 @@ void main() {
       expect(fsSvc.dangerCount, 1); // still danger — stale Firestore report ignored
       expect(fsSvc.safeCount, 0);
     });
+  });
+
+  test('a fast phone clock never hides a signed-in user in danger', () {
+    SafetyReport fast({required bool viaMesh}) => SafetyReport(
+          id: 'fast-$viaMesh',
+          userId: 'u-$viaMesh',
+          userPhone: '',
+          status: SafetyReport.dangerStatus,
+          timestamp: DateTime.now().add(const Duration(hours: 1)),
+          viaMesh: viaMesh,
+        );
+    final svc = SafetyStatusService();
+    svc.ingest(fast(viaMesh: false));
+    expect(svc.dangerCount, 1);
+    svc.ingest(fast(viaMesh: true)); // unverified: still refused
+    expect(svc.dangerCount, 1);
   });
 }
 

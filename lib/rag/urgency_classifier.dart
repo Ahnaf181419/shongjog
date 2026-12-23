@@ -56,7 +56,7 @@ class UrgencyClassifier {
   static const _criticalKeywords = [
     // Breathing / cardiac
     'শ্বাস নিতে পারছে', 'শ্বাসকষ্ট', 'নিঃশ্বাস', 'হার্ট', 'বুকে ব্যথা',
-    'হৃদযন্ত্র', 'cardiac', 'choking', 'अचকिंग',
+    'হৃদযন্ত্র', 'cardiac', 'choking', 'শ্বাসরোধ', 'দম বন্ধ',
     // Drowning (immediate)
     'ডুবে', 'পানিতে ডুবে', 'ডুবে গেছে', 'নিশ্বাস বন্ধ',
     // Severe bleeding

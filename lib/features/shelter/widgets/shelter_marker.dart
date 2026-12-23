@@ -14,11 +14,16 @@ import '../shelter_model.dart';
 ///
 /// [onTap] is invoked when the user taps the marker (the parent
 /// uses this to start a route).
+///
+/// [semanticsLabel] names the marker for screen readers — the
+/// shelter's name and its distance, because an anonymous green pin
+/// tells a non-sighted user nothing.
 Marker buildShelterMarker(
   Shelter shelter,
   bool isSelected,
-  VoidCallback onTap,
-) {
+  VoidCallback onTap, {
+  required String semanticsLabel,
+}) {
   final size =
       isSelected ? ShelterConstants.markerLarge : ShelterConstants.markerSmall;
   final iconSize = isSelected
@@ -28,32 +33,45 @@ Marker buildShelterMarker(
     point: LatLng(shelter.lat, shelter.lon),
     width: size,
     height: size,
-    child: Material(
-      color: Colors.transparent,
-      shape: const CircleBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: isSelected
-                ? ShongjogTheme.alert
-                : ShongjogTheme.success.withValues(alpha: 0.85),
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 2),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isSelected ? 0.3 : 0.2),
-                blurRadius: isSelected ? 8 : 3,
+    // main_shell pattern (audit F13): [Semantics.onTap] alone is
+    // accessibility-only, so the inner [InkWell] keeps handling sighted
+    // taps; [ExcludeSemantics] drops the bare icon so TalkBack
+    // announces the shelter's name once.
+    child: Semantics(
+      button: true,
+      enabled: true,
+      selected: isSelected,
+      label: semanticsLabel,
+      onTap: onTap,
+      child: ExcludeSemantics(
+        child: Material(
+          color: Colors.transparent,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? ShongjogTheme.alert
+                    : ShongjogTheme.success.withValues(alpha: 0.85),
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 2),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isSelected ? 0.3 : 0.2),
+                    blurRadius: isSelected ? 8 : 3,
+                  ),
+                ],
               ),
-            ],
-          ),
-          child: Icon(
-            Icons.shield_rounded,
-            color: Colors.white,
-            size: iconSize,
+              child: Icon(
+                Icons.shield_rounded,
+                color: Colors.white,
+                size: iconSize,
+              ),
+            ),
           ),
         ),
       ),

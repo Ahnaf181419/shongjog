@@ -28,8 +28,15 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "tools" / "corpus.json"
+# The runtime corpus moved to assets/data/ during the text-consolidation
+# sweep (commit 0b42202) so it sits with the other bilingual content files;
+# the vectors and their metadata stayed in assets/kb/. This script kept
+# writing corpus.json to the OLD path, so a rebuild refreshed vectors.bin
+# while the app went on reading a stale corpus from assets/data/ — the two
+# silently drift out of alignment and BruteForceRetriever then scores
+# vectors against the wrong chunks. Both destinations are now explicit.
 DST_DIR = ROOT / "assets" / "kb"
-DST_JSON = DST_DIR / "corpus.json"
+DST_JSON = ROOT / "assets" / "data" / "corpus.json"
 DST_BIN = DST_DIR / "vectors.bin"
 DST_META = DST_DIR / "meta.json"
 
@@ -104,6 +111,7 @@ def main() -> int:
     nbytes = vectors.nbytes
 
     DST_DIR.mkdir(parents=True, exist_ok=True)
+    DST_JSON.parent.mkdir(parents=True, exist_ok=True)
 
     DST_JSON.write_text(
         json.dumps(corpus, ensure_ascii=False, indent=2),

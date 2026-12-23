@@ -4,16 +4,16 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   audioplayers_windows
-  cloud_firestore
   connectivity_plus
   file_selector_windows
-  firebase_auth
   firebase_core
-  flutter_gemma
+  cloud_firestore
+  firebase_auth
   flutter_secure_storage_windows
   flutter_tts
   gal
   geolocator_windows
+  flutter_gemma
   permission_handler_windows
   record_windows
   speech_to_text_windows

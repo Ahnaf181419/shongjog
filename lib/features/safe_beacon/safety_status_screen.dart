@@ -1,17 +1,16 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/bangla_numerals.dart';
-import '../../core/connectivity_provider.dart';
 import '../../l10n/app_localizations.dart';
-import '../contacts/contacts_repository.dart';
 import '../emergency/emergency_actions.dart';
+import '../emergency/sms_feedback.dart';
+import '../emergency/sos_sms_template.dart';
 import '../mesh_comm/mesh_service.dart';
 import 'safety_status_service.dart';
-import 'sms_queue.dart';
+import '../../core/pending_sms_service.dart';
+import '../../core/quick_location.dart';
 import '../../app/theme.dart';
 import '../../core/firebase_auth_service.dart';
 
@@ -30,66 +29,23 @@ class SafetyStatusScreen extends StatefulWidget {
 }
 
 class _SafetyStatusScreenState extends State<SafetyStatusScreen> {
-  late final SmsQueue _queue;
   bool _sending = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _queue = SmsQueue(_sendOne);
-    connectivityProvider.addListener(_onConnectivityChanged);
-  }
-
-  @override
-  void dispose() {
-    connectivityProvider.removeListener(_onConnectivityChanged);
-    super.dispose();
-  }
-
-  Future<bool> _sendOne(String body, String phone) async {
-    return EmergencyActions.sendSmsTo(phone, body);
-  }
-
-  Future<void> _onConnectivityChanged() async {
-    if (connectivityProvider.isOnline && _queue.pending > 0) {
-      await _queue.drain();
-    }
-  }
+  // The queue is owned by [pendingSmsService] for the app's lifetime, not by
+  // this screen. It used to be created here in initState() with the
+  // connectivity listener torn down in dispose(), so the "will be notified
+  // when the connection returns" promise only held while this screen stayed
+  // mounted — navigating away silently dropped every queued emergency SMS.
 
   Future<({String name, String phone, String userId})> _readProfile() async {
-    // Capture the localized default BEFORE the await (lint:
-    // use_build_context_synchronously).
-    final defaultName = AppLocalizations.of(context).profileDefaultName;
     final prefs = await SharedPreferences.getInstance();
     return (
-      // Locale-aware default (the report's userName surfaces in the
-      // admin danger list and mesh peers' screens).
-      name: prefs.getString('user_name') ?? defaultName,
+      // Empty when unset. A stand-in such as "User" would go into the SMS as
+      // if it were a name.
+      name: prefs.getString('user_name')?.trim() ?? '',
       phone: prefs.getString('user_phone') ?? '',
       userId: await stableUserId(prefs),
     );
-  }
-
-  Future<({double? lat, double? lon})> _getGps() async {
-    try {
-      var perm = await Geolocator.checkPermission();
-      if (perm == LocationPermission.denied) {
-        perm = await Geolocator.requestPermission();
-      }
-      if (perm == LocationPermission.denied ||
-          perm == LocationPermission.deniedForever) {
-        return (lat: null, lon: null);
-      }
-      final pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
-          timeLimit: Duration(seconds: 5),
-        ),
-      );
-      return (lat: pos.latitude, lon: pos.longitude);
-    } catch (_) {
-      return (lat: null, lon: null);
-    }
   }
 
   // ── SAFE button ──────────────────────────────────────────────
@@ -105,17 +61,17 @@ class _SafetyStatusScreenState extends State<SafetyStatusScreen> {
       // one-tap flow always tried a fix first. A safe message with a
       // location answers the family's real question ("WHERE are you
       // safe?") and fails soft when GPS is denied or times out.
-      final gps = await _getGps();
+      final gps = await quickLocation();
       if (!mounted) return;
 
       final report = SafetyReport(
         id: 'safe-${DateTime.now().microsecondsSinceEpoch}',
         userId: p.userId,
-        userName: p.name,
+        userName: p.name.isEmpty ? null : p.name,
         userPhone: p.phone,
         status: SafetyReport.safeStatus,
-        lat: gps.lat,
-        lon: gps.lon,
+        lat: gps?.lat,
+        lon: gps?.lon,
         timestamp: DateTime.now(),
       );
 
@@ -129,27 +85,18 @@ class _SafetyStatusScreenState extends State<SafetyStatusScreen> {
       meshService.sendMessage('SAFE:${jsonEncode(report.toJson())}',
           echoSelf: false);
 
-      // 2. Queue SMS to contacts (with GPS when available).
-      final sms = await _queueSms(
-          _safeMessage(p.name, p.phone, gps.lat, gps.lon));
+      // 2. SMS to family and contacts (with GPS when available).
+      final sms = await _sendSms(report.id,
+          safeSmsBody(p.name, p.phone, gps?.lat, gps?.lon));
 
       if (mounted) {
         final l10n = AppLocalizations.of(context);
-        // Independent-review suggestion 2 (2026-09-09): when there are
-        // no contacts configured, "will notify 0 on reconnect" is
-        // misleading UX. Show an explicit "no contacts" branch.
-        final content = sms.pending == 0 && sms.sent == 0
-            ? l10n.safetyNoContacts
-            : (sms.sent > 0
-                ? l10n.smsSent(numberForLocale(sms.sent, l10n.localeName))
-                : l10n.willNotifyOnReconnect(
-                    numberForLocale(sms.pending, l10n.localeName)));
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             // Count-aware feedback, ported from SafeBeaconScreen: the
             // user must know whether contacts were notified now, will
             // be notified on reconnect, or there are none configured.
-            content: Text(content),
+            content: Text(smsFeedback(l10n, sms)),
             backgroundColor:
                 ShongjogTheme.toneFill(context, SemanticTone.success),
           ),
@@ -183,17 +130,17 @@ class _SafetyStatusScreenState extends State<SafetyStatusScreen> {
       final p = await _readProfile();
 
       // 2. Auto-grab GPS (critical for danger reports).
-      final gps = await _getGps();
+      final gps = await quickLocation();
 
       final report = SafetyReport(
         id: 'danger-${DateTime.now().microsecondsSinceEpoch}',
         userId: p.userId,
-        userName: p.name,
+        userName: p.name.isEmpty ? null : p.name,
         userPhone: p.phone,
         status: SafetyReport.dangerStatus,
         dangerType: dangerType,
-        lat: gps.lat,
-        lon: gps.lon,
+        lat: gps?.lat,
+        lon: gps?.lon,
         timestamp: DateTime.now(),
       );
 
@@ -204,21 +151,16 @@ class _SafetyStatusScreenState extends State<SafetyStatusScreen> {
       meshService.sendMessage('DANGER:${jsonEncode(report.toJson())}',
           echoSelf: false);
 
-      // 4. Queue SMS to contacts (with GPS link).
-      final sms = await _queueSms(
-          _dangerMessage(p.name, p.phone, dangerType, gps.lat, gps.lon));
+      // 4. SMS to family and contacts (with GPS link).
+      final sms = await _sendSms(
+          report.id,
+          dangerSmsBody(
+              p.name, p.phone, dangerType.labelBn, gps?.lat, gps?.lon));
 
       if (mounted) {
-        // Independent-review suggestion 3 (2026-09-09): mirror the
-        // safe-path count-aware feedback so operators see the truth
-        // (e.g. "৩টি এসএমএস পাঠানো হয়েছে, ২টি অপেক্ষমান").
-        final content = sms.pending == 0 && sms.sent == 0
-            ? l10n.safetyNoContacts
-            : l10n.dangerSmsSummary(numberForLocale(sms.sent, l10n.localeName),
-                numberForLocale(sms.pending, l10n.localeName));
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(content),
+            content: Text(smsFeedback(l10n, sms)),
             backgroundColor:
                 ShongjogTheme.toneFill(context, SemanticTone.danger),
             duration: const Duration(seconds: 4),
@@ -230,43 +172,9 @@ class _SafetyStatusScreenState extends State<SafetyStatusScreen> {
     }
   }
 
-  /// Queues the SMS body for every configured contact, then drains
-  /// immediately if online. Returns counts so the caller can tell the
-  /// user whether contacts were notified NOW, will be notified on
-  /// reconnect, or there are none configured to notify.
-  /// (Audit F3 — count-aware feedback ported from SafeBeaconScreen.)
-  Future<({int sent, int pending})> _queueSms(String body) async {
-    final contacts = await ContactsRepository.loadCustom();
-    final phones = contacts
-        .map((c) => c.phone)
-        .where((p) => p.isNotEmpty)
-        .toSet()
-        .toList();
-    for (final p in phones) {
-      _queue.enqueue(body, p);
-    }
-    if (connectivityProvider.isOnline) {
-      final sent = await _queue.drain();
-      return (sent: sent, pending: phones.length - sent);
-    }
-    return (sent: 0, pending: phones.length);
-  }
-
-  String _safeMessage(String name, String phone, double? lat, double? lon) {
-    final loc = (lat != null && lon != null)
-        ? 'অবস্থান: https://maps.google.com/?q=$lat,$lon'
-        : '';
-    return 'আমি নিরাপদ আছি। আমি $name। ফোন: $phone।$loc';
-  }
-
-  String _dangerMessage(
-      String name, String phone, DangerType type, double? lat, double? lon) {
-    final loc = (lat != null && lon != null)
-        ? ' অবস্থান: https://maps.google.com/?q=$lat,$lon'
-        : '';
-    return 'জরুরি! আমি বিপদে আছি। আমি $name। ফোন: $phone। '
-        'সমস্যা: ${type.labelBn}।$loc';
-  }
+  Future<SmsReport> _sendSms(String reportId, String body) async =>
+      pendingSmsService.sendNow(body, await EmergencyActions.familyPhones(),
+          reportId: reportId);
 
   // ── Build ────────────────────────────────────────────────────
 
@@ -297,28 +205,40 @@ class _SafetyStatusScreenState extends State<SafetyStatusScreen> {
               // — DANGER button (red, top priority) —
               SizedBox(
                 width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _sending ? null : _sendDanger,
-                  style: FilledButton.styleFrom(
-                    backgroundColor:
-                ShongjogTheme.toneFill(context, SemanticTone.danger),
-                    foregroundColor:
-                        ShongjogTheme.onToneFill(context, SemanticTone.danger),
-                    minimumSize: const Size.fromHeight(120),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(ShongjogTheme.radiusLg)),
-                    textStyle: const TextStyle(
-                        fontSize: 22, fontWeight: FontWeight.w700),
+                // main_shell pattern (audit F13): the label names the
+                // action AND where it leads (the danger-type picker).
+                // The inner button keeps handling sighted taps.
+                child: Semantics(
+                  button: true,
+                  enabled: !_sending,
+                  label: '${l10n.safetyDangerButton} — ${l10n.dangerTypePickerSubtitle}',
+                  onTap: _sending ? null : _sendDanger,
+                  child: ExcludeSemantics(
+                    child: FilledButton.icon(
+                      onPressed: _sending ? null : _sendDanger,
+                      style: FilledButton.styleFrom(
+                        backgroundColor:
+                            ShongjogTheme.toneFill(context, SemanticTone.danger),
+                        foregroundColor:
+                            ShongjogTheme.onToneFill(context, SemanticTone.danger),
+                        minimumSize: const Size.fromHeight(120),
+                        shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(ShongjogTheme.radiusLg)),
+                        textStyle: const TextStyle(
+                            fontSize: 22, fontWeight: FontWeight.w700),
+                      ),
+                      icon: _sending
+                          ? SizedBox(
+                              height: 24, width: 24,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: ShongjogTheme.onToneFill(
+                                      context, SemanticTone.danger)))
+                          : const Icon(Icons.warning_rounded, size: 32),
+                      label: Text(l10n.safetyDangerButton),
+                    ),
                   ),
-                  icon: _sending
-                      ? SizedBox(
-                          height: 24, width: 24,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: ShongjogTheme.onToneFill(
-                                  context, SemanticTone.danger)))
-                      : const Icon(Icons.warning_rounded, size: 32),
-                  label: Text(l10n.safetyDangerButton),
                 ),
               ),
               const SizedBox(height: 16),
@@ -326,63 +246,81 @@ class _SafetyStatusScreenState extends State<SafetyStatusScreen> {
               // — SAFE button (green) —
               SizedBox(
                 width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _sending ? null : _sendSafe,
-                  style: FilledButton.styleFrom(
-                    backgroundColor:
-                ShongjogTheme.toneFill(context, SemanticTone.success),
-                    foregroundColor:
-                        ShongjogTheme.onToneFill(context, SemanticTone.success),
-                    minimumSize: const Size.fromHeight(120),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(ShongjogTheme.radiusLg)),
-                    textStyle: const TextStyle(
-                        fontSize: 22, fontWeight: FontWeight.w700),
+                child: Semantics(
+                  button: true,
+                  enabled: !_sending,
+                  label: '${l10n.safetySafeButton} — ${l10n.safetyStatusDesc}',
+                  onTap: _sending ? null : _sendSafe,
+                  child: ExcludeSemantics(
+                    child: FilledButton.icon(
+                      onPressed: _sending ? null : _sendSafe,
+                      style: FilledButton.styleFrom(
+                        backgroundColor:
+                            ShongjogTheme.toneFill(context, SemanticTone.success),
+                        foregroundColor:
+                            ShongjogTheme.onToneFill(context, SemanticTone.success),
+                        minimumSize: const Size.fromHeight(120),
+                        shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(ShongjogTheme.radiusLg)),
+                        textStyle: const TextStyle(
+                            fontSize: 22, fontWeight: FontWeight.w700),
+                      ),
+                      icon: _sending
+                          ? SizedBox(
+                              height: 24, width: 24,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: ShongjogTheme.onToneFill(
+                                      context, SemanticTone.success)))
+                          : const Icon(Icons.check_circle_rounded, size: 32),
+                      label: Text(l10n.safetySafeButton),
+                    ),
                   ),
-                  icon: _sending
-                      ? SizedBox(
-                          height: 24, width: 24,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: ShongjogTheme.onToneFill(
-                                  context, SemanticTone.success)))
-                      : const Icon(Icons.check_circle_rounded, size: 32),
-                  label: Text(l10n.safetySafeButton),
                 ),
               ),
 
               const SizedBox(height: 16),
-              // Current status indicator
+              // Current status indicator. A live region so a screen
+              // reader announces the new status when a report is sent.
               ListenableBuilder(
                 listenable: safetyStatusService,
                 builder: (context, _) {
                   final my = safetyStatusService.myReport;
                   if (my == null) {
-                    return Text(l10n.safetyStatusNone,
-                        style: TextStyle(
-                            color: cs.onSurfaceVariant, fontSize: 14));
+                    return Semantics(
+                      liveRegion: true,
+                      child: Text(l10n.safetyStatusNone,
+                          style: TextStyle(
+                              color: cs.onSurfaceVariant, fontSize: 14)),
+                    );
                   }
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        my.isDanger ? Icons.warning_rounded : Icons.check_circle_rounded,
-                        size: 16,
-                        color: ShongjogTheme.toneInk(context,
-                            my.isDanger ? SemanticTone.danger : SemanticTone.success),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        my.isDanger
-                            ? '${l10n.safetyCurrentDanger}: ${my.dangerType?.label(l10n) ?? ''}'
-                            : l10n.safetyCurrentSafe,
-                        style: TextStyle(
-                            color: ShongjogTheme.toneInk(context,
-                                my.isDanger ? SemanticTone.danger : SemanticTone.success),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500),
-                      ),
-                    ],
+                  return Semantics(
+                    liveRegion: true,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          my.isDanger
+                              ? Icons.warning_rounded
+                              : Icons.check_circle_rounded,
+                          size: 16,
+                          color: ShongjogTheme.toneInk(context,
+                              my.isDanger ? SemanticTone.danger : SemanticTone.success),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          my.isDanger
+                              ? '${l10n.safetyCurrentDanger}: ${my.dangerType?.label(l10n) ?? ''}'
+                              : l10n.safetyCurrentSafe,
+                          style: TextStyle(
+                              color: ShongjogTheme.toneInk(context,
+                                  my.isDanger ? SemanticTone.danger : SemanticTone.success),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500),
+                        ),
+                      ],
+                    ),
                   );
                 },
               ),

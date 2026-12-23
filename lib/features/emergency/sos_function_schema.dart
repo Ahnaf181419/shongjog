@@ -8,6 +8,8 @@ library;
 
 import 'package:flutter_gemma/core/tool.dart';
 
+import 'sos_sms_template.dart';
+
 /// The SOS report tool definition — passed to `createSession(tools: [...])`.
 ///
 /// The model fills these fields from the user's panicked description.
@@ -56,8 +58,9 @@ and access notes. All fields are optional — fill what you can infer.
 /// Format is optimized for 999 operators: compact, scannable, Bangla.
 String buildSosSmsBody(Map<String, dynamic> fields) {
   final buf = StringBuffer()..writeln('সংযোগ SOS রিপোর্ট:');
-  buf.writeln();
-
+  if (fields['description'] != null) {
+    buf.writeln(fields['description']);
+  }
   if (fields['location'] != null) {
     buf.writeln('স্থান: ${fields['location']}');
   }
@@ -80,7 +83,11 @@ String buildSosSmsBody(Map<String, dynamic> fields) {
     buf.writeln('প্রবেশপথ: ${fields['access_notes']}');
   }
 
-  buf.writeln();
+  if (fields['name'] != null) buf.writeln('আমি ${fields['name']}');
+  if (fields['phone'] != null) buf.writeln('ফোন: ${fields['phone']}');
+  if (fields['map'] != null) buf.writeln('অবস্থান: ${fields['map']}');
+
+  buf.writeln(smsTime());
   buf.write('— সংযোগ অ্যাপ থেকে পাঠানো');
 
   return buf.toString();

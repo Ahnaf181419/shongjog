@@ -14,7 +14,7 @@ class OfflineBanner extends StatelessWidget {
     return Positioned(
       top: 8,
       left: 16,
-      right: 16,
+      right: 72, // clear of the zoom buttons
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(

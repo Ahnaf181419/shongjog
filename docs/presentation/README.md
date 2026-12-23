@@ -102,7 +102,7 @@ Re-check them before presenting if the code has moved:
 | 0 analyzer issues | `flutter analyze` |
 | 156 Dart files, ~44K lines | `find lib -name '*.dart'` |
 | 48 chunks / 22 topics / 34 sources | `assets/kb/corpus.json`, `meta.json` |
-| 263 shelters | `assets/shelter/cyclone_shelters.geojson` |
+| Shelter list (empty until a verified one is added) | `assets/shelter/cyclone_shelters.geojson` |
 | 26 quick cards | `lib/features/quick_cards/cards_data.dart` |
 | 799 strings per locale | `lib/l10n/app_{en,bn}.arb` |
 | Recall@1 46% · Recall@3 62% | `eval/results/rebuilt_report.md` |

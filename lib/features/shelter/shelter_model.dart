@@ -1,9 +1,8 @@
 /// A cyclone/flood/multi-hazard shelter from the bundled GeoJSON.
 ///
 /// Source of truth: docs/architecture.md §7 (Shelter data model). The
-/// `id`, `division`, `district`, and `type` fields are populated by the
-/// expanded dataset (scripts/generate_shelters.py); legacy records and
-/// tests that omit them compile unchanged thanks to the defaults below.
+/// `id`, `division`, `district`, and `type` fields are optional; the
+/// defaults below apply when a record omits them.
 class Shelter {
   final String name;
   final String nameBn;

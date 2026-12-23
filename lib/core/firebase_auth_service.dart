@@ -1,39 +1,34 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Anonymous-auth identity for the Firestore-backed admin panel.
+/// How an admin sign-in attempt ended.
+enum AdminSignInResult { success, badCredentials, notAdmin, offline }
+
+/// Firebase identity for the app: anonymous for everyone, email/password for
+/// admins.
 ///
-/// No SMS/OTP, no SHA-1 registration — every device gets a stable Firestore
-/// uid for free via [FirebaseAuth.signInAnonymously]. "Admin" is a role the
-/// device claims on its own `users/{uid}` doc after passing the existing
-/// hardcoded PIN gate in `admin_login_screen.dart`; this is a client-asserted,
-/// non-cryptographic gate — acceptable for hackathon demo scope (documented
-/// in `firestore.rules`), tightenable post-hackathon with a real backend
-/// check (e.g. a Cloud Function that verifies an invite code).
+/// Every device gets a stable Firestore uid for free via
+/// [FirebaseAuth.signInAnonymously]. An admin signs in with a real Firebase
+/// account whose ID token carries `admin: true`, a claim only a service
+/// account can set (tools/admin_access.py). `firestore.rules` checks that
+/// same claim, so nothing the client does can grant the role.
 ///
 /// Not a [ChangeNotifier] — nothing in the UI reacts to auth-state changes;
-/// callers just await [ensureSignedIn] / [claimAdminRole].
+/// callers just await [ensureSignedIn] / [signInAdmin] / [signOutAdmin].
 class FirebaseAuthService {
-  FirebaseAuthService({FirebaseAuth? auth, FirebaseFirestore? firestore})
-      : _injectedAuth = auth,
-        _injectedFirestore = firestore;
+  FirebaseAuthService({FirebaseAuth? auth}) : _injectedAuth = auth;
 
   // Stored as nullable and resolved lazily via the getters below — NOT
   // eagerly in the constructor. This service is a top-level global
   // singleton (see bottom of file), so its constructor runs at library
   // load time, before `Firebase.initializeApp()` has executed in
-  // `main()`. `FirebaseAuth.instance`/`FirebaseFirestore.instance` both
-  // call `Firebase.app()` internally, which throws synchronously if no
-  // app has been initialized yet — eagerly evaluating either in the
-  // constructor would crash app boot before Firebase even gets a chance
-  // to initialize.
+  // `main()`. `FirebaseAuth.instance` calls `Firebase.app()` internally,
+  // which throws synchronously if no app has been initialized yet — eagerly
+  // evaluating it in the constructor would crash app boot before Firebase
+  // even gets a chance to initialize.
   final FirebaseAuth? _injectedAuth;
-  final FirebaseFirestore? _injectedFirestore;
   FirebaseAuth get _auth => _injectedAuth ?? FirebaseAuth.instance;
-  FirebaseFirestore get _firestore =>
-      _injectedFirestore ?? FirebaseFirestore.instance;
 
   String? get uid => _auth.currentUser?.uid;
 
@@ -42,7 +37,7 @@ class FirebaseAuthService {
 
   bool _isAdminDevice = false;
 
-  /// Whether this device currently claims admin, as far as the client knows.
+  /// Whether an admin is signed in here, as far as the client knows.
   ///
   /// This is a *routing* signal, not a security boundary — it decides which
   /// Firestore query a service subscribes to, because a non-admin device must
@@ -52,10 +47,25 @@ class FirebaseAuthService {
   bool get isAdminDevice => _isAdminDevice;
 
   /// Restore [isAdminDevice] across launches. Called once from `main()`.
+  ///
+  /// A saved flag is dropped when the signed-in account does not back it up:
+  /// a device that used the old local login is still anonymous, and an
+  /// account can lose its claim. Keeping the flag would make the device issue
+  /// admin queries the rules reject, leaving it with no data at all. When the
+  /// token cannot be read (offline), the flag stands.
   Future<void> loadAdminFlag() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       _isAdminDevice = prefs.getBool(prefIsAdminDevice) ?? false;
+      if (!_isAdminDevice) return;
+      final user = _auth.currentUser;
+      if (user == null || user.isAnonymous) {
+        await _setAdminFlag(false);
+      } else {
+        final token =
+            await user.getIdTokenResult().timeout(const Duration(seconds: 5));
+        if (token.claims?['admin'] != true) await signOutAdmin();
+      }
     } catch (e) {
       debugPrint('FirebaseAuthService: loadAdminFlag failed: $e');
     }
@@ -83,43 +93,52 @@ class FirebaseAuthService {
     }
   }
 
-  /// Mark this device's anonymous uid as an admin in Firestore. Called from
-  /// the admin login screen after the local PIN check succeeds. Never
-  /// throws — if this device is offline, Firestore's own write cache queues
-  /// the doc and syncs it once back online; local login proceeds regardless.
-  Future<void> claimAdminRole() async {
+  /// Sign in with an admin account and confirm it carries the admin claim.
+  ///
+  /// The token refresh is forced so a claim granted a minute ago counts. An
+  /// account without the claim is signed out again and the device goes back to
+  /// its anonymous identity. Never throws.
+  Future<AdminSignInResult> signInAdmin(String email, String password) async {
     try {
-      final id = uid;
-      if (id == null) return;
-      await _setAdminFlag(true);
-      await _firestore
-          .collection('users')
-          .doc(id)
-          .set({'role': 'admin'}, SetOptions(merge: true));
+      final cred = await _auth.signInWithEmailAndPassword(
+          email: email, password: password);
+      final token = await cred.user!.getIdTokenResult(true);
+      if (token.claims?['admin'] == true) {
+        await _setAdminFlag(true);
+        return AdminSignInResult.success;
+      }
+      await signOutAdmin();
+      return AdminSignInResult.notAdmin;
     } catch (e) {
-      debugPrint('FirebaseAuthService: claimAdminRole failed: $e');
+      debugPrint('FirebaseAuthService: signInAdmin failed: $e');
+      await signOutAdmin();
+      return e is FirebaseAuthException && e.code != 'network-request-failed'
+          ? AdminSignInResult.badCredentials
+          : AdminSignInResult.offline;
     }
   }
 
-  /// Drop this device's admin role. Called when the admin signs out.
-  ///
-  /// Without this, logging out was purely cosmetic: it navigated away from
-  /// the panel while `role: 'admin'` stayed on the device's `users/{uid}`
-  /// doc forever, so the device kept its ability to create broadcasts and
-  /// approve campaigns — for the life of the install, to whoever picked the
-  /// phone up next. Never throws, for the same offline reason as
-  /// [claimAdminRole].
-  Future<void> releaseAdminRole() async {
+  /// Leave the admin account and go back to an anonymous identity. A device
+  /// that is already anonymous is left alone. Never throws.
+  Future<void> signOutAdmin() async {
+    await _setAdminFlag(false);
     try {
-      final id = uid;
-      if (id == null) return;
-      await _setAdminFlag(false);
-      await _firestore
-          .collection('users')
-          .doc(id)
-          .set({'role': 'user'}, SetOptions(merge: true));
+      if (_auth.currentUser?.isAnonymous ?? true) return;
+      // Straight to the anonymous user where possible: this replaces the
+      // admin account without a signed-out moment in between, which would
+      // make the rules cut every live listener (the broadcast feed included)
+      // until the next launch.
+      try {
+        await _auth.signInAnonymously().timeout(const Duration(seconds: 10));
+      } catch (e) {
+        debugPrint('FirebaseAuthService: anonymous sign-in failed: $e');
+      }
+      if (_auth.currentUser?.isAnonymous ?? true) return;
+      // Offline: the admin account must still not survive on this phone.
+      await _auth.signOut();
+      await ensureSignedIn();
     } catch (e) {
-      debugPrint('FirebaseAuthService: releaseAdminRole failed: $e');
+      debugPrint('FirebaseAuthService: signOutAdmin failed: $e');
     }
   }
 }

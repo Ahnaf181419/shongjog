@@ -21,43 +21,48 @@ Marker buildUserMarker(LatLng position, Animation<double> pulse) {
     width: ShelterConstants.userDotOuter,
     height: ShelterConstants.userDotOuter,
     child: ExcludeSemantics(
-      child: AnimatedBuilder(
-        animation: pulse,
-        builder: (_, _) {
-          return Stack(
-            alignment: Alignment.center,
-            children: [
-              Container(
-                width: ShelterConstants.userDotOuter,
-                height: ShelterConstants.userDotOuter,
-                decoration: BoxDecoration(
-                  color: ShongjogTheme.ocean.withValues(
-                    alpha: ShelterConstants.pulseMinAlpha +
-                        (ShelterConstants.pulseMaxAlpha -
-                                ShelterConstants.pulseMinAlpha) *
-                            pulse.value,
-                  ),
-                  shape: BoxShape.circle,
-                ),
-              ),
-              Container(
-                width: ShelterConstants.userDotInner,
-                height: ShelterConstants.userDotInner,
-                decoration: BoxDecoration(
-                  color: ShongjogTheme.ocean,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 3),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.3),
-                      blurRadius: 4,
+      child: RepaintBoundary(
+        // WHY: the pulse repaints this marker every frame. Without its
+        // own boundary the nearest one sits around the whole map, so
+        // the breathing dot re-rasterized the tile layer each frame.
+        child: AnimatedBuilder(
+          animation: pulse,
+          builder: (_, _) {
+            return Stack(
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  width: ShelterConstants.userDotOuter,
+                  height: ShelterConstants.userDotOuter,
+                  decoration: BoxDecoration(
+                    color: ShongjogTheme.ocean.withValues(
+                      alpha: ShelterConstants.pulseMinAlpha +
+                          (ShelterConstants.pulseMaxAlpha -
+                                  ShelterConstants.pulseMinAlpha) *
+                              pulse.value,
                     ),
-                  ],
+                    shape: BoxShape.circle,
+                  ),
                 ),
-              ),
-            ],
-          );
-        },
+                Container(
+                  width: ShelterConstants.userDotInner,
+                  height: ShelterConstants.userDotInner,
+                  decoration: BoxDecoration(
+                    color: ShongjogTheme.ocean,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 3),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.3),
+                        blurRadius: 4,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     ),
   );

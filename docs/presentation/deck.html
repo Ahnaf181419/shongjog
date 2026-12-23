@@ -597,9 +597,11 @@ ul.tight li { margin-bottom: 6px; }
       </div>
       <div>
         <h2>Voice on both ends</h2>
-        <p>Bangla speech-to-text prefers a fully offline Vosk model and falls back to the platform
-          recogniser; Bangla text-to-speech targets bn-BD with a bn-IN fallback, with opt-in
-          auto-read for users who cannot read the screen.</p>
+        <p>Bangla text-to-speech targets bn-BD with a bn-IN fallback, with opt-in auto-read for
+          users who cannot read the screen. Speech-to-text runs through the platform recogniser
+          today: the offline Vosk path is built and wired but blocked on a plugin that ships an
+          Android compileSdk our toolchain rejects. It is the one part of the offline thesis we
+          have not delivered, and we say so.</p>
       </div>
     </div>
   </div>
@@ -810,13 +812,14 @@ ul.tight li { margin-bottom: 6px; }
         <h3>rag/ · knowledge/</h3>
         <p>Retrieval, prompt construction, urgency classification, repetition detection, rumour
           checking, the triage decision tree, shelter ranking.</p>
-        <p class="mt16" style="font-weight:700; color:var(--ocean);">Pure Dart. Zero Flutter
-          imports, zero plugin imports.</p>
+        <p class="mt16" style="font-weight:700; color:var(--ocean);">Framework-free by rule —
+          and we audit it, rather than assume it.</p>
       </div>
       <div class="card sm mt16">
-        <p style="font-size:15px;">Because this layer imports nothing from the framework, the logic
-          that decides what a person in an emergency is told can be tested exhaustively on a laptop,
-          with no device and no emulator. That is why the suite can be this large and this fast.</p>
+        <p style="font-size:15px;">The logic deciding what a person in an emergency is told is
+          tested on a laptop, with no device — which is why the suite is this large and this fast.
+          Our own audit found five files here still importing the framework; closing them is open
+          work, and we would rather show the finding than the slogan.</p>
       </div>
     </div>
   </div>
@@ -896,8 +899,8 @@ ul.tight li { margin-bottom: 6px; }
 
     <rect x="266"  y="182" width="226" height="92" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
     <text x="284" y="214" font-size="17" font-weight="700" fill="#0F172A">Speech to text</text>
-    <text x="284" y="238" font-size="13" fill="#475569">Vosk on-device, with</text>
-    <text x="284" y="256" font-size="13" fill="#475569">a platform fallback</text>
+    <text x="284" y="238" font-size="13" fill="#475569">platform recogniser;</text>
+    <text x="284" y="256" font-size="13" fill="#475569">offline path blocked</text>
 
     <rect x="532"  y="182" width="226" height="92" rx="12" fill="#E0F2FE" stroke="#0369A1" stroke-width="1.5"/>
     <text x="550" y="214" font-size="17" font-weight="700" fill="#0F172A">Urgency classifier</text>
@@ -1140,20 +1143,18 @@ ul.tight li { margin-bottom: 6px; }
 <!-- ══ 17 · LIMITS ════════════════════════════════════════════ -->
 <section class="s">
   <div class="chrome"><span>What we are not claiming</span><span><b>17</b></span></div>
-  <h1 class="wide mt40">The honest list. Please test us on these.</h1>
+  <h1 class="wide mt32">The honest list. Please test us on these.</h1>
 
-  <div class="grid g2 mt40" style="gap:24px 48px;">
+  <div class="grid g2 mt24" style="gap:14px 48px;">
     <div class="card">
       <h2>Retrieval is our weakest link</h2>
-      <p>Recall@1 sits at 46%. The corpus grew from 23 chunks to 48 without moving it, which tells
-        us the retriever — not the corpus — is the bottleneck. On-device semantic search is the
-        current work aimed at it.</p>
+      <p>Recall@1 sits at 46%. The corpus grew from 23 chunks to 48 without moving it — the
+        retriever, not the corpus, is the bottleneck.</p>
     </div>
     <div class="card">
       <h2>The corpus is small</h2>
-      <p>48 chunks across 22 topics is a demonstration corpus, not national coverage. It is
-        deliberately small because every chunk is manually verified against a cited source, and that
-        review is the slow step.</p>
+      <p>48 chunks across 22 topics is a demonstration corpus, not national coverage —
+        deliberately small, because hand-verifying each against a cited source is the slow step.</p>
     </div>
     <div class="card">
       <h2>The mesh is short-range</h2>
@@ -1162,13 +1163,19 @@ ul.tight li { margin-bottom: 6px; }
     </div>
     <div class="card">
       <h2>The admin gate is not real authentication</h2>
-      <p>It is a client-asserted check. The meaningful boundary is in the Firestore rules, and a
-        determined attacker with the APK can get past the client side. We know, and we wrote it down.</p>
+      <p>A client-asserted check. The real boundary is in the Firestore rules; an attacker with
+        the APK can get past the client side. We know, and we wrote it down.</p>
     </div>
     <div class="card">
       <h2>It is Android-only, and arm64-only</h2>
       <p>The inference engine has native libraries for one architecture. No iOS build, and no
         emulator demo — the model genuinely will not run there.</p>
+    </div>
+    <div class="card">
+      <h2>Voice input is not offline yet</h2>
+      <p>Written and wired, but blocked on a plugin whose Android build setting our toolchain
+        rejects — so speech recognition uses the platform recogniser, which needs a network on many
+        phones. Typed input is fully offline.</p>
     </div>
     <div class="card">
       <h2>Bangla evaluation is machine-scored</h2>

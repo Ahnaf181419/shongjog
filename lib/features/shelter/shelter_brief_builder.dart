@@ -3,6 +3,7 @@ import 'shelter_strings_loader.dart';
 import '../hazards/eonet_service.dart';
 import '../hazards/gdacs_service.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/bangla_numerals.dart';
 
 /// Builds the prompt for an AI-generated per-shelter risk brief
 /// (Option 3 in docs/AI-MAP-FEATURES.md).
@@ -102,22 +103,15 @@ class ShelterBriefBuilder {
       return brief;
     }
     // Bangla brief (original behavior) — Bengali numerals.
-    final distBn = _toBangla(shelter.km.toStringAsFixed(1));
+    final distBn = toBanglaDigits(shelter.km.toStringAsFixed(1));
     var brief = strings.briefFallbackDistance
         .replaceAll('{name}', name)
         .replaceAll('{km}', distBn);
     if (shelterData.capacity != null) {
-      final capBn = _toBangla('${shelterData.capacity}');
+      final capBn = toBanglaDigits('${shelterData.capacity}');
       brief += strings.briefFallbackCapacity.replaceAll('{capacity}', capBn);
     }
     return brief;
   }
 
-  static String _toBangla(String s) {
-    const map = {
-      '0': '০', '1': '১', '2': '২', '3': '৩', '4': '৪',
-      '5': '৫', '6': '৬', '7': '৭', '8': '৮', '9': '৯',
-    };
-    return s.split('').map((c) => map[c] ?? c).join();
-  }
 }

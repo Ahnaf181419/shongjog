@@ -23,7 +23,7 @@ val keystoreProperties = Properties().apply {
 val hasReleaseKeystore = keystoreProperties.getProperty("storeFile") != null
 
 android {
-    namespace = "dev.frostflux.shongjog"
+    namespace = "dev.hackathon.shongjog"
     // Explicit SDK levels override the Flutter template defaults.
     // - compileSdk 36: required by androidx.core:1.17.0 and
     //   androidx.exifinterface:1.4.1 (transitive via flutter_map /
@@ -45,7 +45,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.frostflux.shongjog"
+        applicationId = "dev.hackathon.shongjog"
         minSdk = 26
         targetSdk = 36
         versionCode = flutter.versionCode

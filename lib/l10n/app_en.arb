@@ -15,18 +15,20 @@
   "onboardingMic": "Microphone",
   "onboardingMicDesc": "To ask questions by voice",
   "onboardingGps": "Location (GPS)",
-  "onboardingGpsDesc": "To find nearby shelters",
-  "onboardingPhone": "Phone & SMS",
-  "onboardingPhoneDesc": "For emergency calls and SOS",
+  "onboardingGpsDesc": "To tell your family where you are in an emergency",
+  "onboardingPhone": "SOS messages (SMS)",
+  "onboardingPhoneDesc": "To tell your family even without internet",
   "onboardingPermHint": "You can change these anytime from Settings",
   "onboardingModelTitle": "AI Model Download",
-  "onboardingModelDesc": "Download the Gemma 4 E2B model (~1.5 GB) for a fully offline AI assistant.\n\nCloud AI works when online. Offline, you'll get quick answers from cards and the knowledge base without cloud AI.",
+  "onboardingModelDesc": "Download the Gemma 4 E2B model (~2.5 GB) for a fully offline AI assistant.\n\nCloud AI works when online. Offline, you'll get quick answers from cards and the knowledge base without cloud AI.",
   "onboardingModelHint": "To download the model, go to Settings → AI Model.",
   "skip": "Skip",
   "back": "Back",
   "next": "Next",
   "goToHome": "Go to Home",
   "settingsTitle": "Settings",
+  "privacyCloudHousehold": "Let the cloud assistant use my family details",
+  "privacyCloudHouseholdDesc": "When on, your family's ages and health details go over the internet to the online AI. When off, they stay on this phone.",
   "sectionAppearance": "Appearance",
   "themeLabel": "Theme",
   "themeDesc": "Light, Dark, or follow System",
@@ -45,8 +47,6 @@
   "voiceInputDesc": "Ask questions by speaking",
   "soundHint": "Sound Alert",
   "soundHintDesc": "A chime when AI answer is ready",
-  "prepTips": "Preparation Tips",
-  "prepTipsDesc": "Tip cards on the home screen based on chat history",
   "@meshAutoSaveMedia": {
     "description": "Mesh media auto-save consent toggle"
   },
@@ -72,8 +72,6 @@
   "clearCacheDesc": "Delete chat history",
   "aboutApp": "About",
   "aboutAppDesc": "Credits, license, version",
-  "adminLogin": "Admin Login",
-  "adminLoginDesc": "Broadcast messages and management",
   "clearCacheConfirmTitle": "Clear Cache?",
   "clearCacheConfirmDesc": "All chat history will be deleted. This cannot be undone.",
   "cancel": "Cancel",
@@ -100,7 +98,6 @@
   "notificationsTooltip": "Notifications",
   "statusOnline": "Online",
   "statusOffline": "Offline",
-  "dataReady": "Data Ready",
   "emergencyCards": "Emergency Cards",
   "emergencyCardsCount": "{count} quick guidance cards",
   "nearbyShelter": "Nearby Shelter",
@@ -115,7 +112,7 @@
   "@homeTip1": {
     "description": "Rotating home-screen preparedness tip #1"
   },
-  "homeTip1": "During flood season, boil drinking water for at least 1 minute. Keep ORS in stock to prevent waterborne illness.",
+  "homeTip1": "During flood season, boil drinking water for at least 1 minute. Keep ORS in stock to treat diarrhoea.",
   "@homeTip2": {
     "description": "Rotating home-screen preparedness tip #2"
   },
@@ -135,7 +132,7 @@
   "@homeTip6": {
     "description": "Rotating home-screen preparedness tip #6"
   },
-  "homeTip6": "Make ORS at home for diarrhoea: mix 1 teaspoon sugar and half a teaspoon salt into 1 litre of boiled, cooled water.",
+  "homeTip6": "Make ORS at home for diarrhoea: mix 6 level teaspoons of sugar and half a level teaspoon of salt into 1 litre of boiled, cooled water.",
   "@homeTip7": {
     "description": "Rotating home-screen preparedness tip #7"
   },
@@ -159,7 +156,7 @@
   "@homeTip12": {
     "description": "Rotating home-screen preparedness tip #12"
   },
-  "homeTip12": "Caught outside in a severe storm, lie flat on low ground. Do not stand beside trees.",
+  "homeTip12": "Caught outside in a storm, get quickly to a shelter or the upper floor of a solid building. Do not stay on low ground, the storm surge can drown you. Keep away from trees and electricity poles.",
   "@homeTip13": {
     "description": "Rotating home-screen preparedness tip #13"
   },
@@ -179,11 +176,11 @@
   "@homeTip17": {
     "description": "Rotating home-screen preparedness tip #17"
   },
-  "homeTip17": "For fever, sponge the body with a wet cloth and drink plenty of water. Above 40°C, go to hospital.",
+  "homeTip17": "For fever, sponge the body with a wet cloth, drink plenty of water and take only paracetamol. It could be dengue, so do not take ibuprofen or aspirin. See a doctor if it is above 102°F or lasts more than 3 days.",
   "@homeTip18": {
     "description": "Rotating home-screen preparedness tip #18"
   },
-  "homeTip18": "During a sea storm, stay away from the coast. If the waves look abnormal, move to high ground at once.",
+  "homeTip18": "When a sea storm signal is given, leave the coast and go to a shelter or high ground. Do not wait for the waves to rise.",
   "@homeTip19": {
     "description": "Rotating home-screen preparedness tip #19"
   },
@@ -224,8 +221,7 @@
   "noNumbersInDivision": "No numbers found in this division",
   "callTooltip": "Call",
   "beaconSentPending": "Beacon sent. {count} pending.",
-  "smsSent": "{count} SMS sent.",
-  "willNotifyOnReconnect": "{count} will be notified when connected.",
+  "willNotifyOnReconnect": "{count} people have not been told yet. We will try again when there is signal.",
   "chatTitle": "AI Assistant",
   "chatStatusCorpus": "Offline (Knowledge Base)",
   "chatStatusCloud": "Cloud AI (Gemma 4)",
@@ -250,7 +246,19 @@
   "meshDeviceCount": "{count} devices",
   "meshConnecting": "Connecting via Wi-Fi...",
   "meshSearching": "Searching for nearby devices...\nKeep Wi-Fi on. If Shongjog\nusers are nearby, they'll appear here.",
-  "meshWifiOff": "Wi-Fi is off — turn it on and try again",
+  "meshDangerTitle": "{name} is in danger",
+  "@meshDangerTitle": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "meshDangerBody": "{danger} · {phone}\nReceived over the offline mesh, not verified",
+  "@meshDangerBody": {
+    "placeholders": {
+      "danger": { "type": "String" },
+      "phone": { "type": "String" }
+    }
+  },
   "meshPermissions": "Wi-Fi and permissions required — grant permissions in Settings",
   "meshStartFailed": "Could not start mesh — check if Wi-Fi is on",
   "meshRecordingFailed": "Could not start recording — grant microphone permission",
@@ -337,10 +345,10 @@
   "triageViewCard": "View Card",
   "triageCall999": "Call 999",
   "triageCalling999": "Call 999 — Dialing in phone app",
-  "shelterTitle": "Nearby Shelter",
-  "shelterSearchTooltip": "Search Shelter",
+  "shelterTitle": "Shelter and map",
+  "shelterSearchTooltip": "Search the map",
   "shelterClearRoute": "Clear Route",
-  "shelterOfflineBanner": "Offline — Showing cached tiles",
+  "shelterOfflineBanner": "Offline",
   "shelterMapView": "Map",
   "shelterListView": "List",
   "shelterZoomIn": "Zoom In",
@@ -363,12 +371,16 @@
   "shelterCapacityCount": "Capacity: {count} people",
   "shelterFindingRoute": "Finding route...",
   "shelterDetails": "Details",
-  "shelterNoData": "No shelter information",
+  "shelterNoData": "There is no verified shelter list on this phone yet.",
+  "shelterAskLocal": "Ask your Union Parishad or a CPP volunteer where to go. If you cannot reach them, call 999 or 333.",
+  "shelterSearchMap": "Search for a place on the map",
+  "shelterMapResultsNote": "These are OpenStreetMap search results, not a list of official shelters.",
+  "summaryEmpty": "There is nothing to summarise yet. Ask the AI a question or report your status, and you can create a summary here.",
   "shelterBriefLoading": "Loading shelter information.",
   "shelterBriefDistance": "{name} is {dist} km from your location.",
   "shelterBriefCapacity": " Capacity {count} people.",
   "shelterKm": "km",
-  "shelterSearchHint": "Search shelters...",
+  "shelterSearchHint": "Search for an area, hospital or police station",
   "shelterSelectDistrict": "Select district",
   "shelterAllDistricts": "All districts",
   "shelterMyLocation": "My location",
@@ -432,11 +444,6 @@
   "emergencySlideRelease": "Release",
   "emergencySlideHint": "Slide right",
   "emergencyCallButton": "Call",
-  "emergencyDefaultUser": "User",
-  "emergencyDefaultPhone": "Unknown",
-  "emergencyGpsDenied": "GPS permission not granted",
-  "emergencyGpsNotFound": "GPS not found (no satellite signal?)",
-  "emergencySosFailed": "SOS not sent — messaging app not found",
   "emergencyCallFallback": "Call someone or 999.",
   "sosReportTitle": "SOS Report",
   "sosDescribeHeading": "Describe the emergency",
@@ -461,7 +468,11 @@
   "sosModelNotReady": "Model not loaded — fill in manually.",
   "sosAiFailed": "AI generation failed — fill in manually.",
   "sosAiSuccess": "AI generated — please review.",
-  "sosSentOk": "SOS report sent to 999.",
+  "sosSentOk": "SOS message sent to {count} numbers. 999 may not see texts, so call now.",
+  "smsHandedOff": "Your message is ready. Now press Send.",
+  "emergencyDialFailed": "Could not open the dialer. Open your phone app and dial 999.",
+  "permissionAllow": "Allow",
+  "@sosSentOk": {"placeholders": {"count": {"type": "String"}}},
   "sosSendFailed": "SOS could not be sent — call 999 now.",
   "hazardsAllAlerts": "All Alerts",
   "quickCardsTitle": "Emergency Aid Cards",
@@ -508,16 +519,20 @@
   "adminProximityNotified": "Nearby users have been notified",
   "adminNotesHint": "Write notes...",
   "adminBroadcastSuccess": "Message sent",
+  "adminBroadcastQueued": "Not delivered yet. It will be sent when the internet is back.",
+  "adminBroadcastFailed": "Message not sent. Nobody received it.",
   "adminBroadcastSection": "Global Broadcast",
   "adminBroadcastSubtitle": "Send a message to all users",
   "adminBroadcastHint": "Type a message…",
   "adminBroadcastButton": "Send Message",
-  "adminLoginError": "Wrong username or password.",
+  "adminLoginError": "Wrong email or password.",
+  "adminLoginNotAdmin": "This account does not have admin access.",
+  "adminLoginOffline": "Could not reach the server. Check your internet and try again.",
   "adminLoginTitle": "Admin Login",
   "adminLoginHeading": "Admin Panel Access",
   "adminLoginSubtitle": "Please provide your correct credentials.",
-  "adminUsernameLabel": "Username",
-  "adminUsernameValidator": "Enter username",
+  "adminUsernameLabel": "Email",
+  "adminUsernameValidator": "Enter your email",
   "adminPasswordLabel": "Password",
   "adminPasswordValidator": "Enter password",
   "adminLoginButton": "Sign In",
@@ -641,14 +656,12 @@
   "adminBroadcastSend": "Send",
   "adminPageBackTooltip": "Back",
   "safetyStatusTitle": "My Status",
-  "safetyStatusDesc": "Report your current status. Notify your contacts and emergency services.",
+  "safetyStatusDesc": "Tell your family and emergency contacts by SMS. For emergency services, call 999.",
   "safetySafeButton": "I'm Safe",
   "safetyDangerButton": "I'm in danger",
   "safetyNoContacts": "No emergency contacts configured. Add one in Settings → Emergency Numbers.",
-  "dangerSmsSummary": "{sent} SMS sent, {pending} pending.",
-  "safetyDangerSent": "Danger alert sent.",
+  "dangerSmsSummary": "{sent} people told, {pending} not yet. We will keep trying.",
   "safetyStatusSent": "Safe status sent",
-  "dangerAlertSent": "Danger alert sent — help is coming",
   "safetyStatusNone": "No status reported yet",
   "safetyCurrentSafe": "Current status: Safe",
   "safetyCurrentDanger": "Current status",
@@ -672,19 +685,19 @@
   "triageCardNotFound": "Card not found",
   "triageRouteCpr": "Start CPR",
   "triageRouteBleeding": "Stop bleeding",
-  "triageRouteDrowning": "Drowning — extraction & CPR",
+  "triageRouteDrowning": "Drowning — get them out, check breathing",
   "triageRouteSnakebite": "Snakebite — seek medical help",
   "triageRouteRecovery": "Put in recovery position",
   "triageRouteBurn": "Severe burn — cool with water",
-  "triageRouteChoking": "Choking — back & abdominal thrusts",
+  "triageRouteChoking": "Choking — start with 5 back blows",
   "triageRouteEscalation": "Emergency help needed",
-  "triageStepCpr": "Press chest 110 times/min. Ratio 30:2.",
-  "triageStepBleeding": "Apply pressure with clean cloth to stop bleeding.",
-  "triageStepDrowning": "Check if breathing. CPR if needed.",
-  "triageStepSnakebite": "Stay calm, don't cut or suck. Get to hospital fast.",
+  "triageStepCpr": "Push hard on the center of the chest, 100–120 per minute. 30 compressions, then 2 breaths.",
+  "triageStepBleeding": "Press hard with a clean cloth. Do not let go.",
+  "triageStepDrowning": "Check if breathing. If not, first give 5 rescue breaths, then CPR.",
+  "triageStepSnakebite": "Keep them calm and still. Do not cut, suck or tie tightly. Go to hospital now.",
   "triageStepRecovery": "Turn on side. Check breathing.",
-  "triageStepBurn": "Cool with lukewarm water for 20 minutes continuously.",
-  "triageStepChoking": "5 back blows, then 5 abdominal thrusts (Heimlich).",
+  "triageStepBurn": "Cool under cool running water for 20 minutes. No ice.",
+  "triageStepChoking": "5 firm back blows, then 5 abdominal thrusts. Under 1 year, chest thrusts instead.",
   "triageStepEscalation": "Call 999 or ask family/neighbors for help.",
   "triageStateOngoing": "Ongoing",
   "triageStateUnknown": "Unknown",
@@ -838,7 +851,7 @@
   "shelterGpsServiceDisabled": "Device location services are off — please turn them on",
   "shelterGpsNotFound": "GPS not found",
   "shelterGpsUnavailable": "Showing all of Bangladesh — distance from GPS unavailable",
-  "shelterOfflineTiles": "Offline — map tiles won't load, but shelter locations are visible",
+  "shelterOfflineTiles": "Offline — map tiles won't load. Only areas you have opened before will show",
   "shelterNoResults": "No shelters found",
   "shelterUnitKm": "km",
   "shelterUnitPeople": "people",
@@ -1106,14 +1119,8 @@
   "modelInfoParamsE4b": "4 billion",
   "modelInfoRamE2b": "~2.5 GB",
   "modelInfoRamE4b": "~5 GB",
-  "demoSeedQ1Question": "How do I make ORS?",
-  "demoSeedQ1Answer": "Mix 6 teaspoons of sugar and half a teaspoon of salt into 1 litre of clean water. Stir well and drink within 24 hours. Feed children small spoonfuls often.",
-  "demoSeedQ2Question": "Where is the nearest shelter?",
-  "demoSeedQ2Answer": "Open the Shelter map (Home → Shelter) to see the nearest cyclone shelters. With GPS permission on, you get a sorted list by distance.",
-  "demoSeedQ3Question": "What do I do for a snakebite?",
-  "demoSeedQ3Answer": "Keep the patient calm. Don't cut, suck, or use a tourniquet. Immobilize the bitten limb and get to the nearest hospital quickly.",
   "insightCycloneTitle": "Cyclone preparation",
-  "insightCycloneBody": "Check your nearest shelter on the map before the storm arrives.",
+  "insightCycloneBody": "Ask your Union Parishad or a CPP volunteer where to shelter before the storm arrives.",
   "insightFloodTitle": "Flood alert",
   "insightFloodBody": "Learn the steps for purifying water safely.",
   "insightMedicalTitle": "Medical help",
@@ -1181,15 +1188,103 @@
       }
     }
   },
-  "emergencyGpsFallbackNotice": "{warning} — call {phone}",
-  "@emergencyGpsFallbackNotice": {
+  "threatLevelPeace": "Normal",
+  "threatLevelWatch": "Stay alert",
+  "threatLevelWarning": "High risk",
+  "threatLevelCrisis": "Extreme danger",
+  "threatBannerWatch": "Hazard activity detected — finish your preparations",
+  "threatBannerWarning": "Serious danger likely — find out now where you will shelter",
+  "threatBannerCrisis": "Move to safety now",
+  "crisisModeTitle": "Emergency",
+  "crisisActionHelp": "I need help",
+  "crisisActionImSafe": "I'm safe",
+  "crisisActionShelter": "Shelter",
+  "crisisNearestShelter": "Nearest shelter: {distance}",
+  "@crisisNearestShelter": {
     "placeholders": {
-      "warning": {
-        "type": "String"
-      },
-      "phone": {
+      "distance": {
         "type": "String"
       }
     }
-  }
+  },
+  "crisisTapToAct": "Tap the large buttons",
+  "householdCardTitle": "My household",
+  "householdMembersCount": "{count} members",
+  "@householdMembersCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "householdNeedsHelpCount": "{count} need help moving",
+  "@householdNeedsHelpCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "householdSetupTitle": "Add your household",
+  "householdSetupDesc": "Reach everyone in your family with one tap in an emergency",
+  "householdCheckIn": "Tell everyone: I'm safe",
+  "householdCheckInSent": "Notified {count} people",
+  "@householdCheckInSent": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "householdLastCheckIn": "{name} — safe at {time}",
+  "@householdLastCheckIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "householdEmpty": "No members added yet",
+  "householdMemberAdd": "Add member",
+  "householdMemberName": "Name",
+  "householdMemberRelation": "Relation",
+  "householdMemberAge": "Age",
+  "householdMemberNeedsHelp": "Needs help moving",
+  "householdMemberBloodGroup": "Blood group",
+  "householdMemberMedicalNotes": "Medical notes",
+  "householdMemberSave": "Save",
+  "householdMemberRemove": "Remove member",
+  "answerSourceWith": "Source: {source}",
+  "@answerSourceWith": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "answerShare": "Share",
+  "onboardingSpeak": "Speak",
+  "onboardingAreaSaved": "Your area is saved",
+  "medicalCardTitle": "Emergency medical card",
+  "medicalCardBloodGroup": "Blood group",
+  "medicalCardAllergies": "Allergies",
+  "medicalCardMedications": "Medications",
+  "medicalCardEmergencyContact": "Emergency contact",
+  "medicalCardAddPrompt": "Add details",
+  "medicalCardWidgetHint": "Keep the card on your home screen — responders can read it even while your phone is locked",
+  "communityReportTitle": "Damage report",
+  "communityReportSubmit": "Submit report",
+  "communityMyReports": "My reports",
+  "communityReportSent": "Report sent — waiting for verification",
+  "communityReportPending": "Awaiting verification",
+  "communityReportApproved": "Approved",
+  "communityNeedHelp": "Needs help",
+  "communityInjured": "Injured",
+  "communityNoReports": "No reports yet",
+  "onboardingReady": "You're ready",
+  "medicalCardSubtitle": "Blood group and medical details",
+  "sosSendButton": "Send SOS"
 }

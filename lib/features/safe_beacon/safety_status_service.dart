@@ -82,6 +82,11 @@ class SafetyReport {
   /// How many mesh hops this report has travelled.
   final int hopCount;
 
+  /// True when this report came in over the mesh, where nothing proves who
+  /// wrote it: treat it as unverified. Set by the receiver only — never read
+  /// from or written to the wire.
+  final bool viaMesh;
+
   const SafetyReport({
     required this.id,
     required this.userId,
@@ -94,6 +99,7 @@ class SafetyReport {
     this.lon,
     required this.timestamp,
     this.hopCount = 0,
+    this.viaMesh = false,
   });
 
   static const safeStatus = 'safe';
@@ -120,7 +126,9 @@ class SafetyReport {
         'hopCount': hopCount,
       };
 
-  static SafetyReport fromJson(Map<String, dynamic> m) => SafetyReport(
+  static SafetyReport fromJson(Map<String, dynamic> m,
+          {bool viaMesh = false}) =>
+      SafetyReport(
         id: m['id'] as String? ?? '',
         userId: m['userId'] as String? ?? '',
         userName: m['userName'] as String?,
@@ -135,6 +143,7 @@ class SafetyReport {
         timestamp: DateTime.tryParse(m['timestamp'] as String? ?? '') ??
             DateTime.now(),
         hopCount: m['hopCount'] as int? ?? 0,
+        viaMesh: viaMesh,
       );
 
   String encode() => Uri.encodeComponent(
@@ -166,6 +175,13 @@ class SafetyStatusService extends ChangeNotifier {
   /// All reports we've seen, keyed by [SafetyReport.userId] so the
   /// latest status from each user overwrites older ones.
   final Map<String, SafetyReport> _byUser = {};
+
+  /// Latest non-mesh report per user. Kept apart from [_byUser] so a forged
+  /// mesh report cannot displace it: otherwise a mesh DANGER followed by a
+  /// mesh SAFE would clear a real alarm in two steps.
+  final Map<String, SafetyReport> _verified = {};
+
+  static const _maxClockSkew = Duration(minutes: 5);
 
   /// The current user's own last-sent report (null if never sent).
   SafetyReport? _myReport;
@@ -208,9 +224,18 @@ class SafetyStatusService extends ChangeNotifier {
   /// this data at all. `firestore.rules` enforces the same restriction
   /// server-side; this just avoids issuing a query that would be rejected.
   void _subscribeFirestore() {
+    final wasAdmin = _firestoreSub != null;
     _firestoreSub?.cancel();
     _firestoreSub = null;
-    if (!firebaseAuthService.isAdminDevice) return;
+    if (!firebaseAuthService.isAdminDevice) {
+      if (!wasAdmin) return;
+      // After an admin signs out, strangers' names, phones and locations must
+      // not stay behind on this phone.
+      final own = _myReport?.userId;
+      _verified.removeWhere((user, _) => user != own);
+      _byUser.removeWhere((user, r) => user != own && !r.viaMesh);
+      return;
+    }
     try {
       _firestoreSub = _firestore
           .collection(_collection)
@@ -239,6 +264,7 @@ class SafetyStatusService extends ChangeNotifier {
   void refreshSubscription() {
     if (!_initialized) return;
     _subscribeFirestore();
+    notifyListeners();
   }
 
   /// Record the current user's own report.
@@ -264,9 +290,35 @@ class SafetyStatusService extends ChangeNotifier {
 
   /// Accept an incoming report (from mesh or local). Deduplicates by
   /// [SafetyReport.userId], keeping the latest by timestamp.
+  ///
+  /// Two rules keep a forged report from hiding a real one: a date more than
+  /// [_maxClockSkew] ahead is refused (it would outrank every later report),
+  /// and a mesh SAFE never replaces a DANGER from Firestore, whichever of
+  /// the two arrives first.
   void ingest(SafetyReport r) {
+    // Mesh only: a signed-in user whose phone clock runs fast is still in
+    // danger, and must not disappear from the coordinator's list.
+    if (r.viaMesh &&
+        r.timestamp.isAfter(DateTime.now().add(_maxClockSkew))) {
+      debugPrint('SafetyStatusService: future-dated report refused: ${r.id}');
+      return;
+    }
+    final verified = _verified[r.userId];
+    if (r.viaMesh) {
+      if (r.isSafe && (verified?.isDanger ?? false)) return;
+    } else if (verified == null || r.timestamp.isAfter(verified.timestamp)) {
+      _verified[r.userId] = r;
+    }
+
     final existing = _byUser[r.userId];
-    if (existing != null && !r.timestamp.isAfter(existing.timestamp)) {
+    final overridesMeshSafe = existing != null &&
+        existing.viaMesh &&
+        existing.isSafe &&
+        r.isDanger &&
+        identical(_verified[r.userId], r);
+    if (existing != null &&
+        !overridesMeshSafe &&
+        !r.timestamp.isAfter(existing.timestamp)) {
       return; // stale — keep the newer one
     }
     _byUser[r.userId] = r;
@@ -298,7 +350,7 @@ class SafetyStatusService extends ChangeNotifier {
         }
       }
       ingest(SafetyReport.fromJson(
-          jsonDecode(text) as Map<String, dynamic>));
+          jsonDecode(text) as Map<String, dynamic>, viaMesh: true));
     } catch (e) {
       debugPrint('[SafetyStatus] failed to ingest: $e');
     }
@@ -307,6 +359,7 @@ class SafetyStatusService extends ChangeNotifier {
   /// Clear all data (used by admin "reset" or tests).
   void clear() {
     _byUser.clear();
+    _verified.clear();
     _myReport = null;
     notifyListeners();
   }

@@ -136,4 +136,41 @@ void main() {
       expect(peer.displayName, 'SomeOther-1234');
     });
   });
+
+  group('belongsToChatWith — per-peer scoping', () {
+    MeshMessage sent({String? to}) => MeshMessage(
+          senderId: kMeshSelfId,
+          senderName: 'me',
+          text: 'hi',
+          type: MessageType.text,
+          recipientId: to,
+        );
+
+    test('a message sent to one peer does not appear in another peer chat', () {
+      // Before recipientId existed this matched on isMe alone, so a private
+      // message to peer A also showed — marked as sent — in peer B's chat.
+      final m = sent(to: 'peer-A');
+      expect(m.belongsToChatWith('peer-A'), isTrue);
+      expect(m.belongsToChatWith('peer-B'), isFalse);
+    });
+
+    test('a broadcast (no recipient) still shows in every chat', () {
+      // SOS and safe-beacon traffic is addressed to everyone, and history
+      // persisted before this field existed decodes with a null recipient.
+      final m = sent();
+      expect(m.belongsToChatWith('peer-A'), isTrue);
+      expect(m.belongsToChatWith('peer-B'), isTrue);
+    });
+
+    test('an incoming message is scoped by its sender, not its recipient', () {
+      final m = MeshMessage(
+        senderId: 'peer-A',
+        senderName: 'A',
+        text: 'hello',
+        type: MessageType.text,
+      );
+      expect(m.belongsToChatWith('peer-A'), isTrue);
+      expect(m.belongsToChatWith('peer-B'), isFalse);
+    });
+  });
 }

@@ -38,6 +38,19 @@ class ToolsScreen extends StatelessWidget {
         label: l10n.homeToolSummary,
         route: AppRoutes.situationSummary,
       ),
+      // ── Community layer (Phase 5): report damage you can see, and
+      //   track what you filed. The tiles sit last because they are for
+      //   events, not for everyday use.
+      _ToolEntry(
+        icon: Icons.report_problem_rounded,
+        label: l10n.communityReportTitle,
+        route: AppRoutes.communityReport,
+      ),
+      _ToolEntry(
+        icon: Icons.fact_check_rounded,
+        label: l10n.communityMyReports,
+        route: AppRoutes.communityReports,
+      ),
     ];
 
     return Scaffold(

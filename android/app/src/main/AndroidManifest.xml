@@ -5,15 +5,14 @@
         gated behind ModelManager. Core loop runs in airplane mode.
       - RECORD_AUDIO: Vosk-Bangla STT.
       - ACCESS_FINE_LOCATION: GPS for nearest shelter.
-      - CALL_PHONE: tel:999/333 dial.
       - SEND_SMS: pre-drafted SOS SMS to 999.
+      Calls to 999/333 open the dialer, which needs no permission.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
-    <uses-permission android:name="android.permission.CALL_PHONE"/>
     <uses-permission android:name="android.permission.SEND_SMS"/>
     <!-- POST_NOTIFICATIONS: tray notification when an admin broadcast
          arrives over Firestore. Runtime-requested on Android 13+ from
@@ -38,7 +37,12 @@
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN"/>
     <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES"/>
 
+    <!-- No backup of any kind: the app holds health details, contacts and API
+         keys. Android 12+ ignores allowBackup for phone-to-phone transfer, so
+         data_extraction_rules covers that path. -->
     <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:label="Shongjog"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon">

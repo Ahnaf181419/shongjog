@@ -66,13 +66,15 @@ class WifiDirectTransport implements MeshTransport {
       _myId = prefs.getString('mesh_device_id') ?? _userName.hashCode.toString();
 
       // Try to find an existing host first (act as client).
-      final clientInst = FlutterP2pClient();
+      // The username is how the other side matches our messages to our
+      // entry in its peer list — see MeshService's Wi-Fi Direct bridge.
+      final clientInst = FlutterP2pClient(username: _userName);
+      _client = clientInst;
       await clientInst.initialize();
 
       final foundHost = await _scanForHost(clientInst);
 
       if (foundHost != null) {
-        _client = clientInst;
         _isHost = false;
         await clientInst.connectWithDevice(foundHost);
         _listenAsClient(clientInst);
@@ -80,11 +82,12 @@ class WifiDirectTransport implements MeshTransport {
       } else {
         // No host found — become the host.
         await clientInst.dispose();
-        final hostInst = FlutterP2pHost();
-        await hostInst.initialize();
-        await hostInst.createGroup(advertise: true);
+        _client = null;
+        final hostInst = FlutterP2pHost(username: _userName);
         _host = hostInst;
         _isHost = true;
+        await hostInst.initialize();
+        await hostInst.createGroup(advertise: true);
         _listenAsHost(hostInst);
         debugPrint('WifiDirectTransport: started as Host/Group Owner');
       }
@@ -93,6 +96,8 @@ class WifiDirectTransport implements MeshTransport {
       return true;
     } catch (e) {
       debugPrint('WifiDirectTransport.start failed: $e');
+      // Release the radio: start() is retried on every app resume.
+      await stop();
       return false;
     }
   }
@@ -140,7 +145,8 @@ class WifiDirectTransport implements MeshTransport {
     _clientListSub = client.streamClientList().listen((participants) {
       _peerMap.clear();
       for (final p in participants) {
-        if (p.id == _myId) continue; // skip self
+        // Skip self. The plugin's client ids are its own, never [_myId].
+        if (p.username == _userName) continue;
         _peerMap[p.id] = TransportPeer(
           id: p.id,
           displayName: p.username,
@@ -185,16 +191,15 @@ class WifiDirectTransport implements MeshTransport {
   }
 
   @override
-  bool sendTextToPeer(String peerId, String text) {
+  Future<bool> sendTextToPeer(String peerId, String text) async {
     final encoded = _encode(text);
     try {
-      if (_isHost) {
-        _host?.sendTextToClient(encoded, peerId);
-      } else {
-        _client?.sendTextToClient(encoded, peerId);
-      }
-      return true;
+      return await (_isHost
+              ? _host?.sendTextToClient(encoded, peerId)
+              : _client?.sendTextToClient(encoded, peerId)) ??
+          false;
     } catch (e) {
+      debugPrint('WifiDirectTransport.sendTextToPeer failed: $e');
       return false;
     }
   }
@@ -221,10 +226,10 @@ class WifiDirectTransport implements MeshTransport {
   /// Send raw bytes (e.g. PCM audio) to a specific peer.
   /// Encodes as base64 with a 'B64:' prefix so the receiver can
   /// distinguish it from plain text messages.
-  void sendBytes(String peerId, Uint8List bytes) {
-    final encoded = 'B64:${base64.encode(bytes)}';
-    sendTextToPeer(peerId, encoded);
-  }
+  Future<bool> sendBytes(String peerId, Uint8List bytes) =>
+      sendTextToPeer(peerId, '$bytesPrefix${base64.encode(bytes)}');
+
+  static const bytesPrefix = 'B64:';
 
   @override
   void acceptConnection(String peerId) {

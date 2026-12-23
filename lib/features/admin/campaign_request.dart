@@ -84,9 +84,24 @@ class CampaignRequest {
         'description': description,
         'timestamp': timestamp.toIso8601String(),
         'status': status.index,
-        'adminNotes': adminNotes,
-        'reviewedAt': reviewedAt?.toIso8601String(),
+        // Emitted ONLY when set. `firestore.rules` rejects a create carrying
+        // an `adminNotes` or `reviewedAt` key at all — and Firestore counts a
+        // key explicitly set to null as present, not absent. Writing them
+        // unconditionally denied every single submission, and the
+        // PERMISSION_DENIED was swallowed below, so the submitter saw a
+        // success snackbar while no admin ever received the request.
+        // Same conditional shape as SafetyReport.toJson.
+        if (adminNotes != null) 'adminNotes': adminNotes,
+        if (reviewedAt != null) 'reviewedAt': reviewedAt!.toIso8601String(),
       };
+
+  /// What goes into the `campaigns` document. An approved campaign is readable
+  /// by every signed-in device, so the submitter's name and phone never go in
+  /// it: they live in `campaign_contacts/{id}`, which only an admin and the
+  /// submitter can read. [toJson] is the on-device cache format.
+  Map<String, dynamic> toPublicJson() => toJson()
+    ..remove('userName')
+    ..remove('userPhone');
 
   factory CampaignRequest.fromJson(Map<String, dynamic> json) => CampaignRequest(
         id: json['id'] as String? ?? '',
@@ -147,6 +162,7 @@ class CampaignRequestService extends ChangeNotifier {
 
   static const _fileName = 'campaign_requests.json';
   static const _collection = 'campaigns';
+  static const _contactsCollection = 'campaign_contacts';
 
   @visibleForTesting
   static String? debugFilesDirOverride;
@@ -160,6 +176,10 @@ class CampaignRequestService extends ChangeNotifier {
   FirebaseFirestore get _firestore =>
       _injectedFirestore ?? FirebaseFirestore.instance;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _firestoreSub;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _contactsSub;
+
+  /// Submitter contacts by campaign id. Filled on an admin device only.
+  final Map<String, ({String name, String phone})> _contacts = {};
 
   List<CampaignRequest> _requests = [];
   List<CampaignRequest> get requests => List.unmodifiable(_requests);
@@ -199,6 +219,11 @@ class CampaignRequestService extends ChangeNotifier {
         final list = jsonDecode(raw) as List;
         _requests = list
             .map((e) => CampaignRequest.fromJson(e as Map<String, dynamic>))
+            // A cache left by an earlier admin session, or by a version that
+            // stored everyone's contact, is not carried forward.
+            .map((r) => firebaseAuthService.isAdminDevice
+                ? r
+                : r.copyWith(userName: '', userPhone: ''))
             .toList();
         _requests.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       }
@@ -227,7 +252,16 @@ class CampaignRequestService extends ChangeNotifier {
   /// markers in `shelter_map_screen.dart`).
   void _subscribeFirestore() {
     _firestoreSub?.cancel();
+    _contactsSub?.cancel();
     try {
+      if (firebaseAuthService.isAdminDevice) {
+        _contactsSub = _firestore
+            .collection(_contactsCollection)
+            .snapshots()
+            .listen(_mergeContacts, onError: (e) {
+          debugPrint('CampaignRequestService contacts stream failed: $e');
+        });
+      }
       final Query<Map<String, dynamic>> query =
           firebaseAuthService.isAdminDevice
               ? _firestore.collection(_collection)
@@ -244,10 +278,34 @@ class CampaignRequestService extends ChangeNotifier {
 
   /// Re-subscribe after this device gains or loses the admin role, so the
   /// panel starts seeing pending requests the moment an admin signs in —
-  /// and stops seeing them on sign-out.
+  /// and stops seeing them on sign-out. Signing out also drops what the admin
+  /// session downloaded: other people's contacts must not stay on the phone.
   void refreshSubscription() {
     if (!_initialized) return;
+    if (!firebaseAuthService.isAdminDevice) {
+      _contacts.clear();
+      unawaited(clear());
+    }
     _subscribeFirestore();
+  }
+
+  void _mergeContacts(QuerySnapshot<Map<String, dynamic>> snap) {
+    for (final doc in snap.docs) {
+      final name = doc.data()['userName'];
+      final phone = doc.data()['userPhone'];
+      _contacts[doc.id] = (
+        name: name is String ? name : '',
+        phone: phone is String ? phone : '',
+      );
+    }
+    _requests = _requests.map(_withContact).toList();
+    unawaited(_save());
+    notifyListeners();
+  }
+
+  CampaignRequest _withContact(CampaignRequest r) {
+    final c = _contacts[r.id];
+    return c == null ? r : r.copyWith(userName: c.name, userPhone: c.phone);
   }
 
   void _mergeFirestoreSnapshot(QuerySnapshot<Map<String, dynamic>> snap) {
@@ -263,13 +321,17 @@ class CampaignRequestService extends ChangeNotifier {
       // install, recoverable only by hand-editing Firestore in the console.
       // The rules now range-check these fields; this is the second line of
       // defence, and it also covers docs written before that rule landed.
-      final CampaignRequest incoming;
+      CampaignRequest incoming;
       try {
-        incoming = CampaignRequest.fromJson(doc.data());
+        incoming = _withContact(CampaignRequest.fromJson(doc.data()));
       } catch (e) {
         debugPrint('CampaignRequestService: skipping malformed doc '
             '${doc.id}: $e');
         continue;
+      }
+      // Documents from before the contact split still carry it inline.
+      if (!firebaseAuthService.isAdminDevice) {
+        incoming = incoming.copyWith(userName: '', userPhone: '');
       }
       final index = _requests.indexWhere((r) => r.id == incoming.id);
       if (index == -1) {
@@ -289,10 +351,17 @@ class CampaignRequestService extends ChangeNotifier {
     await _save();
     notifyListeners();
     try {
-      await _firestore
-          .collection(_collection)
-          .doc(request.id)
-          .set(withOwnerUid(request.toJson()));
+      // One batch: the contact is only accepted next to its own campaign.
+      final batch = _firestore.batch()
+        ..set(_firestore.collection(_collection).doc(request.id),
+            withOwnerUid(request.toPublicJson()))
+        ..set(
+            _firestore.collection(_contactsCollection).doc(request.id),
+            withOwnerUid({
+              'userName': request.userName,
+              'userPhone': request.userPhone,
+            }));
+      await batch.commit();
     } catch (e) {
       debugPrint('CampaignRequestService: Firestore submit failed: $e');
     }
@@ -315,11 +384,25 @@ class CampaignRequestService extends ChangeNotifier {
     await _save();
     notifyListeners();
     try {
-      await _firestore.collection(_collection).doc(requestId).update({
+      final batch = _firestore.batch();
+      // An old document still has the contact inline, and approving it would
+      // publish it. Move it out in the same write.
+      if (updated.userName.isNotEmpty || updated.userPhone.isNotEmpty) {
+        batch.set(_firestore.collection(_contactsCollection).doc(requestId), {
+          'ownerUid': updated.userId,
+          'userName': updated.userName,
+          'userPhone': updated.userPhone,
+        });
+      }
+      batch.update(_firestore.collection(_collection).doc(requestId), {
         'status': updated.status.index,
-        'adminNotes': updated.adminNotes,
+        // Only when set: the rules reject a null note.
+        if (updated.adminNotes != null) 'adminNotes': updated.adminNotes,
         'reviewedAt': updated.reviewedAt?.toIso8601String(),
+        'userName': FieldValue.delete(),
+        'userPhone': FieldValue.delete(),
       });
+      await batch.commit();
     } catch (e) {
       debugPrint('CampaignRequestService: Firestore status update failed: $e');
     }
@@ -351,6 +434,7 @@ class CampaignRequestService extends ChangeNotifier {
   @override
   void dispose() {
     _firestoreSub?.cancel();
+    _contactsSub?.cancel();
     super.dispose();
   }
 }

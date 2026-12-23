@@ -1,12 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shongjog/core/pending_sms_service.dart';
+import 'package:shongjog/core/sms_queue_store.dart';
 import 'package:shongjog/features/emergency/sos_composer_screen.dart';
 
 import 'test_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({});
+    pendingSmsService.useStore(MemorySmsQueueStore());
+    mockSmsPermission();
+    mockNoLocation();
+  });
   // Audit F2 (2026-09-08): the composer's big red "৯৯৯ কল" button was
   // `Navigator.pop(_smsPreview)` — nothing was sent anywhere, and the only
   // caller (triage) dropped the popped value. These tests pin the contract:
@@ -17,7 +28,7 @@ void main() {
       (tester) async {
     final sent = <Map<String, dynamic>>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('com.example.shongjog/sms'),
+      const MethodChannel('dev.hackathon.shongjog/sms'),
       (call) async {
         if (call.method == 'sendSms') {
           sent.add(Map<String, dynamic>.from(call.arguments as Map));
@@ -28,7 +39,7 @@ void main() {
     );
     addTearDown(() {
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        const MethodChannel('com.example.shongjog/sms'),
+        const MethodChannel('dev.hackathon.shongjog/sms'),
         null,
       );
     });
@@ -36,16 +47,13 @@ void main() {
     await tester.pumpWidget(localizedApp(const SosComposerScreen()));
     await tester.enterText(find.byType(TextField).first, 'দুর্ঘটনা: ঢাকায় সড়ক দুর্ঘটনা');
     await tester.pump();
-    // The SMS body carries the STRUCTURED fields (location, hazard, ...),
-    // not the free-text description — fill the location field so the
-    // delivered report is assertable.
     await tester.enterText(
       find.byType(TextField).at(1), // location field
       'ঢাকা, বাংলাদেশ',
     );
     await tester.pump();
 
-    final sendButton = find.text('৯৯৯ কল করুন');
+    final sendButton = find.text('SOS পাঠান');
     expect(sendButton, findsOneWidget);
     await tester.tap(sendButton, warnIfMissed: false);
     await tester.pumpAndSettle();
@@ -54,19 +62,21 @@ void main() {
     expect(sent.first['to'], '999');
     expect(sent.first['body'] as String, isNotEmpty);
     // Confirm the attempt carries the structured location forward.
-    expect(sent.first['body'] as String, contains('ঢাকা'));
+    expect(sent.first['body'] as String, contains('ঢাকা, বাংলাদেশ'));
+    // And the free-text description, which is all a triage hand-off has.
+    expect(sent.first['body'] as String, contains('সড়ক দুর্ঘটনা'));
   });
 
   testWidgets(
       'send button surfaces a failure message when the SMS channel fails',
       (tester) async {
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('com.example.shongjog/sms'),
+      const MethodChannel('dev.hackathon.shongjog/sms'),
       (call) async => false, // platform reports failure
     );
     addTearDown(() {
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        const MethodChannel('com.example.shongjog/sms'),
+        const MethodChannel('dev.hackathon.shongjog/sms'),
         null,
       );
     });
@@ -75,7 +85,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'অগ্নিকাণ্ড');
     await tester.pump();
 
-    await tester.tap(find.text('৯৯৯ কল করুন'), warnIfMissed: false);
+    await tester.tap(find.text('SOS পাঠান'), warnIfMissed: false);
     await tester.pumpAndSettle();
 
     // The user must be told the report did NOT go out.

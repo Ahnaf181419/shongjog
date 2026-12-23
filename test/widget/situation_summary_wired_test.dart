@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shongjog/features/intelligence/situation_summary_screen.dart';
 
@@ -9,9 +10,9 @@ void main() {
   // sample queries ("নিকটস্থ সাইক্লোন শেল্টার" / "বন্যার পানি..." / "SOS: আটকা
   // পড়েছি") with a comment admitting "a richer build would pull from
   // chat history + SOS log". The screen now reads the live chat history
-  // and safety reports; samples are an empty-state seed only.
+  // and safety reports; samples are gone.
   //
-  // These tests verify the empty-state and the sample-seed path without
+  // This test verifies the empty state without
   // coupling to ChatStore / SafetyStatusService internals — both are
   // tested elsewhere.
 
@@ -22,6 +23,12 @@ void main() {
     // show the documented "no reports yet" state, NOT the old hardcoded
     // count of 3 sample queries.
     await tester.pumpWidget(localizedApp(const SituationSummaryScreen()));
+    // The chat history read is real I/O, which only moves in real time.
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump();
+    }
     await tester.pumpAndSettle();
 
     // The intro is a Text widget. When the screen has no real data
@@ -36,5 +43,10 @@ void main() {
       ),
       findsNothing,
     );
+
+    // It says there is nothing yet, and offers no button to summarise nothing.
+    expect(find.textContaining('কোনো তথ্য এখনো নেই'), findsOneWidget);
+    expect(find.textContaining('ডেমো'), findsNothing);
+    expect(find.byType(FilledButton), findsNothing);
   });
 }

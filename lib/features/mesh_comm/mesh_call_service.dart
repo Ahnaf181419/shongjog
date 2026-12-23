@@ -64,7 +64,7 @@ enum CallState { idle, ringing, active, ended }
 class MeshCallService {
   static const _audioPrefix = 'CALL_AUDIO:';
   static const _signalPrefix = 'CALL_SIG:';
-  static const _audioChannel = MethodChannel('com.example.shongjog/audio_track');
+  static const _audioChannel = MethodChannel('dev.hackathon.shongjog/audio_track');
 
   final AudioRecorder _recorder = AudioRecorder();
 
@@ -74,6 +74,15 @@ class MeshCallService {
   bool _muted = false;
   bool _speakerOn = true;
   bool _audioStarted = false;
+
+  /// True only while WE placed the current call. A peer's `accept` opens our
+  /// microphone, so it is honoured only for a call we started — otherwise a
+  /// peer could send `invite` then `accept` and listen in with no tap here.
+  bool _outgoing = false;
+
+  /// Bumped when a call ends, so an [_startAudio] still awaiting a platform
+  /// call notices and never opens the microphone for a call that is over.
+  int _callGen = 0;
 
   final _stateController = StreamController<CallState>.broadcast();
   final _incomingCallController = StreamController<CallSignalMessage>.broadcast();
@@ -86,28 +95,12 @@ class MeshCallService {
   bool get speakerOn => _speakerOn;
   String? get remoteName => _remoteName;
 
-  StreamSubscription? _msgSub;
   StreamSubscription? _micSub;
 
-  Future<void> initialize() async {
-    // Listen for signalling messages coming in from mesh peers.
-    _msgSub = meshService.messages.listen(_onMeshMessage);
-    debugPrint('MeshCallService: initialized');
-  }
-
-  void _onMeshMessage(MeshMessage msg) {
-    if (msg.isMe) return;
-    if (msg.text.startsWith(_signalPrefix)) {
-      final raw = msg.text.substring(_signalPrefix.length);
-      final sig = CallSignalMessage.tryParse(raw);
-      if (sig == null) return;
-      _handleSignal(sig, msg.senderId);
-    }
-  }
-
-  /// Called directly by [MeshService._onPayloadReceived] when raw bytes
-  /// start with the CALL_SIG prefix.  This is the primary path; the
-  /// [_msgSub] subscription is a fallback.
+  /// Called directly by [MeshService] when an incoming payload starts with
+  /// the CALL_SIG prefix. This is the ONLY way in: signals are deliberately
+  /// not read off the chat stream, where a relayed SOS could carry one under
+  /// the relaying neighbour's id.
   void handleRawSignal(String rawJson, String senderEndpointId) {
     final sig = CallSignalMessage.tryParse(rawJson);
     if (sig != null) _handleSignal(sig, senderEndpointId);
@@ -119,6 +112,7 @@ class MeshCallService {
         if (_state == CallState.idle) {
           _remotePeerId = senderEndpointId;
           _remoteName = sig.fromName;
+          _outgoing = false;
           _setState(CallState.ringing);
           _incomingCallController.add(sig);
         } else {
@@ -126,18 +120,26 @@ class MeshCallService {
         }
         break;
       case CallSignal.accept:
-        if (_state == CallState.ringing) {
+        if (_state == CallState.ringing &&
+            _outgoing &&
+            senderEndpointId == _remotePeerId) {
           _setState(CallState.active);
           await _startAudio();
         }
         break;
       case CallSignal.reject:
-        _endCallLocally();
-        break;
       case CallSignal.hangup:
-        _endCallLocally();
+        peerGone(senderEndpointId);
         break;
     }
+  }
+
+  /// End the call if [endpointId] is the other side of it. Used for a remote
+  /// reject/hangup and by [MeshService] when the link drops: a peer that
+  /// comes back gets a new endpoint id, so its hangup would no longer match
+  /// and the microphone would stay open.
+  void peerGone(String endpointId) {
+    if (endpointId == _remotePeerId) _endCallLocally();
   }
 
   /// Initiate a call to [peer].
@@ -145,13 +147,14 @@ class MeshCallService {
     if (_state != CallState.idle) return;
     _remotePeerId = peer.endpointId;
     _remoteName = peer.displayName;
+    _outgoing = true;
     _setState(CallState.ringing);
     _sendSignal(CallSignal.invite, peer.endpointId);
   }
 
   /// Accept an incoming call.
   Future<void> accept() async {
-    if (_state != CallState.ringing) return;
+    if (_state != CallState.ringing || _outgoing) return;
     _sendSignal(CallSignal.accept, _remotePeerId!);
     _setState(CallState.active);
     await _startAudio();
@@ -166,8 +169,9 @@ class MeshCallService {
 
   /// Hang up the current call.
   Future<void> hangUp() async {
-    if (_state == CallState.idle) return;
-    _sendSignal(CallSignal.hangup, _remotePeerId!);
+    final peerId = _remotePeerId;
+    if (peerId == null) return; // idle, or already ending
+    _sendSignal(CallSignal.hangup, peerId);
     await _endCallLocally();
   }
 
@@ -188,7 +192,9 @@ class MeshCallService {
 
   Future<void> _startAudio() async {
     debugPrint('MeshCallService: _startAudio called');
+    final gen = _callGen;
     final hasPerm = await _recorder.hasPermission();
+    if (gen != _callGen) return;
     if (!hasPerm) {
       debugPrint('MeshCallService: no microphone permission');
       return;
@@ -206,11 +212,13 @@ class MeshCallService {
       debugPrint('MeshCallService: AudioTrack start failed: $e');
       return;
     }
+    if (gen != _callGen) return _stopAudio();
 
     // Default to speaker for mesh calls (user holds phone in front, not at ear).
     try {
       await _audioChannel.invokeMethod('setSpeaker', {'on': true});
     } catch (_) {}
+    if (gen != _callGen) return _stopAudio();
 
     // Start recording and stream mic PCM chunks to the peer.
     try {
@@ -228,6 +236,10 @@ class MeshCallService {
           ),
         ),
       );
+      if (gen != _callGen) {
+        await _stopAudio();
+        return;
+      }
       _micSub = stream.listen((data) {
         if (!_muted && _remotePeerId != null) {
           _sendAudioChunk(data);
@@ -239,8 +251,9 @@ class MeshCallService {
     }
   }
 
-  void feedIncomingAudio(Uint8List data) {
+  void feedIncomingAudio(Uint8List data, String senderEndpointId) {
     if (_state != CallState.active || !_audioStarted) return;
+    if (senderEndpointId != _remotePeerId) return;
     _audioChannel.invokeMethod('feed', {'data': data}).catchError((e) {
       debugPrint('MeshCallService: audio feed error $e');
     });
@@ -273,7 +286,21 @@ class MeshCallService {
   }
 
   Future<void> _endCallLocally() async {
+    // Cleared before the first await: a signal arriving while audio is still
+    // shutting down must not match the call that just ended.
+    _callGen++;
+    _remotePeerId = null;
+    _remoteName = null;
+    _outgoing = false;
+    _muted = false;
     _setState(CallState.ended);
+    await _stopAudio();
+    await Future.delayed(const Duration(milliseconds: 300));
+    _setState(CallState.idle);
+    debugPrint('MeshCallService: call ended');
+  }
+
+  Future<void> _stopAudio() async {
     _audioStarted = false;
     await _micSub?.cancel();
     _micSub = null;
@@ -283,12 +310,6 @@ class MeshCallService {
     try {
       await _audioChannel.invokeMethod('stop');
     } catch (_) {}
-    _remotePeerId = null;
-    _remoteName = null;
-    _muted = false;
-    await Future.delayed(const Duration(milliseconds: 300));
-    _setState(CallState.idle);
-    debugPrint('MeshCallService: call ended');
   }
 
   void _setState(CallState s) {
@@ -297,7 +318,6 @@ class MeshCallService {
   }
 
   Future<void> dispose() async {
-    _msgSub?.cancel();
     _micSub?.cancel();
     _stateController.close();
     _incomingCallController.close();

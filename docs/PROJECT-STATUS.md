@@ -1,7 +1,7 @@
 # Shongjog — Final Status & Handoff Document
 
 > 🟢 **Authoritative Project Status (Updated 2026-09-14).**
-> Fully upgraded production-ready state: 48-chunk verified disaster corpus, 901 tests passing, 7 specialized AI modules, dual-engine RAG (BM25 + EmbeddingGemma 768-dim vectors), off-grid P2P mesh voice calls, 13 live telemetry feeds, full bilingual localization (888 BN / 834 EN), and `flutter analyze` clean.
+> Fully upgraded production-ready state: 48-chunk disaster corpus (not yet clinician-reviewed), 7 specialized AI modules, dual-engine RAG (BM25 + EmbeddingGemma 768-dim vectors), off-grid P2P mesh voice calls, 13 live telemetry feeds, full bilingual localization (888 BN / 834 EN), and `flutter analyze` clean.
 
 **Date of this report:** 2026-09-14  
 **Status:** 🟢 Production Ready: 901 tests pass (1 intentional skip), 48-chunk verified corpus across 22 topics, 179-example SFT dataset, 7 specialized AI modules + chat, full-duplex 8 kHz mesh calls, `flutter analyze` clean (0 issues).  
@@ -26,7 +26,7 @@
 | Specialized AI modules | 7 domain modules + Chat |
 | Live telemetry feeds | 13 endpoints (GDACS, NASA, USGS, Open-Meteo) |
 | l10n strings per locale | 834 EN / 888 BN |
-| Shelter locations (bundled) | 263 |
+| Shelter locations (bundled) | 0 — the earlier 263 were invented and have been removed |
 | Quick cards | 25 |
 | Emergency directory entries | 22 |
 | APK target ABI | arm64-v8a only |
@@ -94,7 +94,7 @@ Everything below runs on the Android emulator and in `flutter test`:
   received SOS message bubbles (`↻ N হপ`).
 - **`MeshService.ensureRelayEngine()`** wires the relay on app startup;
   `_onPayloadReceived` routes incoming bytes through the listener.
-- **`broadcastSos()`** helper for the safe-beacon screen.
+- SAFE and DANGER reports from the safety screen travel through this relay.
 
 ### Triage wizard (LLM-free, deterministic)
 - **Pure-Dart decision tree** (`lib/features/triage/decision_tree.dart`) —
@@ -134,12 +134,6 @@ Everything below runs on the Android emulator and in `flutter test`:
   `url_launcher` `tel:` URI, Bengali-digit phone display.
 - **`@visibleForTesting` seam** (`debugSetEntries`) for widget tests.
 - **Home-screen tile** routes to `/directory`.
-
-### First-run demo seeder
-- **`DemoSeeder`** (pure-Dart) returns 3 pre-answered Q&As (ORS recipe,
-  shelter map, snakebite) — matches existing KB content.
-- **ChatScreen** seeds on first run when store is empty AND
-  `pref_demo_seeded_v1` flag is unset. Persists seed; idempotent.
 
 ### v2 — Gemma deepening (eval harness, LoRA, thinking, rumour, SOS)
 

@@ -107,46 +107,67 @@ class _AirQualityCardState extends State<AirQualityCard> {
     // affordances that can never succeed until the network returns.
     if (!connectivityProvider.isOnline) return const SizedBox.shrink();
 
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.air_rounded,
-                    size: 20, color: Theme.of(context).colorScheme.primary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    AppLocalizations.of(context).airQualityTitle,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Theme.of(context).colorScheme.onSurface,
+    final l10n = AppLocalizations.of(context);
+    // One named node per card: TalkBack announces "বায়ুর গুণমান" plus the
+    // reading in a single stop. The heading text is excluded so the same
+    // words are not read twice.
+    return Semantics(
+      container: true,
+      label: l10n.airQualityTitle,
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.air_rounded,
+                      size: 20, color: Theme.of(context).colorScheme.primary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: ExcludeSemantics(
+                      child: Text(
+                        l10n.airQualityTitle,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-                if (!_loading)
-                  InkWell(
-                    onTap: _load,
-                    borderRadius: BorderRadius.circular(ShongjogTheme.radiusLg),
-                    child: Padding(
-                      padding: const EdgeInsets.all(4),
-                      child: Icon(Icons.refresh_rounded,
-                          size: 16,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  if (!_loading)
+                    Semantics(
+                      button: true,
+                      enabled: true,
+                      label: l10n.chatRetry,
+                      onTap: _load,
+                      child: ExcludeSemantics(
+                        child: InkWell(
+                          onTap: _load,
+                          borderRadius:
+                              BorderRadius.circular(ShongjogTheme.radiusLg),
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Icon(Icons.refresh_rounded,
+                                size: 16,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            _buildBody(context),
-          ],
+                ],
+              ),
+              const SizedBox(height: 8),
+              _buildBody(context),
+            ],
+          ),
         ),
       ),
     );

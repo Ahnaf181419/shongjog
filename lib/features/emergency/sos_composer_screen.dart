@@ -1,11 +1,16 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/model_manager.dart';
+import '../../core/quick_location.dart';
 import '../../l10n/app_localizations.dart';
 import 'emergency_actions.dart';
+import 'sms_feedback.dart';
 import 'sos_function_schema.dart';
+import 'sos_sms_template.dart';
 
 /// SOS composer — takes panicked voice/text input, passes it through
 /// Gemma's function-calling to produce a structured dispatch report,
@@ -37,11 +42,12 @@ class _SosComposerScreenState extends State<SosComposerScreen> {
 
   final ModelManager _model = modelManager;
   bool _isProcessing = false;
+  bool _sending = false;
 
   @override
   void initState() {
     super.initState();
-    _initialBodySeededed = false;
+    unawaited(_loadSender());
   }
 
   bool _initialBodySeededed = false;
@@ -69,24 +75,47 @@ class _SosComposerScreenState extends State<SosComposerScreen> {
     super.dispose();
   }
 
-  /// Build the SMS preview from the current field values.
-  String get _smsPreview => buildSosSmsBody({
-        'location': _locationController.text.isEmpty
-            ? null
-            : _locationController.text,
-        'hazard_type':
-            _hazardController.text.isEmpty ? null : _hazardController.text,
-        'casualty_count': _casualtyController.text.isEmpty
-            ? null
-            : int.tryParse(_casualtyController.text),
-        'injuries':
-            _injuriesController.text.isEmpty ? null : _injuriesController.text,
-        'immediate_needs':
-            _needsController.text.isEmpty ? [] : [_needsController.text],
-        'access_notes': _accessController.text.isEmpty
-            ? null
-            : _accessController.text,
-      });
+  /// Build the SMS preview from the current field values. The description is
+  /// always included: the structured fields are optional, and a triage
+  /// hand-off arrives only as a description.
+  String get _smsPreview {
+    String? text(TextEditingController c) =>
+        c.text.trim().isEmpty ? null : c.text.trim();
+    return buildSosSmsBody({
+      'description': text(_inputController),
+      'location': text(_locationController),
+      'hazard_type': text(_hazardController),
+      'casualty_count': text(_casualtyController),
+      'injuries': text(_injuriesController),
+      'immediate_needs': [?text(_needsController)],
+      'access_notes': text(_accessController),
+      'name': _name,
+      'phone': _phone,
+      'map': _mapsLink,
+    });
+  }
+
+  String? _name;
+  String? _phone;
+  String? _mapsLink;
+
+  /// Who and where, filled in without asking. Best-effort.
+  Future<void> _loadSender() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    String? pref(String key) {
+      final v = prefs.getString(key)?.trim() ?? '';
+      return v.isEmpty ? null : v;
+    }
+
+    setState(() {
+      _name = pref('user_name');
+      _phone = pref('user_phone');
+    });
+    final gps = await quickLocation();
+    if (!mounted || gps == null) return;
+    setState(() => _mapsLink = mapsLink(gps.lat, gps.lon));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -109,11 +138,21 @@ class _SosComposerScreenState extends State<SosComposerScreen> {
           TextField(
             controller: _inputController,
             maxLines: 3,
+            onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              hintText: l10n.sosDescribeHint,
+              // A label (not a hint): the hint disappears once the user
+              // types, and an unlabelled field is a dead end for a
+              // screen reader. The label sits inline while the field is
+              // empty, exactly where the hint was.
+              labelText: l10n.sosDescribeHint,
               border: const OutlineInputBorder(),
               suffixIcon: IconButton(
-                icon: const Icon(Icons.auto_fix_high_rounded),
+                icon: Icon(
+                  Icons.auto_fix_high_rounded,
+                  // Icon-only button — the semantic label is the name
+                  // TalkBack reads (a tooltip is not).
+                  semanticLabel: l10n.sosAiTooltip,
+                ),
                 tooltip: l10n.sosAiTooltip,
                 onPressed: _isProcessing ? null : _processWithAi,
               ),
@@ -170,14 +209,24 @@ class _SosComposerScreenState extends State<SosComposerScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: FilledButton.icon(
-            onPressed: _sendSos,
-            icon: const Icon(Icons.call_rounded),
-            label: Text(l10n.sosCall999Button),
-            style: FilledButton.styleFrom(
-              backgroundColor: cs.error,
-              foregroundColor: cs.onError,
-              minimumSize: const Size.fromHeight(56),
+          // main_shell pattern (audit F13): the label names the action and
+          // what it sends. The inner button keeps handling sighted taps.
+          child: Semantics(
+            button: true,
+            enabled: !_sending,
+            label: '${l10n.sosSendButton} — ${l10n.sosReportTitle}',
+            onTap: _sending ? null : _sendSos,
+            child: ExcludeSemantics(
+              child: FilledButton.icon(
+                onPressed: _sending ? null : _sendSos,
+                icon: const Icon(Icons.send_rounded),
+                label: Text(l10n.sosSendButton),
+                style: FilledButton.styleFrom(
+                  backgroundColor: cs.error,
+                  foregroundColor: cs.onError,
+                  minimumSize: const Size.fromHeight(56),
+                ),
+              ),
             ),
           ),
         ),
@@ -317,34 +366,27 @@ class _SosComposerScreenState extends State<SosComposerScreen> {
   }
 
   Future<void> _sendSos() async {
-    // Audit F2 (2026-09-08): this used to be `Navigator.pop(_smsPreview)`
-    // — the button sent NOTHING anywhere, and the only caller (triage
-    // handoff) dropped the popped value. The composed report must actually
-    // reach 999: silent SMS via SmsManager (same channel EmergencySheet
-    // uses), with typed user feedback either way. The screen stays open so
-    // the operator can retry or fall back to a voice call; on success the
-    // report has been delivered and popping back is safe.
+    if (_sending) return;
     final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
     final l10n = AppLocalizations.of(context);
-
-    final ok = await EmergencyActions.sendSos(_smsPreview);
-    if (!mounted) return;
-
-    if (ok) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.sosSentOk)),
-      );
-      navigator.pop();
-    } else {
-      // Delivery failed — the report did NOT go out. Say so, loudly, and
-      // keep the composer open so the user can call 999 instead.
+    setState(() => _sending = true);
+    try {
+      final report = await EmergencyActions.sendSos(_smsPreview);
+      if (!mounted) return;
+      // The screen stays open: the report may need a retry, and calling 999
+      // is still the next step.
       messenger.showSnackBar(
         SnackBar(
-          content: Text(l10n.sosSendFailed),
-          duration: const Duration(seconds: 5),
+          content: Text(sosFeedback(l10n, report)),
+          duration: const Duration(seconds: 8),
+          action: SnackBarAction(
+            label: l10n.emergencyCall,
+            onPressed: () => EmergencyActions.dial(EmergencyActions.police),
+          ),
         ),
       );
+    } finally {
+      if (mounted) setState(() => _sending = false);
     }
   }
 }

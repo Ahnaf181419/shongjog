@@ -58,15 +58,15 @@ class EmbeddingRetriever {
   Future<bool>? _building;
 
   /// Cache format: `SJEG` magic + int32 chunkCount + int32 dim +
-  /// count×dim float32, little-endian, row-major.
-  static const int _kHeaderBytes = 4 + 4 + 4;
+  /// uint32 text hash + count×dim float32, little-endian, row-major.
+  static const int _kHeaderBytes = 4 + 4 + 4 + 4;
 
   /// Whether the index is loaded/built and [topK] can run without
   /// embedding documents first (a query still embeds, of course).
   bool get isReady => _index != null;
 
   /// Build the index from the disk cache or, when the cache is absent or
-  /// stale (chunk count changed), by embedding every chunk once.
+  /// stale (any chunk's text changed), by embedding every chunk once.
   ///
   /// Single-flight: concurrent callers share one build. A failed build
   /// resets so a later call can retry. Returns true when the index is
@@ -125,6 +125,16 @@ class EmbeddingRetriever {
   static String _documentText(Chunk c) =>
       'Topic: ${c.topic}. ${c.text} ${c.keywordsBn.join(' ')}';
 
+  /// FNV-1a over everything that gets embedded. Correcting a chunk's text
+  /// must rebuild its vector, or questions keep matching the old wording.
+  int _textHash() {
+    var h = 0x811c9dc5;
+    for (final unit in chunks.map(_documentText).join('\n').codeUnits) {
+      h = ((h ^ unit) * 0x01000193) & 0xffffffff;
+    }
+    return h;
+  }
+
   Future<Float32List?> _readCache() async {
     final f = cacheFile;
     if (f == null) return null;
@@ -137,6 +147,7 @@ class EmbeddingRetriever {
       final count = data.getInt32(4, Endian.little);
       final dim = data.getInt32(8, Endian.little);
       if (count != chunks.length || dim <= 0) return null;
+      if (data.getUint32(12, Endian.little) != _textHash()) return null;
       // Defend against a dimension mismatch if the embedder model changes
       // (e.g. swap EmbeddingGemma for a different model). A wrong dim would
       // silently produce garbage cosine scores against the new query vectors.
@@ -165,6 +176,7 @@ class EmbeddingRetriever {
       }
       bytes.setInt32(4, count, Endian.little);
       bytes.setInt32(8, dim, Endian.little);
+      bytes.setUint32(12, _textHash(), Endian.little);
       for (var i = 0; i < flat.length; i++) {
         bytes.setFloat32(_kHeaderBytes + 4 * i, flat[i], Endian.little);
       }

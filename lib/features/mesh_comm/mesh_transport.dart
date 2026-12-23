@@ -46,7 +46,7 @@ abstract class MeshTransport {
   Future<void> restartDiscovery();
 
   bool sendText(String text);
-  bool sendTextToPeer(String peerId, String text);
+  Future<bool> sendTextToPeer(String peerId, String text);
   bool sendFile(String filePath, {String? targetPeerId});
 
   void acceptConnection(String peerId);

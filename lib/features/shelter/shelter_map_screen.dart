@@ -18,6 +18,7 @@ import 'shelter_map_view_model.dart';
 import 'shelter_model.dart';
 import 'widgets/gps_banner.dart';
 import 'widgets/nearest_card.dart';
+import 'widgets/no_shelter_list_notice.dart';
 import 'widgets/offline_banner.dart';
 import 'widgets/shelter_list_view.dart';
 import 'widgets/shelter_marker.dart' show buildShelterMarker;
@@ -66,6 +67,11 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
   // ChatScreen / HomeScreen and lets [dispose] just dispose.
   late final AnimationController _pulse;
 
+  /// Whether [_pulse] has been (conditionally) started. The repeat start
+  /// lives in [didChangeDependencies], not the initState cascade, so the
+  /// system reduced-motion preference can veto it before it ever ticks.
+  bool _pulseStarted = false;
+
   StreamSubscription<bool>? _connSub;
   double _currentZoom = 11.0;
 
@@ -79,7 +85,7 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
     _pulse = AnimationController(
       vsync: this,
       duration: ShelterConstants.pulseDuration,
-    )..repeat(reverse: true);
+    );
     _vm.addListener(_onVmChanged);
     campaignRequestService.addListener(_onCampaignChanged);
     _connSub = ConnectivityHelper.onConnectivityChanged.listen(_vm.setOnline);
@@ -89,6 +95,22 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
     // Kick off async init (load shelters + GPS). Done without awaiting
     // because the VM populates state and notifies.
     _vm.init();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_pulseStarted) {
+      // Respect the system reduced-motion preference (design.md §5.5:
+      // reduced motion is mandatory — the pulse is the map's one piece
+      // of liveliness, so under reduced motion the marker rests at the
+      // min-alpha ring + solid dot and never ticks). Same pattern as
+      // HomeScreen's _OfflineDot.
+      if (!MediaQuery.of(context).disableAnimations) {
+        _pulse.repeat(reverse: true);
+      }
+      _pulseStarted = true;
+    }
   }
 
   @override
@@ -153,7 +175,12 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
         actions: [
           IconButton(
             tooltip: l10n.shelterSearchTooltip,
-            icon: Icon(_vm.showSearchPanel ? Icons.close_rounded : Icons.search_rounded),
+            // Icon-only button — the semantic label is the name TalkBack
+            // reads (a tooltip is not).
+            icon: Icon(
+              _vm.showSearchPanel ? Icons.close_rounded : Icons.search_rounded,
+              semanticLabel: l10n.shelterSearchTooltip,
+            ),
             onPressed: () {
               _vm.toggleSearchPanel();
               // Fire the AI safety-ranking after the panel opens so the
@@ -166,7 +193,10 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
           if (_vm.selectedShelter != null)
             IconButton(
               tooltip: l10n.shelterClearRoute,
-              icon: const Icon(Icons.alt_route_rounded),
+              icon: Icon(
+                Icons.alt_route_rounded,
+                semanticLabel: l10n.shelterClearRoute,
+              ),
               onPressed: _vm.clearRoute,
             ),
         ],
@@ -238,7 +268,7 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
       body: ListenableBuilder(
         listenable: _vm,
         builder: (_, _) {
-          if (_vm.shelters.isEmpty && _vm.gpsFailure == null) {
+          if (!_vm.sheltersLoaded) {
             return const Center(child: CircularProgressIndicator());
           }
           final ranked = _vm.userPosition != null
@@ -263,6 +293,10 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
                                 .map((s) => RankedShelter(s, 0))
                                 .toList(),
                         onTap: (s) => _showShelterSheet(s as Shelter),
+                        onSearchMap: () => setState(() {
+                          _showMap = true;
+                          if (!_vm.showSearchPanel) _vm.toggleSearchPanel();
+                        }),
                       ),
               ),
             ],
@@ -273,6 +307,23 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
   }
 
   bool _showMap = true;
+
+  /// The last place picked from the online map search.
+  LatLng? _searchPin;
+
+  /// Screen-reader label for a map marker: the shelter's name plus its
+  /// distance from the user. An anonymous green pin tells a non-sighted
+  /// user nothing.
+  String _markerLabel(Shelter s) {
+    final l10n = AppLocalizations.of(context);
+    final name = s.displayName(l10n.localeName);
+    final pos = _vm.userPosition;
+    if (pos == null) return name;
+    final km = haversineKm(pos.latitude, pos.longitude, s.lat, s.lon);
+    return '$name — ${l10n.shelterDistLabel} '
+        '${digitsForLocale(km.toStringAsFixed(1), l10n.localeName)} '
+        '${l10n.shelterKm}';
+  }
 
   /// Centre + zoom the map onto the user's current GPS fix. No-op when
   /// there is no fix yet (callers gate on `userPosition != null`).
@@ -367,34 +418,53 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
                       s,
                       _vm.selectedShelter?.name == s.name,
                       () => _vm.fetchRoute(s),
+                      semanticsLabel: _markerLabel(s),
                     )),
+                if (_searchPin != null)
+                  Marker(
+                    point: _searchPin!,
+                    width: 44,
+                    height: 44,
+                    alignment: Alignment.topCenter,
+                    child: Icon(Icons.place_rounded,
+                        size: 40, color: Theme.of(context).colorScheme.primary),
+                  ),
                 // ── Approved campaign markers (orange, distinct from blue shelters)
                 ...campaignRequestService.approvedRequests.map((c) => Marker(
                       point: LatLng(c.latitude, c.longitude),
                       width: 44,
                       height: 44,
-                      child: GestureDetector(
+                      child: Semantics(
+                        button: true,
+                        enabled: true,
+                        label: '${c.type.label(context)} — ${l10n.shelterApproved}',
                         onTap: () => _showCampaignSheet(c),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: ShongjogTheme.alert.withValues(alpha: 0.9),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                                color: Colors.white, width: 2.5),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.25),
-                                blurRadius: 4,
-                                offset: const Offset(0, 2),
+                        child: ExcludeSemantics(
+                          child: GestureDetector(
+                            onTap: () => _showCampaignSheet(c),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: ShongjogTheme.alert
+                                    .withValues(alpha: 0.9),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                    color: Colors.white, width: 2.5),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.25),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                          child: Icon(
-                            c.type == CampaignType.rescueOperation
-                                ? Icons.search_rounded
-                                : Icons.volunteer_activism_rounded,
-                            color: Colors.white,
-                            size: 20,
+                              child: Icon(
+                                c.type == CampaignType.rescueOperation
+                                    ? Icons.search_rounded
+                                    : Icons.volunteer_activism_rounded,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -475,7 +545,28 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
               onTapRow: (s) => _vm.fetchRoute(s as Shelter),
             ),
           )
-        else if (_vm.gpsFailure != null)
+        else if (_vm.shelters.isEmpty && !_vm.showSearchPanel)
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: navBarHeight + 16,
+            child: Card(
+              margin: EdgeInsets.zero,
+              // Scrolls at large text sizes instead of covering the map.
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.4,
+                ),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: NoShelterListNotice(onSearch: _vm.toggleSearchPanel),
+                ),
+              ),
+            ),
+          ),
+        if (_vm.gpsFailure != null &&
+            _vm.selectedShelter == null &&
+            (ranked == null || ranked.isEmpty))
           GpsBanner(
             error: _gpsErrorText(_vm.gpsFailure),
             stackedBelowOfflinePill: !_vm.isOnline,
@@ -492,6 +583,7 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
               onClose: _vm.toggleSearchPanel,
               onPoiSelect: (lat, lon, label) {
                 // Drop a pin on the map for the selected POI / place.
+                _searchPin = LatLng(lat, lon);
                 _vm.toggleSearchPanel();
                 _mapController.move(LatLng(lat, lon), 14);
               },
@@ -705,19 +797,31 @@ class _MapZoomButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Material(
-      color: cs.surface.withValues(alpha: 0.95),
-      shape: const CircleBorder(),
-      elevation: 2,
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const CircleBorder(),
-        child: Tooltip(
-          message: tooltip,
-          child: SizedBox(
-            width: 44,
-            height: 44,
-            child: child ?? Icon(icon, color: cs.onSurface, size: 24),
+    // Icon-only control: the tooltip string doubles as its accessible
+    // name (a [Tooltip] alone only sets the tooltip property, which
+    // TalkBack does not always read as the node's label). The inner
+    // [InkWell] keeps handling sighted taps.
+    return Semantics(
+      button: true,
+      enabled: true,
+      label: tooltip,
+      onTap: onTap,
+      child: ExcludeSemantics(
+        child: Material(
+          color: cs.surface.withValues(alpha: 0.95),
+          shape: const CircleBorder(),
+          elevation: 2,
+          child: InkWell(
+            onTap: onTap,
+            customBorder: const CircleBorder(),
+            child: Tooltip(
+              message: tooltip,
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: child ?? Icon(icon, color: cs.onSurface, size: 24),
+              ),
+            ),
           ),
         ),
       ),

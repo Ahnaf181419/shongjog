@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:shongjog/features/shelter/shelter_model.dart';
@@ -29,6 +30,7 @@ void main() {
               'capacity': 1200,
               'type': 'cyclone',
               'source': 'MoDMR',
+              'source_url': 'https://example.org/list',
             },
           },
           {
@@ -42,6 +44,7 @@ void main() {
               'name_bn': 'বরিশাল সাইক্লোন শেল্টার',
               'capacity': 800,
               'source': 'MoDMR',
+              'verified_by': 'Test fixture',
             },
           },
         ],
@@ -87,6 +90,7 @@ void main() {
             },
             'properties': {
               'name': 'NoCapacity',
+              'verified_by': 'Test fixture',
               'name_bn': '',
               'source': 'OSM',
             },
@@ -99,7 +103,8 @@ void main() {
       expect(shelters.first.capacity, isNull);
     });
 
-    test('defaults missing source to "OSM"', () {
+    test('a missing source falls back to whoever verified the point, never '
+        'to a source it did not come from', () {
       final raw = jsonEncode({
         'type': 'FeatureCollection',
         'features': [
@@ -111,6 +116,7 @@ void main() {
             },
             'properties': {
               'name': 'NoSource',
+              'verified_by': 'Khulna DDM office',
               'name_bn': '',
               'capacity': 100,
             },
@@ -119,7 +125,7 @@ void main() {
       });
 
       final shelters = ShelterRepository.parseGeoJson(raw);
-      expect(shelters.first.source, 'OSM');
+      expect(shelters.first.source, 'Khulna DDM office');
     });
 
     test('throws FormatException on malformed JSON', () {
@@ -145,6 +151,7 @@ void main() {
             },
             'properties': {
               'name': 'Good',
+              'verified_by': 'Test fixture',
               'name_bn': 'ভালো',
               'source': 'MoDMR',
             },
@@ -154,6 +161,7 @@ void main() {
             'geometry': {'type': 'Point', 'coordinates': []},
             'properties': {
               'name': 'Bad',
+              'verified_by': 'Test fixture',
               'name_bn': '',
               'source': 'OSM',
             },
@@ -164,6 +172,40 @@ void main() {
       final shelters = ShelterRepository.parseGeoJson(raw);
       expect(shelters, hasLength(1));
       expect(shelters.single.name, 'Good');
+    });
+
+    test('rejects a point with no source_url and no verified_by', () {
+      Map<String, Object> feature(String name, Map<String, Object> extra) => {
+            'type': 'Feature',
+            'geometry': {
+              'type': 'Point',
+              'coordinates': [90.0, 24.0],
+            },
+            // A bare agency name is not provenance: the invented list said
+            // "MoDMR" on every row.
+            'properties': {'name': name, 'source': 'MoDMR', ...extra},
+          };
+      final raw = jsonEncode({
+        'type': 'FeatureCollection',
+        'features': [
+          feature('Untraceable', {}),
+          feature('Blank', {'source_url': ' ', 'verified_by': ''}),
+          feature('Url', {'source_url': 'https://example.org/list'}),
+          feature('Person', {'verified_by': 'Khulna DDM office'}),
+        ],
+      });
+
+      expect(
+        ShelterRepository.parseGeoJson(raw).map((s) => s.name),
+        ['Url', 'Person'],
+      );
+    });
+
+    test('every point in the bundled asset is traceable', () async {
+      final raw = await rootBundle
+          .loadString('assets/shelter/cyclone_shelters.geojson');
+      final features = (jsonDecode(raw) as Map)['features'] as List;
+      expect(await ShelterRepository().loadAll(), hasLength(features.length));
     });
   });
 

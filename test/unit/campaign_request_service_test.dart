@@ -162,4 +162,128 @@ void main() {
       expect(svc.approvedRequests.length, 1);
     });
   });
+
+  group('submitter contact stays out of the public document', () {
+    Future<void> setAdmin(bool value) async {
+      SharedPreferences.setMockInitialValues(
+          {FirebaseAuthService.prefIsAdminDevice: value});
+      await firebaseAuthService.loadAdminFlag();
+    }
+
+    tearDown(() => setAdmin(false));
+
+    test('submit writes name and phone to campaign_contacts only', () async {
+      final fakeFs = FakeFirebaseFirestore();
+      await CampaignRequestService(firestore: fakeFs).submitRequest(_req('r1'));
+
+      final doc = (await fakeFs.doc('campaigns/r1').get()).data()!;
+      expect(doc.containsKey('userName'), isFalse);
+      expect(doc.containsKey('userPhone'), isFalse);
+      final contact = (await fakeFs.doc('campaign_contacts/r1').get()).data()!;
+      expect(contact['userName'], 'ব্যবহারকারী');
+      expect(contact['userPhone'], '017');
+    });
+
+    test('an admin sees the contact joined back on', () async {
+      final fakeFs = FakeFirebaseFirestore();
+      await fakeFs.doc('campaigns/r1').set(_req('r1').toPublicJson());
+      await fakeFs
+          .doc('campaign_contacts/r1')
+          .set({'userName': 'রহিমা', 'userPhone': '018'});
+      await setAdmin(true);
+
+      final svc = CampaignRequestService(firestore: fakeFs);
+      await svc.initialize();
+      await Future<void>.delayed(Duration.zero);
+      expect(svc.requests.single.userName, 'রহিমা');
+      expect(svc.requests.single.userPhone, '018');
+
+      // Signing out leaves nobody's details behind on the phone.
+      await setAdmin(false);
+      svc.refreshSubscription();
+      expect(svc.requests, isEmpty);
+    });
+
+    test('approving an old document moves its inline contact out', () async {
+      final fakeFs = FakeFirebaseFirestore();
+      await fakeFs.doc('campaigns/old').set(_req('old').toJson());
+      await setAdmin(true);
+      final svc = CampaignRequestService(firestore: fakeFs);
+      await svc.initialize();
+      await Future<void>.delayed(Duration.zero);
+
+      await svc.updateRequestStatus('old', CampaignStatus.approved);
+
+      final doc = (await fakeFs.doc('campaigns/old').get()).data()!;
+      expect(doc['status'], CampaignStatus.approved.index);
+      expect(doc.containsKey('userPhone'), isFalse);
+      expect(doc.containsKey('userName'), isFalse);
+      // The rules reject a null note, so an empty one must not be written.
+      expect(doc.containsKey('adminNotes'), isFalse);
+      expect((await fakeFs.doc('campaign_contacts/old').get())['userPhone'],
+          '017');
+    });
+
+    test('a citizen device ignores a contact still inline in an old document',
+        () async {
+      final fakeFs = FakeFirebaseFirestore();
+      await fakeFs
+          .doc('campaigns/old')
+          .set(_req('old', status: CampaignStatus.approved).toJson());
+      await setAdmin(false);
+      final svc = CampaignRequestService(firestore: fakeFs);
+      await svc.initialize();
+      await Future<void>.delayed(Duration.zero);
+      expect(svc.requests.single.userPhone, isEmpty);
+    });
+  });
+
+  group('toJson — firestore.rules create contract', () {
+    // firestore.rules rejects a create carrying an `adminNotes` or
+    // `reviewedAt` key at all, and Firestore counts a key explicitly set to
+    // null as PRESENT. Emitting them unconditionally denied every submission
+    // while the client still showed success, so no admin ever saw a request.
+    test('omits adminNotes and reviewedAt entirely when unset', () {
+      final req = CampaignRequest(
+        id: 'c1',
+        userId: 'u1',
+        userName: 'রহিমা',
+        userPhone: '01700000000',
+        type: CampaignType.foodDonation,
+        latitude: 23.8,
+        longitude: 90.4,
+        address: 'ঢাকা',
+        landmark: '',
+        description: '',
+        timestamp: DateTime.utc(2026, 9, 15),
+      );
+      final json = req.toJson();
+      expect(json.containsKey('adminNotes'), isFalse,
+          reason: 'a null adminNotes key is still a present field to Firestore');
+      expect(json.containsKey('reviewedAt'), isFalse);
+      expect(json['status'], CampaignStatus.pending.index);
+    });
+
+    test('includes them once an admin has actually reviewed', () {
+      final req = CampaignRequest(
+        id: 'c2',
+        userId: 'u1',
+        userName: 'রহিমা',
+        userPhone: '01700000000',
+        type: CampaignType.foodDonation,
+        latitude: 23.8,
+        longitude: 90.4,
+        address: 'ঢাকা',
+        landmark: '',
+        description: '',
+        timestamp: DateTime.utc(2026, 9, 15),
+        status: CampaignStatus.approved,
+        adminNotes: 'ok',
+        reviewedAt: DateTime.utc(2026, 9, 16),
+      );
+      final json = req.toJson();
+      expect(json['adminNotes'], 'ok');
+      expect(json['reviewedAt'], isNotNull);
+    });
+  });
 }

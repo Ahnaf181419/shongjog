@@ -5,6 +5,8 @@ import 'package:shongjog/features/chat/chat_repository.dart';
 import 'package:shongjog/features/chat/message_bubble.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
 
+import 'fake_url_launcher.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   Widget wrap(Widget child) => MaterialApp(
@@ -69,6 +71,73 @@ void main() {
       path: GenerationPath.cloud,
     )));
     expect(find.text('ক্লাউড'), findsNothing);
+  });
+
+  group('answer cards (Eloquent pattern)', () {
+    testWidgets('renders source badge when source provided', (tester) async {
+      await tester.pumpWidget(wrap(MessageBubble(
+        text: 'উত্তর',
+        isUser: false,
+        source: 'WHO',
+      )));
+      expect(find.text('সূত্র: WHO'), findsOneWidget);
+    });
+
+    testWidgets('omits source badge when source is null', (tester) async {
+      await tester.pumpWidget(wrap(const MessageBubble(
+        text: 'উত্তর',
+        isUser: false,
+      )));
+      expect(find.textContaining('সূত্র'), findsNothing);
+    });
+
+    testWidgets('shows share action on assistant messages', (tester) async {
+      await tester.pumpWidget(wrap(const MessageBubble(
+        text: 'উত্তর',
+        isUser: false,
+      )));
+      expect(find.text('শেয়ার করুন'), findsOneWidget);
+    });
+
+    testWidgets('shows persistent 999 footer on assistant messages',
+        (tester) async {
+      await tester.pumpWidget(wrap(const MessageBubble(
+        text: 'উত্তর',
+        isUser: false,
+      )));
+      expect(find.text('জরুরি সাহায্যের জন্য ৯৯৯ এ কল করুন।'), findsOneWidget);
+    });
+
+    testWidgets('user messages are unchanged — no card affordances',
+        (tester) async {
+      await tester.pumpWidget(wrap(MessageBubble(
+        text: 'প্রশ্ন',
+        isUser: true,
+        source: 'WHO',
+        path: GenerationPath.cloud,
+      )));
+      expect(find.text('সূত্র: WHO'), findsNothing);
+      expect(find.text('শেয়ার করুন'), findsNothing);
+      expect(find.text('জরুরি সাহায্যের জন্য ৯৯৯ এ কল করুন।'), findsNothing);
+    });
+
+    testWidgets('share opens the SMS composer with answer and source line',
+        (tester) async {
+      final fake = installFakeUrlLauncher();
+      await tester.pumpWidget(wrap(MessageBubble(
+        text: 'উত্তর',
+        isUser: false,
+        source: 'WHO',
+      )));
+      await tester.tap(find.text('শেয়ার করুন'));
+      await tester.pump();
+      expect(fake.launchedUrls, hasLength(1));
+      expect(fake.launchedUrls.single.startsWith('sms:?body='), isTrue);
+      final body = Uri.decodeFull(
+          fake.launchedUrls.single.replaceFirst('sms:?body=', ''));
+      expect(body, contains('উত্তর'));
+      expect(body, contains('সূত্র: WHO'));
+    });
   });
 
   testWidgets('calls onAnimateComplete when typewriter finishes', (tester) async {

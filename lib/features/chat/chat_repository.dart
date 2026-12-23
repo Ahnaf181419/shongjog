@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
 
 import '../../knowledge/kb_loader.dart';
@@ -8,6 +11,8 @@ import '../../rag/rumour_checker.dart';
 import '../../rag/types.dart';
 import '../../rag/urgency_classifier.dart';
 import '../cloud_ai/cloud_ai_service.dart';
+import '../household/household_models.dart';
+import '../household/household_store.dart';
 import '../rag/persona_loader.dart';
 import '../shelter/shelter_intent_detector.dart';
 import '../shelter/shelter_model.dart';
@@ -52,11 +57,17 @@ class ChatRepository {
   /// Optional shelter list for the conversational shelter-search feature
   /// (Option 1 in docs/AI-MAP-FEATURES.md). When null, shelter-intent
   /// queries fall through to the normal RAG path.
-  final List<Shelter> Function()? shelterProvider;
+  final FutureOr<List<Shelter>> Function()? shelterProvider;
 
   /// Optional user-location provider for shelter ranking. Returns the
   /// user's GPS as a `(lat, lon)` record, or null when unavailable.
   final Future<({double lat, double lon})?> Function()? userLocationProvider;
+
+  /// Household facts for the personalized prompt block (plan §2.3).
+  /// Defaults to the SharedPreferences store; injectable for tests. A
+  /// load failure degrades to "no block" — the offline path must never
+  /// wait on it.
+  final Future<HouseholdProfile> Function()? householdProvider;
 
   ChatRepository({
     required this.kb,
@@ -65,6 +76,7 @@ class ChatRepository {
     this.embedding,
     this.shelterProvider,
     this.userLocationProvider,
+    this.householdProvider,
   });
 
 
@@ -72,10 +84,18 @@ class ChatRepository {
   /// to the UI. It gracefully falls back through the tiers.
   ///
   /// [history] is the prior conversation turns (oldest first).
+  ///
+  /// [onSource] receives the provenance of the answer — the `source` of the
+  /// top retrieval hit (e.g. "WHO") that grounded the prompt (corpus/device)
+  /// or supplied the retrieval context to the cloud prompt. Null when the
+  /// answer has no grounded provenance (canned fallback, empty retrieval,
+  /// shelter tool path). Called exactly once, just before the answer is
+  /// returned, mirroring [onPath].
   Future<String> ask(Locale? locale,
     String userQuery, {
     List<ChatTurn> history = const [],
     void Function(GenerationPath path)? onPath,
+    void Function(String? source)? onSource,
   }) async {
     // ── Option 1: conversational shelter search ─────────────────────
     // If the query looks shelter-shaped AND we have shelters + a user
@@ -93,6 +113,7 @@ class ChatRepository {
         final shelterAnswer = await _tryShelterToolPath(userQuery, locale: locale);
         if (shelterAnswer != null) {
           if (onPath != null) onPath(GenerationPath.device);
+          if (onSource != null) onSource(null);
           return shelterAnswer;
         }
       } catch (e) {
@@ -102,11 +123,19 @@ class ChatRepository {
 
     final localeCode = locale?.languageCode ?? 'bn';
     final hits = await _retrieve(userQuery, localeCode: localeCode);
+    // Provenance of whichever tier ends up answering: the source of the
+    // chunk that grounded the prompt / the corpus answer itself. Null when
+    // retrieval found nothing (cloud/device may still answer ungrounded).
+    final topSource = hits.isEmpty ? null : hits.first.chunk.source;
 
     // Persona bundle — load once per `ask()`. Source of truth for the
     // chat-tier chain's prompt text lives in assets/prompts/persona.json
     // via lib/features/rag/persona_loader.dart.
     final persona = await loadPersona(locale?.languageCode);
+
+    // Household facts — also once per `ask()`, feeding the personalized
+    // context block in both prompt builders.
+    final household = await _loadHousehold();
 
     // TIER 1: Cloud AI — primary when `cloudAi` is configured and the device
     // is online. We check `isOnline` here (not just key availability) so a
@@ -120,6 +149,7 @@ class ChatRepository {
           hits: hits,
           persona: persona,
           localeCode: localeCode,
+          household: await _cloudMayUseHousehold() ? household : null,
         );
         final answer = await cloudAi!.generateWithHistory(
           userMessage: userMessage,
@@ -128,6 +158,7 @@ class ChatRepository {
         );
         debugPrint('[ChatRepo/Tier1] cloud path success len=${answer.length}');
         if (onPath != null) onPath(GenerationPath.cloud);
+        if (onSource != null) onSource(topSource);
         return answer;
       } catch (e, st) {
         debugPrint('[ChatRepo/Tier1] cloud path FAILED: $e');
@@ -152,6 +183,7 @@ class ChatRepository {
             history: history,
             persona: persona,
             localeCode: localeCode,
+            household: household,
           );
 
     // Adaptive thinking mode — classify urgency before generation.
@@ -189,6 +221,7 @@ class ChatRepository {
           } else {
             debugPrint('[ChatRepo/Tier2] device path success len=${answer.length} (raw ${rawAnswer.length})');
             if (onPath != null) onPath(GenerationPath.device);
+            if (onSource != null) onSource(topSource);
             return answer;
           }
         }
@@ -204,14 +237,39 @@ class ChatRepository {
     // TIER 3: RAG corpus (always available)
     if (hits.isNotEmpty) {
       if (onPath != null) onPath(GenerationPath.corpus);
+      if (onSource != null) onSource(hits.first.chunk.source);
       return hits.first.chunk.displayText(localeCode);
     }
 
     // Absolute fallback — localized via ARB.
     if (onPath != null) onPath(GenerationPath.canned);
+    if (onSource != null) onSource(null);
     final code = locale?.languageCode ?? 'bn';
     final l10n = await AppLocalizations.delegate.load(Locale(code));
     return l10n.chatNoAnswer;
+  }
+
+  /// Household facts for the personalized prompt block. Never throws and
+  /// never blocks: any failure means "no household context", and the
+  /// answer proceeds unpersonalized.
+  /// Names, ages and illnesses leave the phone only if the user switched it
+  /// on in Settings. Any doubt means no.
+  static Future<bool> _cloudMayUseHousehold() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(HouseholdStore.prefCloudHousehold) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<HouseholdProfile?> _loadHousehold() async {
+    try {
+      return await (householdProvider ?? HouseholdStore.load)();
+    } catch (e) {
+      debugPrint('[ChatRepo/Household] load failed, answering without it: $e');
+      return null;
+    }
   }
 
   /// Retrieve relevant chunks: semantic-first when an embedder is wired,
@@ -261,10 +319,16 @@ class ChatRepository {
   /// The tool schema stays exported for the model-facing paths that still
   /// use it and for the dispatcher's envelope tests.
   Future<String?> _tryShelterToolPath(String userQuery, {Locale? locale}) async {
+    final shelters = await shelterProvider!();
+    if (shelters.isEmpty) {
+      // Say so. Falling through would let the model make one up.
+      return ShelterToolResultFormatter.toMessage(
+        const [],
+        localeCode: locale?.languageCode ?? 'bn',
+      );
+    }
     final pos = await userLocationProvider!();
     if (pos == null) return null;
-    final shelters = shelterProvider!();
-    if (shelters.isEmpty) return null;
 
     final count = ShelterToolDispatcher.parseRequestedCount(userQuery);
     final ranked = ShelterToolDispatcher.dispatch(

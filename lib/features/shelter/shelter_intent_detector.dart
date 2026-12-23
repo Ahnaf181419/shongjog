@@ -8,37 +8,23 @@
 class ShelterIntentDetector {
   ShelterIntentDetector._();
 
-  /// Bangla + English keywords that signal a shelter-search intent.
-  static const _keywords = [
-    // Bangla
-    'শেল্টার', 'শেল্টারে', 'আশ্রয়', 'আশ্রয়কেন্দ্র', 'আশ্রয়ে',
-    'নিকটস্থ', 'কাছে', 'কোথায়', 'কোন', 'নিরাপদ', 'গিয়ে',
-    'ঘূর্ণিঝড়', 'জলোচ্ছ্বাস', 'বন্যা',
-    // English / Banglish
-    'shelter', 'nearest', 'closest', 'safe place', 'cyclone',
+  // A query must name a safe place AND ask where it is. One word is not
+  // enough: "বন্যা" or "কোথায়" alone used to match, so "how do I clean flood
+  // water?" was answered with shelters instead of the water instructions.
+  static const _places = [
+    'শেল্টার', 'আশ্রয়', 'নিরাপদ জায়গা', 'নিরাপদ স্থান',
+    'shelter', 'safe place',
+  ];
+  static const _where = [
+    'কোথায়', 'কোনটা', 'কোনটি', 'কোন শেল্টার', 'কোন আশ্রয়', 'নিকটস্থ',
+    'নিকটতম', 'কাছে', 'কাছাকাছি', 'আশেপাশে', 'আশপাশে', 'খুঁজ',
+    'where', 'which', 'near', 'closest', 'find',
   ];
 
-  /// Negation words that flip an affirmative match to a non-shelter query.
-  /// E.g. "শেল্টার নেই" (there is no shelter) is still a shelter query,
-  /// but we keep this list small to avoid over-filtering.
-  static const _negations = <String>[];
-
-  /// Returns true if [query] looks like a request for shelter info.
+  /// Returns true if [query] asks where a shelter is.
   static bool isShelterQuery(String query) {
-    final lower = query.toLowerCase();
-    for (final kw in _keywords) {
-      if (lower.contains(kw.toLowerCase())) {
-        // Check negations — if any negation is present, skip.
-        var negated = false;
-        for (final neg in _negations) {
-          if (lower.contains(neg)) {
-            negated = true;
-            break;
-          }
-        }
-        if (!negated) return true;
-      }
-    }
-    return false;
+    // Some keyboards type the letter as one code point, others as two.
+    final q = query.toLowerCase().replaceAll('\u09DF', '\u09AF\u09BC');
+    return _places.any(q.contains) && _where.any(q.contains);
   }
 }
