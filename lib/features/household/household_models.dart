@@ -36,6 +36,10 @@ class HouseholdMember {
   /// the medical card and the personalized chat prompts (plan §2.3).
   final String? medicalNotes;
 
+  /// Their app's signing key, set by pairing. Messages it signed are really
+  /// from this person's phone.
+  final String? publicKey;
+
   const HouseholdMember({
     required this.name,
     required this.relation,
@@ -44,6 +48,7 @@ class HouseholdMember {
     this.needsHelpMoving = false,
     this.bloodGroup,
     this.medicalNotes,
+    this.publicKey,
   });
 
   Map<String, dynamic> toJson() => {
@@ -54,6 +59,7 @@ class HouseholdMember {
         'needsHelpMoving': needsHelpMoving,
         'bloodGroup': bloodGroup,
         'medicalNotes': medicalNotes,
+        if (publicKey != null) 'publicKey': publicKey,
       };
 
   /// Tolerant decode: an entry written by an older build (or partially
@@ -69,6 +75,7 @@ class HouseholdMember {
         needsHelpMoving: j['needsHelpMoving'] as bool? ?? false,
         bloodGroup: j['bloodGroup'] as String?,
         medicalNotes: j['medicalNotes'] as String?,
+        publicKey: j['publicKey'] as String?,
       );
 
   /// Same contract as [Contact.copyWith]: omitted args keep their value,
@@ -82,6 +89,7 @@ class HouseholdMember {
     bool? needsHelpMoving,
     String? bloodGroup,
     String? medicalNotes,
+    String? publicKey,
   }) =>
       HouseholdMember(
         name: name ?? this.name,
@@ -91,6 +99,7 @@ class HouseholdMember {
         needsHelpMoving: needsHelpMoving ?? this.needsHelpMoving,
         bloodGroup: bloodGroup ?? this.bloodGroup,
         medicalNotes: medicalNotes ?? this.medicalNotes,
+        publicKey: publicKey ?? this.publicKey,
       );
 }
 

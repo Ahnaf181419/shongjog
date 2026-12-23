@@ -71,6 +71,19 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- shongjog://pair links, from a family member's QR code. Any app
+                 or web page can open one, so the app checks it and asks. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="shongjog" android:host="pair"/>
+            </intent-filter>
+            <!-- MainActivity hands links over itself; Flutter must not treat
+                 them as routes. -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="false"/>
         </activity>
         <!-- Home-screen widget: warning status, I'm OK, 999. -->
         <receiver

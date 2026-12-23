@@ -78,6 +78,7 @@ class _HouseholdMemberEditorScreenState
             ? profile.members[i]
             : null;
     setState(() {
+      _publicKey = m?.publicKey;
       if (m != null) {
         _nameController.text = m.name;
         _relationController.text = m.relation;
@@ -96,6 +97,9 @@ class _HouseholdMemberEditorScreenState
       _loaded = true;
     });
   }
+
+  /// Not on the form, but an edit must not undo the pairing.
+  String? _publicKey;
 
   bool get _ageValid {
     final t = _ageController.text.trim();
@@ -122,6 +126,7 @@ class _HouseholdMemberEditorScreenState
           (_bloodGroup == null || _bloodGroup!.isEmpty) ? null : _bloodGroup,
       medicalNotes:
           _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
+      publicKey: _publicKey,
     );
     final i = widget.memberIndex;
     if (i == null) {
