@@ -1124,9 +1124,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sosSendFailed => 'SOS could not be sent — call 999 now.';
 
   @override
-  String get hazardsAllAlerts => 'All Alerts';
-
-  @override
   String get quickCardsTitle => 'Emergency Aid Cards';
 
   @override
@@ -2912,4 +2909,185 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get triageTitle => 'What do I do?';
+
+  @override
+  String get placeTitle => 'My places';
+
+  @override
+  String get placeDesc => 'Get warnings for home, village and family';
+
+  @override
+  String get placePrompt => 'Which places should we watch?';
+
+  @override
+  String get placePromptDesc => 'Choose a district and its warnings come first';
+
+  @override
+  String get placeAddDistrict => 'Add by district';
+
+  @override
+  String get placeAddHere => 'Add where I am now';
+
+  @override
+  String get placeHereNote =>
+      'Your exact spot is not kept. It is rounded to about 1 km.';
+
+  @override
+  String get placeLocating => 'Finding your location...';
+
+  @override
+  String get placeNameLabel => 'Name for this place (optional)';
+
+  @override
+  String get placeNameHint => 'e.g. Mother\'s home';
+
+  @override
+  String get placeRename => 'Rename';
+
+  @override
+  String get placeRemove => 'Remove';
+
+  @override
+  String placeRemoved(String name) {
+    return '$name removed';
+  }
+
+  @override
+  String get placeUndo => 'Undo';
+
+  @override
+  String placeFull(String count) {
+    return 'You can keep up to $count places. Remove one to add another.';
+  }
+
+  @override
+  String get placeExists => 'This place is already in your list';
+
+  @override
+  String placeNear(String district) {
+    return 'Near $district';
+  }
+
+  @override
+  String get placeHere => 'Where you are now';
+
+  @override
+  String get placeStatusQuiet => 'No warning';
+
+  @override
+  String get placeStatusUnknown => 'Not known yet';
+
+  @override
+  String get placeOutdoors => 'Loud lightning warnings';
+
+  @override
+  String get placeOutdoorsDesc =>
+      'For people who work in fields, on boats or on rooftops';
+
+  @override
+  String get warnTitle => 'Official warning';
+
+  @override
+  String get warnOfficial => 'Weather office (BMD) warnings';
+
+  @override
+  String get warnSource => 'Bangladesh Meteorological Department (BMD)';
+
+  @override
+  String get warnQuiet => 'No BMD warning for your places right now';
+
+  @override
+  String get warnUnknown => 'BMD warnings are not known yet';
+
+  @override
+  String get warnElsewhere => 'Elsewhere in the country';
+
+  @override
+  String get warnInternational => 'From international sources';
+
+  @override
+  String get warnDanger => 'Danger';
+
+  @override
+  String get warnPrepare => 'Prepare';
+
+  @override
+  String get warnInfo => 'Information';
+
+  @override
+  String warnUntil(String time) {
+    return 'Until $time';
+  }
+
+  @override
+  String warnFrom(String time) {
+    return 'From $time';
+  }
+
+  @override
+  String warnIssued(String time) {
+    return 'Issued: $time';
+  }
+
+  @override
+  String get warnTomorrow => 'Tomorrow';
+
+  @override
+  String warnClock(String time, String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'late': 'am',
+      'dawn': 'am',
+      'morning': 'am',
+      'other': 'pm',
+    });
+    return '$time $_temp0';
+  }
+
+  @override
+  String warnYourPlaces(String places) {
+    return 'Your places: $places';
+  }
+
+  @override
+  String get warnOutside => 'None of your places are in this warning';
+
+  @override
+  String get warnInstruction => 'Instructions from BMD';
+
+  @override
+  String get warnDetails => 'Details';
+
+  @override
+  String get warnAreas => 'Areas warned';
+
+  @override
+  String get warnOtherLanguage => 'BMD sent this part in Bangla only';
+
+  @override
+  String get warnReadAloud => 'Read aloud';
+
+  @override
+  String get warnReadFailed => 'Could not read this aloud';
+
+  @override
+  String get warnOriginal => 'See the original';
+
+  @override
+  String get warnOpen => 'See the full warning';
+
+  @override
+  String get warnHouse => 'What this means for my house';
+
+  @override
+  String get warnEnded => 'This warning has ended';
+
+  @override
+  String get warnEndedDesc => 'See which warnings are in force now';
+
+  @override
+  String get warnMissing => 'Could not load this warning';
+
+  @override
+  String get warnMissingDesc =>
+      'It may still be in force. Turn on the internet and try again.';
 }

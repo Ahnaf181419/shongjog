@@ -476,7 +476,6 @@
     }
   },
   "sosSendFailed": "SOS পাঠানো যায়নি — এখনই ৯৯৯ কল করুন।",
-  "hazardsAllAlerts": "সকল সতর্কতা",
   "quickCardsTitle": "জরুরি সহায়তা কার্ড",
   "quickCardsSearchHint": "খুঁজুন: অরএস, সাপের কামড়, বন্যা...",
   "adminLogoutTitle": "লগআউট করবেন?",
@@ -1326,5 +1325,116 @@
   "modelNeedsAndroid11": "অফলাইন এআই চালাতে অ্যান্ড্রয়েড ১১ বা নতুন ফোন লাগে। কার্ড ও তথ্যকোষ এই ফোনেও চলবে।",
   "modelWifiOnly": "শুধু ওয়াই-ফাইয়ে ডাউনলোড",
   "modelWifiOnlyDesc": "বন্ধ করলে প্রায় ২.৫ জিবি বা তার বেশি মোবাইল ডেটা খরচ হতে পারে",
-  "triageTitle": "জরুরি সহায়ক"
+  "triageTitle": "জরুরি সহায়ক",
+  "placeTitle": "আমার জায়গা",
+  "placeDesc": "বাড়ি, গ্রাম বা আপনজনের এলাকার সতর্কতা পান",
+  "placePrompt": "কোন জায়গার সতর্কতা চান?",
+  "placePromptDesc": "জেলা বেছে দিন, সেখানকার সতর্কতা সবার আগে দেখাব",
+  "placeAddDistrict": "জেলা বেছে যোগ করুন",
+  "placeAddHere": "এখন যেখানে আছি, তা যোগ করুন",
+  "placeHereNote": "একদম সঠিক অবস্থান রাখা হয় না, প্রায় ১ কিলোমিটার পর্যন্ত মোটামুটি করে রাখা হয়।",
+  "placeLocating": "অবস্থান খোঁজা হচ্ছে...",
+  "placeNameLabel": "এই জায়গার নাম (না দিলেও চলবে)",
+  "placeNameHint": "যেমন: মায়ের বাড়ি",
+  "placeRename": "নাম বদলান",
+  "placeRemove": "বাদ দিন",
+  "placeRemoved": "{name} বাদ দেওয়া হয়েছে",
+  "@placeRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "placeUndo": "ফিরিয়ে আনুন",
+  "placeFull": "সবচেয়ে বেশি {count}টি জায়গা রাখা যায়। নতুন জায়গা দিতে একটি বাদ দিন।",
+  "@placeFull": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "placeExists": "এই জায়গা আগে থেকেই আছে",
+  "placeNear": "{district} জেলার আশেপাশে",
+  "@placeNear": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      }
+    }
+  },
+  "placeHere": "এখন যেখানে আছেন",
+  "placeStatusQuiet": "কোনো সতর্কতা নেই",
+  "placeStatusUnknown": "এখনো জানা যায়নি",
+  "placeOutdoors": "বজ্রপাতের সতর্কতা জোরে জানান",
+  "placeOutdoorsDesc": "যারা মাঠে, নৌকায় বা ছাদে কাজ করেন, তাদের জন্য",
+  "warnTitle": "সরকারি সতর্কতা",
+  "warnOfficial": "আবহাওয়া অফিসের সতর্কতা",
+  "warnSource": "বাংলাদেশ আবহাওয়া অধিদপ্তর (BMD)",
+  "warnQuiet": "আপনার জায়গায় এখন আবহাওয়া অফিসের কোনো সতর্কতা নেই",
+  "warnUnknown": "আবহাওয়া অফিসের সতর্কতা এখনো জানা যায়নি",
+  "warnElsewhere": "দেশের অন্য জায়গায়",
+  "warnInternational": "আন্তর্জাতিক সূত্রের খবর",
+  "warnDanger": "বিপদ",
+  "warnPrepare": "প্রস্তুত হোন",
+  "warnInfo": "জেনে রাখুন",
+  "warnUntil": "{time} পর্যন্ত",
+  "@warnUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "warnFrom": "{time} থেকে",
+  "@warnFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "warnIssued": "জানানো হয়েছে: {time}",
+  "@warnIssued": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "warnTomorrow": "আগামীকাল",
+  "warnClock": "{part, select, dawn{ভোর} morning{সকাল} noon{দুপুর} afternoon{বিকাল} evening{সন্ধ্যা} other{রাত}} {time}",
+  "@warnClock": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "warnYourPlaces": "আপনার জায়গা: {places}",
+  "@warnYourPlaces": {
+    "placeholders": {
+      "places": {
+        "type": "String"
+      }
+    }
+  },
+  "warnOutside": "আপনার কোনো জায়গা এই সতর্কতার মধ্যে নেই",
+  "warnInstruction": "আবহাওয়া অফিসের নির্দেশ",
+  "warnDetails": "বিস্তারিত",
+  "warnAreas": "যেসব এলাকার জন্য",
+  "warnOtherLanguage": "আবহাওয়া অফিস এটুকু শুধু ইংরেজিতে জানিয়েছে",
+  "warnReadAloud": "পড়ে শোনান",
+  "warnReadFailed": "পড়ে শোনানো যাচ্ছে না",
+  "warnOriginal": "মূল সতর্কতা দেখুন",
+  "warnOpen": "পুরো সতর্কতা দেখুন",
+  "warnHouse": "আমার বাড়ির জন্য এর মানে",
+  "warnEnded": "এই সতর্কতা শেষ হয়ে গেছে",
+  "warnEndedDesc": "এখন কোন সতর্কতা চলছে, তা দেখে নিন",
+  "warnMissing": "এই সতর্কতা এখন আনা যাচ্ছে না",
+  "warnMissingDesc": "এটি এখনো চালু থাকতে পারে। ইন্টারনেট চালু করে আবার চেষ্টা করুন।"
 }
