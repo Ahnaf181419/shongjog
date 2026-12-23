@@ -1534,5 +1534,63 @@
   "warnEnded": "এই সতর্কতা শেষ হয়ে গেছে",
   "warnEndedDesc": "এখন কোন সতর্কতা চলছে, তা দেখে নিন",
   "warnMissing": "এই সতর্কতা এখন আনা যাচ্ছে না",
-  "warnMissingDesc": "এটি এখনো চালু থাকতে পারে। ইন্টারনেট চালু করে আবার চেষ্টা করুন।"
+  "warnMissingDesc": "এটি এখনো চালু থাকতে পারে। ইন্টারনেট চালু করে আবার চেষ্টা করুন।",
+  "planTitle": "আমাদের পরিকল্পনা",
+  "planSteps": "যা যা করব",
+  "planKit": "জরুরি ব্যাগে যা থাকবে",
+  "planAiWritten": "নিচের লেখাটি AI লিখেছে। এতে ভুল থাকতে পারে।",
+  "planAiNotCounted": "AI-এর লেখা কাজগুলো প্রস্তুতির হিসাবে ধরা হয় না।",
+  "planAiWriting": "AI আরও কিছু লিখছে। উপরে যা আছে তা এখনই কাজে লাগাতে পারেন।",
+  "planAiFailed": "AI এবার লিখতে পারেনি। আপনার পরিকল্পনা ঠিক আছে।",
+  "planAskAi": "AI থেকে আরও নিন",
+  "planMadeAt": "তৈরি: {when}",
+  "@planMadeAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "planCheckAgain": "কবে আবার দেখবেন?",
+  "planCheckOn": "আবার দেখুন: {date}",
+  "@planCheckOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planCheckNow": "আবার দেখার সময় হয়েছে",
+  "planCheckClear": "তারিখ মুছুন",
+  "planCheckDue": "জরুরি ব্যাগের {count}টি জিনিস আবার দেখার সময় হয়েছে",
+  "@planCheckDue": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "planShare": "SMS-এ পাঠান",
+  "planShareSms": "SMS খুলুন",
+  "planShareHealth": "অসুখের কথাও লিখুন",
+  "planShareFailed": "SMS অ্যাপ খোলা যাচ্ছে না",
+  "planNotSaved": "সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
+  "planUnreadable": "আপনার বাড়ির তথ্য এখন পড়া যাচ্ছে না। তথ্য মুছে যায়নি। একটু পরে আবার চেষ্টা করুন।",
+  "planChooseHome": "ঘরের ধরন বেছে নিন",
+  "planNamedCounted": "এই সংখ্যার মধ্যে আছেন: {names}",
+  "@planNamedCounted": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "planOneOfCounted": "আগে গোনা {count} জনের একজন",
+  "@planOneOfCounted": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

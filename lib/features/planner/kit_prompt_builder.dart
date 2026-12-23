@@ -1,5 +1,6 @@
 import 'family_profile.dart';
 import 'kit_strings_loader.dart';
+import 'our_plan.dart';
 import 'planner_strings_loader.dart' show fillTemplate;
 import '../../core/bangla_numerals.dart';
 
@@ -41,48 +42,57 @@ class KitPromptBuilder {
     return buf.toString();
   }
 
-  /// Deterministic kit for when the model is unavailable.
-  static String fallbackKit(FamilyProfile p, {KitStrings? s, String? locale}) {
+  /// The built-in list, with amounts for this family. An id that is also in
+  /// `readiness.json` is the same thing to have, and shares its tick.
+  static List<PlanItem> items(FamilyProfile p, {KitStrings? s, String? locale}) {
     final strings = s ?? cachedKit;
     final isBn = locale != null
         ? locale.toLowerCase().startsWith('bn')
         : (!strings.fallbackTitle.toLowerCase().contains('emergency'));
-    final localeTag = isBn ? 'bn' : 'en';
-    final waterTotal = p.familySize * _waterPerPerson;
-    final waterStr = digitsForLocale('$waterTotal', localeTag);
-    final foodKg = p.familySize * 2;
-    final foodStr = digitsForLocale('$foodKg', localeTag);
-    final buf = StringBuffer();
-    buf.writeln(strings.fallbackTitle);
-    buf.writeln();
-    buf.writeln(fillTemplate(strings.fallbackWater, {
-      'litres': waterStr,
-      'perPerson': digitsForLocale('$_waterPerPerson', localeTag),
-    }));
-    buf.writeln(fillTemplate(strings.fallbackFood, {'kg': foodStr}));
-    buf.writeln(strings.fallbackFlashlight);
-    buf.writeln(strings.fallbackFirstAid);
-    buf.writeln(strings.fallbackMedicine);
-    buf.writeln(strings.fallbackDocuments);
-    buf.writeln(strings.fallbackWhistle);
-    if (p.childrenCount > 0) {
-      buf.writeln(strings.fallbackBabyFood);
-      buf.writeln(strings.fallbackDiapers);
-    }
-    if (p.elderlyCount > 0) {
-      buf.writeln(strings.fallbackElderMedicine);
-    }
-    if (p.hasPets) {
-      buf.writeln(strings.fallbackPetFood);
-    }
-    if (p.medicalConditions.isNotEmpty) {
-      buf.writeln(fillTemplate(strings.fallbackMedicalSpecial, {
-        'conditions': p.medicalConditions.join(", "),
-      }));
-    }
-    if (p.nearbyRiver || p.nearbyCoast) {
-      buf.writeln(strings.fallbackLifeJacket);
-    }
-    return buf.toString();
+    String n(int v) => numberForLocale(v, isBn ? 'bn' : 'en');
+    return [
+      PlanItem(
+          'water',
+          fillTemplate(strings.fallbackWater, {
+            'litres': n(p.familySize * _waterPerPerson),
+            'perPerson': n(_waterPerPerson),
+          }),
+          expires: true),
+      PlanItem('dry_food',
+          fillTemplate(strings.fallbackFood, {'kg': n(p.familySize * 2)}),
+          expires: true),
+      PlanItem('torch', strings.fallbackFlashlight, expires: true),
+      PlanItem('first_aid', strings.fallbackFirstAid),
+      PlanItem('medicines', strings.fallbackMedicine, expires: true),
+      PlanItem('documents', strings.fallbackDocuments),
+      PlanItem('whistle', strings.fallbackWhistle),
+      if (p.childrenCount > 0) ...[
+        PlanItem('baby_food', strings.fallbackBabyFood, expires: true),
+        PlanItem('diapers', strings.fallbackDiapers),
+      ],
+      if (p.elderlyCount > 0)
+        PlanItem('elder_medicine', strings.fallbackElderMedicine,
+            expires: true),
+      if (p.hasPets)
+        PlanItem('pet_food', strings.fallbackPetFood, expires: true),
+      if (p.medicalConditions.isNotEmpty)
+        PlanItem(
+            'special',
+            fillTemplate(strings.fallbackMedicalSpecial,
+                {'conditions': p.medicalConditions.join(', ')}),
+            health: true),
+      if (p.nearbyRiver || p.nearbyCoast)
+        PlanItem('life_jacket', strings.fallbackLifeJacket),
+    ];
+  }
+
+  /// [items] as one text.
+  static String fallbackKit(FamilyProfile p, {KitStrings? s, String? locale}) {
+    final strings = s ?? cachedKit;
+    return [
+      strings.fallbackTitle,
+      '',
+      for (final item in items(p, s: strings, locale: locale)) item.text,
+    ].join('\n');
   }
 }

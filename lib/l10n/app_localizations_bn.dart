@@ -3275,4 +3275,86 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get warnMissingDesc =>
       'এটি এখনো চালু থাকতে পারে। ইন্টারনেট চালু করে আবার চেষ্টা করুন।';
+
+  @override
+  String get planTitle => 'আমাদের পরিকল্পনা';
+
+  @override
+  String get planSteps => 'যা যা করব';
+
+  @override
+  String get planKit => 'জরুরি ব্যাগে যা থাকবে';
+
+  @override
+  String get planAiWritten => 'নিচের লেখাটি AI লিখেছে। এতে ভুল থাকতে পারে।';
+
+  @override
+  String get planAiNotCounted =>
+      'AI-এর লেখা কাজগুলো প্রস্তুতির হিসাবে ধরা হয় না।';
+
+  @override
+  String get planAiWriting =>
+      'AI আরও কিছু লিখছে। উপরে যা আছে তা এখনই কাজে লাগাতে পারেন।';
+
+  @override
+  String get planAiFailed => 'AI এবার লিখতে পারেনি। আপনার পরিকল্পনা ঠিক আছে।';
+
+  @override
+  String get planAskAi => 'AI থেকে আরও নিন';
+
+  @override
+  String planMadeAt(String when) {
+    return 'তৈরি: $when';
+  }
+
+  @override
+  String get planCheckAgain => 'কবে আবার দেখবেন?';
+
+  @override
+  String planCheckOn(String date) {
+    return 'আবার দেখুন: $date';
+  }
+
+  @override
+  String get planCheckNow => 'আবার দেখার সময় হয়েছে';
+
+  @override
+  String get planCheckClear => 'তারিখ মুছুন';
+
+  @override
+  String planCheckDue(String count) {
+    return 'জরুরি ব্যাগের $countটি জিনিস আবার দেখার সময় হয়েছে';
+  }
+
+  @override
+  String get planShare => 'SMS-এ পাঠান';
+
+  @override
+  String get planShareSms => 'SMS খুলুন';
+
+  @override
+  String get planShareHealth => 'অসুখের কথাও লিখুন';
+
+  @override
+  String get planShareFailed => 'SMS অ্যাপ খোলা যাচ্ছে না';
+
+  @override
+  String get planNotSaved => 'সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get planUnreadable =>
+      'আপনার বাড়ির তথ্য এখন পড়া যাচ্ছে না। তথ্য মুছে যায়নি। একটু পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get planChooseHome => 'ঘরের ধরন বেছে নিন';
+
+  @override
+  String planNamedCounted(String names) {
+    return 'এই সংখ্যার মধ্যে আছেন: $names';
+  }
+
+  @override
+  String planOneOfCounted(String count) {
+    return 'আগে গোনা $count জনের একজন';
+  }
 }

@@ -6058,6 +6058,144 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'এটি এখনো চালু থাকতে পারে। ইন্টারনেট চালু করে আবার চেষ্টা করুন।'**
   String get warnMissingDesc;
+
+  /// No description provided for @planTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমাদের পরিকল্পনা'**
+  String get planTitle;
+
+  /// No description provided for @planSteps.
+  ///
+  /// In bn, this message translates to:
+  /// **'যা যা করব'**
+  String get planSteps;
+
+  /// No description provided for @planKit.
+  ///
+  /// In bn, this message translates to:
+  /// **'জরুরি ব্যাগে যা থাকবে'**
+  String get planKit;
+
+  /// No description provided for @planAiWritten.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিচের লেখাটি AI লিখেছে। এতে ভুল থাকতে পারে।'**
+  String get planAiWritten;
+
+  /// No description provided for @planAiNotCounted.
+  ///
+  /// In bn, this message translates to:
+  /// **'AI-এর লেখা কাজগুলো প্রস্তুতির হিসাবে ধরা হয় না।'**
+  String get planAiNotCounted;
+
+  /// No description provided for @planAiWriting.
+  ///
+  /// In bn, this message translates to:
+  /// **'AI আরও কিছু লিখছে। উপরে যা আছে তা এখনই কাজে লাগাতে পারেন।'**
+  String get planAiWriting;
+
+  /// No description provided for @planAiFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'AI এবার লিখতে পারেনি। আপনার পরিকল্পনা ঠিক আছে।'**
+  String get planAiFailed;
+
+  /// No description provided for @planAskAi.
+  ///
+  /// In bn, this message translates to:
+  /// **'AI থেকে আরও নিন'**
+  String get planAskAi;
+
+  /// No description provided for @planMadeAt.
+  ///
+  /// In bn, this message translates to:
+  /// **'তৈরি: {when}'**
+  String planMadeAt(String when);
+
+  /// No description provided for @planCheckAgain.
+  ///
+  /// In bn, this message translates to:
+  /// **'কবে আবার দেখবেন?'**
+  String get planCheckAgain;
+
+  /// No description provided for @planCheckOn.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবার দেখুন: {date}'**
+  String planCheckOn(String date);
+
+  /// No description provided for @planCheckNow.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবার দেখার সময় হয়েছে'**
+  String get planCheckNow;
+
+  /// No description provided for @planCheckClear.
+  ///
+  /// In bn, this message translates to:
+  /// **'তারিখ মুছুন'**
+  String get planCheckClear;
+
+  /// No description provided for @planCheckDue.
+  ///
+  /// In bn, this message translates to:
+  /// **'জরুরি ব্যাগের {count}টি জিনিস আবার দেখার সময় হয়েছে'**
+  String planCheckDue(String count);
+
+  /// No description provided for @planShare.
+  ///
+  /// In bn, this message translates to:
+  /// **'SMS-এ পাঠান'**
+  String get planShare;
+
+  /// No description provided for @planShareSms.
+  ///
+  /// In bn, this message translates to:
+  /// **'SMS খুলুন'**
+  String get planShareSms;
+
+  /// No description provided for @planShareHealth.
+  ///
+  /// In bn, this message translates to:
+  /// **'অসুখের কথাও লিখুন'**
+  String get planShareHealth;
+
+  /// No description provided for @planShareFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'SMS অ্যাপ খোলা যাচ্ছে না'**
+  String get planShareFailed;
+
+  /// No description provided for @planNotSaved.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।'**
+  String get planNotSaved;
+
+  /// No description provided for @planUnreadable.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার বাড়ির তথ্য এখন পড়া যাচ্ছে না। তথ্য মুছে যায়নি। একটু পরে আবার চেষ্টা করুন।'**
+  String get planUnreadable;
+
+  /// No description provided for @planChooseHome.
+  ///
+  /// In bn, this message translates to:
+  /// **'ঘরের ধরন বেছে নিন'**
+  String get planChooseHome;
+
+  /// No description provided for @planNamedCounted.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই সংখ্যার মধ্যে আছেন: {names}'**
+  String planNamedCounted(String names);
+
+  /// No description provided for @planOneOfCounted.
+  ///
+  /// In bn, this message translates to:
+  /// **'আগে গোনা {count} জনের একজন'**
+  String planOneOfCounted(String count);
 }
 
 class _AppLocalizationsDelegate

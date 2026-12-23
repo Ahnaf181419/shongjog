@@ -1,4 +1,5 @@
 import 'family_profile.dart';
+import 'our_plan.dart';
 import 'planner_strings_loader.dart';
 
 /// Builds the Bangla prompt for the AI Family Disaster Planner
@@ -59,37 +60,43 @@ class PlannerPromptBuilder {
     return buf.toString();
   }
 
-  /// Deterministic fallback plan for when the model is unavailable.
-  /// Always returns a useful plan — never empty.
+  /// The built-in steps. They need no model and no network, so there is
+  /// always a plan. An id that is also in `readiness.json` is the same thing
+  /// to do, and shares its tick.
+  static List<PlanItem> steps(FamilyProfile p, {PlannerStrings? s}) {
+    final strings = s ?? cachedPlanner;
+    return [
+      PlanItem('find_shelter', strings.fallback1),
+      PlanItem('kit_ready', strings.fallback2),
+      PlanItem('documents', strings.fallback3),
+      p.childrenCount > 0
+          ? PlanItem('child_supplies', strings.fallback4WithChildren)
+          : PlanItem('food_for_all', strings.fallback4NoChildren),
+      p.elderlyCount > 0
+          ? PlanItem('elder_care', strings.fallback5WithElderly)
+          : PlanItem('roles', strings.fallback5NoElderly),
+      PlanItem('shelter_route', strings.fallback6),
+    ];
+  }
+
+  /// [steps] as one text.
   static String fallbackPlan(FamilyProfile p, {PlannerStrings? s}) {
     final strings = s ?? cachedPlanner;
-    final buf = StringBuffer();
-    buf.writeln(strings.fallbackTitle);
-    buf.writeln();
-    buf.writeln(strings.fallback1);
-    buf.writeln(strings.fallback2);
-    buf.writeln(strings.fallback3);
-
-    if (p.childrenCount > 0) {
-      buf.writeln(strings.fallback4WithChildren);
-    } else {
-      buf.writeln(strings.fallback4NoChildren);
-    }
-    if (p.elderlyCount > 0) {
-      buf.writeln(strings.fallback5WithElderly);
-    } else {
-      buf.writeln(strings.fallback5NoElderly);
-    }
-    buf.writeln(strings.fallback6);
-    buf.writeln();
-    buf.write(strings.fallbackHelp);
-    return buf.toString();
+    return [
+      strings.fallbackTitle,
+      '',
+      for (final step in steps(p, s: strings)) step.text,
+      '',
+      strings.fallbackHelp,
+    ].join('\n');
   }
 
   static String _homeTypeName(FamilyProfile p, PlannerStrings s) {
     switch (p.homeType) {
       case HomeType.apartment:
         return s.homeTypeApartment;
+      case HomeType.halfPucka:
+        return s.homeTypeHalf;
       case HomeType.pucka:
         return s.homeTypeHouse;
       case HomeType.tinShed:

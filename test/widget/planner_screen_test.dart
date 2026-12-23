@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/features/planner/planner_screen.dart';
 
 import 'test_app.dart';
@@ -7,6 +9,11 @@ import 'test_app.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   group('PlannerScreen family-member stepper', () {
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+      FlutterSecureStorage.setMockInitialValues({});
+    });
+
     // Regression test for the reported bug: tapping the +/- buttons
     // mutated the underlying TextEditingController but nothing rebuilt
     // the displayed digit, so it visually looked frozen at 0 forever

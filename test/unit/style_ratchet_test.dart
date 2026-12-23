@@ -10,7 +10,7 @@ void main() {
   const limits = <String, int>{
     r'Color\(0x': 18,
     r'fontSize:\s*\d': 174,
-    r'BoxDecoration\(': 92,
+    r'BoxDecoration\(': 91,
   };
 
   test('hand-set styling only ever goes down', () {

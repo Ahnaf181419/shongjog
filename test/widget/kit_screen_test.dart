@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/features/planner/kit_screen.dart';
@@ -10,6 +11,7 @@ void main() {
   group('KitScreen', () {
     setUp(() {
       SharedPreferences.setMockInitialValues({});
+      FlutterSecureStorage.setMockInitialValues({});
     });
 
     testWidgets('shows inline form when no family profile exists',
@@ -54,7 +56,7 @@ void main() {
       expect(find.text('১ প্রবীণ'), findsOneWidget);
 
       // Edit + Generate buttons present.
-      expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.edit_rounded), findsOneWidget);
       expect(find.byIcon(Icons.auto_awesome_rounded), findsOneWidget);
     });
 
@@ -72,7 +74,7 @@ void main() {
       expect(find.text('৩ জন'), findsOneWidget);
 
       // Tap Edit.
-      await tester.tap(find.byIcon(Icons.edit_outlined));
+      await tester.tap(find.byIcon(Icons.edit_rounded));
       await tester.pumpAndSettle();
 
       // Now in form view — close (X) button appears.
@@ -92,7 +94,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Enter edit mode.
-      await tester.tap(find.byIcon(Icons.edit_outlined));
+      await tester.tap(find.byIcon(Icons.edit_rounded));
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.close_rounded), findsOneWidget);
 
@@ -106,7 +108,7 @@ void main() {
 
       // Back to summary — original value restored (2, not 3).
       expect(find.text('২ জন'), findsOneWidget);
-      expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.edit_rounded), findsOneWidget);
     });
   });
 }

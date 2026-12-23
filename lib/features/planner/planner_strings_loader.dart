@@ -36,6 +36,7 @@ class PlannerStrings {
   final String fallbackHelp;
   final String homeTypeApartment;
   final String homeTypeHouse;
+  final String homeTypeHalf;
   final String homeTypeTin;
   final String homeTypeMud;
   final String homeTypeOther;
@@ -72,6 +73,7 @@ class PlannerStrings {
     required this.fallbackHelp,
     required this.homeTypeApartment,
     required this.homeTypeHouse,
+    required this.homeTypeHalf,
     required this.homeTypeTin,
     required this.homeTypeMud,
     required this.homeTypeOther,
@@ -109,6 +111,7 @@ class PlannerStrings {
         fallbackHelp: m['fallbackHelp'] as String,
         homeTypeApartment: m['homeTypeApartment'] as String,
         homeTypeHouse: m['homeTypeHouse'] as String,
+        homeTypeHalf: m['homeTypeHalf'] as String,
         homeTypeTin: m['homeTypeTin'] as String,
         homeTypeMud: m['homeTypeMud'] as String,
         homeTypeOther: m['homeTypeOther'] as String,
@@ -124,7 +127,7 @@ PlannerStrings cachedPlanner = PlannerStrings(
   fallbackTitle: '', fallback1: '', fallback2: '', fallback3: '',
   fallback4WithChildren: '', fallback4NoChildren: '',
   fallback5WithElderly: '', fallback5NoElderly: '', fallback6: '', fallbackHelp: '',
-  homeTypeApartment: '', homeTypeHouse: '', homeTypeTin: '', homeTypeMud: '', homeTypeOther: '',
+  homeTypeApartment: '', homeTypeHouse: '', homeTypeHalf: '', homeTypeTin: '', homeTypeMud: '', homeTypeOther: '',
 );
 
 Future<PlannerStrings> loadPlannerStrings(String? locale) async {
