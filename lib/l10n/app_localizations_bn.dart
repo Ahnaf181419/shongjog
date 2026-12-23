@@ -34,9 +34,6 @@ class AppLocalizationsBn extends AppLocalizations {
       'বন্যা, ঘুর্ণিঝড় বা জরুরি পরিস্থিতিতে অফলাইনে সাহায্য পান। ভয়েস চ্যাট, দ্রুত নির্দেশিকা কার্ড, এবং আশ্রয়কেন্দ্রের তথ্য — সবকিছু আপনার হাতে।';
 
   @override
-  String get onboardingPermRequired => 'অনুমতি প্রয়োজন';
-
-  @override
   String get onboardingNotify => 'নোটিফিকেশন';
 
   @override
@@ -58,18 +55,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get onboardingPhone => 'SOS মেসেজ (SMS)';
 
   @override
-  String get onboardingPhoneDesc => 'ইন্টারনেট না থাকলেও পরিবারকে খবর পাঠাতে';
-
-  @override
-  String get onboardingPermHint =>
-      'পরবর্তীতে সেটিংস থেকে যেকোনো সময় পরিবর্তন করতে পারবেন';
-
-  @override
   String get onboardingModelTitle => 'AI মডেল ডাউনলোড';
-
-  @override
-  String get onboardingModelDesc =>
-      'সম্পূর্ণ অফলাইন AI সহায়কের জন্য Gemma 4 E2B মডেল (~2.5 GB) ডাউনলোড করুন।\n\nইন্টারনেট থাকলে ক্লাউড AI কাজ করবে। অফলাইনে ক্লাউড AI ছাড়াই দ্রুত কার্ড ও তথ্যকোষ থেকে উত্তর পাবেন।';
 
   @override
   String get onboardingModelHint => 'মডেল ডাউনলোড করতে সেটিংস → AI মডেল এ যান।';
@@ -2488,19 +2474,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminSystemSummary => 'সিস্টেম সারসংক্ষেপ';
 
   @override
-  String get onboardingYourName => 'আপনার নাম';
-
-  @override
-  String get onboardingNameDesc =>
-      'অফলাইন মেসেজিং এবং জরুরি যোগাযোগের জন্য আপনার নাম সেট করতে পারেন। এটি ঐচ্ছিক।';
-
-  @override
-  String get onboardingNameLabel => 'নাম';
-
-  @override
-  String get onboardingNameHint => 'আপনার নাম লিখুন';
-
-  @override
   String get chatNoAnswer => 'আমার কাছে এই প্রশ্নের উত্তর নেই। ৯৯৯ এ কল করুন।';
 
   @override
@@ -3760,4 +3733,285 @@ class AppLocalizationsBn extends AppLocalizations {
   String adminClaimedSafe(String count) {
     return 'আরও $count জন বলছেন তারা নিরাপদ, যাচাই করা হয়নি';
   }
+
+  @override
+  String get sosHoldHint => '২ সেকেন্ড চেপে ধরে রাখুন';
+
+  @override
+  String get sosHoldMore => 'এখনো কিছু যায়নি। পুরো ২ সেকেন্ড চেপে ধরে রাখুন।';
+
+  @override
+  String get sosDoubleTapHint =>
+      'চালু করলে ৫ সেকেন্ড গোনা হবে, তারপর মেসেজ যাবে। গোনার সময় বাতিল করা যাবে।';
+
+  @override
+  String get sosGoing => 'SOS যাচ্ছে';
+
+  @override
+  String sosGoingIn(String seconds) {
+    return '$seconds সেকেন্ড পরে SOS মেসেজ যাবে';
+  }
+
+  @override
+  String get sosGoingTo => '৯৯৯ ও আপনার পরিবারের কাছে মেসেজ যাবে';
+
+  @override
+  String get sosLocating => 'আপনার জায়গা খুঁজছি, তারপরই মেসেজ যাবে';
+
+  @override
+  String get sosCancelBig => 'বাতিল করুন';
+
+  @override
+  String get sosCancelled => 'SOS বাতিল হয়েছে। কোনো মেসেজ যায়নি।';
+
+  @override
+  String get sosTooLate =>
+      'ফোন থেমে গিয়েছিল, তাই SOS যায়নি। দরকার হলে আবার চেপে ধরুন, বা ৯৯৯ কল করুন।';
+
+  @override
+  String get sosIsOn => 'SOS চালু আছে';
+
+  @override
+  String get sosOpen => 'SOS চালু আছে। দেখতে চাপুন';
+
+  @override
+  String get sosWasStopped => 'আপনার SOS থেমে গিয়েছিল';
+
+  @override
+  String sosWasStoppedDesc(String time) {
+    return '$time-এ SOS পাঠিয়েছিলেন, পরে অ্যাপ বন্ধ হয়ে যায়। এখন পরিবারের কাছে নতুন অবস্থান যাচ্ছে না। আবার চালু করবেন, নাকি শেষ করবেন?';
+  }
+
+  @override
+  String get sosResume => 'আবার চালু করুন';
+
+  @override
+  String get sosCallFirst => '৯৯৯ মেসেজ না-ও দেখতে পারে। এখনই কল করুন।';
+
+  @override
+  String get sosWho => 'কাদের কাছে মেসেজ গেছে';
+
+  @override
+  String get sosWhere => 'অবস্থানের খবর';
+
+  @override
+  String get sosPersonSent => 'এই ফোন থেকে মেসেজ গেছে';
+
+  @override
+  String get sosPersonWaiting => 'এখনো যায়নি। আবার চেষ্টা হবে।';
+
+  @override
+  String get sosPersonSending => 'পাঠানো হচ্ছে...';
+
+  @override
+  String get sosPersonUnknown => 'গেছে কি না, অ্যাপ জানে না';
+
+  @override
+  String get sosNoFamily =>
+      'পরিবারের কারও নম্বর রাখা নেই, তাই নতুন অবস্থান কারও কাছে যাবে না।';
+
+  @override
+  String get sosHandedOff =>
+      'মেসেজ পাঠানোর অনুমতি নেই, তাই মেসেজ অ্যাপ খোলা হয়েছে। সেখানে \"পাঠান\" চাপুন। নতুন অবস্থান নিজে থেকে যাবে না।';
+
+  @override
+  String sosUpdatesOn(String count) {
+    return '২০০ মিটার সরলে বা প্রতি ১০ মিনিটে শুধু পরিবারকে নতুন অবস্থান পাঠানো হবে, আর $count বার। এই পাতা খোলা রাখুন: ফোন ঘুমিয়ে গেলে পাঠানো থামতে পারে।';
+  }
+
+  @override
+  String sosUpdateLast(String time) {
+    return 'শেষ অবস্থান গেছে $time-এ';
+  }
+
+  @override
+  String sosUpdatesDone(String count) {
+    return '$count বার অবস্থান পাঠানো হয়েছে। আর নিজে থেকে যাবে না। সাহায্য দরকার হলে কল করুন।';
+  }
+
+  @override
+  String get sosUpdateFailed => 'নতুন অবস্থান পাঠানো যায়নি। আবার চেষ্টা হবে।';
+
+  @override
+  String sosUpdateGap(String from, String to) {
+    return '$from থেকে $to পর্যন্ত ফোন অ্যাপটিকে থামিয়ে রেখেছিল। তখন কোনো অবস্থান যায়নি।';
+  }
+
+  @override
+  String get sosNoLocation =>
+      'ফোন আপনার জায়গা খুঁজে পাচ্ছে না। লোকেশন চালু আছে কি না দেখুন।';
+
+  @override
+  String sosCount(String messages, String parts) {
+    return 'এ পর্যন্ত $messagesটি মেসেজ গেছে। খরচ $partsটি এসএমএসের সমান।';
+  }
+
+  @override
+  String get sosSafeNow => 'আমি এখন নিরাপদ';
+
+  @override
+  String get sosStop => 'থামান';
+
+  @override
+  String get sosSafeAsk => 'পরিবারকে জানাবেন যে আপনি নিরাপদ?';
+
+  @override
+  String get sosSafeAskBody => 'পরিবারের কাছে একটি মেসেজ যাবে, আর SOS শেষ হবে।';
+
+  @override
+  String get sosStopAsk => 'কাউকে না জানিয়ে থামাবেন?';
+
+  @override
+  String get sosStopAskBody => 'পরিবার ভাববে আপনার এখনো সাহায্য দরকার।';
+
+  @override
+  String get sosKeepOn => 'SOS চালু থাক';
+
+  @override
+  String get sosStopped => 'SOS থেমেছে। পরিবারকে কিছু জানানো হয়নি।';
+
+  @override
+  String get sosOverNobody => 'SOS শেষ। জানানোর মতো কারও নম্বর নেই।';
+
+  @override
+  String get sosStayHint =>
+      'SOS চালু আছে। শেষ করতে \"আমি এখন নিরাপদ\" বা \"থামান\" চাপুন।';
+
+  @override
+  String get sosSteps => 'ধাপে ধাপে দেখুন। SOS চালু থাকবে।';
+
+  @override
+  String get sosAwayBody =>
+      'অ্যাপ খোলা না থাকলে অবস্থান পাঠানো থেমে যেতে পারে। ফিরতে চাপুন।';
+
+  @override
+  String get askTitle => 'আপনজন ঠিক আছে তো?';
+
+  @override
+  String get askDesc =>
+      'এসএমএসে জিজ্ঞাসা করুন। তারা উত্তরে ১ বা ২ লিখে পাঠাবে।';
+
+  @override
+  String get askButton => 'জিজ্ঞাসা করুন';
+
+  @override
+  String get askChoose => 'কাকে জিজ্ঞাসা করবেন?';
+
+  @override
+  String askSend(String count) {
+    return '$count জনকে এসএমএস পাঠান';
+  }
+
+  @override
+  String get askCost => 'প্রত্যেকের জন্য সাধারণ এসএমএসের খরচ লাগবে।';
+
+  @override
+  String get askTooSoon =>
+      'একটু আগেই জিজ্ঞাসা করেছেন। ৫ মিনিট পরে আবার পারবেন।';
+
+  @override
+  String askWaiting(String time) {
+    return '$time-এ জিজ্ঞাসা করেছেন, এখনো উত্তর নেই';
+  }
+
+  @override
+  String askNotGone(String time) {
+    return '$time-এ পাঠানোর চেষ্টা হয়েছে, এখনো যায়নি';
+  }
+
+  @override
+  String askHandedOff(String time) {
+    return '$time-এ মেসেজ অ্যাপ খোলা হয়েছে। গেছে কি না, অ্যাপ জানে না।';
+  }
+
+  @override
+  String get askSaidFine => '১ বলেছে: ঠিক আছে';
+
+  @override
+  String get askSaidHelp => '২ বলেছে: সাহায্য চাই';
+
+  @override
+  String get askOpenMessages => 'মেসেজ খুলুন';
+
+  @override
+  String askFine(String time) {
+    return 'ঠিক আছে, $time';
+  }
+
+  @override
+  String askHelp(String time) {
+    return 'সাহায্য দরকার, $time';
+  }
+
+  @override
+  String askAgain(String time) {
+    return '$time-এ আবার জিজ্ঞাসা করেছেন, নতুন উত্তর নেই';
+  }
+
+  @override
+  String get askFromApp => 'খবরটি অ্যাপ থেকে এসেছে। কল করে নিশ্চিত হোন।';
+
+  @override
+  String get askNoPlace => 'কোথায় আছে, জানা নেই। কল করে জেনে নিন।';
+
+  @override
+  String get askMaps => 'ম্যাপে দেখুন';
+
+  @override
+  String get askNowFine => 'এখন ঠিক আছে';
+
+  @override
+  String get askChange => 'উত্তর বদলান';
+
+  @override
+  String get askReceived =>
+      'কেউ আপনাকে জিজ্ঞাসা করলে নিজে উত্তর দিন: ১ বা ২ লিখে পাঠান, অথবা ওপরের \"আমি ঠিক আছি\" চাপুন। অ্যাপ নিজে থেকে উত্তর দেয় না।';
+
+  @override
+  String get askOpenFailed => 'খোলা গেল না';
+
+  @override
+  String get askTellTitle => 'বিপদে কাকে খবর দেব?';
+
+  @override
+  String get askTellDesc =>
+      'একজনের নাম ও ফোন নম্বর দিন। এক চাপে তাকে জানাতে পারবেন। পরে আরও যোগ করা যাবে।';
+
+  @override
+  String get askTellName => 'তার নাম';
+
+  @override
+  String get askYourName => 'আপনার নাম, মেসেজে লেখা থাকবে';
+
+  @override
+  String get askPhoneBad => 'ফোন নম্বরটি ঠিক করে দিন';
+
+  @override
+  String get askNotSaved => 'রাখা গেল না। আবার চেষ্টা করুন।';
+
+  @override
+  String get askRelation => 'আপনজন';
+
+  @override
+  String get askPlaceMore => 'পরে আরও জায়গা যোগ করা যাবে।';
+
+  @override
+  String get askPermTitle => 'কোন অনুমতি কেন লাগে';
+
+  @override
+  String get askPermSms =>
+      'বিপদে পরিবারকে মেসেজ পাঠাতে। প্রতিটি মেসেজে এসএমএসের খরচ লাগে।';
+
+  @override
+  String get askPermAll => 'একে একে সব চালু করুন';
+
+  @override
+  String get askPermHint =>
+      'না দিলেও অ্যাপ চলবে। পরে সেটিংস থেকে চালু করতে পারবেন।';
+
+  @override
+  String get askFinishTry => 'এখনই একটি কাজ করে দেখুন';
+
+  @override
+  String get askFinishPlan => 'পরিবারের পরিকল্পনা করুন';
 }
