@@ -58,8 +58,6 @@ dependencies:
   audioplayers: ^6.8.1
   video_player: ^2.9.0
 
-  # Cloud AI & Mesh Networking (Phase 4.6 & 4.7)
-  google_generative_ai: ^0.4.6
   connectivity_plus: ^6.1.1
   nearby_connections: ^4.3.0
   flutter_p2p_connection: ^3.0.3

@@ -73,7 +73,15 @@ android {
                 "lib/x86/**",
                 "lib/x86_64/**",
                 "lib/mips/**",
+                // Qualcomm NPU stack, 53 MB. Loaded only for
+                // PreferredBackend.npu, which this app never requests.
+                "**/libQnn*.so",
+                "**/libLiteRtDispatch_Qualcomm.so",
             )
+            // Compress native libs in the APK. People get this app as a
+            // direct download or phone to phone, so download size matters
+            // more than the extracted copy Android then keeps.
+            useLegacyPackaging = true
         }
     }
 
