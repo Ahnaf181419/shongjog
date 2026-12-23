@@ -28,8 +28,9 @@ void main() {
 
     test('second time the same payload is seen, no relay', () {
       final r = SosRelayEngine(localDevice: 'me');
-      r.onReceive(_p('a'), from: 'phone-b');
-      final verdict = r.onReceive(_p('a'), from: 'phone-c');
+      final p = _p('a');
+      r.onReceive(p, from: 'phone-b');
+      final verdict = r.onReceive(p, from: 'phone-c');
       expect(verdict.shouldRelay, isFalse);
       expect(verdict.relayed, isNull);
     });

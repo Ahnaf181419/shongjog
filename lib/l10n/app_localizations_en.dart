@@ -3350,4 +3350,408 @@ class AppLocalizationsEn extends AppLocalizations {
   String planOneOfCounted(String count) {
     return 'One of the $count people already counted';
   }
+
+  @override
+  String pairDangerProven(String danger, String phone) {
+    return '$danger · $phone\nSent from their own phone';
+  }
+
+  @override
+  String pairSafeProven(String name) {
+    return '$name is safe';
+  }
+
+  @override
+  String pairSafeClaimed(String name) {
+    return '$name says they are safe';
+  }
+
+  @override
+  String get pairVerified => 'Verified: from their own phone';
+
+  @override
+  String get pairNotVerified => 'Not verified';
+
+  @override
+  String get pairOpenMap => 'Show on map';
+
+  @override
+  String get pairTitle => 'Connect family phones';
+
+  @override
+  String get pairWhy =>
+      'Once phones are connected, the app can tell whether an “I am safe” or “I am in danger” message really came from your family’s phone. This needs no internet.';
+
+  @override
+  String get pairMine => 'My code';
+
+  @override
+  String get pairHow =>
+      'Ask them to open the camera on their phone and point it at this code. It opens Shongjog.';
+
+  @override
+  String get pairMyNumber => 'My six digits';
+
+  @override
+  String get pairCameraFails =>
+      'If the camera opens nothing, send the code by SMS or copy it. They can paste it on this page.';
+
+  @override
+  String get pairSendSms => 'Send by SMS';
+
+  @override
+  String pairSmsBody(String link) {
+    return 'Connect with me in the Shongjog app. Open this link, or copy this whole message and paste it on the “Connect family phones” page:\n$link';
+  }
+
+  @override
+  String get pairCopy => 'Copy the code';
+
+  @override
+  String get pairCopied => 'Code copied';
+
+  @override
+  String get pairNeedsName =>
+      'Add your name first, so your family can see who is connecting.';
+
+  @override
+  String get pairNoKey =>
+      'This phone cannot keep a secret code right now. Your messages still go out, but cannot be verified. Try again later.';
+
+  @override
+  String get pairTheirs => 'Their code';
+
+  @override
+  String get pairTheirsHow =>
+      'Open this page on their phone too, then point your camera at their code.';
+
+  @override
+  String get pairPaste => 'Paste a code you got';
+
+  @override
+  String get pairPasteField => 'Paste the message or link here';
+
+  @override
+  String get pairNext => 'Next';
+
+  @override
+  String get pairAsks => 'Wants to connect';
+
+  @override
+  String get pairNoPhone => 'No phone number given';
+
+  @override
+  String get pairTheirNumber => 'Their six digits';
+
+  @override
+  String get pairCompare =>
+      'Ask them what “My six digits” says on their phone. If it is different, do not connect: the code may be somebody else’s.';
+
+  @override
+  String get pairWho => 'Who is this?';
+
+  @override
+  String get pairNewPerson => 'Not in the list, add as new';
+
+  @override
+  String get pairRelation => 'Family';
+
+  @override
+  String pairReplaceWarning(String name) {
+    return '$name is already connected with another phone. This happens after a new phone or a new install. If you are not sure, call them first. After the change, messages from the earlier phone no longer show as verified.';
+  }
+
+  @override
+  String get pairAdd => 'The digits match, connect';
+
+  @override
+  String get pairReplace => 'The digits match, change the phone';
+
+  @override
+  String get pairDont => 'Do not connect';
+
+  @override
+  String get pairDone => 'Connected. Now show them your code.';
+
+  @override
+  String get pairFailed => 'Could not connect. Try again.';
+
+  @override
+  String pairAlready(String name) {
+    return '$name is already connected.';
+  }
+
+  @override
+  String get pairOwnLink =>
+      'This is your own code. Open it on the other phone.';
+
+  @override
+  String get pairBadLink => 'This code is not right';
+
+  @override
+  String get pairBadLinkDesc =>
+      'It was cut short or changed. Ask them to send it again, or scan it from their phone.';
+
+  @override
+  String get pairLockTitle => 'Medical card on the lock screen';
+
+  @override
+  String get pairLockDesc => 'A helper can read it while the phone is locked';
+
+  @override
+  String get pairLockWarning =>
+      'Anyone holding this phone can read this without unlocking it.';
+
+  @override
+  String get pairLockLimits =>
+      'It is off unless you turn it on. After the phone restarts, the card is gone until you open the app once. After turning it on, lock the phone and check. If you do not see it, allow notifications on the lock screen in the phone’s settings.';
+
+  @override
+  String get pairLockNobody => 'First add at least one person to your family.';
+
+  @override
+  String get pairLockPerson => 'Whose details?';
+
+  @override
+  String get pairLockFields => 'What should it show?';
+
+  @override
+  String get pairLockCall => 'Whom should they call?';
+
+  @override
+  String get pairLockNoCall => 'Show no number';
+
+  @override
+  String get pairLockPreview => 'What the lock screen will show';
+
+  @override
+  String get pairLockEmpty => 'There is nothing to show';
+
+  @override
+  String get pairLockOn => 'Show on the lock screen';
+
+  @override
+  String get pairLockUpdate => 'Update the card';
+
+  @override
+  String get pairLockOff => 'Remove from the lock screen';
+
+  @override
+  String get pairLockDone => 'The card is on. Lock the phone and check.';
+
+  @override
+  String get pairLockRemoved => 'The card is removed';
+
+  @override
+  String get pairLockFailed =>
+      'Could not show the card. Check that notifications for this app are on in the phone’s settings.';
+
+  @override
+  String get myDataTitle => 'My data';
+
+  @override
+  String get myDataTileDesc => 'Keep a copy, bring it back or delete it';
+
+  @override
+  String get myDataIntro =>
+      'What you entered stays on this phone. Keep a copy to get it back if you lose or change the phone.';
+
+  @override
+  String get myDataBackup => 'Keep a copy';
+
+  @override
+  String get myDataBackupDesc =>
+      'Family, places, contacts, preparations and settings go into one file, locked with a password.';
+
+  @override
+  String get myDataNotInside =>
+      'Not in the file: pictures, chats with nearby phones, this phone’s secret code and API keys. On a new phone you need to connect with your family again.';
+
+  @override
+  String get myDataWithChat => 'Include the chat with the assistant';
+
+  @override
+  String get myDataBackupMake => 'Make the file';
+
+  @override
+  String get myDataRestore => 'Bring a copy back';
+
+  @override
+  String get myDataRestoreDesc =>
+      'First you see what is in the file. Nothing changes until you agree.';
+
+  @override
+  String get myDataRestoreOpen => 'Open the file';
+
+  @override
+  String get myDataDelete => 'Delete my data';
+
+  @override
+  String get myDataDeleteDesc =>
+      'Remove everything from this phone and start again';
+
+  @override
+  String get myDataSaving => 'Making the file. This can take a moment.';
+
+  @override
+  String get myDataSaved => 'The file is saved. Remember the password.';
+
+  @override
+  String get myDataNotSaved => 'The file was not saved';
+
+  @override
+  String get myDataSaveFailed =>
+      'Could not make the file, so there is no copy. Try again.';
+
+  @override
+  String get myDataOpening => 'Opening the file. This can take a moment.';
+
+  @override
+  String get myDataNotABackup =>
+      'This is not a Shongjog file. Nothing was changed.';
+
+  @override
+  String get myDataNewer =>
+      'A newer version of the app made this file. Update the app first. Nothing was changed.';
+
+  @override
+  String get myDataDamaged =>
+      'The file is damaged and cannot be read. Nothing was changed.';
+
+  @override
+  String get myDataWrongPassword =>
+      'That is not the right password. Nothing was changed.';
+
+  @override
+  String get myDataOpenFailed =>
+      'Could not open the file. Nothing was changed.';
+
+  @override
+  String get myDataPassword => 'Password';
+
+  @override
+  String get myDataPasswordNew => 'Choose a password';
+
+  @override
+  String get myDataPasswordAgain => 'Password again';
+
+  @override
+  String get myDataPasswordShow => 'Show the password';
+
+  @override
+  String get myDataPasswordWarning =>
+      'If you forget the password, nobody can open the file, not even us.';
+
+  @override
+  String myDataPasswordShort(String count) {
+    return 'Use at least $count characters';
+  }
+
+  @override
+  String get myDataPasswordDiffers => 'The two passwords are not the same';
+
+  @override
+  String myDataMade(String date) {
+    return 'Copy made on $date';
+  }
+
+  @override
+  String get myDataReplaceWarning =>
+      'For each ticked part, what is on this phone now is replaced by what is in the file. Untick anything you want to keep.';
+
+  @override
+  String myDataCount(String there) {
+    return '$there in the file';
+  }
+
+  @override
+  String myDataCounts(String there, String here) {
+    return '$there in the file, $here on this phone now';
+  }
+
+  @override
+  String get myDataAskAgain =>
+      'Permission to send health details online or show them on the lock screen does not come from the file. Turn it on again if you want it.';
+
+  @override
+  String get myDataReplace => 'Replace the ticked parts';
+
+  @override
+  String get myDataRestoring => 'Bringing your data back';
+
+  @override
+  String get myDataRestoreFailed =>
+      'Could not bring it back. Your earlier data was put back; please check it.';
+
+  @override
+  String get myDataRestored => 'Your data is back';
+
+  @override
+  String get myDataGroupMe => 'My name, number and district';
+
+  @override
+  String get myDataGroupFamily => 'Family members';
+
+  @override
+  String get myDataGroupPlaces => 'Places';
+
+  @override
+  String get myDataGroupContacts => 'Emergency contacts';
+
+  @override
+  String get myDataGroupPlans => 'Preparations and plans';
+
+  @override
+  String get myDataGroupSettings => 'Settings';
+
+  @override
+  String get myDataGroupChat => 'Chat with the assistant';
+
+  @override
+  String myDataSmsWaiting(String count) {
+    return '$count emergency messages have not been sent yet. If you delete now, they never will be.';
+  }
+
+  @override
+  String get myDataGoes => 'What will be deleted';
+
+  @override
+  String get myDataGoesList =>
+      '• Name, number, photo and district\n• Family and their health details\n• Places, contacts, preparations and plans\n• All chats, voice messages, pictures and videos\n• Messages and reports still waiting to be sent\n• Notifications and the lock-screen card\n• Settings, API keys and this phone’s secret code';
+
+  @override
+  String get myDataStays => 'What this does not delete';
+
+  @override
+  String get myDataStaysList =>
+      '• SMS and messages already sent\n• Reports already sent online, and the app’s online ID number\n• Pictures saved to the gallery\n• Backup files you made';
+
+  @override
+  String get myDataModel => 'Also delete the downloaded AI model';
+
+  @override
+  String get myDataModelDesc =>
+      'This is a very large file. It holds nothing about you.';
+
+  @override
+  String get myDataUnderstood => 'I understand this cannot be undone';
+
+  @override
+  String get myDataHold => 'Press and hold to delete';
+
+  @override
+  String get myDataHoldHint => 'Press and hold the button to delete';
+
+  @override
+  String get myDataDeleting => 'Deleting';
+
+  @override
+  String get myDataDeleteFailed =>
+      'Some of it could not be deleted. Try again.';
+
+  @override
+  String get myDataDeleted => 'Your data is deleted';
+
+  @override
+  String get myDataReopen => 'Close the app and open it again.';
 }

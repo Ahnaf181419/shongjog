@@ -228,19 +228,28 @@ void main() {
           viaMesh: viaMesh,
         );
 
-    test('refuses mesh reports dated more than 5 minutes ahead', () {
+    test('from a phone more than 10 minutes ahead, a SAFE is refused and a '
+        'DANGER counts from now', () {
       final now = DateTime.now();
-      SafetyReport ahead(String user, int minutes) => SafetyReport(
+      SafetyReport ahead(String user, int minutes, {required bool safe}) =>
+          SafetyReport(
             id: user,
             userId: user,
             userPhone: '',
-            status: SafetyReport.dangerStatus,
+            status:
+                safe ? SafetyReport.safeStatus : SafetyReport.dangerStatus,
             timestamp: now.add(Duration(minutes: minutes)),
             viaMesh: true,
+            signedBy: 'some key',
           );
-      svc.ingest(ahead('far', 6));
-      svc.ingest(ahead('near', 4));
-      expect(svc.all.single.userId, 'near');
+      svc.ingest(ahead('far safe', 11, safe: true));
+      expect(svc.all, isEmpty);
+      svc.ingest(ahead('near', 9, safe: false));
+      expect(svc.all.single.signedBy, 'some key');
+      svc.ingest(ahead('far', 11, safe: false));
+      final far = svc.dangerReports.singleWhere((r) => r.userId == 'far');
+      expect(far.timestamp.difference(now).inMinutes, 0);
+      expect(far.signedBy, isNull, reason: 'its time is no longer theirs');
     });
 
     test('a mesh SAFE does not clear a Firestore DANGER', () {
@@ -390,7 +399,7 @@ void main() {
     });
   });
 
-  test('a fast phone clock never hides a signed-in user in danger', () {
+  test('a fast phone clock never hides anybody in danger', () {
     SafetyReport fast({required bool viaMesh}) => SafetyReport(
           id: 'fast-$viaMesh',
           userId: 'u-$viaMesh',
@@ -402,8 +411,8 @@ void main() {
     final svc = SafetyStatusService();
     svc.ingest(fast(viaMesh: false));
     expect(svc.dangerCount, 1);
-    svc.ingest(fast(viaMesh: true)); // unverified: still refused
-    expect(svc.dangerCount, 1);
+    svc.ingest(fast(viaMesh: true));
+    expect(svc.dangerCount, 2);
   });
 }
 

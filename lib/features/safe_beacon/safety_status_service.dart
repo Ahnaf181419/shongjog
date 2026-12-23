@@ -5,6 +5,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../core/firebase_auth_service.dart';
+import '../household/household_store.dart';
+import '../pairing/identity.dart';
 
 /// The type of danger a user is reporting.
 enum DangerType {
@@ -82,10 +84,15 @@ class SafetyReport {
   /// How many mesh hops this report has travelled.
   final int hopCount;
 
-  /// True when this report came in over the mesh, where nothing proves who
-  /// wrote it: treat it as unverified. Set by the receiver only — never read
-  /// from or written to the wire.
+  /// True when this report came in over the mesh. Unless [signedBy] is set,
+  /// nothing proves who wrote it. Set by the receiver only — never read from
+  /// or written to the wire.
   final bool viaMesh;
+
+  /// The key that really signed this report. It proves that reports with the
+  /// same key come from the same phone, not who that is: compare it with
+  /// `HouseholdMember.publicKey`. Worked out by the receiver, like [viaMesh].
+  final String? signedBy;
 
   const SafetyReport({
     required this.id,
@@ -100,6 +107,7 @@ class SafetyReport {
     required this.timestamp,
     this.hopCount = 0,
     this.viaMesh = false,
+    this.signedBy,
   });
 
   static const safeStatus = 'safe';
@@ -127,7 +135,7 @@ class SafetyReport {
       };
 
   static SafetyReport fromJson(Map<String, dynamic> m,
-          {bool viaMesh = false}) =>
+          {bool viaMesh = false, String? signedBy}) =>
       SafetyReport(
         id: m['id'] as String? ?? '',
         userId: m['userId'] as String? ?? '',
@@ -142,9 +150,17 @@ class SafetyReport {
         lon: (m['lon'] as num?)?.toDouble(),
         timestamp: DateTime.tryParse(m['timestamp'] as String? ?? '') ??
             DateTime.now(),
-        hopCount: m['hopCount'] as int? ?? 0,
+        // Not signed, so any phone on the way can spoil it. That must not
+        // lose the report.
+        hopCount: m['hopCount'] is int ? m['hopCount'] as int : 0,
         viaMesh: viaMesh,
+        signedBy: signedBy,
       );
+
+  /// The same call for help with a time we can believe, and no longer proof
+  /// of anything.
+  SafetyReport _arrivedAt(DateTime at) =>
+      fromJson({...toJson(), 'timestamp': at.toIso8601String()}, viaMesh: true);
 
   String encode() => Uri.encodeComponent(
         '{${toJson().entries.map((e) => '"${e.key}":${e.value is String ? '"${e.value}"' : e.value}').join(',')}}',
@@ -172,31 +188,77 @@ class SafetyStatusService extends ChangeNotifier {
       _injectedFirestore ?? FirebaseFirestore.instance;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _firestoreSub;
 
-  /// All reports we've seen, keyed by [SafetyReport.userId] so the
-  /// latest status from each user overwrites older ones.
-  final Map<String, SafetyReport> _byUser = {};
+  /// The newest report per user and author. The author is [_net] for our own
+  /// and Firestore's reports, the key for a signed mesh report, and
+  /// [_nobody] for a mesh report that proves nothing. Kept apart so that no
+  /// author can replace what another one said.
+  final Map<String, Map<String, SafetyReport>> _byUser = {};
+  static const _net = 'net';
+  static const _nobody = '';
 
-  /// Latest non-mesh report per user. Kept apart from [_byUser] so a forged
-  /// mesh report cannot displace it: otherwise a mesh DANGER followed by a
-  /// mesh SAFE would clear a real alarm in two steps.
-  final Map<String, SafetyReport> _verified = {};
+  /// The newest unproven "I'm safe" per user. Never in [_byUser], where it
+  /// would hide a call for help.
+  final Map<String, SafetyReport> _claimsSafe = {};
 
-  static const _maxClockSkew = Duration(minutes: 5);
+  static const _maxClockSkew = Duration(minutes: 10);
 
   /// The current user's own last-sent report (null if never sent).
   SafetyReport? _myReport;
   SafetyReport? get myReport => _myReport;
 
-  List<SafetyReport> get all => _byUser.values.toList()
-    ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+  /// One report per user: a call for help that still stands, else the newest.
+  List<SafetyReport> get all => [
+        for (final user in {..._byUser.keys, ..._claimsSafe.keys})
+          _newest(_dangersOf(user)) ??
+              _newest([...?_byUser[user]?.values, ?_claimsSafe[user]])!,
+      ]..sort(_newestFirst);
 
-  int get totalUsers => _byUser.length;
-  int get safeCount => _byUser.values.where((r) => r.isSafe).length;
-  int get dangerCount => _byUser.values.where((r) => r.isDanger).length;
+  /// Every report still held, for code that looks at who signed it.
+  List<SafetyReport> get everyReport => [
+        for (final byAuthor in _byUser.values) ...byAuthor.values,
+        ..._claimsSafe.values,
+      ];
 
-  List<SafetyReport> get dangerReports =>
-      _byUser.values.where((r) => r.isDanger).toList()
-        ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+  int get totalUsers => all.length;
+
+  /// People known to be safe. [claimedSafeCount] are the ones where only an
+  /// unverified mesh report says so.
+  int get safeCount => all.where((r) => r.isSafe && !r.viaMesh).length;
+  int get claimedSafeCount => all.where((r) => r.isSafe && r.viaMesh).length;
+  int get dangerCount => all.where((r) => r.isDanger).length;
+
+  /// Every call for help that still stands. A person can be in it twice, when
+  /// two reports do not come from the same phone: an unproven one must not
+  /// hide where the real one says they are.
+  List<SafetyReport> get dangerReports => [
+        for (final user in _byUser.keys) ..._dangersOf(user),
+      ]..sort(_newestFirst);
+
+  /// A later mesh report that says the person in [danger] is safe, which
+  /// nothing proves. Worth showing next to the danger, never instead of it.
+  SafetyReport? claimedSafeAfter(SafetyReport danger) => _newest([
+        ...?_byUser[danger.userId]?.values,
+        ?_claimsSafe[danger.userId],
+      ].where((r) => r.isSafe && r.timestamp.isAfter(danger.timestamp)));
+
+  static int _newestFirst(SafetyReport a, SafetyReport b) =>
+      b.timestamp.compareTo(a.timestamp);
+
+  static SafetyReport? _newest(Iterable<SafetyReport> reports) =>
+      (reports.toList()..sort(_newestFirst)).firstOrNull;
+
+  /// The calls for help from [user] that nobody entitled to has ended: that
+  /// takes a later report by the same author, or by the signed-in user.
+  Iterable<SafetyReport> _dangersOf(String user) {
+    final byAuthor = _byUser[user] ?? const {};
+    final net = byAuthor[_net];
+    final seen = <String>{};
+    return byAuthor.values.where((r) =>
+        r.isDanger &&
+        !(net != null && net.isSafe && net.timestamp.isAfter(r.timestamp)) &&
+        // The same report over both roads is one report.
+        seen.add(reportContent(r.toJson())));
+  }
 
   bool _initialized = false;
 
@@ -232,8 +294,10 @@ class SafetyStatusService extends ChangeNotifier {
       // After an admin signs out, strangers' names, phones and locations must
       // not stay behind on this phone.
       final own = _myReport?.userId;
-      _verified.removeWhere((user, _) => user != own);
-      _byUser.removeWhere((user, r) => user != own && !r.viaMesh);
+      _byUser.removeWhere((user, byAuthor) {
+        if (user != own) byAuthor.remove(_net);
+        return byAuthor.isEmpty;
+      });
       return;
     }
     try {
@@ -288,41 +352,40 @@ class SafetyStatusService extends ChangeNotifier {
     }
   }
 
-  /// Accept an incoming report (from mesh or local). Deduplicates by
-  /// [SafetyReport.userId], keeping the latest by timestamp.
-  ///
-  /// Two rules keep a forged report from hiding a real one: a date more than
-  /// [_maxClockSkew] ahead is refused (it would outrank every later report),
-  /// and a mesh SAFE never replaces a DANGER from Firestore, whichever of
-  /// the two arrives first.
+  /// Accept an incoming report (from mesh or local), unless the same author
+  /// already sent a newer one.
   void ingest(SafetyReport r) {
-    // Mesh only: a signed-in user whose phone clock runs fast is still in
-    // danger, and must not disappear from the coordinator's list.
-    if (r.viaMesh &&
-        r.timestamp.isAfter(DateTime.now().add(_maxClockSkew))) {
-      debugPrint('SafetyStatusService: future-dated report refused: ${r.id}');
-      return;
-    }
-    final verified = _verified[r.userId];
-    if (r.viaMesh) {
-      if (r.isSafe && (verified?.isDanger ?? false)) return;
-    } else if (verified == null || r.timestamp.isAfter(verified.timestamp)) {
-      _verified[r.userId] = r;
-    }
+    if (_accept(r)) notifyListeners();
+  }
 
-    final existing = _byUser[r.userId];
-    final overridesMeshSafe = existing != null &&
-        existing.viaMesh &&
-        existing.isSafe &&
-        r.isDanger &&
-        identical(_verified[r.userId], r);
-    if (existing != null &&
-        !overridesMeshSafe &&
-        !r.timestamp.isAfter(existing.timestamp)) {
-      return; // stale — keep the newer one
+  static bool _ahead(SafetyReport r) =>
+      r.timestamp.isAfter(DateTime.now().add(_maxClockSkew));
+
+  /// Whether [r] is news. The rules, so that nothing forged or replayed can
+  /// call somebody safe, and no call for help gets lost:
+  ///
+  /// - each author has a place of their own, where only newer reports count;
+  /// - an unproven "safe" is kept beside a danger, never put in its place;
+  /// - a mesh report dated well ahead of us would outrank every later one. A
+  ///   "safe" like that is refused. A danger may come from a phone with a
+  ///   wrong clock, so it stays, dated now and unproven.
+  bool _accept(SafetyReport r) {
+    if (r.viaMesh && _ahead(r)) {
+      if (!r.isDanger) return false;
+      r = r._arrivedAt(DateTime.now());
     }
-    _byUser[r.userId] = r;
-    notifyListeners();
+    final author = !r.viaMesh ? _net : r.signedBy ?? _nobody;
+    if (author == _nobody && !r.isDanger) {
+      final known = _claimsSafe[r.userId];
+      if (known != null && !r.timestamp.isAfter(known.timestamp)) return false;
+      _claimsSafe[r.userId] = r;
+      return true;
+    }
+    final byAuthor = _byUser[r.userId] ??= {};
+    final known = byAuthor[author];
+    if (known != null && !r.timestamp.isAfter(known.timestamp)) return false;
+    byAuthor[author] = r;
+    return true;
   }
 
   /// Accept a JSON payload carried over the mesh (`SAFE:`/`DANGER:` prefix
@@ -339,7 +402,10 @@ class SafetyStatusService extends ChangeNotifier {
   /// [Uri.decodeComponent] is applied only when the payload actually looks
   /// percent-encoded; running it unconditionally threw `FormatException` on
   /// any report whose free-text note contained a bare `%`.
-  void ingestJson(String raw) {
+  ///
+  /// A signature that does not fit is treated like none at all: hiding a real
+  /// call for help would be worse than showing one that proves nothing.
+  Future<void> ingestJson(String raw) async {
     try {
       var text = raw.trim();
       if (!text.startsWith('{') && text.contains('%')) {
@@ -349,17 +415,80 @@ class SafetyStatusService extends ChangeNotifier {
           // Not percent-encoded after all — parse what we were given.
         }
       }
-      ingest(SafetyReport.fromJson(
-          jsonDecode(text) as Map<String, dynamic>, viaMesh: true));
+      final m = jsonDecode(text) as Map<String, dynamic>;
+      final signer = m['sig'] == null ? null : await reportSigner(m);
+      final report =
+          SafetyReport.fromJson(m, viaMesh: true, signedBy: signer);
+      if (!_accept(report)) return;
+      notifyListeners();
+      if (signer != null && !_ahead(report)) {
+        await _keepIfFamily(signer, report, m);
+      }
     } catch (e) {
-      debugPrint('[SafetyStatus] failed to ingest: $e');
+      debugPrint('[SafetyStatus] failed to ingest: ${e.runtimeType}');
     }
+  }
+
+  // ── The family's last signed reports, across restarts ────────────────
+  //
+  // Without them, restarting would forget that somebody is in danger, and an
+  // older "safe" of theirs could be sent again as if it were the latest word.
+
+  static const _familyKey = 'family_reports';
+  final Map<String, (DateTime, Map<String, dynamic>)> _signed = {};
+  Future<void>? _restoring;
+
+  /// Read them back. Safe to call more than once.
+  Future<void> restoreFamily() async {
+    try {
+      await (_restoring ??= _restoreFamily());
+    } catch (e) {
+      _restoring = null; // the store may answer next time
+      debugPrint('[SafetyStatus] family reports not read: ${e.runtimeType}');
+    }
+  }
+
+  Future<void> _restoreFamily() async {
+    final raw = await Identity.storage.read(key: _familyKey);
+    if (raw == null) return;
+    for (final m in (jsonDecode(raw) as List).cast<Map<String, dynamic>>()) {
+      final signer = await reportSigner(m);
+      if (signer == null) continue;
+      final report = SafetyReport.fromJson(m, viaMesh: true, signedBy: signer);
+      _remember(signer, report, m);
+      ingest(report);
+    }
+  }
+
+  void _remember(String signer, SafetyReport r, Map<String, dynamic> m) {
+    final known = _signed[signer];
+    if (known == null || r.timestamp.isAfter(known.$1)) {
+      _signed[signer] = (r.timestamp, m);
+    }
+  }
+
+  Future<void> _keepIfFamily(
+      String signer, SafetyReport r, Map<String, dynamic> m) async {
+    final household = await HouseholdStore.load();
+    final keys = {for (final h in household.members) h.publicKey};
+    if (!keys.contains(signer)) return;
+    await restoreFamily();
+    if (_restoring == null) return; // unread, so writing could lose some
+    _remember(signer, r, m);
+    await Identity.storage.write(
+      key: _familyKey,
+      value: jsonEncode([
+        for (final e in _signed.entries)
+          if (keys.contains(e.key)) e.value.$2,
+      ]),
+    );
   }
 
   /// Clear all data (used by admin "reset" or tests).
   void clear() {
     _byUser.clear();
-    _verified.clear();
+    _claimsSafe.clear();
+    _signed.clear();
     _myReport = null;
     notifyListeners();
   }

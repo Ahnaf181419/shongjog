@@ -4,10 +4,12 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/router.dart';
 import '../../app/theme.dart';
+import '../../app/ui.dart';
 import '../../core/bangla_numerals.dart';
 import '../../features/household/household_models.dart';
 import '../../features/household/household_store.dart';
 import '../../l10n/app_localizations.dart';
+import 'lock_card_screen.dart';
 
 /// The emergency medical card.
 ///
@@ -146,6 +148,18 @@ class _MedicalCardScreenState extends State<MedicalCardScreen> {
                     minimumSize: const Size.fromHeight(52),
                   ),
                 ),
+                if (!_profile.isEmpty) ...[
+                  const SizedBox(height: 12),
+                  ActionTile(
+                    icon: Icons.screen_lock_portrait_rounded,
+                    title: l10n.pairLockTitle,
+                    subtitle: l10n.pairLockDesc,
+                    onTap: () => Navigator.push(
+                        context,
+                        AppPageRoute<void>(
+                            builder: (_) => const LockCardScreen())),
+                  ),
+                ],
               ],
             ),
     );

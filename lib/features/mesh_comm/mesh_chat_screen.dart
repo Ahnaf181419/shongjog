@@ -4,16 +4,21 @@ import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../core/haptics.dart';
+import '../../app/ui.dart';
 import '../../l10n/app_localizations.dart';
+import '../pairing/member_reports.dart';
+import '../safe_beacon/safety_status_service.dart';
 import 'mesh_call_screen.dart';
 import 'mesh_call_service.dart';
 import 'mesh_chat_store.dart';
 import 'mesh_models.dart';
 import 'mesh_service.dart';
 import 'mesh_voice_service.dart';
+import 'sos_payload.dart';
 import '../../app/theme.dart';
 
 /// A voice file path is "playable" only if it points at real on-device
@@ -471,10 +476,19 @@ class _TextBubbleContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            message.text,
-            style: TextStyle(color: isMe ? cs.onPrimary : cs.onSurface),
-          ),
+          if (SosPayload.isReport(message.text))
+            MeshReportText(
+              message.text,
+              // The list can shift while history loads.
+              key: ValueKey(message.text),
+              color: isMe ? cs.onPrimary : cs.onSurface,
+              isMe: isMe,
+            )
+          else
+            Text(
+              message.text,
+              style: TextStyle(color: isMe ? cs.onPrimary : cs.onSurface),
+            ),
           if (message.hopCount != null && message.hopCount! > 0)
             Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -499,6 +513,73 @@ class _TextBubbleContent extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A `SAFE:`/`DANGER:` report in words, with whether it was really sent from
+/// a family member's phone. Shows the raw text until that is known, and for
+/// chat that only starts with those words.
+class MeshReportText extends StatefulWidget {
+  const MeshReportText(this.text,
+      {super.key, required this.color, required this.isMe});
+
+  final String text;
+  final Color color;
+  final bool isMe;
+
+  @override
+  State<MeshReportText> createState() => _MeshReportTextState();
+}
+
+class _MeshReportTextState extends State<MeshReportText> {
+  late final _read = readReport(widget.text);
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+        future: _read,
+        builder: (context, snapshot) {
+          final style = Theme.of(context)
+              .textTheme
+              .bodyMedium
+              ?.copyWith(color: widget.color);
+          final read = snapshot.data;
+          if (read == null) return Text(widget.text, style: style);
+          final l10n = AppLocalizations.of(context);
+          final (:report, :member) = read;
+          final own = (member?.name ?? report.userName ?? '').trim();
+          final name = own.isEmpty ? report.userPhone : own;
+          final map = report.mapsLink;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                [
+                  if (report.isDanger) ...[
+                    l10n.meshDangerTitle(name),
+                    (report.dangerType ?? DangerType.other).label(l10n),
+                  ] else if (member != null || widget.isMe)
+                    l10n.pairSafeProven(name)
+                  else
+                    l10n.pairSafeClaimed(name),
+                  if (report.userPhone.isNotEmpty && name != report.userPhone)
+                    report.userPhone,
+                  if (report.note.isNotEmpty) report.note,
+                  timeAgo(l10n, report.timestamp),
+                  if (!widget.isMe)
+                    member == null ? l10n.pairNotVerified : l10n.pairVerified,
+                ].join('\n'),
+                style: style,
+              ),
+              if (map != null)
+                TextButton.icon(
+                  style: TextButton.styleFrom(foregroundColor: widget.color),
+                  onPressed: () => launchUrl(Uri.parse(map)),
+                  icon: const Icon(Icons.map_rounded),
+                  label: Text(l10n.pairOpenMap),
+                ),
+            ],
+          );
+        },
+      );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

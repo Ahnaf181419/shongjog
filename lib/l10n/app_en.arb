@@ -1538,5 +1538,205 @@
         "type": "String"
       }
     }
-  }
+  },
+  "pairDangerProven": "{danger} · {phone}\nSent from their own phone",
+  "@pairDangerProven": {
+    "placeholders": {
+      "danger": {
+        "type": "String"
+      },
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "pairSafeProven": "{name} is safe",
+  "@pairSafeProven": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pairSafeClaimed": "{name} says they are safe",
+  "@pairSafeClaimed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pairVerified": "Verified: from their own phone",
+  "pairNotVerified": "Not verified",
+  "pairOpenMap": "Show on map",
+  "pairTitle": "Connect family phones",
+  "pairWhy": "Once phones are connected, the app can tell whether an “I am safe” or “I am in danger” message really came from your family’s phone. This needs no internet.",
+  "pairMine": "My code",
+  "pairHow": "Ask them to open the camera on their phone and point it at this code. It opens Shongjog.",
+  "pairMyNumber": "My six digits",
+  "pairCameraFails": "If the camera opens nothing, send the code by SMS or copy it. They can paste it on this page.",
+  "pairSendSms": "Send by SMS",
+  "pairSmsBody": "Connect with me in the Shongjog app. Open this link, or copy this whole message and paste it on the “Connect family phones” page:\n{link}",
+  "@pairSmsBody": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "pairCopy": "Copy the code",
+  "pairCopied": "Code copied",
+  "pairNeedsName": "Add your name first, so your family can see who is connecting.",
+  "pairNoKey": "This phone cannot keep a secret code right now. Your messages still go out, but cannot be verified. Try again later.",
+  "pairTheirs": "Their code",
+  "pairTheirsHow": "Open this page on their phone too, then point your camera at their code.",
+  "pairPaste": "Paste a code you got",
+  "pairPasteField": "Paste the message or link here",
+  "pairNext": "Next",
+  "pairAsks": "Wants to connect",
+  "pairNoPhone": "No phone number given",
+  "pairTheirNumber": "Their six digits",
+  "pairCompare": "Ask them what “My six digits” says on their phone. If it is different, do not connect: the code may be somebody else’s.",
+  "pairWho": "Who is this?",
+  "pairNewPerson": "Not in the list, add as new",
+  "pairRelation": "Family",
+  "pairReplaceWarning": "{name} is already connected with another phone. This happens after a new phone or a new install. If you are not sure, call them first. After the change, messages from the earlier phone no longer show as verified.",
+  "@pairReplaceWarning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pairAdd": "The digits match, connect",
+  "pairReplace": "The digits match, change the phone",
+  "pairDont": "Do not connect",
+  "pairDone": "Connected. Now show them your code.",
+  "pairFailed": "Could not connect. Try again.",
+  "pairAlready": "{name} is already connected.",
+  "@pairAlready": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pairOwnLink": "This is your own code. Open it on the other phone.",
+  "pairBadLink": "This code is not right",
+  "pairBadLinkDesc": "It was cut short or changed. Ask them to send it again, or scan it from their phone.",
+  "pairLockTitle": "Medical card on the lock screen",
+  "pairLockDesc": "A helper can read it while the phone is locked",
+  "pairLockWarning": "Anyone holding this phone can read this without unlocking it.",
+  "pairLockLimits": "It is off unless you turn it on. After the phone restarts, the card is gone until you open the app once. After turning it on, lock the phone and check. If you do not see it, allow notifications on the lock screen in the phone’s settings.",
+  "pairLockNobody": "First add at least one person to your family.",
+  "pairLockPerson": "Whose details?",
+  "pairLockFields": "What should it show?",
+  "pairLockCall": "Whom should they call?",
+  "pairLockNoCall": "Show no number",
+  "pairLockPreview": "What the lock screen will show",
+  "pairLockEmpty": "There is nothing to show",
+  "pairLockOn": "Show on the lock screen",
+  "pairLockUpdate": "Update the card",
+  "pairLockOff": "Remove from the lock screen",
+  "pairLockDone": "The card is on. Lock the phone and check.",
+  "pairLockRemoved": "The card is removed",
+  "pairLockFailed": "Could not show the card. Check that notifications for this app are on in the phone’s settings.",
+  "myDataTitle": "My data",
+  "myDataTileDesc": "Keep a copy, bring it back or delete it",
+  "myDataIntro": "What you entered stays on this phone. Keep a copy to get it back if you lose or change the phone.",
+  "myDataBackup": "Keep a copy",
+  "myDataBackupDesc": "Family, places, contacts, preparations and settings go into one file, locked with a password.",
+  "myDataNotInside": "Not in the file: pictures, chats with nearby phones, this phone’s secret code and API keys. On a new phone you need to connect with your family again.",
+  "myDataWithChat": "Include the chat with the assistant",
+  "myDataBackupMake": "Make the file",
+  "myDataRestore": "Bring a copy back",
+  "myDataRestoreDesc": "First you see what is in the file. Nothing changes until you agree.",
+  "myDataRestoreOpen": "Open the file",
+  "myDataDelete": "Delete my data",
+  "myDataDeleteDesc": "Remove everything from this phone and start again",
+  "myDataSaving": "Making the file. This can take a moment.",
+  "myDataSaved": "The file is saved. Remember the password.",
+  "myDataNotSaved": "The file was not saved",
+  "myDataSaveFailed": "Could not make the file, so there is no copy. Try again.",
+  "myDataOpening": "Opening the file. This can take a moment.",
+  "myDataNotABackup": "This is not a Shongjog file. Nothing was changed.",
+  "myDataNewer": "A newer version of the app made this file. Update the app first. Nothing was changed.",
+  "myDataDamaged": "The file is damaged and cannot be read. Nothing was changed.",
+  "myDataWrongPassword": "That is not the right password. Nothing was changed.",
+  "myDataOpenFailed": "Could not open the file. Nothing was changed.",
+  "myDataPassword": "Password",
+  "myDataPasswordNew": "Choose a password",
+  "myDataPasswordAgain": "Password again",
+  "myDataPasswordShow": "Show the password",
+  "myDataPasswordWarning": "If you forget the password, nobody can open the file, not even us.",
+  "myDataPasswordShort": "Use at least {count} characters",
+  "@myDataPasswordShort": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "myDataPasswordDiffers": "The two passwords are not the same",
+  "myDataMade": "Copy made on {date}",
+  "@myDataMade": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "myDataReplaceWarning": "For each ticked part, what is on this phone now is replaced by what is in the file. Untick anything you want to keep.",
+  "myDataCount": "{there} in the file",
+  "@myDataCount": {
+    "placeholders": {
+      "there": {
+        "type": "String"
+      }
+    }
+  },
+  "myDataCounts": "{there} in the file, {here} on this phone now",
+  "@myDataCounts": {
+    "placeholders": {
+      "there": {
+        "type": "String"
+      },
+      "here": {
+        "type": "String"
+      }
+    }
+  },
+  "myDataAskAgain": "Permission to send health details online or show them on the lock screen does not come from the file. Turn it on again if you want it.",
+  "myDataReplace": "Replace the ticked parts",
+  "myDataRestoring": "Bringing your data back",
+  "myDataRestoreFailed": "Could not bring it back. Your earlier data was put back; please check it.",
+  "myDataRestored": "Your data is back",
+  "myDataGroupMe": "My name, number and district",
+  "myDataGroupFamily": "Family members",
+  "myDataGroupPlaces": "Places",
+  "myDataGroupContacts": "Emergency contacts",
+  "myDataGroupPlans": "Preparations and plans",
+  "myDataGroupSettings": "Settings",
+  "myDataGroupChat": "Chat with the assistant",
+  "myDataSmsWaiting": "{count} emergency messages have not been sent yet. If you delete now, they never will be.",
+  "@myDataSmsWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "myDataGoes": "What will be deleted",
+  "myDataGoesList": "• Name, number, photo and district\n• Family and their health details\n• Places, contacts, preparations and plans\n• All chats, voice messages, pictures and videos\n• Messages and reports still waiting to be sent\n• Notifications and the lock-screen card\n• Settings, API keys and this phone’s secret code",
+  "myDataStays": "What this does not delete",
+  "myDataStaysList": "• SMS and messages already sent\n• Reports already sent online, and the app’s online ID number\n• Pictures saved to the gallery\n• Backup files you made",
+  "myDataModel": "Also delete the downloaded AI model",
+  "myDataModelDesc": "This is a very large file. It holds nothing about you.",
+  "myDataUnderstood": "I understand this cannot be undone",
+  "myDataHold": "Press and hold to delete",
+  "myDataHoldHint": "Press and hold the button to delete",
+  "myDataDeleting": "Deleting",
+  "myDataDeleteFailed": "Some of it could not be deleted. Try again.",
+  "myDataDeleted": "Your data is deleted",
+  "myDataReopen": "Close the app and open it again."
 }

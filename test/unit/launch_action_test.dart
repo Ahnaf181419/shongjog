@@ -51,4 +51,13 @@ void main() {
         [LaunchAction.imOk, LaunchAction.imOk, LaunchAction.warnings]);
     expect(launchAction.value, isNull);
   });
+
+  test('a pairing link goes to its own listeners', () async {
+    messenger.setMockMethodCallHandler(
+        channel, (call) async => 'shongjog://pair?v=1');
+    addTearDown(() => launchAction.pairLink.value = null);
+    await launchAction.start();
+    expect(launchAction.value, isNull);
+    expect(launchAction.pairLink.value, 'shongjog://pair?v=1');
+  });
 }
