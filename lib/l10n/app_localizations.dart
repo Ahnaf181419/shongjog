@@ -143,12 +143,6 @@ abstract class AppLocalizations {
   /// **'বন্যা, ঘুর্ণিঝড় বা জরুরি পরিস্থিতিতে অফলাইনে সাহায্য পান। ভয়েস চ্যাট, দ্রুত নির্দেশিকা কার্ড, এবং আশ্রয়কেন্দ্রের তথ্য — সবকিছু আপনার হাতে।'**
   String get onboardingDesc;
 
-  /// No description provided for @onboardingPermRequired.
-  ///
-  /// In bn, this message translates to:
-  /// **'অনুমতি প্রয়োজন'**
-  String get onboardingPermRequired;
-
   /// No description provided for @onboardingNotify.
   ///
   /// In bn, this message translates to:
@@ -191,29 +185,11 @@ abstract class AppLocalizations {
   /// **'SOS মেসেজ (SMS)'**
   String get onboardingPhone;
 
-  /// No description provided for @onboardingPhoneDesc.
-  ///
-  /// In bn, this message translates to:
-  /// **'ইন্টারনেট না থাকলেও পরিবারকে খবর পাঠাতে'**
-  String get onboardingPhoneDesc;
-
-  /// No description provided for @onboardingPermHint.
-  ///
-  /// In bn, this message translates to:
-  /// **'পরবর্তীতে সেটিংস থেকে যেকোনো সময় পরিবর্তন করতে পারবেন'**
-  String get onboardingPermHint;
-
   /// No description provided for @onboardingModelTitle.
   ///
   /// In bn, this message translates to:
   /// **'AI মডেল ডাউনলোড'**
   String get onboardingModelTitle;
-
-  /// No description provided for @onboardingModelDesc.
-  ///
-  /// In bn, this message translates to:
-  /// **'সম্পূর্ণ অফলাইন AI সহায়কের জন্য Gemma 4 E2B মডেল (~2.5 GB) ডাউনলোড করুন।\n\nইন্টারনেট থাকলে ক্লাউড AI কাজ করবে। অফলাইনে ক্লাউড AI ছাড়াই দ্রুত কার্ড ও তথ্যকোষ থেকে উত্তর পাবেন।'**
-  String get onboardingModelDesc;
 
   /// No description provided for @onboardingModelHint.
   ///
@@ -4715,30 +4691,6 @@ abstract class AppLocalizations {
   /// **'সিস্টেম সারসংক্ষেপ'**
   String get adminSystemSummary;
 
-  /// No description provided for @onboardingYourName.
-  ///
-  /// In bn, this message translates to:
-  /// **'আপনার নাম'**
-  String get onboardingYourName;
-
-  /// No description provided for @onboardingNameDesc.
-  ///
-  /// In bn, this message translates to:
-  /// **'অফলাইন মেসেজিং এবং জরুরি যোগাযোগের জন্য আপনার নাম সেট করতে পারেন। এটি ঐচ্ছিক।'**
-  String get onboardingNameDesc;
-
-  /// No description provided for @onboardingNameLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'নাম'**
-  String get onboardingNameLabel;
-
-  /// No description provided for @onboardingNameHint.
-  ///
-  /// In bn, this message translates to:
-  /// **'আপনার নাম লিখুন'**
-  String get onboardingNameHint;
-
   /// No description provided for @chatNoAnswer.
   ///
   /// In bn, this message translates to:
@@ -6058,6 +6010,486 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'এটি এখনো চালু থাকতে পারে। ইন্টারনেট চালু করে আবার চেষ্টা করুন।'**
   String get warnMissingDesc;
+
+  /// No description provided for @sosHoldHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'২ সেকেন্ড চেপে ধরে রাখুন'**
+  String get sosHoldHint;
+
+  /// No description provided for @sosHoldMore.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো কিছু যায়নি। পুরো ২ সেকেন্ড চেপে ধরে রাখুন।'**
+  String get sosHoldMore;
+
+  /// No description provided for @sosDoubleTapHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'চালু করলে ৫ সেকেন্ড গোনা হবে, তারপর মেসেজ যাবে। গোনার সময় বাতিল করা যাবে।'**
+  String get sosDoubleTapHint;
+
+  /// No description provided for @sosGoing.
+  ///
+  /// In bn, this message translates to:
+  /// **'SOS যাচ্ছে'**
+  String get sosGoing;
+
+  /// No description provided for @sosGoingIn.
+  ///
+  /// In bn, this message translates to:
+  /// **'{seconds} সেকেন্ড পরে SOS মেসেজ যাবে'**
+  String sosGoingIn(String seconds);
+
+  /// No description provided for @sosGoingTo.
+  ///
+  /// In bn, this message translates to:
+  /// **'৯৯৯ ও আপনার পরিবারের কাছে মেসেজ যাবে'**
+  String get sosGoingTo;
+
+  /// No description provided for @sosLocating.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার জায়গা খুঁজছি, তারপরই মেসেজ যাবে'**
+  String get sosLocating;
+
+  /// No description provided for @sosCancelBig.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল করুন'**
+  String get sosCancelBig;
+
+  /// No description provided for @sosCancelled.
+  ///
+  /// In bn, this message translates to:
+  /// **'SOS বাতিল হয়েছে। কোনো মেসেজ যায়নি।'**
+  String get sosCancelled;
+
+  /// No description provided for @sosTooLate.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফোন থেমে গিয়েছিল, তাই SOS যায়নি। দরকার হলে আবার চেপে ধরুন, বা ৯৯৯ কল করুন।'**
+  String get sosTooLate;
+
+  /// No description provided for @sosIsOn.
+  ///
+  /// In bn, this message translates to:
+  /// **'SOS চালু আছে'**
+  String get sosIsOn;
+
+  /// No description provided for @sosOpen.
+  ///
+  /// In bn, this message translates to:
+  /// **'SOS চালু আছে। দেখতে চাপুন'**
+  String get sosOpen;
+
+  /// No description provided for @sosWasStopped.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার SOS থেমে গিয়েছিল'**
+  String get sosWasStopped;
+
+  /// No description provided for @sosWasStoppedDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'{time}-এ SOS পাঠিয়েছিলেন, পরে অ্যাপ বন্ধ হয়ে যায়। এখন পরিবারের কাছে নতুন অবস্থান যাচ্ছে না। আবার চালু করবেন, নাকি শেষ করবেন?'**
+  String sosWasStoppedDesc(String time);
+
+  /// No description provided for @sosResume.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবার চালু করুন'**
+  String get sosResume;
+
+  /// No description provided for @sosCallFirst.
+  ///
+  /// In bn, this message translates to:
+  /// **'৯৯৯ মেসেজ না-ও দেখতে পারে। এখনই কল করুন।'**
+  String get sosCallFirst;
+
+  /// No description provided for @sosWho.
+  ///
+  /// In bn, this message translates to:
+  /// **'কাদের কাছে মেসেজ গেছে'**
+  String get sosWho;
+
+  /// No description provided for @sosWhere.
+  ///
+  /// In bn, this message translates to:
+  /// **'অবস্থানের খবর'**
+  String get sosWhere;
+
+  /// No description provided for @sosPersonSent.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ফোন থেকে মেসেজ গেছে'**
+  String get sosPersonSent;
+
+  /// No description provided for @sosPersonWaiting.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো যায়নি। আবার চেষ্টা হবে।'**
+  String get sosPersonWaiting;
+
+  /// No description provided for @sosPersonSending.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাঠানো হচ্ছে...'**
+  String get sosPersonSending;
+
+  /// No description provided for @sosPersonUnknown.
+  ///
+  /// In bn, this message translates to:
+  /// **'গেছে কি না, অ্যাপ জানে না'**
+  String get sosPersonUnknown;
+
+  /// No description provided for @sosNoFamily.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবারের কারও নম্বর রাখা নেই, তাই নতুন অবস্থান কারও কাছে যাবে না।'**
+  String get sosNoFamily;
+
+  /// No description provided for @sosHandedOff.
+  ///
+  /// In bn, this message translates to:
+  /// **'মেসেজ পাঠানোর অনুমতি নেই, তাই মেসেজ অ্যাপ খোলা হয়েছে। সেখানে \"পাঠান\" চাপুন। নতুন অবস্থান নিজে থেকে যাবে না।'**
+  String get sosHandedOff;
+
+  /// No description provided for @sosUpdatesOn.
+  ///
+  /// In bn, this message translates to:
+  /// **'২০০ মিটার সরলে বা প্রতি ১০ মিনিটে শুধু পরিবারকে নতুন অবস্থান পাঠানো হবে, আর {count} বার। এই পাতা খোলা রাখুন: ফোন ঘুমিয়ে গেলে পাঠানো থামতে পারে।'**
+  String sosUpdatesOn(String count);
+
+  /// No description provided for @sosUpdateLast.
+  ///
+  /// In bn, this message translates to:
+  /// **'শেষ অবস্থান গেছে {time}-এ'**
+  String sosUpdateLast(String time);
+
+  /// No description provided for @sosUpdatesDone.
+  ///
+  /// In bn, this message translates to:
+  /// **'{count} বার অবস্থান পাঠানো হয়েছে। আর নিজে থেকে যাবে না। সাহায্য দরকার হলে কল করুন।'**
+  String sosUpdatesDone(String count);
+
+  /// No description provided for @sosUpdateFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন অবস্থান পাঠানো যায়নি। আবার চেষ্টা হবে।'**
+  String get sosUpdateFailed;
+
+  /// No description provided for @sosUpdateGap.
+  ///
+  /// In bn, this message translates to:
+  /// **'{from} থেকে {to} পর্যন্ত ফোন অ্যাপটিকে থামিয়ে রেখেছিল। তখন কোনো অবস্থান যায়নি।'**
+  String sosUpdateGap(String from, String to);
+
+  /// No description provided for @sosNoLocation.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফোন আপনার জায়গা খুঁজে পাচ্ছে না। লোকেশন চালু আছে কি না দেখুন।'**
+  String get sosNoLocation;
+
+  /// No description provided for @sosCount.
+  ///
+  /// In bn, this message translates to:
+  /// **'এ পর্যন্ত {messages}টি মেসেজ গেছে। খরচ {parts}টি এসএমএসের সমান।'**
+  String sosCount(String messages, String parts);
+
+  /// No description provided for @sosSafeNow.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমি এখন নিরাপদ'**
+  String get sosSafeNow;
+
+  /// No description provided for @sosStop.
+  ///
+  /// In bn, this message translates to:
+  /// **'থামান'**
+  String get sosStop;
+
+  /// No description provided for @sosSafeAsk.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবারকে জানাবেন যে আপনি নিরাপদ?'**
+  String get sosSafeAsk;
+
+  /// No description provided for @sosSafeAskBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবারের কাছে একটি মেসেজ যাবে, আর SOS শেষ হবে।'**
+  String get sosSafeAskBody;
+
+  /// No description provided for @sosStopAsk.
+  ///
+  /// In bn, this message translates to:
+  /// **'কাউকে না জানিয়ে থামাবেন?'**
+  String get sosStopAsk;
+
+  /// No description provided for @sosStopAskBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবার ভাববে আপনার এখনো সাহায্য দরকার।'**
+  String get sosStopAskBody;
+
+  /// No description provided for @sosKeepOn.
+  ///
+  /// In bn, this message translates to:
+  /// **'SOS চালু থাক'**
+  String get sosKeepOn;
+
+  /// No description provided for @sosStopped.
+  ///
+  /// In bn, this message translates to:
+  /// **'SOS থেমেছে। পরিবারকে কিছু জানানো হয়নি।'**
+  String get sosStopped;
+
+  /// No description provided for @sosOverNobody.
+  ///
+  /// In bn, this message translates to:
+  /// **'SOS শেষ। জানানোর মতো কারও নম্বর নেই।'**
+  String get sosOverNobody;
+
+  /// No description provided for @sosStayHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'SOS চালু আছে। শেষ করতে \"আমি এখন নিরাপদ\" বা \"থামান\" চাপুন।'**
+  String get sosStayHint;
+
+  /// No description provided for @sosSteps.
+  ///
+  /// In bn, this message translates to:
+  /// **'ধাপে ধাপে দেখুন। SOS চালু থাকবে।'**
+  String get sosSteps;
+
+  /// No description provided for @sosAwayBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপ খোলা না থাকলে অবস্থান পাঠানো থেমে যেতে পারে। ফিরতে চাপুন।'**
+  String get sosAwayBody;
+
+  /// No description provided for @askTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনজন ঠিক আছে তো?'**
+  String get askTitle;
+
+  /// No description provided for @askDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'এসএমএসে জিজ্ঞাসা করুন। তারা উত্তরে ১ বা ২ লিখে পাঠাবে।'**
+  String get askDesc;
+
+  /// No description provided for @askButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'জিজ্ঞাসা করুন'**
+  String get askButton;
+
+  /// No description provided for @askChoose.
+  ///
+  /// In bn, this message translates to:
+  /// **'কাকে জিজ্ঞাসা করবেন?'**
+  String get askChoose;
+
+  /// No description provided for @askSend.
+  ///
+  /// In bn, this message translates to:
+  /// **'{count} জনকে এসএমএস পাঠান'**
+  String askSend(String count);
+
+  /// No description provided for @askCost.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রত্যেকের জন্য সাধারণ এসএমএসের খরচ লাগবে।'**
+  String get askCost;
+
+  /// No description provided for @askTooSoon.
+  ///
+  /// In bn, this message translates to:
+  /// **'একটু আগেই জিজ্ঞাসা করেছেন। ৫ মিনিট পরে আবার পারবেন।'**
+  String get askTooSoon;
+
+  /// No description provided for @askWaiting.
+  ///
+  /// In bn, this message translates to:
+  /// **'{time}-এ জিজ্ঞাসা করেছেন, এখনো উত্তর নেই'**
+  String askWaiting(String time);
+
+  /// No description provided for @askNotGone.
+  ///
+  /// In bn, this message translates to:
+  /// **'{time}-এ পাঠানোর চেষ্টা হয়েছে, এখনো যায়নি'**
+  String askNotGone(String time);
+
+  /// No description provided for @askHandedOff.
+  ///
+  /// In bn, this message translates to:
+  /// **'{time}-এ মেসেজ অ্যাপ খোলা হয়েছে। গেছে কি না, অ্যাপ জানে না।'**
+  String askHandedOff(String time);
+
+  /// No description provided for @askSaidFine.
+  ///
+  /// In bn, this message translates to:
+  /// **'১ বলেছে: ঠিক আছে'**
+  String get askSaidFine;
+
+  /// No description provided for @askSaidHelp.
+  ///
+  /// In bn, this message translates to:
+  /// **'২ বলেছে: সাহায্য চাই'**
+  String get askSaidHelp;
+
+  /// No description provided for @askOpenMessages.
+  ///
+  /// In bn, this message translates to:
+  /// **'মেসেজ খুলুন'**
+  String get askOpenMessages;
+
+  /// No description provided for @askFine.
+  ///
+  /// In bn, this message translates to:
+  /// **'ঠিক আছে, {time}'**
+  String askFine(String time);
+
+  /// No description provided for @askHelp.
+  ///
+  /// In bn, this message translates to:
+  /// **'সাহায্য দরকার, {time}'**
+  String askHelp(String time);
+
+  /// No description provided for @askAgain.
+  ///
+  /// In bn, this message translates to:
+  /// **'{time}-এ আবার জিজ্ঞাসা করেছেন, নতুন উত্তর নেই'**
+  String askAgain(String time);
+
+  /// No description provided for @askFromApp.
+  ///
+  /// In bn, this message translates to:
+  /// **'খবরটি অ্যাপ থেকে এসেছে। কল করে নিশ্চিত হোন।'**
+  String get askFromApp;
+
+  /// No description provided for @askNoPlace.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোথায় আছে, জানা নেই। কল করে জেনে নিন।'**
+  String get askNoPlace;
+
+  /// No description provided for @askMaps.
+  ///
+  /// In bn, this message translates to:
+  /// **'ম্যাপে দেখুন'**
+  String get askMaps;
+
+  /// No description provided for @askNowFine.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখন ঠিক আছে'**
+  String get askNowFine;
+
+  /// No description provided for @askChange.
+  ///
+  /// In bn, this message translates to:
+  /// **'উত্তর বদলান'**
+  String get askChange;
+
+  /// No description provided for @askReceived.
+  ///
+  /// In bn, this message translates to:
+  /// **'কেউ আপনাকে জিজ্ঞাসা করলে নিজে উত্তর দিন: ১ বা ২ লিখে পাঠান, অথবা ওপরের \"আমি ঠিক আছি\" চাপুন। অ্যাপ নিজে থেকে উত্তর দেয় না।'**
+  String get askReceived;
+
+  /// No description provided for @askOpenFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'খোলা গেল না'**
+  String get askOpenFailed;
+
+  /// No description provided for @askTellTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিপদে কাকে খবর দেব?'**
+  String get askTellTitle;
+
+  /// No description provided for @askTellDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'একজনের নাম ও ফোন নম্বর দিন। এক চাপে তাকে জানাতে পারবেন। পরে আরও যোগ করা যাবে।'**
+  String get askTellDesc;
+
+  /// No description provided for @askTellName.
+  ///
+  /// In bn, this message translates to:
+  /// **'তার নাম'**
+  String get askTellName;
+
+  /// No description provided for @askYourName.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার নাম, মেসেজে লেখা থাকবে'**
+  String get askYourName;
+
+  /// No description provided for @askPhoneBad.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফোন নম্বরটি ঠিক করে দিন'**
+  String get askPhoneBad;
+
+  /// No description provided for @askNotSaved.
+  ///
+  /// In bn, this message translates to:
+  /// **'রাখা গেল না। আবার চেষ্টা করুন।'**
+  String get askNotSaved;
+
+  /// No description provided for @askRelation.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনজন'**
+  String get askRelation;
+
+  /// No description provided for @askPlaceMore.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরে আরও জায়গা যোগ করা যাবে।'**
+  String get askPlaceMore;
+
+  /// No description provided for @askPermTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোন অনুমতি কেন লাগে'**
+  String get askPermTitle;
+
+  /// No description provided for @askPermSms.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিপদে পরিবারকে মেসেজ পাঠাতে। প্রতিটি মেসেজে এসএমএসের খরচ লাগে।'**
+  String get askPermSms;
+
+  /// No description provided for @askPermAll.
+  ///
+  /// In bn, this message translates to:
+  /// **'একে একে সব চালু করুন'**
+  String get askPermAll;
+
+  /// No description provided for @askPermHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'না দিলেও অ্যাপ চলবে। পরে সেটিংস থেকে চালু করতে পারবেন।'**
+  String get askPermHint;
+
+  /// No description provided for @askFinishTry.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনই একটি কাজ করে দেখুন'**
+  String get askFinishTry;
+
+  /// No description provided for @askFinishPlan.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবারের পরিকল্পনা করুন'**
+  String get askFinishPlan;
 }
 
 class _AppLocalizationsDelegate

@@ -29,6 +29,19 @@ List<String> checkInPhones(
   return phones.toList();
 }
 
+/// [raw] as a dialler wants it: Bangla digits, spaces and dashes are how people
+/// write a number, not how a radio reads one.
+String cleanPhone(String raw) => String.fromCharCodes([
+      for (final r in raw.runes)
+        if (r >= 0x09E6 && r <= 0x09EF) r - 0x09E6 + 0x30 else r,
+    ]).replaceAll(RegExp(r'[^0-9+]'), '');
+
+/// Equal for two ways of writing one number: 01711…, +880 1711….
+String phoneKey(String raw) {
+  final d = cleanPhone(raw).replaceAll('+', '');
+  return d.length > 10 ? d.substring(d.length - 10) : d;
+}
+
 /// Report id for one check-in, mirroring the beacon's `safe-…` ids.
 /// Passed to `PendingSmsService.enqueue` as `reportId`, which is what
 /// gives the household check-in the queue's restart dedupe and 24h

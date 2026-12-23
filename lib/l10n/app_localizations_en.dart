@@ -34,9 +34,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Get offline help during floods, cyclones, or emergencies. Voice chat, quick guidance cards, and shelter info — everything at your fingertips.';
 
   @override
-  String get onboardingPermRequired => 'Permissions Required';
-
-  @override
   String get onboardingNotify => 'Notifications';
 
   @override
@@ -59,17 +56,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingPhone => 'SOS messages (SMS)';
 
   @override
-  String get onboardingPhoneDesc => 'To tell your family even without internet';
-
-  @override
-  String get onboardingPermHint => 'You can change these anytime from Settings';
-
-  @override
   String get onboardingModelTitle => 'AI Model Download';
-
-  @override
-  String get onboardingModelDesc =>
-      'Download the Gemma 4 E2B model (~2.5 GB) for a fully offline AI assistant.\n\nCloud AI works when online. Offline, you\'ll get quick answers from cards and the knowledge base without cloud AI.';
 
   @override
   String get onboardingModelHint =>
@@ -2486,19 +2473,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminSystemSummary => 'System Summary';
 
   @override
-  String get onboardingYourName => 'Your Name';
-
-  @override
-  String get onboardingNameDesc =>
-      'Set your name for offline messaging and emergency contact. This is optional.';
-
-  @override
-  String get onboardingNameLabel => 'Name';
-
-  @override
-  String get onboardingNameHint => 'Enter your name';
-
-  @override
   String get chatNoAnswer =>
       'I don\'t have an answer for this question. Call 999 for help.';
 
@@ -3267,4 +3241,285 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get warnMissingDesc =>
       'It may still be in force. Turn on the internet and try again.';
+
+  @override
+  String get sosHoldHint => 'Press and hold for 2 seconds';
+
+  @override
+  String get sosHoldMore => 'Nothing was sent. Hold for the full 2 seconds.';
+
+  @override
+  String get sosDoubleTapHint =>
+      'Starts a 5 second countdown, then sends. You can cancel during the countdown.';
+
+  @override
+  String get sosGoing => 'Sending SOS';
+
+  @override
+  String sosGoingIn(String seconds) {
+    return 'SOS message goes in $seconds seconds';
+  }
+
+  @override
+  String get sosGoingTo => 'A message will go to 999 and your family';
+
+  @override
+  String get sosLocating => 'Finding where you are, then the message goes';
+
+  @override
+  String get sosCancelBig => 'Cancel SOS';
+
+  @override
+  String get sosCancelled => 'SOS cancelled. No message was sent.';
+
+  @override
+  String get sosTooLate =>
+      'The phone went to sleep, so no SOS was sent. If you still need help, hold again or call 999.';
+
+  @override
+  String get sosIsOn => 'SOS is on';
+
+  @override
+  String get sosOpen => 'SOS is on. Tap to see it';
+
+  @override
+  String get sosWasStopped => 'Your SOS was cut off';
+
+  @override
+  String sosWasStoppedDesc(String time) {
+    return 'You sent an SOS at $time, then the app closed. Your family is not getting your new location. Turn it on again, or end it?';
+  }
+
+  @override
+  String get sosResume => 'Turn on again';
+
+  @override
+  String get sosCallFirst => '999 may not see texts. Call now.';
+
+  @override
+  String get sosWho => 'Who was texted';
+
+  @override
+  String get sosWhere => 'Location updates';
+
+  @override
+  String get sosPersonSent => 'Sent from this phone';
+
+  @override
+  String get sosPersonWaiting => 'Not sent yet. We will try again.';
+
+  @override
+  String get sosPersonSending => 'Sending...';
+
+  @override
+  String get sosPersonUnknown => 'The app does not know if it was sent';
+
+  @override
+  String get sosNoFamily =>
+      'No family number is saved, so nobody will get your new location.';
+
+  @override
+  String get sosHandedOff =>
+      'This app may not send texts, so your messages app was opened. Press Send there. Your new location will not go by itself.';
+
+  @override
+  String sosUpdatesOn(String count) {
+    return 'If you move 200 metres, or every 10 minutes, only your family gets your new location, $count more times. Keep this page open: updates can stop when the phone sleeps.';
+  }
+
+  @override
+  String sosUpdateLast(String time) {
+    return 'Last location sent at $time';
+  }
+
+  @override
+  String sosUpdatesDone(String count) {
+    return 'Your location was sent $count times. No more will go by themselves. If you need help, call.';
+  }
+
+  @override
+  String get sosUpdateFailed =>
+      'Your new location could not be sent. We will try again.';
+
+  @override
+  String sosUpdateGap(String from, String to) {
+    return 'The phone paused this app from $from to $to. No location was sent then.';
+  }
+
+  @override
+  String get sosNoLocation =>
+      'The phone cannot find where you are. Check that location is on.';
+
+  @override
+  String sosCount(String messages, String parts) {
+    return '$messages messages sent so far. They cost as much as $parts SMS.';
+  }
+
+  @override
+  String get sosSafeNow => 'I am safe now';
+
+  @override
+  String get sosStop => 'Stop';
+
+  @override
+  String get sosSafeAsk => 'Tell your family you are safe?';
+
+  @override
+  String get sosSafeAskBody =>
+      'Your family gets one message, and the SOS ends.';
+
+  @override
+  String get sosStopAsk => 'Stop without telling anyone?';
+
+  @override
+  String get sosStopAskBody => 'Your family will think you still need help.';
+
+  @override
+  String get sosKeepOn => 'Keep SOS on';
+
+  @override
+  String get sosStopped => 'SOS stopped. Your family was not told.';
+
+  @override
+  String get sosOverNobody => 'SOS ended. There was nobody to tell.';
+
+  @override
+  String get sosStayHint =>
+      'SOS is on. To end it, press \"I am safe now\" or \"Stop\".';
+
+  @override
+  String get sosSteps => 'See it step by step. SOS stays on.';
+
+  @override
+  String get sosAwayBody =>
+      'Location updates can stop while the app is not open. Tap to go back.';
+
+  @override
+  String get askTitle => 'Are your people OK?';
+
+  @override
+  String get askDesc => 'Ask by SMS. They reply with 1 or 2.';
+
+  @override
+  String get askButton => 'Ask them';
+
+  @override
+  String get askChoose => 'Who do you want to ask?';
+
+  @override
+  String askSend(String count) {
+    return 'Text $count people';
+  }
+
+  @override
+  String get askCost => 'Each person costs the price of a normal SMS.';
+
+  @override
+  String get askTooSoon => 'You just asked. You can ask again after 5 minutes.';
+
+  @override
+  String askWaiting(String time) {
+    return 'Asked at $time, no answer yet';
+  }
+
+  @override
+  String askNotGone(String time) {
+    return 'Tried at $time, not sent yet';
+  }
+
+  @override
+  String askHandedOff(String time) {
+    return 'Your messages app was opened at $time. This app does not know if it was sent.';
+  }
+
+  @override
+  String get askSaidFine => 'Said 1: fine';
+
+  @override
+  String get askSaidHelp => 'Said 2: needs help';
+
+  @override
+  String get askOpenMessages => 'Open messages';
+
+  @override
+  String askFine(String time) {
+    return 'Fine, $time';
+  }
+
+  @override
+  String askHelp(String time) {
+    return 'Needs help, $time';
+  }
+
+  @override
+  String askAgain(String time) {
+    return 'Asked again at $time, no new answer';
+  }
+
+  @override
+  String get askFromApp => 'This came through the app. Call to make sure.';
+
+  @override
+  String get askNoPlace => 'We do not know where they are. Call and ask.';
+
+  @override
+  String get askMaps => 'See on map';
+
+  @override
+  String get askNowFine => 'Fine now';
+
+  @override
+  String get askChange => 'Change the answer';
+
+  @override
+  String get askReceived =>
+      'If someone asks you, answer yourself: reply 1 or 2, or press \"I\'m safe\" above. The app never answers for you.';
+
+  @override
+  String get askOpenFailed => 'Could not open it';
+
+  @override
+  String get askTellTitle => 'Who should we tell in an emergency?';
+
+  @override
+  String get askTellDesc =>
+      'Give one person\'s name and phone number. You can tell them with one tap, and add more people later.';
+
+  @override
+  String get askTellName => 'Their name';
+
+  @override
+  String get askYourName => 'Your name, to put in the message';
+
+  @override
+  String get askPhoneBad => 'Check the phone number';
+
+  @override
+  String get askNotSaved => 'Could not save this. Try again.';
+
+  @override
+  String get askRelation => 'Family';
+
+  @override
+  String get askPlaceMore => 'You can add more places later.';
+
+  @override
+  String get askPermTitle => 'What each permission is for';
+
+  @override
+  String get askPermSms =>
+      'To text your family in an emergency. Each text costs the price of an SMS.';
+
+  @override
+  String get askPermAll => 'Turn them on one by one';
+
+  @override
+  String get askPermHint =>
+      'The app works without them. You can turn them on later in Settings.';
+
+  @override
+  String get askFinishTry => 'Try one thing now';
+
+  @override
+  String get askFinishPlan => 'Make a family plan';
 }

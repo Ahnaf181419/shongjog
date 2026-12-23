@@ -8,7 +8,6 @@
   "navShelter": "আশ্রয়",
   "onboardingWelcome": "সংযোগে স্বাগতম",
   "onboardingDesc": "বন্যা, ঘুর্ণিঝড় বা জরুরি পরিস্থিতিতে অফলাইনে সাহায্য পান। ভয়েস চ্যাট, দ্রুত নির্দেশিকা কার্ড, এবং আশ্রয়কেন্দ্রের তথ্য — সবকিছু আপনার হাতে।",
-  "onboardingPermRequired": "অনুমতি প্রয়োজন",
   "onboardingNotify": "নোটিফিকেশন",
   "onboardingNotifyDesc": "বিপদের সতর্কতা সাথে সাথে জানাতে",
   "onboardingMic": "মাইক্রোফোন",
@@ -16,10 +15,7 @@
   "onboardingGps": "অবস্থান (GPS)",
   "onboardingGpsDesc": "বিপদে আপনার অবস্থান পরিবারকে জানাতে",
   "onboardingPhone": "SOS মেসেজ (SMS)",
-  "onboardingPhoneDesc": "ইন্টারনেট না থাকলেও পরিবারকে খবর পাঠাতে",
-  "onboardingPermHint": "পরবর্তীতে সেটিংস থেকে যেকোনো সময় পরিবর্তন করতে পারবেন",
   "onboardingModelTitle": "AI মডেল ডাউনলোড",
-  "onboardingModelDesc": "সম্পূর্ণ অফলাইন AI সহায়কের জন্য Gemma 4 E2B মডেল (~2.5 GB) ডাউনলোড করুন।\n\nইন্টারনেট থাকলে ক্লাউড AI কাজ করবে। অফলাইনে ক্লাউড AI ছাড়াই দ্রুত কার্ড ও তথ্যকোষ থেকে উত্তর পাবেন।",
   "onboardingModelHint": "মডেল ডাউনলোড করতে সেটিংস → AI মডেল এ যান।",
   "skip": "স্কিপ",
   "back": "পূর্ববর্তী",
@@ -935,10 +931,6 @@
   "adminWriteMessage": "বার্তা লিখুন…",
   "adminDetailsLink": "বিস্তারিত",
   "adminSystemSummary": "সিস্টেম সারসংক্ষেপ",
-  "onboardingYourName": "আপনার নাম",
-  "onboardingNameDesc": "অফলাইন মেসেজিং এবং জরুরি যোগাযোগের জন্য আপনার নাম সেট করতে পারেন। এটি ঐচ্ছিক।",
-  "onboardingNameLabel": "নাম",
-  "onboardingNameHint": "আপনার নাম লিখুন",
   "chatNoAnswer": "আমার কাছে এই প্রশ্নের উত্তর নেই। ৯৯৯ এ কল করুন।",
   "cloudAiNoAnswer": "কোনো উত্তর পাওয়া যায়নি।",
   "settingsDefaultUsername": "ব্যবহারকারী",
@@ -1534,5 +1526,189 @@
   "warnEnded": "এই সতর্কতা শেষ হয়ে গেছে",
   "warnEndedDesc": "এখন কোন সতর্কতা চলছে, তা দেখে নিন",
   "warnMissing": "এই সতর্কতা এখন আনা যাচ্ছে না",
-  "warnMissingDesc": "এটি এখনো চালু থাকতে পারে। ইন্টারনেট চালু করে আবার চেষ্টা করুন।"
+  "warnMissingDesc": "এটি এখনো চালু থাকতে পারে। ইন্টারনেট চালু করে আবার চেষ্টা করুন।",
+  "sosHoldHint": "২ সেকেন্ড চেপে ধরে রাখুন",
+  "sosHoldMore": "এখনো কিছু যায়নি। পুরো ২ সেকেন্ড চেপে ধরে রাখুন।",
+  "sosDoubleTapHint": "চালু করলে ৫ সেকেন্ড গোনা হবে, তারপর মেসেজ যাবে। গোনার সময় বাতিল করা যাবে।",
+  "sosGoing": "SOS যাচ্ছে",
+  "sosGoingIn": "{seconds} সেকেন্ড পরে SOS মেসেজ যাবে",
+  "@sosGoingIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "sosGoingTo": "৯৯৯ ও আপনার পরিবারের কাছে মেসেজ যাবে",
+  "sosLocating": "আপনার জায়গা খুঁজছি, তারপরই মেসেজ যাবে",
+  "sosCancelBig": "বাতিল করুন",
+  "sosCancelled": "SOS বাতিল হয়েছে। কোনো মেসেজ যায়নি।",
+  "sosTooLate": "ফোন থেমে গিয়েছিল, তাই SOS যায়নি। দরকার হলে আবার চেপে ধরুন, বা ৯৯৯ কল করুন।",
+  "sosIsOn": "SOS চালু আছে",
+  "sosOpen": "SOS চালু আছে। দেখতে চাপুন",
+  "sosWasStopped": "আপনার SOS থেমে গিয়েছিল",
+  "sosWasStoppedDesc": "{time}-এ SOS পাঠিয়েছিলেন, পরে অ্যাপ বন্ধ হয়ে যায়। এখন পরিবারের কাছে নতুন অবস্থান যাচ্ছে না। আবার চালু করবেন, নাকি শেষ করবেন?",
+  "@sosWasStoppedDesc": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sosResume": "আবার চালু করুন",
+  "sosCallFirst": "৯৯৯ মেসেজ না-ও দেখতে পারে। এখনই কল করুন।",
+  "sosWho": "কাদের কাছে মেসেজ গেছে",
+  "sosWhere": "অবস্থানের খবর",
+  "sosPersonSent": "এই ফোন থেকে মেসেজ গেছে",
+  "sosPersonWaiting": "এখনো যায়নি। আবার চেষ্টা হবে।",
+  "sosPersonSending": "পাঠানো হচ্ছে...",
+  "sosPersonUnknown": "গেছে কি না, অ্যাপ জানে না",
+  "sosNoFamily": "পরিবারের কারও নম্বর রাখা নেই, তাই নতুন অবস্থান কারও কাছে যাবে না।",
+  "sosHandedOff": "মেসেজ পাঠানোর অনুমতি নেই, তাই মেসেজ অ্যাপ খোলা হয়েছে। সেখানে \"পাঠান\" চাপুন। নতুন অবস্থান নিজে থেকে যাবে না।",
+  "sosUpdatesOn": "২০০ মিটার সরলে বা প্রতি ১০ মিনিটে শুধু পরিবারকে নতুন অবস্থান পাঠানো হবে, আর {count} বার। এই পাতা খোলা রাখুন: ফোন ঘুমিয়ে গেলে পাঠানো থামতে পারে।",
+  "@sosUpdatesOn": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "sosUpdateLast": "শেষ অবস্থান গেছে {time}-এ",
+  "@sosUpdateLast": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sosUpdatesDone": "{count} বার অবস্থান পাঠানো হয়েছে। আর নিজে থেকে যাবে না। সাহায্য দরকার হলে কল করুন।",
+  "@sosUpdatesDone": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "sosUpdateFailed": "নতুন অবস্থান পাঠানো যায়নি। আবার চেষ্টা হবে।",
+  "sosUpdateGap": "{from} থেকে {to} পর্যন্ত ফোন অ্যাপটিকে থামিয়ে রেখেছিল। তখন কোনো অবস্থান যায়নি।",
+  "@sosUpdateGap": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "sosNoLocation": "ফোন আপনার জায়গা খুঁজে পাচ্ছে না। লোকেশন চালু আছে কি না দেখুন।",
+  "sosCount": "এ পর্যন্ত {messages}টি মেসেজ গেছে। খরচ {parts}টি এসএমএসের সমান।",
+  "@sosCount": {
+    "placeholders": {
+      "messages": {
+        "type": "String"
+      },
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "sosSafeNow": "আমি এখন নিরাপদ",
+  "sosStop": "থামান",
+  "sosSafeAsk": "পরিবারকে জানাবেন যে আপনি নিরাপদ?",
+  "sosSafeAskBody": "পরিবারের কাছে একটি মেসেজ যাবে, আর SOS শেষ হবে।",
+  "sosStopAsk": "কাউকে না জানিয়ে থামাবেন?",
+  "sosStopAskBody": "পরিবার ভাববে আপনার এখনো সাহায্য দরকার।",
+  "sosKeepOn": "SOS চালু থাক",
+  "sosStopped": "SOS থেমেছে। পরিবারকে কিছু জানানো হয়নি।",
+  "sosOverNobody": "SOS শেষ। জানানোর মতো কারও নম্বর নেই।",
+  "sosStayHint": "SOS চালু আছে। শেষ করতে \"আমি এখন নিরাপদ\" বা \"থামান\" চাপুন।",
+  "sosSteps": "ধাপে ধাপে দেখুন। SOS চালু থাকবে।",
+  "sosAwayBody": "অ্যাপ খোলা না থাকলে অবস্থান পাঠানো থেমে যেতে পারে। ফিরতে চাপুন।",
+  "askTitle": "আপনজন ঠিক আছে তো?",
+  "askDesc": "এসএমএসে জিজ্ঞাসা করুন। তারা উত্তরে ১ বা ২ লিখে পাঠাবে।",
+  "askButton": "জিজ্ঞাসা করুন",
+  "askChoose": "কাকে জিজ্ঞাসা করবেন?",
+  "askSend": "{count} জনকে এসএমএস পাঠান",
+  "@askSend": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "askCost": "প্রত্যেকের জন্য সাধারণ এসএমএসের খরচ লাগবে।",
+  "askTooSoon": "একটু আগেই জিজ্ঞাসা করেছেন। ৫ মিনিট পরে আবার পারবেন।",
+  "askWaiting": "{time}-এ জিজ্ঞাসা করেছেন, এখনো উত্তর নেই",
+  "@askWaiting": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "askNotGone": "{time}-এ পাঠানোর চেষ্টা হয়েছে, এখনো যায়নি",
+  "@askNotGone": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "askHandedOff": "{time}-এ মেসেজ অ্যাপ খোলা হয়েছে। গেছে কি না, অ্যাপ জানে না।",
+  "@askHandedOff": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "askSaidFine": "১ বলেছে: ঠিক আছে",
+  "askSaidHelp": "২ বলেছে: সাহায্য চাই",
+  "askOpenMessages": "মেসেজ খুলুন",
+  "askFine": "ঠিক আছে, {time}",
+  "@askFine": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "askHelp": "সাহায্য দরকার, {time}",
+  "@askHelp": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "askAgain": "{time}-এ আবার জিজ্ঞাসা করেছেন, নতুন উত্তর নেই",
+  "@askAgain": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "askFromApp": "খবরটি অ্যাপ থেকে এসেছে। কল করে নিশ্চিত হোন।",
+  "askNoPlace": "কোথায় আছে, জানা নেই। কল করে জেনে নিন।",
+  "askMaps": "ম্যাপে দেখুন",
+  "askNowFine": "এখন ঠিক আছে",
+  "askChange": "উত্তর বদলান",
+  "askReceived": "কেউ আপনাকে জিজ্ঞাসা করলে নিজে উত্তর দিন: ১ বা ২ লিখে পাঠান, অথবা ওপরের \"আমি ঠিক আছি\" চাপুন। অ্যাপ নিজে থেকে উত্তর দেয় না।",
+  "askOpenFailed": "খোলা গেল না",
+  "askTellTitle": "বিপদে কাকে খবর দেব?",
+  "askTellDesc": "একজনের নাম ও ফোন নম্বর দিন। এক চাপে তাকে জানাতে পারবেন। পরে আরও যোগ করা যাবে।",
+  "askTellName": "তার নাম",
+  "askYourName": "আপনার নাম, মেসেজে লেখা থাকবে",
+  "askPhoneBad": "ফোন নম্বরটি ঠিক করে দিন",
+  "askNotSaved": "রাখা গেল না। আবার চেষ্টা করুন।",
+  "askRelation": "আপনজন",
+  "askPlaceMore": "পরে আরও জায়গা যোগ করা যাবে।",
+  "askPermTitle": "কোন অনুমতি কেন লাগে",
+  "askPermSms": "বিপদে পরিবারকে মেসেজ পাঠাতে। প্রতিটি মেসেজে এসএমএসের খরচ লাগে।",
+  "askPermAll": "একে একে সব চালু করুন",
+  "askPermHint": "না দিলেও অ্যাপ চলবে। পরে সেটিংস থেকে চালু করতে পারবেন।",
+  "askFinishTry": "এখনই একটি কাজ করে দেখুন",
+  "askFinishPlan": "পরিবারের পরিকল্পনা করুন"
 }
