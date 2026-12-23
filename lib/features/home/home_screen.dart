@@ -15,6 +15,7 @@ import '../../core/haptics.dart';
 import '../../core/model_manager.dart';
 import '../../core/threat_state_service.dart';
 import '../../main.dart';
+import '../alerts/alert_controller.dart';
 import '../profile/profile_screen.dart';
 import '../household/household_card.dart';
 import '../readiness/readiness_card.dart';
@@ -182,10 +183,10 @@ class _HomeDashboard extends StatelessWidget {
 /// Invisible widget that keeps the Cockpit alive while Home is
 /// mounted:
 ///
-///  - on mount (post-frame) and whenever the network returns — the
-///    same triggers the individual cards use — it runs one fetch pass
+///  - on mount (post-frame), whenever the network returns, every 15
+///    minutes in the foreground, and on resume, it runs one fetch pass
 ///    through [updateThreatState], so `threatStateService` reflects
-///    real feeds, weather, and broadcasts.
+///    real feeds and weather.
 ///  - when the level RISES, it speaks the banner text over TTS, gated
 ///    on `pref_auto_read` exactly the way chat/triage gate it
 ///    (app.dart's TriageTtsBridge: read the pref, default false,
@@ -209,9 +210,32 @@ class _ThreatCockpitListenerState extends State<_ThreatCockpitListener> {
   ThreatLevel _previous = ThreatLevel.peace;
   bool _wasOnline = false;
 
+  static const _refreshEvery = Duration(minutes: 15);
+
+  /// Hopping between apps must not refetch every time on a paid data plan.
+  static const _resumeGap = Duration(minutes: 2);
+
+  late final Timer _timer;
+  late final AppLifecycleListener _lifecycle;
+  bool _refreshing = false;
+  DateTime? _lastRefresh;
+
   @override
   void initState() {
     super.initState();
+    _timer = Timer.periodic(_refreshEvery, (_) {
+      // Null until the platform reports a state, i.e. just launched.
+      final state = WidgetsBinding.instance.lifecycleState;
+      if (state == null || state == AppLifecycleState.resumed) {
+        _refreshThreat();
+      }
+    });
+    _lifecycle = AppLifecycleListener(onResume: () {
+      final last = _lastRefresh;
+      if (last == null || DateTime.now().difference(last) > _resumeGap) {
+        _refreshThreat();
+      }
+    });
     _previous = threatStateService.level;
     _wasOnline = connectivityProvider.isOnline;
     threatStateService.addListener(_onThreatChanged);
@@ -223,6 +247,8 @@ class _ThreatCockpitListenerState extends State<_ThreatCockpitListener> {
 
   @override
   void dispose() {
+    _timer.cancel();
+    _lifecycle.dispose();
     threatStateService.removeListener(_onThreatChanged);
     connectivityProvider.removeListener(_onConnectivityChanged);
     super.dispose();
@@ -236,7 +262,15 @@ class _ThreatCockpitListenerState extends State<_ThreatCockpitListener> {
   }
 
   Future<void> _refreshThreat() async {
-    await updateThreatState(isOnline: connectivityProvider.isOnline);
+    if (_refreshing) return;
+    _refreshing = true;
+    try {
+      final isOnline = connectivityProvider.isOnline;
+      if (isOnline) _lastRefresh = DateTime.now();
+      await updateThreatState(isOnline: isOnline);
+    } finally {
+      _refreshing = false;
+    }
   }
 
   void _onThreatChanged() {
@@ -245,6 +279,8 @@ class _ThreatCockpitListenerState extends State<_ThreatCockpitListener> {
     final rose = level.index > _previous.index;
     _previous = level;
     if (!rose) return;
+    // Already announced before the app was restarted.
+    if (AlertController.seenInEarlierRun(level, DateTime.now())) return;
     // Resolve the announcement text BEFORE any await — never use
     // context across an async gap.
     final l10n = AppLocalizations.of(context);
@@ -568,14 +604,11 @@ class _StatusStripState extends State<_StatusStrip> {
     final onlineLabel = isOnline
         ? AppLocalizations.of(context).statusOnline
         : AppLocalizations.of(context).statusOffline;
-    final dataLabel = AppLocalizations.of(context).dataReady;
-    // One merged node: a screen reader hears the app's state in a single
-    // announcement ("অনলাইনে চলছে, তথ্য প্রস্তুত") instead of two bare
-    // chips. [ExcludeSemantics] keeps the visible words from being read
-    // a second time.
+    // [ExcludeSemantics] keeps the visible words from being read a second
+    // time.
     return Semantics(
       container: true,
-      label: '$onlineLabel, $dataLabel',
+      label: onlineLabel,
       child: ExcludeSemantics(
         child: Row(
           children: [
@@ -584,12 +617,6 @@ class _StatusStripState extends State<_StatusStrip> {
                   ? _LiveDot(color: cs.primary)
                   : _OfflineDot(color: cs.primary),
               label: onlineLabel,
-            ),
-            const SizedBox(width: 8),
-            _StatusChip(
-              leading: Icon(Icons.check_circle_rounded,
-                  size: 14, color: ShongjogTheme.success),
-              label: dataLabel,
             ),
           ],
         ),

@@ -6,6 +6,14 @@ import 'package:shongjog/features/admin/admin_pages.dart';
 import 'package:shongjog/features/admin/admin_widgets.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
 
+class _Broadcasts extends AdminBroadcastService {
+  _Broadcasts(this.result);
+  final BroadcastResult result;
+
+  @override
+  Future<BroadcastResult> addMessage(String text) async => result;
+}
+
 /// Guards the outcomes of the admin design audit — the behaviours that are
 /// easy to regress silently because nothing else in the suite looks at them.
 void main() {
@@ -74,6 +82,39 @@ void main() {
         'বাতিল হবে',
       );
     });
+
+    for (final (result, message, draftAfter) in [
+      (BroadcastResult.sent, 'বার্তা পাঠানো হয়েছে', ''),
+      (
+        BroadcastResult.queued,
+        'এখনো পৌঁছায়নি। ইন্টারনেট ফিরলে বার্তাটি পাঠানো হবে।',
+        ''
+      ),
+      (
+        BroadcastResult.failed,
+        'বার্তা পাঠানো যায়নি। কেউ এটি পায়নি।',
+        'সতর্কবার্তা'
+      ),
+    ]) {
+      testWidgets('a ${result.name} broadcast says so', (tester) async {
+        await tester
+            .pumpWidget(wrap(AdminBroadcastPage(service: _Broadcasts(result))));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'সতর্কবার্তা');
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'পাঠান'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('এখনই পাঠান'));
+        await tester.pumpAndSettle();
+
+        expect(find.text(message), findsOneWidget);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(
+          tester.widget<TextField>(find.byType(TextField)).controller?.text,
+          draftAfter,
+        );
+      });
+    }
 
     testWidgets('Send is disabled while the field is empty', (tester) async {
       await tester.pumpWidget(wrap(const AdminBroadcastPage()));

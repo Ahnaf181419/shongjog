@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:nearby_connections/nearby_connections.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/locale_controller.dart';
@@ -16,7 +15,7 @@ import '../features/community/community_report_screen.dart';
 import '../features/community/community_reports_list.dart';
 import '../features/medical_card/medical_card_screen.dart';
 import '../features/mesh_comm/mesh_radar_screen.dart';
-import '../features/mesh_comm/mesh_call_service.dart';
+import '../features/mesh_comm/mesh_inbox.dart';
 import '../features/mesh_comm/mesh_service.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/quick_cards/quick_card_detail_screen.dart';
@@ -252,6 +251,7 @@ class _StartupGateState extends State<_StartupGate> {
     // Start mesh service once after onboarding (idempotent).
     if (!_meshStarted) {
       _meshStarted = true;
+      meshInbox.start();
       meshService.start().then((result) {
         if (!result.ok) {
           debugPrint(
@@ -259,16 +259,6 @@ class _StartupGateState extends State<_StartupGate> {
             'wifiOn=${result.wifiOn})',
           );
         }
-        // Wire the SOS relay engine regardless — the relay listener is
-        // idempotent and only sends when peers are connected, so wiring
-        // it on a failed start is harmless.
-        meshService.ensureRelayEngine();
-        // C1 FIX: initialize the call service so recorder/player open and
-        // the signalling listener wires up. Without this, voice calls are
-        // permanently dead (_recorderReady / _playerReady stay false).
-        meshCallService.initialize().catchError(
-          (e) => debugPrint('StartupGate: meshCallService init failed: $e'),
-        );
       });
     }
 
@@ -284,31 +274,9 @@ class _MeshLifecycleObserver extends WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused) {
-      // App going to background — stop discovery to save battery.
-      // Keep advertising so other peers can still find us.
-      try {
-        Nearby().stopDiscovery();
-      } catch (e) { debugPrint("[Catch] app: $e"); }
+      meshService.pause();
     } else if (state == AppLifecycleState.resumed) {
-      // App coming to foreground — resume the scan, but NOT underneath a
-      // live connection.
-      //
-      // `resumed` is not rare: it fires for a pulled-down notification
-      // shade, a dismissed permission dialog, the screen waking, or any app
-      // that briefly took focus. This handler used to restart discovery AND
-      // advertising on every one of those, and on `P2P_CLUSTER` both tear
-      // down radio state that an established link is sitting on — so a mesh
-      // chat dropped every time a notification arrived.
-      //
-      // Advertising is deliberately not restarted at all: `paused` above
-      // only stops *discovery*, so advertising was never interrupted and
-      // bouncing it is pure harm. Discovery resumes only when there is no
-      // link to protect; while peers are connected there is nothing to
-      // hunt for, and the radar screen's refresh button stays available for
-      // an explicit user-initiated rescan.
-      if (meshService.isRunning && !meshService.hasLiveLink) {
-        meshService.restartDiscovery();
-      }
+      meshService.resume();
     }
   }
 }

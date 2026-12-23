@@ -48,7 +48,7 @@ class TriageTree {
   /// Note: 'conscious=no' routes to a separate 'breathingUnconscious'
   /// question so we can distinguish the recovery-position case
   /// (unconscious + breathing) from the CPR case (unconscious + not
-  /// breathing). The latter still terminates at the same `cpr` route.
+  /// breathing). Only the latter terminates at the `cpr` route.
   static final List<TriageQuestion> questions = [
     TriageQuestion._(
       'conscious',
@@ -60,7 +60,10 @@ class TriageTree {
       'breathing',
       (ctx) => AppLocalizations.of(ctx).triageQBreathing,
       yesBranch: TriageBranch.next('bleeding'),
-      noBranch: TriageBranch.route(TriageRoute.cpr),
+      // Conscious but not breathing means a blocked airway, not cardiac
+      // arrest: CPR on a conscious person is wrong. The choking card says
+      // to start CPR if they pass out.
+      noBranch: TriageBranch.route(TriageRoute.choking),
     ),
     TriageQuestion._(
       'breathingUnconscious',

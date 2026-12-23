@@ -184,8 +184,9 @@ class LocalNotificationService {
             importance: Importance.max,
             priority: Priority.max,
             fullScreenIntent: true,
-            sound: const RawResourceAndroidNotificationSound('call_ringtone'),
-            // Uses the default system ringtone if call_ringtone.raw is absent.
+            // No custom `sound`: naming a raw resource that is not shipped
+            // makes the plugin reject the whole notification. The channel's
+            // default sound plays instead.
             styleInformation: const BigTextStyleInformation(''),
           ),
         ),

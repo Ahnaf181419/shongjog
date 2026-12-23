@@ -65,6 +65,11 @@ class ShelterMapViewModel extends ChangeNotifier {
   /// Repository-provided shelter list. Empty until [init] completes.
   List<Shelter> shelters = const [];
 
+  /// True once [init] has read the list, however empty it turned out. An
+  /// empty list is the normal state until verified data exists, so it must
+  /// not look like "still loading".
+  bool sheltersLoaded = false;
+
   /// Last GPS fix, or null when no fix is available (yet).
   Position? userPosition;
 
@@ -154,6 +159,8 @@ class ShelterMapViewModel extends ChangeNotifier {
       debugPrint('[ShelterMapVM] shelter load failed: $e');
       shelters = const [];
     }
+    sheltersLoaded = true;
+    if (_disposed) return;
     // Notify immediately so the map renders with shelter markers
     // while GPS resolves in the background.
     notifyListeners();

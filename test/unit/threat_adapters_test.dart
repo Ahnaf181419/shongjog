@@ -13,10 +13,10 @@ void main() {
   const userLon = 90.41;
 
   group('gdacsSignals', () {
-    test('red cyclone alert near the user maps to high severity and the '
-        'warning distance bucket', () {
-      // ~90 km south of the user: inside "near" (150 km), outside
-      // "very near" (50 km) — the bucket that means warning.
+    test('red cyclone alert ~90 km away maps to high severity and crisis',
+        () {
+      // ~90 km south of the user: inside the 100 km cyclone radius. The
+      // eye is hours away, so gale winds and the surge are already here.
       final alert = GdacsAlert(
         title: 'Red alert for Bangladesh',
         latitude: 23.0,
@@ -33,8 +33,7 @@ void main() {
       expect(s.type, HazardType.cyclone);
       expect(s.severity, SignalSeverity.high);
       expect(s.distanceKm, inExclusiveRange(80, 100));
-      // End-to-end through the real evaluator: high severity at ~90 km
-      // must read as warning — never crisis without very-near numbers.
+      // End-to-end through the real evaluator.
       expect(
         evaluateThreatLevel(
           hazards: signals,
@@ -42,7 +41,7 @@ void main() {
           broadcast: null,
           now: DateTime.now(),
         ),
-        ThreatLevel.warning,
+        ThreatLevel.crisis,
       );
     });
 
@@ -201,7 +200,7 @@ void main() {
       final snapshot = WeatherSnapshot(
         tempC: 28,
         humidityPct: 90,
-        precipitationMm: 25,
+        precipitationMmPerHour: 25,
         weatherCode: 95,
         windKph: 70,
         tempMaxC: 30,

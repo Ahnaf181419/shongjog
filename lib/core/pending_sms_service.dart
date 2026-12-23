@@ -1,10 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-import '../features/emergency/emergency_actions.dart';
 import '../features/safe_beacon/sms_queue.dart';
 import 'connectivity_provider.dart';
+import 'sms_channel.dart';
 import 'sms_queue_store.dart';
 
 /// App-lifetime owner of the offline emergency-SMS queue.
@@ -21,25 +23,22 @@ import 'sms_queue_store.dart';
 /// disk on every mutation, and is restored on the next launch.
 class PendingSmsService extends ChangeNotifier {
   PendingSmsService({SmsQueueStore? store, SendSms? sendSms})
-      : _sendSms = sendSms ?? EmergencyActions.sendSmsTo {
+      : _sendSms = sendSms ?? SmsChannel.send {
     _queue = SmsQueue(_send, store: store ?? FileSmsQueueStore());
   }
 
   final SendSms _sendSms;
   late final SmsQueue _queue;
+  Timer? _retry;
+  int _attempts = 0;
 
   /// Swap the persistence layer. Only for tests: the default store resolves
   /// the app documents directory through path_provider, whose Android
-  /// implementation is a JNI call that never returns under `flutter test`,
-  /// so every widget test touching the queue would hang on the first
-  /// persist. An in-memory store keeps the queue logic identical.
-  void useStore(SmsQueueStore store) {
-    _queue.replaceStore(store);
-  }
+  /// implementation is a JNI call that never returns under `flutter test`.
+  void useStore(SmsQueueStore store) => _queue.replaceStore(store);
 
-  /// Entries dropped on the last [initialize] because they had aged past
-  /// [SmsQueue.maxAge]. The safety screen surfaces this once: those messages
-  /// were promised to the user and never went out.
+  /// Entries dropped on [initialize] because they had aged past
+  /// [SmsQueue.maxAge]: promised to the user, never sent.
   int expiredOnRestore = 0;
 
   bool _initialized = false;
@@ -49,47 +48,108 @@ class PendingSmsService extends ChangeNotifier {
 
   Future<bool> _send(String body, String phone) => _sendSms(phone, body);
 
-  /// Restore anything left from a previous launch and start draining when the
-  /// device is online. Best-effort: never throws, never blocks first paint.
+  /// How long a button may spin before the user is told "still waiting". The
+  /// send itself carries on.
+  static const Duration _uiWait = Duration(seconds: 12);
+
+  /// Send [body] to [phones] now, and keep retrying whatever does not go.
+  ///
+  /// SMS needs a cell signal, not internet, so this never looks at
+  /// connectivity. Without the SMS permission it opens the phone's own SMS
+  /// app with the message filled in instead. The counts are what the radio
+  /// confirmed, never what we hoped.
+  Future<SmsReport> sendNow(
+    String body,
+    List<String> phones, {
+    required String reportId,
+  }) async {
+    if (phones.isEmpty) return (sent: 0, pending: 0, handedOff: false);
+    if (!await _permitted(ask: true) && await _openSmsApp(body, phones)) {
+      return (sent: 0, pending: 0, handedOff: true);
+    }
+    for (final phone in phones) {
+      _queue.enqueue(body, phone, reportId: reportId);
+    }
+    _attempts = 0;
+    await drain().timeout(_uiWait, onTimeout: () => 0);
+    final sent = phones.where((p) => _queue.wasSent(reportId, p)).length;
+    return (sent: sent, pending: phones.length - sent, handedOff: false);
+  }
+
+  static Future<bool> _permitted({required bool ask}) async {
+    try {
+      return ask
+          ? await Permission.sms.request().isGranted
+          : await Permission.sms.isGranted;
+    } catch (_) {
+      return true; // No plugin (tests, desktop): let the platform send decide.
+    }
+  }
+
+  static Future<bool> _openSmsApp(String body, List<String> phones) async {
+    try {
+      return await launchUrl(Uri(
+        scheme: 'sms',
+        path: phones.join(';'),
+        query: 'body=${Uri.encodeComponent(body)}',
+      ));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Restore anything left from a previous launch and keep trying for as long
+  /// as the app is alive. Best-effort: never throws, never blocks first paint.
   Future<void> initialize() async {
     if (_initialized) return;
     _initialized = true;
-    connectivityProvider.addListener(_onConnectivityChanged);
+    connectivityProvider.addListener(_tryAgain);
+    AppLifecycleListener(onResume: _tryAgain);
     try {
       expiredOnRestore = await _queue.restore();
       if (expiredOnRestore > 0) notifyListeners();
-      await _onConnectivityChanged();
+      await drain();
     } catch (e) {
       debugPrint('PendingSmsService: restore failed: $e');
     }
   }
 
-  /// Queue one message. [reportId] makes delivery idempotent across restarts.
-  Future<void> enqueue(String body, String phone, {String? reportId}) async {
-    _queue.enqueue(body, phone, reportId: reportId);
-    notifyListeners();
-    await _onConnectivityChanged();
+  void _tryAgain() {
+    _attempts = 0;
+    unawaited(drain());
   }
 
   /// Attempt delivery now. Returns how many were sent.
   Future<int> drain() async {
+    if (_queue.pending == 0) return 0;
     final sent = await _queue.drain();
     if (sent > 0) notifyListeners();
+    _scheduleRetry();
     return sent;
   }
 
-  Future<void> _onConnectivityChanged() async {
-    if (connectivityProvider.isOnline && _queue.pending > 0) {
-      await drain();
-    }
+  /// 1, 2, 4, 8, then every 15 minutes. A message that keeps failing (no
+  /// balance, wrong number) must not be hammered all day.
+  void _scheduleRetry() {
+    _retry?.cancel();
+    if (!_initialized || _queue.pending == 0) return;
+    final minutes = _attempts < 4 ? 1 << _attempts : 15;
+    _attempts++;
+    _retry = Timer(Duration(minutes: minutes), () => unawaited(drain()));
   }
 
   @override
   void dispose() {
-    connectivityProvider.removeListener(_onConnectivityChanged);
+    _retry?.cancel();
+    connectivityProvider.removeListener(_tryAgain);
     super.dispose();
   }
 }
+
+/// What happened to one message: [sent] confirmed by the radio, [pending]
+/// still being retried, or [handedOff] to the phone's own SMS app, where the
+/// user has to press send.
+typedef SmsReport = ({int sent, int pending, bool handedOff});
 
 /// Signature of the platform SMS send, injectable for tests.
 typedef SendSms = Future<bool> Function(String phone, String body);

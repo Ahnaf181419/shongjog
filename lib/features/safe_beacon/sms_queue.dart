@@ -16,22 +16,24 @@ abstract class SmsQueueStore {
 /// Each entry is a JSON-encoded map with `body`, `phone`, and — when the
 /// caller supplies one — a `reportId` used to avoid re-sending after a
 /// restart, plus a `queuedAt` timestamp used to expire stale entries.
-/// [drain] attempts to send every queued message via the injected
-/// [sendOne] callback. On failure the message is re-queued at the
-/// head so the next drain will retry it first.
 ///
-/// The queue has no built-in connectivity awareness — the
-/// `safe_beacon` screen wires the connectivity_provider stream to
-/// call [drain] when the device comes online.
+/// An entry leaves the queue only once [_sendOne] confirms it, so a crash in
+/// the middle of a send repeats a message rather than losing it. Sending
+/// never waits for the disk.
 class SmsQueue {
   final List<String> _pending = [];
   final Future<bool> Function(String body, String phone) _sendOne;
 
-  /// Optional persistence. When null the queue is memory-only, which is
-  /// exactly the pre-existing behaviour and what the unit tests use.
-  SmsQueueStore? _store;
+  /// Entries a running [drain] is already sending, so two overlapping drains
+  /// cannot send the same message twice.
+  final Set<String> _inFlight = {};
 
-  /// Entries older than this are dropped on [restore] rather than delivered.
+  /// Optional persistence. When null the queue is memory-only.
+  SmsQueueStore? _store;
+  Future<int>? _restored;
+  Future<void> _writes = Future.value();
+
+  /// Entries older than this are dropped rather than delivered.
   /// A "you are in danger" SMS arriving two days late is worse than none.
   static const Duration maxAge = Duration(hours: 24);
 
@@ -49,17 +51,23 @@ class SmsQueue {
   /// Pending message count.
   int get pending => _pending.length;
 
+  /// Whether the message for [reportId] to [phone] was confirmed sent.
+  bool wasSent(String reportId, String phone) =>
+      _completed.contains('$reportId|$phone');
+
+  /// Completes when everything written so far is on disk.
+  Future<void> get flushed => _writes;
+
   /// Swap the persistence layer. Used by tests to avoid the file-backed
   /// store's path_provider dependency.
   void replaceStore(SmsQueueStore? store) {
     _store = store;
+    _restored = null;
+    _writes = Future.value();
   }
 
-  /// Append a message. If the queue is empty, the caller may call
-  /// [drain] immediately; if it's non-empty, the message waits.
-  ///
-  /// [reportId] is the id of the SafetyReport this message belongs to; when
-  /// given it makes delivery idempotent across restarts.
+  /// Append a message. [reportId] is the id of the SafetyReport it belongs
+  /// to; when given it makes delivery idempotent across restarts.
   void enqueue(String body, String phone, {String? reportId}) {
     _pending.add(jsonEncode({
       'body': body,
@@ -70,50 +78,66 @@ class SmsQueue {
     unawaited(_persist());
   }
 
-  /// Load anything left over from a previous launch.
+  /// Load anything left over from a previous launch, ahead of messages
+  /// already queued in this one. Runs once; later calls return the same
+  /// result.
   ///
   /// Drops entries older than [maxAge] and entries already delivered. Returns
   /// the number of expired entries dropped so the caller can tell the user
   /// that a promised message never went out.
-  Future<int> restore() async {
+  Future<int> restore() => _restored ??= _load();
+
+  Future<int> _load() async {
     final store = _store;
     if (store == null) return 0;
     final raw = await store.load();
-    _pending.clear();
-    _completed.clear();
-    var expired = 0;
-    final now = DateTime.now().toUtc();
+    final loaded = <String>[];
     for (final entry in raw) {
-      Map<String, dynamic> decoded;
-      try {
-        decoded = jsonDecode(entry) as Map<String, dynamic>;
-      } catch (_) {
-        continue; // malformed, drop
-      }
+      final decoded = _decode(entry);
+      if (decoded == null) continue;
       if (decoded['completed'] == true) {
         final key = decoded['key'] as String?;
-        if (key != null) _completed.add(key);
+        if (key != null && !_completed.contains(key)) _completed.add(key);
         continue;
       }
-      final queuedAt = DateTime.tryParse(decoded['queuedAt'] as String? ?? '');
-      if (queuedAt != null && now.difference(queuedAt) > maxAge) {
-        expired++;
-        continue;
-      }
-      final id = decoded['reportId'] as String?;
-      final phone = decoded['phone'] as String? ?? '';
-      if (id != null && _completed.contains('$id|$phone')) continue;
-      _pending.add(entry);
+      loaded.add(entry);
     }
-    await _persist();
+    loaded.removeWhere((e) {
+      final d = _decode(e)!;
+      final id = d['reportId'] as String?;
+      return id != null && wasSent(id, d['phone'] as String? ?? '');
+    });
+    _pending.insertAll(0, loaded);
+    final expired = _dropExpired();
+    unawaited(_persist());
     return expired;
+  }
+
+  static Map<String, dynamic>? _decode(String entry) {
+    try {
+      return jsonDecode(entry) as Map<String, dynamic>;
+    } catch (_) {
+      return null; // malformed, drop
+    }
+  }
+
+  int _dropExpired() {
+    final now = DateTime.now().toUtc();
+    final before = _pending.length;
+    _pending.removeWhere((e) {
+      if (_inFlight.contains(e)) return false;
+      final d = _decode(e);
+      if (d == null || (d['phone'] as String? ?? '').isEmpty) return true;
+      final at = DateTime.tryParse(d['queuedAt'] as String? ?? '');
+      return at != null && now.difference(at) > maxAge;
+    });
+    return before - _pending.length;
   }
 
   void _markCompleted(Map<String, dynamic> decoded) {
     final id = decoded['reportId'] as String?;
     if (id == null) return;
-    final phone = decoded['phone'] as String? ?? '';
-    final key = '$id|$phone';
+    final key = '$id|${decoded['phone'] as String? ?? ''}';
     if (_completed.contains(key)) return;
     _completed.add(key);
     while (_completed.length > _maxCompleted) {
@@ -121,46 +145,43 @@ class SmsQueue {
     }
   }
 
-  Future<void> _persist() async {
-    final store = _store;
-    if (store == null) return;
-    await store.save([
-      ..._pending,
-      for (final key in _completed) jsonEncode({'completed': true, 'key': key}),
-    ]);
-  }
+  /// Writes run one at a time, and never before [restore] has read the file:
+  /// saving first would erase messages left from the previous launch.
+  Future<void> _persist() => _writes = _writes.then((_) async {
+        final store = _store;
+        if (store == null) return;
+        await restore();
+        await store.save([
+          ..._pending,
+          for (final key in _completed)
+            jsonEncode({'completed': true, 'key': key}),
+        ]);
+      });
 
-  /// Drain until either the queue is empty or a send fails.
-  /// Failed entries are skipped (moved to a retry list) so one
-  /// bad contact does not block the remaining ones.
+  /// Try every waiting message once, all at the same time, so one slow or bad
+  /// number cannot hold up the rest. Failures stay queued in their original
+  /// order. Returns how many were confirmed sent.
   Future<int> drain() async {
-    final List<String> retry = [];
-    int sent = 0;
-    while (_pending.isNotEmpty) {
-      final entry = _pending.removeAt(0);
-      final Map<String, dynamic> decoded;
+    _dropExpired();
+    final batch = _pending.where((e) => !_inFlight.contains(e)).toList();
+    if (batch.isEmpty) return 0;
+    _inFlight.addAll(batch);
+    final results = await Future.wait(batch.map((entry) async {
+      final d = _decode(entry)!;
+      var ok = false;
       try {
-        decoded = jsonDecode(entry) as Map<String, dynamic>;
+        ok = await _sendOne(d['body'] as String? ?? '', d['phone'] as String);
       } catch (_) {
-        // Malformed entry, drop it.
-        continue;
+        // Same as "not sent": it stays queued.
       }
-      final body = decoded['body'] as String? ?? '';
-      final phone = decoded['phone'] as String? ?? '';
-      if (phone.isEmpty) continue;
-      final ok = await _sendOne(body, phone);
-      if (!ok) {
-        retry.add(entry);
-        continue;
+      _inFlight.remove(entry);
+      if (ok) {
+        _pending.remove(entry);
+        _markCompleted(d);
       }
-      _markCompleted(decoded);
-      sent++;
-    }
-    // Re-queue failed entries at the head for the next drain attempt.
-    _pending.insertAll(0, retry);
-    // Persist AFTER the drain, so a crash mid-drain leaves the unsent
-    // entries on disk rather than losing them.
-    await _persist();
-    return sent;
+      return ok;
+    }));
+    unawaited(_persist());
+    return results.where((ok) => ok).length;
   }
 }

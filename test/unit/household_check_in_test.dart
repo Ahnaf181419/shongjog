@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/features/contacts/contact_model.dart';
+import 'package:shongjog/features/emergency/sos_sms_template.dart';
 import 'package:shongjog/features/household/household_check_in.dart';
 import 'package:shongjog/features/household/household_models.dart';
 import 'package:shongjog/features/household/household_store.dart';
@@ -65,10 +66,10 @@ void main() {
     });
   });
 
-  group('checkInSmsBody', () {
+  group('safeSmsBody', () {
     test('carries the safe message and the maps link when GPS exists', () {
       final body =
-          checkInSmsBody('রফিক', '0171', 23.8103, 90.4125);
+          safeSmsBody('রফিক', '0171', 23.8103, 90.4125);
       expect(body, contains('আমি নিরাপদ আছি'));
       expect(body, contains('রফিক'));
       expect(body, contains('0171'));
@@ -76,7 +77,7 @@ void main() {
     });
 
     test('omits the location line when GPS failed quietly', () {
-      final body = checkInSmsBody('রফিক', '0171', null, null);
+      final body = safeSmsBody('রফিক', '0171', null, null);
       expect(body, isNot(contains('maps.google.com')));
     });
   });

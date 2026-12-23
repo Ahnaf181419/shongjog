@@ -29,6 +29,14 @@ class GdacsService {
   static const double _minLon = 87.0;
   static const double _maxLon = 95.0;
 
+  /// Tropical cyclones are kept from the whole Bay of Bengal. Storms that hit
+  /// Bangladesh form around 8-15N and take two to five days to arrive; the
+  /// country box above only sees them in the last day.
+  static const double _cycloneMinLat = 5.0;
+  static const double _cycloneMaxLat = 27.0;
+  static const double _cycloneMinLon = 78.0;
+  static const double _cycloneMaxLon = 100.0;
+
   /// Fetch and parse the GDACS RSS feed, returning alerts within the
   /// Bangladesh bounding box. Empty list if the feed parses but no
   /// alert is in the region; null on offline / transport / parse failure.
@@ -71,7 +79,11 @@ class GdacsService {
       final block = match.group(1) ?? '';
       final alert = GdacsAlert.tryParse(block);
       if (alert == null) continue;
-      if (!_inBangladeshBox(alert.latitude, alert.longitude)) continue;
+      if (!_inBangladeshBox(alert.latitude, alert.longitude) &&
+          !(alert.eventType == 'TC' &&
+              _inBayOfBengal(alert.latitude, alert.longitude))) {
+        continue;
+      }
       // The bounding box alone is not enough to mean "this is Bangladesh"
       // — Bangladesh is surrounded on three sides by India, so the same
       // rectangle that covers it also covers West Bengal, Assam, Meghalaya,
@@ -100,6 +112,12 @@ class GdacsService {
       lat <= _maxLat &&
       lon >= _minLon &&
       lon <= _maxLon;
+
+  static bool _inBayOfBengal(double lat, double lon) =>
+      lat >= _cycloneMinLat &&
+      lat <= _cycloneMaxLat &&
+      lon >= _cycloneMinLon &&
+      lon <= _cycloneMaxLon;
 
   /// GDACS `gdacs:eventtype` codes whose hazards reach across a national
   /// border: earthquake, tropical cyclone, flood. Wildfire (`WF`) and
@@ -130,6 +148,13 @@ class GdacsAlert {
   /// the feed omits it (older items occasionally do).
   final String? eventType;
 
+  /// `gdacs:iscurrent` — GDACS's own word on whether the event is still on.
+  final bool? isCurrent;
+
+  /// `gdacs:todate` — the last moment GDACS has data for. Moves forward with
+  /// every bulletin, unlike [pubDate], which stays at the first one.
+  final DateTime? toDate;
+
   const GdacsAlert({
     required this.title,
     this.description,
@@ -139,7 +164,30 @@ class GdacsAlert {
     required this.longitude,
     required this.severity,
     this.eventType,
+    this.isCurrent,
+    this.toDate,
   });
+
+  /// Whether the event is still happening: true, false, or null when the feed
+  /// gives no lifetime (then the caller's age limit decides).
+  ///
+  /// `iscurrent` alone is not enough. GDACS keeps it true for about four days
+  /// after the last data, which is right for a flood (its `todate` lags by up
+  /// to three days while the water is still up) but would keep a dead cyclone
+  /// alive. Cyclone bulletins come every 6 hours, so a cyclone with no new
+  /// data for [_cycloneSilence] is over. An earthquake is one moment, never
+  /// ongoing, so it reports null.
+  bool? isActiveAt(DateTime now) {
+    if (isCurrent == false) return false;
+    if (eventType == 'EQ') return null;
+    final to = toDate;
+    if (eventType == 'TC' && to != null) {
+      return now.difference(to) <= _cycloneSilence;
+    }
+    return isCurrent;
+  }
+
+  static const _cycloneSilence = Duration(hours: 24);
 
   /// Whether this alert names Bangladesh. False means it is a cross-border
   /// hazard kept for relevance but labelled as being outside the country.
@@ -176,6 +224,15 @@ class GdacsAlert {
       severity: parseGdacsSeverity(block),
       eventType: (_tag(block, 'gdacs:eventtype') ?? _tag(block, 'eventtype'))
           ?.toUpperCase(),
+      isCurrent: switch (_tag(block, 'gdacs:iscurrent')?.toLowerCase()) {
+        'true' => true,
+        'false' => false,
+        _ => null,
+      },
+      toDate: switch (_tag(block, 'gdacs:todate')) {
+        final String raw => _tryParseRfc822(raw),
+        null => null,
+      },
     );
   }
 

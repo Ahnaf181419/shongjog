@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,12 +23,14 @@ void main() {
   // it) and we pump fixed durations instead of pumpAndSettle: the _sending
   // state shows an indeterminate spinner, which never settles.
   setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({});
     // The app-wide queue persists to the app documents directory, which
     // path_provider resolves through a JNI call that never returns under
     // `flutter test` — the first persist would hang the test instead of
     // failing it. An in-memory store keeps the queue logic identical.
     pendingSmsService.useStore(MemorySmsQueueStore());
+    mockSmsPermission();
   });
 
   tearDown(() {
@@ -97,6 +100,8 @@ void main() {
     expect(sent, hasLength(1));
     expect(sent.first['to'], '01700000000');
     expect(sent.first['body'] as String, contains('maps.google.com'));
+    // No name is set: the SMS must not introduce the sender as "User".
+    expect(sent.first['body'] as String, isNot(contains('ব্যবহারকারী')));
     expect(find.byType(SnackBar), findsOneWidget);
   });
 

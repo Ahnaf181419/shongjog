@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shongjog/app/theme.dart';
 import 'package:shongjog/features/onboarding/onboarding_screen.dart';
 import 'package:shongjog/features/settings/settings_screen.dart';
 
@@ -111,6 +112,29 @@ void main() {
       expect(find.text('অনুমতি প্রয়োজন'), findsOneWidget);
       expect(find.text('মাইক্রোফোন'), findsOneWidget);
       expect(find.text('অবস্থান (GPS)'), findsOneWidget);
+    });
+
+    testWidgets('each permission has a visible Allow button on a small phone',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      // The real theme: its buttons are full-width unless told otherwise.
+      await tester.pumpWidget(localizedApp(Theme(
+        data: ShongjogTheme.light(),
+        child: OnboardingScreen(onComplete: () {}),
+      )));
+      await settle(tester);
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.byIcon(Icons.arrow_forward_rounded));
+        await settle(tester);
+      }
+      final allow = find.text('অনুমতি দিন', skipOffstage: false);
+      expect(allow, findsNWidgets(3));
+      for (var i = 0; i < 3; i++) {
+        final r = tester.getRect(allow.at(i));
+        expect(r.left >= 0 && r.right <= 360, isTrue, reason: '$r');
+      }
     });
 
     testWidgets('navigates back from permissions page via back arrow',

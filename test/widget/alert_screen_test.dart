@@ -34,8 +34,8 @@ void main() {
       await tester.pumpWidget(host());
       await tester.pump();
 
-      expect(find.text('বিপদ সংকেত'), findsOneWidget);
-      expect(find.textContaining('আশ্রয়কেন্দ্রের দূরত্ব'), findsOneWidget);
+      expect(find.text('বড় ঝুঁকি'), findsOneWidget);
+      expect(find.textContaining('কোথায় আশ্রয় নেবেন'), findsOneWidget);
     });
 
     testWidgets('crisis shows the great-danger label and its own banner',
@@ -43,8 +43,18 @@ void main() {
       await tester.pumpWidget(host(level: ThreatLevel.crisis));
       await tester.pump();
 
-      expect(find.text('মহাবিপদ সংকেত'), findsOneWidget);
+      expect(find.text('চরম বিপদ'), findsOneWidget);
       expect(find.textContaining('নিরাপদ স্থানে যান'), findsOneWidget);
+    });
+
+    testWidgets('says there is no verified shelter list and who to ask',
+        (tester) async {
+      await tester.pumpWidget(host());
+      await tester.pump();
+
+      expect(find.textContaining('তালিকা নেই'), findsOneWidget);
+      expect(find.textContaining('সিপিপি'), findsOneWidget);
+      expect(find.textContaining('৩৩৩'), findsOneWidget);
     });
 
     testWidgets('offers the three crisis actions', (tester) async {
@@ -90,6 +100,24 @@ void main() {
       await tester.pump();
 
       expect(find.textContaining('GDACS'), findsOneWidget);
+    });
+
+    testWidgets('reads the source and time from the threat service when the '
+        'shell passes none', (tester) async {
+      addTearDown(threatStateService.reset);
+      threatStateService.update(hazards: [
+        HazardSignal(
+          source: HazardSource.gdacs,
+          type: HazardType.cyclone,
+          severity: SignalSeverity.high,
+          distanceKm: 200,
+          eventTime: DateTime.now().subtract(const Duration(hours: 2)),
+        ),
+      ]);
+      await tester.pumpWidget(host());
+      await tester.pump();
+
+      expect(find.text('সূত্র: GDACS · ২ ঘণ্টা আগে'), findsOneWidget);
     });
 
     testWidgets('omits the source line when the feed named none',

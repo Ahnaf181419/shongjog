@@ -119,4 +119,90 @@ void main() {
       expect(emitted.first.text, 'help');
     });
   });
+
+  group('SAFE:/DANGER: reports', () {
+    late List<String> sent;
+    late List<MeshMessage> emitted;
+    late SosRelayListener listener;
+
+    setUp(() {
+      sent = [];
+      emitted = [];
+      listener = SosRelayListener(
+        engine: SosRelayEngine(localDevice: 'me'),
+        sendToAll: (bytes) async => sent.add(utf8.decode(bytes)),
+        emit: emitted.add,
+      );
+    });
+
+    String danger({List<String>? hops, DateTime? at}) => 'DANGER:${jsonEncode({
+              'id': 'danger-1',
+              'userId': 'u-1',
+              'userName': 'রহিম',
+              'userPhone': '01700000000',
+              'status': 'danger',
+              'dangerType': 'flood',
+              'lat': 23.81,
+              'lon': 90.41,
+              'timestamp': (at ?? DateTime.now()).toIso8601String(),
+              'hopCount': 0,
+              'hops': ?hops,
+            })}';
+
+    Future<void> receive(String text) => listener.onIncoming(
+          MeshMessage(
+            senderId: 'b', senderName: 'B',
+            text: text, type: MessageType.text,
+          ),
+          rawBytes: Uint8List.fromList(utf8.encode(text)),
+        );
+
+    test('are relayed in the same format with every field intact', () async {
+      final text = danger();
+      await receive(text);
+
+      expect(sent.single, startsWith('DANGER:'));
+      final before = jsonDecode(text.substring(7)) as Map<String, dynamic>;
+      final after =
+          jsonDecode(sent.single.substring(7)) as Map<String, dynamic>;
+      expect(after, {...before, 'hopCount': 1, 'hops': ['me']});
+      expect(emitted.single.text, text);
+      expect(emitted.single.hopCount, 0);
+    });
+
+    test('are relayed and shown once, however many paths they take', () async {
+      await receive(danger());
+      await receive(danger(hops: ['c']));
+      expect(sent, hasLength(1));
+      expect(emitted, hasLength(1));
+    });
+
+    test('stop at the hop limit but are still shown', () async {
+      await receive(danger(hops: ['a', 'b', 'c', 'd', 'e']));
+      expect(sent, isEmpty);
+      expect(emitted.single.hopCount, 5);
+    });
+
+    test('are not relayed when stale or dated in the future', () async {
+      final now = DateTime.now();
+      await receive(danger(at: now.subtract(const Duration(hours: 2))));
+      await receive(danger(at: now.add(const Duration(hours: 1))));
+      expect(sent, isEmpty);
+    });
+
+    test('of our own are neither re-sent nor shown when they come back',
+        () async {
+      listener.markOwn(danger());
+      await receive(danger(hops: ['b']));
+      expect(sent, isEmpty);
+      expect(emitted, isEmpty);
+    });
+
+    test('hand-typed chat text with the prefix passes through', () async {
+      listener.markOwn('DANGER: water rising');
+      await receive('DANGER: water rising');
+      expect(sent, isEmpty);
+      expect(emitted.single.text, 'DANGER: water rising');
+    });
+  });
 }

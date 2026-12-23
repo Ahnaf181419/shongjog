@@ -18,6 +18,7 @@ import 'shelter_map_view_model.dart';
 import 'shelter_model.dart';
 import 'widgets/gps_banner.dart';
 import 'widgets/nearest_card.dart';
+import 'widgets/no_shelter_list_notice.dart';
 import 'widgets/offline_banner.dart';
 import 'widgets/shelter_list_view.dart';
 import 'widgets/shelter_marker.dart' show buildShelterMarker;
@@ -267,7 +268,7 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
       body: ListenableBuilder(
         listenable: _vm,
         builder: (_, _) {
-          if (_vm.shelters.isEmpty && _vm.gpsFailure == null) {
+          if (!_vm.sheltersLoaded) {
             return const Center(child: CircularProgressIndicator());
           }
           final ranked = _vm.userPosition != null
@@ -292,6 +293,10 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
                                 .map((s) => RankedShelter(s, 0))
                                 .toList(),
                         onTap: (s) => _showShelterSheet(s as Shelter),
+                        onSearchMap: () => setState(() {
+                          _showMap = true;
+                          if (!_vm.showSearchPanel) _vm.toggleSearchPanel();
+                        }),
                       ),
               ),
             ],
@@ -302,6 +307,9 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
   }
 
   bool _showMap = true;
+
+  /// The last place picked from the online map search.
+  LatLng? _searchPin;
 
   /// Screen-reader label for a map marker: the shelter's name plus its
   /// distance from the user. An anonymous green pin tells a non-sighted
@@ -412,6 +420,15 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
                       () => _vm.fetchRoute(s),
                       semanticsLabel: _markerLabel(s),
                     )),
+                if (_searchPin != null)
+                  Marker(
+                    point: _searchPin!,
+                    width: 44,
+                    height: 44,
+                    alignment: Alignment.topCenter,
+                    child: Icon(Icons.place_rounded,
+                        size: 40, color: Theme.of(context).colorScheme.primary),
+                  ),
                 // ── Approved campaign markers (orange, distinct from blue shelters)
                 ...campaignRequestService.approvedRequests.map((c) => Marker(
                       point: LatLng(c.latitude, c.longitude),
@@ -528,7 +545,28 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
               onTapRow: (s) => _vm.fetchRoute(s as Shelter),
             ),
           )
-        else if (_vm.gpsFailure != null)
+        else if (_vm.shelters.isEmpty && !_vm.showSearchPanel)
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: navBarHeight + 16,
+            child: Card(
+              margin: EdgeInsets.zero,
+              // Scrolls at large text sizes instead of covering the map.
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.4,
+                ),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: NoShelterListNotice(onSearch: _vm.toggleSearchPanel),
+                ),
+              ),
+            ),
+          ),
+        if (_vm.gpsFailure != null &&
+            _vm.selectedShelter == null &&
+            (ranked == null || ranked.isEmpty))
           GpsBanner(
             error: _gpsErrorText(_vm.gpsFailure),
             stackedBelowOfflinePill: !_vm.isOnline,
@@ -545,6 +583,7 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
               onClose: _vm.toggleSearchPanel,
               onPoiSelect: (lat, lon, label) {
                 // Drop a pin on the map for the selected POI / place.
+                _searchPin = LatLng(lat, lon);
                 _vm.toggleSearchPanel();
                 _mapController.move(LatLng(lat, lon), 14);
               },

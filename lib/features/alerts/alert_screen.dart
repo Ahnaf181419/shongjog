@@ -12,7 +12,7 @@ import '../../core/bangla_numerals.dart';
 import '../../core/haptics.dart';
 import '../../core/threat_state_service.dart';
 import '../../l10n/app_localizations.dart';
-import '../home/threat_adapters.dart';
+import '../home/nearest_shelter_line.dart';
 import '../voice/tts_service.dart';
 
 /// The app's siren (master plan PHASE 3.1): the full-screen alert that
@@ -44,11 +44,11 @@ class AlertScreen extends StatefulWidget {
   /// lower renders the warning copy rather than an empty screen.
   final ThreatLevel level;
 
-  /// Feed that caused the rise (GDACS / USGS / EONET …). Null while the
-  /// evaluator carries no provenance — see [_provenance].
+  /// Feed that caused the rise (GDACS / USGS / EONET …). When null, the
+  /// screen reads the driving signal from [threatStateService].
   final String? source;
 
-  /// When the rise happened. Shown alongside [source].
+  /// Time of the report from [source].
   final DateTime? raisedAt;
 
   /// The MainShell tab-jump handle, same one [CrisisMode] gets — target 4
@@ -63,6 +63,13 @@ class _AlertScreenState extends State<AlertScreen> {
   /// One TTS engine for the alert voice, configured lazily on the first
   /// actual announcement — the cockpit listener's pattern.
   static final TtsService _tts = TtsService();
+
+  // Read once: the line must keep naming what raised THIS alert, even if a
+  // refresh behind the screen changes the driving signal.
+  late final String? _source = widget.source ?? threatStateService.source;
+  late final DateTime? _raisedAt = widget.source != null
+      ? widget.raisedAt
+      : threatStateService.sourceTime;
 
   @override
   void initState() {
@@ -114,8 +121,8 @@ class _AlertScreenState extends State<AlertScreen> {
   /// Source + time. Never fabricated: with no source there is no line at
   /// all, and the severity label carries the whole message.
   String _provenance(AppLocalizations l10n) {
-    final line = l10n.answerSourceWith(widget.source!);
-    final at = widget.raisedAt;
+    final line = l10n.answerSourceWith(_source!);
+    final at = _raisedAt;
     if (at == null) return line;
     final age = DateTime.now().difference(at);
     if (age.inMinutes < 1) return '$line · ${l10n.justNow}';
@@ -214,26 +221,16 @@ class _AlertScreenState extends State<AlertScreen> {
                 },
               ),
               const SizedBox(height: ShongjogTheme.space4),
-              // Nearest-shelter distance — the same line CrisisMode shows,
-              // omitted rather than faked when there is no GPS fix.
-              ListenableBuilder(
-                listenable: nearestShelterKm,
-                builder: (context, _) {
-                  final km = nearestShelterKm.value;
-                  if (km == null) return const SizedBox.shrink();
-                  return Text(
-                    l10n.crisisNearestShelter(
-                      formatShelterDistance(l10n, km),
-                    ),
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: ShongjogTheme.bodySecondary(context),
-                    ),
-                  );
-                },
+              // The same shelter line CrisisMode shows.
+              NearestShelterLine(
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  height: 1.4,
+                  color: ShongjogTheme.bodySecondary(context),
+                ),
               ),
-              if (widget.source != null) ...[
+              if (_source != null) ...[
                 const SizedBox(height: ShongjogTheme.space3),
                 Text(
                   _provenance(l10n),

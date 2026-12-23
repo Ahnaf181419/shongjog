@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shongjog/core/sms_queue_store.dart';
 import 'package:shongjog/features/safe_beacon/sms_queue.dart';
 
 void main() {
@@ -50,6 +54,60 @@ void main() {
     });
     final sent = await q.drain();
     expect(sent, 0);
+    expect(calls, 0);
+  });
+
+  test('overlapping drains never send the same message twice', () async {
+    final gate = Completer<bool>();
+    var calls = 0;
+    final q = SmsQueue((b, p) {
+      calls++;
+      return gate.future;
+    });
+    q.enqueue('m', 'p1', reportId: 'r');
+    final first = q.drain();
+    final second = q.drain();
+    gate.complete(true);
+    expect(await first + await second, 1);
+    expect(calls, 1);
+    expect(q.wasSent('r', 'p1'), isTrue);
+  });
+
+  test('a message queued before restore does not erase the saved ones',
+      () async {
+    final store = MemorySmsQueueStore();
+    final before = SmsQueue((b, p) async => false, store: store);
+    before.enqueue('old', 'p1', reportId: 'a');
+    await before.flushed;
+
+    final after = SmsQueue((b, p) async => false, store: store);
+    after.enqueue('new', 'p2', reportId: 'b');
+    await after.restore();
+    await after.flushed;
+    expect(after.pending, 2);
+    expect(store.entries, hasLength(2));
+  });
+
+  test('a message still waiting after a day is dropped, not sent late',
+      () async {
+    final store = MemorySmsQueueStore()
+      ..entries = [
+        jsonEncode({
+          'body': 'danger',
+          'phone': 'p1',
+          'queuedAt': DateTime.now()
+              .toUtc()
+              .subtract(const Duration(hours: 25))
+              .toIso8601String(),
+        }),
+      ];
+    var calls = 0;
+    final q = SmsQueue((b, p) async {
+      calls++;
+      return true;
+    }, store: store);
+    expect(await q.restore(), 1);
+    await q.drain();
     expect(calls, 0);
   });
 }

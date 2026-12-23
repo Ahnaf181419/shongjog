@@ -15,6 +15,7 @@ import '../../l10n/app_localizations.dart';
 import '../admin/map_picker_screen.dart';
 import '../audio/sound_service.dart';
 import '../chat/chat_store.dart';
+import '../household/household_store.dart';
 import '../mesh_comm/mesh_service.dart';
 import '../profile/profile_screen.dart';
 import 'model_picker_section.dart';
@@ -38,7 +39,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _autoRead = true;
   bool _voiceInput = true;
   bool _soundEnabled = true;
-  bool _showInsights = true;
+  bool _cloudHousehold = false;
   bool _meshAutoSaveMedia = false;
   String? _kbVersion;
   UserProfileData _profile = UserProfileData.empty;
@@ -58,7 +59,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         _autoRead = prefs.getBool('pref_auto_read') ?? false;
         _voiceInput = prefs.getBool('pref_voice_input') ?? true;
         _soundEnabled = prefs.getBool('pref_sound_enabled') ?? true;
-        _showInsights = prefs.getBool('pref_show_insights') ?? true;
+        _cloudHousehold =
+            prefs.getBool(HouseholdStore.prefCloudHousehold) ?? false;
         _meshAutoSaveMedia =
             prefs.getBool(MeshService.prefAutoSaveMeshMedia) ?? false;
         _kbVersion = prefs.getString('kb_version') ?? 'v1.0';
@@ -118,15 +120,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
               SoundService.instance.setEnabled(v);
             },
           ),
+          // Default OFF: age and health details leave the phone only if the
+          // user says so. The chat code reads the same key.
           SwitchListTile(
-            secondary: const Icon(Icons.lightbulb_rounded),
-            title: Text(AppLocalizations.of(context).prepTips),
-            subtitle: Text(AppLocalizations.of(context).prepTipsDesc),
-            value: _showInsights,
+            secondary: const Icon(Icons.privacy_tip_rounded),
+            title: Text(AppLocalizations.of(context).privacyCloudHousehold),
+            subtitle:
+                Text(AppLocalizations.of(context).privacyCloudHouseholdDesc),
+            value: _cloudHousehold,
             onChanged: (v) async {
-              setState(() => _showInsights = v);
+              setState(() => _cloudHousehold = v);
               final prefs = await SharedPreferences.getInstance();
-              await prefs.setBool('pref_show_insights', v);
+              await prefs.setBool(HouseholdStore.prefCloudHousehold, v);
             },
           ),
           // Default OFF, deliberately. Mesh media arrives from whoever is in
@@ -183,6 +188,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ListTile(
             leading: const Icon(Icons.menu_book_rounded),
             title: Text(AppLocalizations.of(context).kbVersion),
+            // The way into the admin login. Kept out of sight because it is
+            // no use to a citizen; the account claim is what guards it.
+            onLongPress: () => pushNamedSafe(context, AppRoutes.adminLogin),
             trailing: Text(
               _kbVersion ?? '—',
               style: TextStyle(
@@ -239,13 +247,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: Text(AppLocalizations.of(context).aboutAppDesc),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => pushNamedSafe(context, AppRoutes.about),
-          ),
-          ListTile(
-            leading: const Icon(Icons.admin_panel_settings_rounded),
-            title: Text(AppLocalizations.of(context).adminLogin),
-            subtitle: Text(AppLocalizations.of(context).adminLoginDesc),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => pushNamedSafe(context, AppRoutes.adminLogin),
           ),
         ],
       ),

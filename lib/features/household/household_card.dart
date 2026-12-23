@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // material.dart is the repo-wide import; the material_ui sweep is a
@@ -14,12 +13,14 @@ import 'package:flutter/material.dart';
 import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../core/bangla_numerals.dart';
-import '../../core/connectivity_provider.dart';
 import '../../core/firebase_auth_service.dart';
 import '../../core/haptics.dart';
 import '../../core/pending_sms_service.dart';
+import '../../core/quick_location.dart';
 import '../../l10n/app_localizations.dart';
-import '../contacts/contacts_repository.dart';
+import '../emergency/emergency_actions.dart';
+import '../emergency/sms_feedback.dart';
+import '../emergency/sos_sms_template.dart';
 import '../mesh_comm/mesh_service.dart';
 import '../safe_beacon/safety_status_service.dart';
 import 'household_check_in.dart';
@@ -33,15 +34,11 @@ import 'household_store.dart';
 /// check-in, which composes the proven safe-beacon machinery rather than
 /// inventing new plumbing:
 ///
-/// 1. GPS fix, failing quietly (the beacon's `_getGps` pattern);
-/// 2. a safe `SafetyReport` recorded locally + broadcast over the mesh
-///    (real JSON, `echoSelf: false` — exactly `_sendSafe`'s send);
-/// 3. one SMS per household phone and saved emergency contact through
-///    the persistent offline queue, deduped and expired by `reportId`;
-/// 4. feedback: online → "notified N" (success tone), offline →
-///    "queued" (info tone). The queue drains itself when the network
-///    returns — `pendingSmsService` owns that listener for the app's
-///    lifetime.
+/// 1. a quick location, or none;
+/// 2. a safe `SafetyReport` recorded locally + broadcast over the mesh;
+/// 3. one SMS per household phone and saved emergency contact, sent over the
+///    cell network whether or not there is internet, retried until it goes;
+/// 4. feedback from what the radio confirmed.
 ///
 /// Members' own check-ins arriving over mesh/Firestore
 /// (`safetyStatusService`) are recorded in the household store and shown
@@ -113,38 +110,13 @@ class _HouseholdCardState extends State<HouseholdCard> {
 
   // ── 2-tap check-in ──────────────────────────────────────────────
 
-  Future<({String name, String phone, String userId})> _readProfile(
-      AppLocalizations l10n) async {
+  Future<({String name, String phone, String userId})> _readProfile() async {
     final prefs = await SharedPreferences.getInstance();
     return (
-      name: prefs.getString('user_name') ?? l10n.profileDefaultName,
+      name: prefs.getString('user_name')?.trim() ?? '',
       phone: prefs.getString('user_phone') ?? '',
       userId: await stableUserId(prefs),
     );
-  }
-
-  /// GPS fix, quiet on any failure — the beacon's `_getGps`, verbatim
-  /// (it is private there; this copy keeps the card self-contained).
-  Future<({double? lat, double? lon})> _getGps() async {
-    try {
-      var perm = await Geolocator.checkPermission();
-      if (perm == LocationPermission.denied) {
-        perm = await Geolocator.requestPermission();
-      }
-      if (perm == LocationPermission.denied ||
-          perm == LocationPermission.deniedForever) {
-        return (lat: null, lon: null);
-      }
-      final pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
-          timeLimit: Duration(seconds: 5),
-        ),
-      );
-      return (lat: pos.latitude, lon: pos.longitude);
-    } catch (_) {
-      return (lat: null, lon: null);
-    }
   }
 
   Future<void> _checkIn() async {
@@ -155,18 +127,18 @@ class _HouseholdCardState extends State<HouseholdCard> {
     final l10n = AppLocalizations.of(context);
     setState(() => _sending = true);
     try {
-      final me = await _readProfile(l10n);
-      final gps = await _getGps();
+      final me = await _readProfile();
+      final gps = await quickLocation();
       if (!mounted) return;
 
       final report = SafetyReport(
         id: checkInReportId(DateTime.now()),
         userId: me.userId,
-        userName: me.name,
+        userName: me.name.isEmpty ? null : me.name,
         userPhone: me.phone,
         status: SafetyReport.safeStatus,
-        lat: gps.lat,
-        lon: gps.lon,
+        lat: gps?.lat,
+        lon: gps?.lon,
         timestamp: DateTime.now(),
       );
 
@@ -177,39 +149,22 @@ class _HouseholdCardState extends State<HouseholdCard> {
       meshService.sendMessage('SAFE:${jsonEncode(report.toJson())}',
           echoSelf: false);
 
-      // 2. One SMS per household phone + emergency contact. `enqueue`
-      //    itself drains when the provider reports online (the service
-      //    owns the connectivity listener), and the queue's reportId
-      //    dedupe + 24h expiry carry over from the beacon.
-      final contacts = await ContactsRepository.loadCustom();
-      final phones = checkInPhones(profile.members, contacts);
-      final body = checkInSmsBody(me.name, me.phone, gps.lat, gps.lon);
-      for (final phone in phones) {
-        await pendingSmsService.enqueue(body, phone, reportId: report.id);
-      }
-      // shortcut: online assumes the whole batch delivered; a failed
-      // send stays queued and retries — count-per-send isn't observable
-      // through PendingSmsService. Revisit if it ever exposes sent counts.
-      final sent =
-          connectivityProvider.isOnline ? phones.length : 0;
-
+      // 2. One SMS per household phone + emergency contact, sent now over
+      //    the cell network and retried until it goes.
+      final sms = await pendingSmsService.sendNow(
+        safeSmsBody(me.name, me.phone, gps?.lat, gps?.lon),
+        await EmergencyActions.familyPhones(),
+        reportId: report.id,
+      );
       if (!mounted) return;
-      final outcome =
-          checkInOutcome(sent: sent, pending: phones.length - sent);
-      final content = switch (outcome) {
-        CheckInOutcome.sent => l10n.householdCheckInSent(
-            numberForLocale(sent, l10n.localeName)),
-        CheckInOutcome.queued => l10n.householdCheckInQueued,
-        CheckInOutcome.noRecipients => l10n.safetyNoContacts,
-      };
-      // A soft double-tick: the check-in is a confirmation, not an alarm.
-      unawaited(HapticService.checkInSent());
+      // A soft double-tick, only when something really went out.
+      if (sms.sent > 0) unawaited(HapticService.checkInSent());
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(content),
+          content: Text(smsFeedback(l10n, sms)),
           backgroundColor: ShongjogTheme.toneFill(
               context,
-              outcome == CheckInOutcome.sent
+              sms.sent > 0
                   ? SemanticTone.success
                   : SemanticTone.info),
         ),

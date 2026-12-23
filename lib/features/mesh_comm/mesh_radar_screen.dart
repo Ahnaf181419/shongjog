@@ -95,13 +95,21 @@ class _MeshRadarScreenState extends State<MeshRadarScreen>
   }
 
   Future<void> _startMesh() async {
+    // Listen before starting: if the start fails now, a retry on app resume
+    // still brings this screen to life.
+    _peerSub = meshService.peers.listen((peers) {
+      if (!mounted) return;
+      setState(() {
+        _peers = peers;
+        _started = meshService.isRunning;
+      });
+    });
+
     if (!meshService.isRunning) {
       final result = await meshService.start();
       if (!mounted) return;
       if (!result.ok) {
         final msg = switch (result.reason) {
-          'wifi_off' =>
-            AppLocalizations.of(context).meshWifiOff,
           'permissions' =>
             AppLocalizations.of(context).meshPermissions,
           _ => AppLocalizations.of(context).meshStartFailed,
@@ -115,10 +123,6 @@ class _MeshRadarScreenState extends State<MeshRadarScreen>
 
     if (!mounted) return;
     setState(() => _started = true);
-
-    _peerSub = meshService.peers.listen((peers) {
-      if (mounted) setState(() => _peers = peers);
-    });
 
     // Kick off a fresh scan immediately on (re-)entry so the peer list
     // populates without waiting for the first periodic tick.
@@ -142,16 +146,36 @@ class _MeshRadarScreenState extends State<MeshRadarScreen>
     super.dispose();
   }
 
+  void _onRecordingDone(bool sent) {
+    if (!mounted) return;
+    setState(() => _recording = false);
+    if (!sent) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).meshNoDevice)),
+      );
+    }
+  }
+
+  Future<void> _sendText(String raw) async {
+    final text = raw.trim();
+    if (text.isEmpty) return;
+    HapticService.lightTap();
+    _msgCtrl.clear();
+    final ok = await meshService.sendMessage(text);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).meshNoDevice)),
+      );
+    }
+  }
+
   Future<void> _toggleRecording() async {
     HapticService.lightTap();
     if (_recording) {
-      await meshVoiceService.stopRecordingAndSend();
-      if (mounted) setState(() => _recording = false);
+      _onRecordingDone(await meshVoiceService.stopRecordingAndSend());
     } else {
       final ok = await meshVoiceService.startRecording(
-        onAutoStop: () {
-          if (mounted) setState(() => _recording = false);
-        },
+        onAutoStop: _onRecordingDone,
       );
       if (ok && mounted) {
         setState(() => _recording = true);
@@ -396,42 +420,12 @@ class _MeshRadarScreenState extends State<MeshRadarScreen>
                               contentPadding:
                                   EdgeInsets.symmetric(horizontal: 16),
                             ),
-                            onSubmitted: (text) {
-                              final trimmed = text.trim();
-                              if (trimmed.isNotEmpty) {
-                                HapticService.lightTap();
-                                final ok = meshService.sendMessage(trimmed);
-                                _msgCtrl.clear();
-                                if (!ok && mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                          AppLocalizations.of(context).meshNoDevice),
-                                    ),
-                                  );
-                                }
-                              }
-                            },
+                            onSubmitted: _sendText,
                           ),
                         ),
                         const SizedBox(width: 8),
                         IconButton.filled(
-                          onPressed: () {
-                            final text = _msgCtrl.text.trim();
-                            if (text.isNotEmpty) {
-                              HapticService.lightTap();
-                              final ok = meshService.sendMessage(text);
-                              _msgCtrl.clear();
-                              if (!ok && mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                        AppLocalizations.of(context).meshNoDevice),
-                                  ),
-                                );
-                              }
-                            }
-                          },
+                          onPressed: () => _sendText(_msgCtrl.text),
                           icon: const Icon(Icons.send_rounded),
                           style: IconButton.styleFrom(
                             backgroundColor: cs.primary,

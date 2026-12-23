@@ -153,6 +153,24 @@ class _TriageWizardScreenState extends State<TriageWizardScreen> {
       body: SafeArea(
         child: route == null ? _buildQuestion(context) : _buildRoute(context, route),
       ),
+      // Pinned outside the scroll view so calling for help never needs a
+      // scroll, however long the step list is.
+      bottomNavigationBar: route == null
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                child: FilledButton.icon(
+                  onPressed: () => _call999(context),
+                  icon: const Icon(Icons.phone_rounded),
+                  label: Text(AppLocalizations.of(context).triageCall999),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(64),
+                    backgroundColor: cs.error,
+                  ),
+                ),
+              ),
+            ),
     );
   }
 
@@ -287,39 +305,11 @@ class _TriageWizardScreenState extends State<TriageWizardScreen> {
             const SizedBox(height: 12),
             _RecapChip(state: _state),
             const SizedBox(height: 16),
-            _InlineSteps(cardId: _cardIdFor(route)),
+            _InlineSteps(
+              cardId: _cardIdFor(route),
+              onViewCard: () => _openMatchingCard(context, route),
+            ),
             const SizedBox(height: 24),
-            // main_shell pattern (audit F13): the label names the action
-            // AND its destination. The inner button keeps handling sighted
-            // taps.
-            Semantics(
-              button: true,
-              enabled: true,
-              label: '${l10n.triageViewCard} — ${l10n.quickCardsTitle}',
-              onTap: () => _openMatchingCard(context, route),
-              child: ExcludeSemantics(
-                child: FilledButton.icon(
-                  onPressed: () => _openMatchingCard(context, route),
-                  icon: const Icon(Icons.check_rounded),
-                  label: Text(l10n.triageViewCard),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(64),
-                    backgroundColor: cs.primary,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: () => _call999(context),
-              icon: const Icon(Icons.phone_rounded),
-              label: Text(l10n.triageCall999),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(64),
-                backgroundColor: cs.error,
-              ),
-            ),
-            const SizedBox(height: 12),
             Semantics(
               button: true,
               enabled: true,
@@ -563,13 +553,14 @@ class _RecapChipState extends State<_RecapChip> {
   }
 }
 
-/// Compact "act now" list on the terminal screen — renders the first
-/// three steps of the matching [QuickCard] inline so the bystander
-/// can begin care without navigating away. The full card is still
-/// one tap away via the "View Card" CTA.
+/// "Act now" list on the terminal screen — renders every step of the
+/// matching [QuickCard] inline. A cut-off list is dangerous: the later
+/// steps carry the warnings (infants, when to start CPR). The full card
+/// is still one tap away via the "View Card" CTA in the header.
 class _InlineSteps extends StatelessWidget {
   final String cardId;
-  const _InlineSteps({required this.cardId});
+  final VoidCallback onViewCard;
+  const _InlineSteps({required this.cardId, required this.onViewCard});
 
   @override
   Widget build(BuildContext context) {
@@ -579,23 +570,23 @@ class _InlineSteps extends StatelessWidget {
       future: loadQuickCards(l10n.localeName),
       builder: (context, snap) {
         final card = _InlineStepsLookup._findCard(cardId, snap.data, l10n);
-        final steps = card.steps.take(3).toList();
-        return _InlineStepsBody(steps: steps, card: card, l10n: l10n, cs: cs);
+        return _InlineStepsBody(
+            card: card, l10n: l10n, cs: cs, onViewCard: onViewCard);
       },
     );
   }
 }
 
 class _InlineStepsBody extends StatelessWidget {
-  final List<String> steps;
   final QuickCardEntry card;
   final AppLocalizations l10n;
   final ColorScheme cs;
+  final VoidCallback onViewCard;
   const _InlineStepsBody({
-    required this.steps,
     required this.card,
     required this.l10n,
     required this.cs,
+    required this.onViewCard,
   });
 
   @override
@@ -615,18 +606,38 @@ class _InlineStepsBody extends StatelessWidget {
             children: [
               Icon(Icons.flash_on_rounded, size: 16, color: cs.primary),
               const SizedBox(width: 6),
-              Text(
-                l10n.triageDoNow,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: cs.onPrimaryContainer,
+              Expanded(
+                child: Text(
+                  l10n.triageDoNow,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: cs.onPrimaryContainer,
+                  ),
+                ),
+              ),
+              // main_shell pattern (audit F13): the label names the action
+              // AND its destination. The inner button keeps handling
+              // sighted taps.
+              Semantics(
+                button: true,
+                enabled: true,
+                label: '${l10n.triageViewCard} — ${l10n.quickCardsTitle}',
+                onTap: onViewCard,
+                child: ExcludeSemantics(
+                  child: TextButton(
+                    onPressed: onViewCard,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
+                    child: Text(l10n.triageViewCard),
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          ...steps.asMap().entries.map((entry) {
+          ...card.steps.asMap().entries.map((entry) {
             return Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: Row(

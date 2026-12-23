@@ -47,13 +47,7 @@ void main() {
       final d = RegisteredDevice.fromJson('doc-abc', const {});
       expect(d.uid, 'doc-abc');
       expect(d.name, '');
-      expect(d.isAdmin, isFalse);
       expect(d.lastSeen, isNull);
-    });
-
-    test('reads the admin role written by claimAdminRole on the same doc', () {
-      final d = RegisteredDevice.fromJson('u1', const {'role': 'admin'});
-      expect(d.isAdmin, isTrue);
     });
   });
 
@@ -72,17 +66,14 @@ void main() {
       expect(doc.data()!['lastSeen'], isA<String>());
     });
 
-    test('registerSelf merges, so a heartbeat never wipes the admin role '
-        'claimed on the same doc', () async {
+    test('registerSelf writes only the keys firestore.rules allows', () async {
       final fs = FakeFirebaseFirestore();
-      await fs.collection('users').doc('u1').set({'role': 'admin'});
       final svc = DeviceRegistryService(firestore: fs, uidProvider: () => 'u1');
 
       await svc.registerSelf();
 
       final doc = await fs.collection('users').doc('u1').get();
-      expect(doc.data()!['role'], 'admin');
-      expect(doc.data()!['lastSeen'], isNotNull);
+      expect(doc.data()!.keys, unorderedEquals(['uid', 'name', 'lastSeen']));
     });
 
     test('registerSelf is a no-op before anonymous sign-in lands', () async {

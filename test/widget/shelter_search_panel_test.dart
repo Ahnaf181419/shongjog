@@ -259,6 +259,26 @@ void main() {
       expect(find.text('খুলনা'), findsNothing);
     });
 
+    testWidgets('with no verified list it says so and points to the numbers',
+        (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('bn'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: ShelterSearchPanel(
+            ranked: const [],
+            onSelect: (_) {},
+            onClose: () {},
+          ),
+        ),
+      ));
+
+      expect(find.textContaining('তালিকা নেই'), findsOneWidget);
+      expect(find.textContaining('ইউনিয়ন পরিষদ'), findsOneWidget);
+      expect(find.text('জরুরি নম্বর'), findsOneWidget);
+    });
+
     testWidgets('division chip narrows results to that division',
         (tester) async {
       await tester.pumpWidget(MaterialApp(

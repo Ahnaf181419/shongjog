@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
 
 import '../../knowledge/kb_loader.dart';
@@ -54,7 +57,7 @@ class ChatRepository {
   /// Optional shelter list for the conversational shelter-search feature
   /// (Option 1 in docs/AI-MAP-FEATURES.md). When null, shelter-intent
   /// queries fall through to the normal RAG path.
-  final List<Shelter> Function()? shelterProvider;
+  final FutureOr<List<Shelter>> Function()? shelterProvider;
 
   /// Optional user-location provider for shelter ranking. Returns the
   /// user's GPS as a `(lat, lon)` record, or null when unavailable.
@@ -146,7 +149,7 @@ class ChatRepository {
           hits: hits,
           persona: persona,
           localeCode: localeCode,
-          household: household,
+          household: await _cloudMayUseHousehold() ? household : null,
         );
         final answer = await cloudAi!.generateWithHistory(
           userMessage: userMessage,
@@ -249,6 +252,17 @@ class ChatRepository {
   /// Household facts for the personalized prompt block. Never throws and
   /// never blocks: any failure means "no household context", and the
   /// answer proceeds unpersonalized.
+  /// Names, ages and illnesses leave the phone only if the user switched it
+  /// on in Settings. Any doubt means no.
+  static Future<bool> _cloudMayUseHousehold() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(HouseholdStore.prefCloudHousehold) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<HouseholdProfile?> _loadHousehold() async {
     try {
       return await (householdProvider ?? HouseholdStore.load)();
@@ -305,10 +319,16 @@ class ChatRepository {
   /// The tool schema stays exported for the model-facing paths that still
   /// use it and for the dispatcher's envelope tests.
   Future<String?> _tryShelterToolPath(String userQuery, {Locale? locale}) async {
+    final shelters = await shelterProvider!();
+    if (shelters.isEmpty) {
+      // Say so. Falling through would let the model make one up.
+      return ShelterToolResultFormatter.toMessage(
+        const [],
+        localeCode: locale?.languageCode ?? 'bn',
+      );
+    }
     final pos = await userLocationProvider!();
     if (pos == null) return null;
-    final shelters = shelterProvider!();
-    if (shelters.isEmpty) return null;
 
     final count = ShelterToolDispatcher.parseRequestedCount(userQuery);
     final ranked = ShelterToolDispatcher.dispatch(

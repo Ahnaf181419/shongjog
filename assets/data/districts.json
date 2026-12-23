@@ -13,11 +13,8 @@
       "মাদারীপুর",
       "শরীয়তপুর",
       "কিশোরগঞ্জ",
-      "নেত্রকোণা",
-      "টঙ্গী",
-      "কুমিল্লা",
-      "চাঁদপুর",
-      "লক্ষ্মীপুর"
+      "নরসিংদী",
+      "টাঙ্গাইল"
     ],
     "চট্টগ্রাম": [
       "চট্টগ্রাম",
@@ -27,7 +24,10 @@
       "খাগড়াছড়ি",
       "ফেনী",
       "নোয়াখালী",
-      "লক্ষ্মীপুর"
+      "লক্ষ্মীপুর",
+      "কুমিল্লা",
+      "চাঁদপুর",
+      "ব্রাহ্মণবাড়িয়া"
     ],
     "রাজশাহী": [
       "রাজশাহী",
@@ -48,14 +48,16 @@
       "মাগুরা",
       "নড়াইল",
       "কুষ্টিয়া",
-      "মেহেরপুর"
+      "মেহেরপুর",
+      "চুয়াডাঙ্গা"
     ],
     "বরিশাল": [
       "বরিশাল",
       "পটুয়াখালী",
       "পিরোজপুর",
       "ভোলা",
-      "বরগুনা"
+      "বরগুনা",
+      "ঝালকাঠি"
     ],
     "সিলেট": [
       "সিলেট",
@@ -70,14 +72,14 @@
       "লালমনিরহাট",
       "নীলফামারী",
       "পঞ্চগড়",
-      "ঠাকুরগাঁও"
+      "ঠাকুরগাঁও",
+      "গাইবান্ধা"
     ],
     "ময়মনসিংহ": [
       "ময়মনসিংহ",
       "জামালপুর",
       "শেরপুর",
-      "নেত্রকোণা",
-      "টাঙ্গাইল"
+      "নেত্রকোণা"
     ]
   },
   "en": {
@@ -93,11 +95,8 @@
       "Madaripur",
       "Shariatpur",
       "Kishoreganj",
-      "Netrokona",
-      "Tongi",
-      "Cumilla",
-      "Chandpur",
-      "Lakshmipur"
+      "Narsingdi",
+      "Tangail"
     ],
     "Chattogram": [
       "Chattogram",
@@ -107,7 +106,10 @@
       "Khagrachhari",
       "Feni",
       "Noakhali",
-      "Lakshmipur"
+      "Lakshmipur",
+      "Cumilla",
+      "Chandpur",
+      "Brahmanbaria"
     ],
     "Rajshahi": [
       "Rajshahi",
@@ -128,14 +130,16 @@
       "Magura",
       "Narail",
       "Kushtia",
-      "Meherpur"
+      "Meherpur",
+      "Chuadanga"
     ],
     "Barishal": [
       "Barishal",
       "Patuakhali",
       "Pirojpur",
       "Bhola",
-      "Barguna"
+      "Barguna",
+      "Jhalokathi"
     ],
     "Sylhet": [
       "Sylhet",
@@ -150,14 +154,14 @@
       "Lalmonirhat",
       "Nilphamari",
       "Panchagarh",
-      "Thakurgaon"
+      "Thakurgaon",
+      "Gaibandha"
     ],
     "Mymensingh": [
       "Mymensingh",
       "Jamalpur",
       "Sherpur",
-      "Netrokona",
-      "Tangail"
+      "Netrokona"
     ]
   }
 }

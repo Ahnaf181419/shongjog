@@ -88,6 +88,44 @@ class SosPayload {
         'hops': hops,
       });
 
+  /// Whether [text] is a `SAFE:`/`DANGER:` safety report.
+  static bool isReport(String text) =>
+      text.startsWith('SAFE:') || text.startsWith('DANGER:');
+
+  /// Read a `SAFE:{json}` / `DANGER:{json}` report as a relayable payload.
+  ///
+  /// Reports keep their own wire format at every hop instead of being wrapped
+  /// in [encode]'s: phones on an older version only understand
+  /// `SAFE:`/`DANGER:`, and this way they can read a relayed report too. The
+  /// path travels as an extra `hops` key, which they ignore.
+  ///
+  /// The count comes from `hops`, not from the peer-supplied `hopCount`.
+  static SosPayload fromReport(String text) {
+    final m = jsonDecode(text.substring(text.indexOf(':') + 1))
+        as Map<String, dynamic>;
+    final hops = (m['hops'] as List? ?? const []).cast<String>();
+    return SosPayload(
+      id: m['id'] as String,
+      originName: m['userName'] as String? ?? '',
+      originPhone: m['userPhone'] as String? ?? '',
+      message: text,
+      lat: (m['lat'] as num?)?.toDouble(),
+      lon: (m['lon'] as num?)?.toDouble(),
+      timestamp: DateTime.parse(m['timestamp'] as String),
+      hopCount: hops.length,
+      hops: hops,
+    );
+  }
+
+  /// Inverse of [fromReport]: the original report, every field intact, with
+  /// this payload's hop count and path.
+  String encodeReport() {
+    final colon = message.indexOf(':') + 1;
+    final m = jsonDecode(message.substring(colon)) as Map<String, dynamic>;
+    return message.substring(0, colon) +
+        jsonEncode({...m, 'hopCount': hopCount, 'hops': hops});
+  }
+
   static SosPayload decode(String raw) {
     final m = jsonDecode(raw) as Map<String, dynamic>;
     return SosPayload(

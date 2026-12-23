@@ -1,20 +1,29 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/app/router.dart';
+import 'package:shongjog/core/firebase_auth_service.dart';
 import 'package:shongjog/features/admin/admin_login_screen.dart';
 import 'package:shongjog/features/admin/admin_pages.dart';
 import 'package:shongjog/features/admin/admin_panel_screen.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
 
+import '../fake_admin_auth.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  Widget wrapLogin({VoidCallback? onLogin}) {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  Widget wrapLogin({FakeAdminAuth? auth}) {
     return MaterialApp(
       locale: const Locale('bn'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const AdminLoginScreen(),
+      home: AdminLoginScreen(
+          auth: FirebaseAuthService(
+              auth: auth ?? FakeAdminAuth(hasClaim: true))),
       routes: {
         AppRoutes.adminPanel: (_) => const AdminPanelScreen(),
         AppRoutes.adminDashboard: (_) => const AdminDashboardPage(),
@@ -46,7 +55,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('অ্যাডমিন প্যানেল প্রবেশাধিকার'), findsOneWidget);
-      expect(find.text('ব্যবহারকারীর নাম'), findsOneWidget);
+      expect(find.text('ইমেইল'), findsOneWidget);
       expect(find.text('পাসওয়ার্ড'), findsOneWidget);
       expect(find.text('প্রবেশ করুন'), findsOneWidget);
     });
@@ -58,37 +67,43 @@ void main() {
       await tester.tap(find.text('প্রবেশ করুন'));
       await tester.pumpAndSettle();
 
-      expect(find.text('ব্যবহারকারীর নাম লিখুন'), findsOneWidget);
+      expect(find.text('ইমেইল লিখুন'), findsOneWidget);
       expect(find.text('পাসওয়ার্ড লিখুন'), findsOneWidget);
     });
 
-    testWidgets('shows error on wrong credentials', (tester) async {
-      await tester.pumpWidget(wrapLogin());
+    Future<void> signIn(WidgetTester tester, FakeAdminAuth auth) async {
+      await tester.pumpWidget(wrapLogin(auth: auth));
       await tester.pumpAndSettle();
-
       await tester.enterText(
-          find.widgetWithText(TextFormField, 'ব্যবহারকারীর নাম'), 'wrong');
+          find.widgetWithText(TextFormField, 'ইমেইল'), 'a@example.org');
       await tester.enterText(
-          find.widgetWithText(TextFormField, 'পাসওয়ার্ড'), 'wrong');
+          find.widgetWithText(TextFormField, 'পাসওয়ার্ড'), 'pw');
       await tester.tap(find.text('প্রবেশ করুন'));
       await tester.pumpAndSettle();
+    }
 
-      expect(find.text('ভুল ব্যবহারকারীর নাম অথবা পাসওয়ার্ড।'), findsOneWidget);
+    testWidgets('shows error on wrong credentials', (tester) async {
+      await signIn(
+          tester,
+          FakeAdminAuth(
+              hasClaim: true,
+              signInError: FirebaseAuthException(code: 'invalid-credential')));
+      expect(find.text('ভুল ইমেইল অথবা পাসওয়ার্ড।'), findsOneWidget);
+      expect(find.byType(AdminPanelScreen), findsNothing);
+    });
+
+    testWidgets('refuses an account without the admin claim', (tester) async {
+      final auth = FakeAdminAuth(hasClaim: false);
+      await signIn(tester, auth);
+      expect(find.text('এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই।'), findsOneWidget);
+      expect(find.byType(AdminPanelScreen), findsNothing);
+      expect(auth.currentUser!.isAnonymous, isTrue);
     });
 
     testWidgets('accepts valid credentials', (tester) async {
-      await tester.pumpWidget(wrapLogin());
-      await tester.pumpAndSettle();
-
-      await tester.enterText(
-          find.widgetWithText(TextFormField, 'ব্যবহারকারীর নাম'), 'admin');
-      await tester.enterText(
-          find.widgetWithText(TextFormField, 'পাসওয়ার্ড'), 'admin123');
-      await tester.tap(find.text('প্রবেশ করুন'));
-      await tester.pumpAndSettle();
-
-      // Should navigate away from login screen (error should not be present)
-      expect(find.text('ভুল ব্যবহারকারীর নাম অথবা পাসওয়ার্ড।'), findsNothing);
+      await signIn(tester, FakeAdminAuth(hasClaim: true));
+      expect(find.byType(AdminPanelScreen), findsOneWidget);
+      expect(find.byType(AdminLoginScreen), findsNothing);
     });
   });
 

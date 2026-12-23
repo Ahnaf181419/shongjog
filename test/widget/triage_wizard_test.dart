@@ -69,8 +69,8 @@ void main() {
     expect(find.text('রক্তপাত বন্ধ করুন'), findsOneWidget);
   });
 
-  testWidgets('yes-no-yes lands on bleeding route (no breathing)', (tester) async {
-    // breathing=no -> cpr (terminal).
+  testWidgets('conscious + not breathing -> choking terminal, not cpr',
+      (tester) async {
     await tester.pumpWidget(
       localizedApp(const TriageWizardScreen()),
     );
@@ -78,7 +78,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('না'));
     await tester.pumpAndSettle();
-    expect(find.text('সিপিআর শুরু করুন'), findsOneWidget);
+    expect(find.text('গলায় কিছু আটকেছে — আগে পিঠে ৫ বার আঘাত করুন'),
+        findsOneWidget);
+    expect(find.text('সিপিআর শুরু করুন'), findsNothing);
   });
 
   testWidgets('reset button clears answers', (tester) async {
@@ -186,7 +188,8 @@ void main() {
       tester,
       taps: const ['হ্যাঁ', 'হ্যাঁ', 'না', 'না', 'না', 'না', 'না'],
     );
-    expect(find.text('শ্বাসরোধ — পিঠে ও পেটে চাপ দিন'), findsOneWidget);
+    expect(find.text('গলায় কিছু আটকেছে — আগে পিঠে ৫ বার আঘাত করুন'),
+        findsOneWidget);
     await tester.tap(find.text('কার্ড দেখুন'));
     await tester.pumpAndSettle();
     expect(find.text('শ্বাসরোধ (আটকে যাওয়া)'), findsOneWidget);
@@ -249,12 +252,28 @@ void main() {
         findsOneWidget);
   });
 
-  testWidgets('inline steps never show steps 4+ on the terminal screen',
+  testWidgets('terminal screen shows every step of the matching card',
       (tester) async {
-    await _driveToTerminal(tester, taps: const ['হ্যাঁ', 'হ্যাঁ', 'হ্যাঁ']);
-    // The 4th step of the bleeding card is "না থামলে ৯৯৯ এ কল করুন".
-    // It must not appear inline — only the deep CTA shows it.
-    expect(find.textContaining('৯৯৯ এ কল করুন'), findsNothing);
+    await _driveToTerminal(tester, taps: const ['হ্যাঁ', 'না']);
+    final cards = await loadQuickCards('bn');
+    final choking = cards.firstWhere((c) => c.id == 'choking');
+    expect(choking.steps.length, greaterThan(3));
+    for (final step in choking.steps) {
+      expect(find.text(step), findsOneWidget, reason: 'missing: $step');
+    }
+  });
+
+  testWidgets('the 999 button is on screen without scrolling on a small phone',
+      (tester) async {
+    await _driveToTerminal(tester, taps: const ['হ্যাঁ', 'না']);
+    tester.view.physicalSize = const Size(960, 1704); // 320 x 568 dp
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('৯৯৯ কল করুন').hitTestable(), findsOneWidget);
+    // The last button is reachable by scrolling, and 999 stays put.
+    await tester.scrollUntilVisible(find.text('৯৯৯ কে জানান'), 200);
+    await tester.pumpAndSettle();
+    expect(find.text('৯৯৯ কল করুন').hitTestable(), findsOneWidget);
   });
 
   // ── Cycle 5 (E): TTS auto-read on each new question ─────────────────
@@ -367,7 +386,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(AppBar),
-        matching: find.text('ট্রায়াজ উইজার্ড'),
+        matching: find.text('জরুরি সহায়ক'),
       ),
       findsOneWidget,
     );
@@ -380,7 +399,7 @@ Future<void> _driveToTerminal(
   TriageTts? tts,
 }) async {
   // Use a phone-sized viewport so the terminal screen with longer
-  // Bangla titles ('ডুবে যাওয়া — নিষ্কাশন ও সিপিআর') has room.
+  // Bangla titles ('ডুবে যাওয়া — পানি থেকে তুলে শ্বাস দেখুন') has room.
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.resetPhysicalSize);

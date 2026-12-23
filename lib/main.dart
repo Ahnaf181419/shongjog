@@ -120,6 +120,15 @@ Future<void> main() async {
 /// `main()` before `runApp()`. Order is preserved exactly; only the timing
 /// moved. Each step stays individually non-fatal.
 Future<void> _initBackendServices() async {
+  // Unsent emergency SMS first: they need only a cell signal and a local file,
+  // so nothing network-bound may stand in front of them.
+  unawaited(pendingSmsService.initialize());
+  // Same reasoning for the on-device model: picking it reads the disk only.
+  try {
+    await modelManager.autoSelectBestModel();
+  } catch (e) {
+    debugPrint('Model auto-select failed: $e');
+  }
   // Firestore backend for the admin panel (campaigns, broadcasts, safety
   // reports) — cross-device sync so an admin on one phone can see data
   // submitted on another. Anonymous auth only, no PII beyond what the
@@ -182,9 +191,6 @@ Future<void> _initBackendServices() async {
   // app — not just the Bluetooth peers within mesh range of the admin.
   try {
     await deviceRegistryService.initialize();
-    // Restore any emergency SMS queued while offline in a previous session.
-    // Unawaited: it reads a file and must not block first paint.
-    unawaited(pendingSmsService.initialize());
   } catch (e) {
     debugPrint('DeviceRegistryService init failed: $e');
   }
@@ -204,11 +210,6 @@ Future<void> _initBackendServices() async {
     await communityReportService.initialize();
   } catch (e) {
     debugPrint('CommunityReportService init failed: $e');
-  }
-  try {
-    await modelManager.autoSelectBestModel();
-  } catch (e) {
-    debugPrint('Model auto-select failed: $e');
   }
   // Warm the engine in the background, so the FIRST AI tap doesn't pay for it.
   //

@@ -75,6 +75,20 @@ void main() {
         reason: 'Use a dedicated monochrome silhouette, not the app icon.');
   });
 
+  test('every custom notification sound named in Dart is shipped', () {
+    // `call_ringtone` never existed, so every incoming-call notification was
+    // rejected by the plugin and the failure swallowed.
+    final source =
+        File('lib/core/local_notification_service.dart').readAsStringSync();
+    final names = RegExp(r"RawResourceAndroidNotificationSound\('(\w+)'\)")
+        .allMatches(source)
+        .map((m) => m.group(1));
+    final shipped = Directory('$resDir/raw')
+        .listSync()
+        .map((f) => f.path.split(Platform.pathSeparator).last.split('.').first);
+    expect(shipped, containsAll(names));
+  });
+
   group('adaptive launcher icon', () {
     // minSdk is 26, so every device this ships to uses an adaptive-icon
     // launcher. Without these, the launcher shrinks the legacy PNG onto a
@@ -109,5 +123,14 @@ void main() {
           reason: 'launcher_icon.png is RGB with no alpha channel, which is '
               'how the black corners got baked in.');
     });
+  });
+
+  test('health details and keys are kept out of Android backups', () {
+    final manifest =
+        File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+    expect(manifest, contains('android:allowBackup="false"'));
+    expect(manifest,
+        contains('android:dataExtractionRules="@xml/data_extraction_rules"'));
+    expect(File('$resDir/xml/data_extraction_rules.xml').existsSync(), isTrue);
   });
 }

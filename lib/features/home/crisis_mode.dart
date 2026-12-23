@@ -7,7 +7,7 @@ import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../core/haptics.dart';
 import '../../l10n/app_localizations.dart';
-import 'threat_adapters.dart';
+import 'nearest_shelter_line.dart';
 
 /// THE moment (master plan PHASE 1.2, design.md section 1: calm in
 /// crisis). The whole home surface collapses to three giant targets —
@@ -102,23 +102,14 @@ class CrisisMode extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: ShongjogTheme.space5),
-                ListenableBuilder(
-                  listenable: nearestShelterKm,
-                  builder: (context, _) {
-                    final km = nearestShelterKm.value;
-                    if (km == null) return const SizedBox.shrink();
-                    return Text(
-                      l10n.crisisNearestShelter(
-                        formatShelterDistance(l10n, km),
-                      ),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: ShongjogTheme.bodySecondary(context),
-                      ),
-                    );
-                  },
+                NearestShelterLine(
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    height: 1.4,
+                    color: ShongjogTheme.bodySecondary(context),
+                  ),
                 ),
               ],
             ),

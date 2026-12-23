@@ -6,7 +6,7 @@ import 'package:flutter/material.dart'; // ignore: deprecated_member_use
 import '../../app/theme.dart';
 import '../../core/threat_state_service.dart';
 import '../../l10n/app_localizations.dart';
-import 'threat_adapters.dart';
+import 'nearest_shelter_line.dart';
 
 /// The watch/warning strip that sits directly under the status strip.
 ///
@@ -62,33 +62,22 @@ class ThreatBanner extends StatelessWidget {
               ),
             ],
           ),
-          // Shelter distance only at warning — the moment the plan
-          // turns from "prepare" into "know where you would go". Omits
-          // itself entirely when no fix is available.
+          // Shelter line only at warning — the moment the plan turns from
+          // "prepare" into "know where you would go".
           if (isWarning)
-            ListenableBuilder(
-              listenable: nearestShelterKm,
-              builder: (context, _) {
-                final km = nearestShelterKm.value;
-                if (km == null) return const SizedBox.shrink();
-                return Padding(
-                  padding: const EdgeInsets.only(
-                    top: ShongjogTheme.space1,
-                    left: 26, // icon (18) + gap: aligns under the label
-                  ),
-                  child: Text(
-                    l10n.crisisNearestShelter(
-                      formatShelterDistance(l10n, km),
-                    ),
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      height: 1.3,
-                      color: ShongjogTheme.toneInk(context, tone),
-                    ),
-                  ),
-                );
-              },
+            Padding(
+              padding: const EdgeInsets.only(
+                top: ShongjogTheme.space1,
+                left: 26, // icon (18) + gap: aligns under the label
+              ),
+              child: NearestShelterLine(
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  height: 1.3,
+                  color: ShongjogTheme.toneInk(context, tone),
+                ),
+              ),
             ),
         ],
       ),

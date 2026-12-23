@@ -9,9 +9,10 @@ void main() {
       expect(TriageTree.walk([false, false]), TriageRoute.cpr);
     });
 
-    test('conscious + not breathing -> cpr', () {
-      // conscious=yes, breathing=no -> cpr.
-      expect(TriageTree.walk([true, false]), TriageRoute.cpr);
+    test('conscious + not breathing -> choking, never cpr', () {
+      // conscious=yes, breathing=no -> blocked airway. CPR on a conscious
+      // person is wrong.
+      expect(TriageTree.walk([true, false]), TriageRoute.choking);
     });
 
     test('unconscious + breathing -> recovery position', () {

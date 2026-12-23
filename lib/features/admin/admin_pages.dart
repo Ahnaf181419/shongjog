@@ -194,7 +194,6 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
             name: d.name.isNotEmpty ? d.name : l10n.adminUnknownDevice,
             detail: _lastSeenLabel(l10n, lang, d.lastSeen),
             isOnline: d.isOnline,
-            isAdmin: d.isAdmin,
             isNearby: d.name.isNotEmpty && meshNames.contains(d.name),
           );
         }
@@ -226,7 +225,6 @@ class _DeviceTile extends StatelessWidget {
   final String detail;
   final bool detailIsMonospace;
   final bool isOnline;
-  final bool isAdmin;
   final bool isNearby;
 
   const _DeviceTile({
@@ -234,7 +232,6 @@ class _DeviceTile extends StatelessWidget {
     required this.detail,
     this.detailIsMonospace = false,
     required this.isOnline,
-    this.isAdmin = false,
     this.isNearby = false,
   });
 
@@ -263,10 +260,6 @@ class _DeviceTile extends StatelessWidget {
         title: Row(
           children: [
             Flexible(child: Text(name, overflow: TextOverflow.ellipsis)),
-            if (isAdmin) ...[
-              const SizedBox(width: 8),
-              _Chip(label: l10n.adminDeviceAdmin, tint: cs.primary),
-            ],
             if (isNearby) ...[
               const SizedBox(width: 8),
               _Chip(label: l10n.adminDeviceNearby, tint: cs.tertiary),
@@ -463,7 +456,10 @@ class _AdminDamageReportsPageState extends State<AdminDamageReportsPage> {
 /// It now asks once, shows the message in the shape it will actually
 /// arrive in, and keeps the log visible underneath.
 class AdminBroadcastPage extends StatefulWidget {
-  const AdminBroadcastPage({super.key});
+  const AdminBroadcastPage({super.key, this.service});
+
+  /// Injectable for tests; the app uses the shared [adminBroadcastService].
+  final AdminBroadcastService? service;
 
   @override
   State<AdminBroadcastPage> createState() => _AdminBroadcastPageState();
@@ -475,6 +471,8 @@ class _AdminBroadcastPageState extends State<AdminBroadcastPage> {
   static const int _maxChars = 280;
 
   final _controller = TextEditingController();
+  late final AdminBroadcastService _service =
+      widget.service ?? adminBroadcastService;
   bool _sending = false;
 
   @override
@@ -482,12 +480,12 @@ class _AdminBroadcastPageState extends State<AdminBroadcastPage> {
     super.initState();
     // Drives the live counter and the Send button's enabled state.
     _controller.addListener(_onTextChanged);
-    adminBroadcastService.addListener(_onTextChanged);
+    _service.addListener(_onTextChanged);
   }
 
   @override
   void dispose() {
-    adminBroadcastService.removeListener(_onTextChanged);
+    _service.removeListener(_onTextChanged);
     _controller.removeListener(_onTextChanged);
     _controller.dispose();
     super.dispose();
@@ -511,13 +509,20 @@ class _AdminBroadcastPageState extends State<AdminBroadcastPage> {
     if (confirmed != true || !mounted) return;
 
     setState(() => _sending = true);
-    await adminBroadcastService.addMessage(text);
+    final result = await _service.addMessage(text);
     if (!mounted) return;
-    _controller.clear();
+    // A failed broadcast keeps the draft so the admin can try again.
+    if (result != BroadcastResult.failed) _controller.clear();
     setState(() => _sending = false);
     final l10n = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.adminBroadcastSuccess)),
+      SnackBar(
+        content: Text(switch (result) {
+          BroadcastResult.sent => l10n.adminBroadcastSuccess,
+          BroadcastResult.queued => l10n.adminBroadcastQueued,
+          BroadcastResult.failed => l10n.adminBroadcastFailed,
+        }),
+      ),
     );
   }
 
@@ -536,7 +541,7 @@ class _AdminBroadcastPageState extends State<AdminBroadcastPage> {
     final lang = Localizations.localeOf(context).languageCode;
     final used = _controller.text.characters.length;
     final over = used > _maxChars;
-    final sent = adminBroadcastService.messages;
+    final sent = _service.messages;
 
     return ListView(
       padding: const EdgeInsets.all(16),

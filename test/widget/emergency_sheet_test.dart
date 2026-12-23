@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shongjog/core/sms_queue_store.dart';
+import 'package:shongjog/core/pending_sms_service.dart';
 import 'package:shongjog/features/emergency/emergency_sheet.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
 
 import 'fake_url_launcher.dart';
+import 'test_app.dart' show mockSmsPermission;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
   Widget wrapEmergency() {
     return MaterialApp(
       locale: const Locale('bn'),
@@ -122,6 +127,8 @@ void main() {
       // Indoors at an exhibition, and in a real flood, GPS often never
       // resolves. _sendSos degrades to a gpsWarning and must still send.
       SharedPreferences.setMockInitialValues({});
+      mockSmsPermission();
+      pendingSmsService.useStore(MemorySmsQueueStore());
       final sent = <Map<String, dynamic>>[];
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('dev.hackathon.shongjog/sms'),
@@ -146,6 +153,65 @@ void main() {
 
       expect(tester.takeException(), isNull,
           reason: 'a GPS failure must not take the sheet down');
+      expect(sent.map((m) => m['to']), contains('999'));
+      // Still open, still pushing the call: 999 may not read texts.
+      expect(find.byType(EmergencySheet), findsOneWidget);
+      expect(find.textContaining('এখনই কল করুন'), findsOneWidget);
+    });
+  });
+
+  testWidgets('without SMS permission the SMS app opens with the message ready',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    mockSmsPermission(granted: false);
+    final launcher = installFakeUrlLauncher();
+    await tester.pumpWidget(wrapEmergency());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('পরিবর্তে SOS পাঠান'));
+    await tester.pumpAndSettle();
+    final url = Uri.parse(launcher.launchedUrls.single);
+    expect(url.scheme, 'sms');
+    expect(url.path, contains('999'));
+    expect(url.toString(), isNot(contains('+')));
+    expect(find.textContaining('পাঠান" চাপুন'), findsOneWidget);
+  });
+
+  group('EmergencySheet — reachable by everyone', () {
+    testWidgets('slider and SOS stay on a small screen at the largest text',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MediaQuery.withClampedTextScaling(
+        minScaleFactor: 2,
+        maxScaleFactor: 2,
+        child: wrapEmergency(),
+      ));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      const screen = Rect.fromLTWH(0, 0, 360, 640);
+      for (final f in [
+        find.byKey(const Key('emergencySlideKnob')),
+        find.text('পরিবর্তে SOS পাঠান'),
+      ]) {
+        final r = tester.getRect(f);
+        expect(screen.contains(r.topLeft) && screen.contains(r.bottomRight),
+            isTrue, reason: '$f is at $r');
+      }
+    });
+
+    testWidgets('with a screen reader a plain button dials', (tester) async {
+      final launcher = installFakeUrlLauncher();
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(accessibleNavigation: true);
+      addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await tester.pumpWidget(wrapEmergency());
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('emergencySlideKnob')), findsNothing);
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+      expect(launcher.launchedUrls.single, startsWith('tel:'));
     });
   });
 }

@@ -21,7 +21,6 @@ void main() {
     final fakeFs = FakeFirebaseFirestore();
     final auth = FirebaseAuthService(
       auth: MockFirebaseAuth(signedIn: true),
-      firestore: fakeFs,
     );
     service = CommunityReportService(firestore: fakeFs, auth: auth);
     // Prime the asset-backed strings so the form renders its labels on the

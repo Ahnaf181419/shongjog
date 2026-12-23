@@ -125,6 +125,35 @@ void main() {
       expect(hits.first.chunk.id, 'water');
     });
 
+    test('a corrected chunk text rebuilds the cache', () async {
+      final cacheFile = File('${tmp.path}/v.bin');
+      final a = EmbeddingRetriever(
+        embedder: _FakeEmbedder(Float32List.fromList([1, 0, 0])),
+        chunks: _chunks,
+        cacheFile: cacheFile,
+      );
+      expect(await a.ensureIndex(), isTrue);
+
+      final old = _chunks.first;
+      final fakeB = _FakeEmbedder(Float32List.fromList([1, 0, 0]));
+      final b = EmbeddingRetriever(
+        embedder: fakeB,
+        chunks: [
+          Chunk(
+            id: old.id,
+            topic: old.topic,
+            source: old.source,
+            text: '${old.text} সংশোধিত',
+            keywordsBn: old.keywordsBn,
+          ),
+          ..._chunks.skip(1),
+        ],
+        cacheFile: cacheFile,
+      );
+      expect(await b.ensureIndex(), isTrue);
+      expect(fakeB.calls, _chunks.length);
+    });
+
     test('stale cache (chunk count changed) is rebuilt', () async {
       final cacheFile = File('${tmp.path}/v.bin');
       final a = EmbeddingRetriever(

@@ -48,7 +48,6 @@ class _MeshChatScreenState extends State<MeshChatScreen> {
   final AudioPlayer _player = AudioPlayer();
   final MeshChatStore _store = MeshChatStore();
   final _imagePicker = ImagePicker();
-  Future<void>? _lastPersist;
 
   @override
   void initState() {
@@ -62,8 +61,7 @@ class _MeshChatScreenState extends State<MeshChatScreen> {
         .listen((m) {
       if (mounted) {
         setState(() => _messages.add(m));
-        _scrollToBottom();
-        _persistMessages();
+        _scrollToBottom(); // MeshInbox does the saving
       }
     });
     // Track live peer status so AppBar updates without needing to pop/re-enter.
@@ -83,26 +81,19 @@ class _MeshChatScreenState extends State<MeshChatScreen> {
     );
     if (mounted && stored.isNotEmpty) {
       setState(() {
-        _messages.addAll(stored.map((m) => m.toMeshMessage()));
+        // A message that arrived while the file was loading is in _messages
+        // and may be in the file too.
+        final live = _messages
+            .where((m) => !stored.any((s) =>
+                s.timestamp == m.timestamp && s.senderId == m.senderId))
+            .toList();
+        _messages
+          ..clear()
+          ..addAll(stored.map((m) => m.toMeshMessage()))
+          ..addAll(live);
       });
       _scrollToBottom();
     }
-  }
-
-  Future<void> _persistMessages() async {
-    final stored = _messages
-        .map((m) => MeshChatMessage(
-              senderId: m.senderId,
-              senderName: m.senderName,
-              text: m.text,
-              type: m.type,
-              filePath: m.filePath,
-              hopCount: m.hopCount,
-              timestamp: m.timestamp,
-            ))
-        .toList();
-    _lastPersist = _store.save(_currentPeer.displayName, stored);
-    await _lastPersist;
   }
 
   @override
@@ -166,12 +157,13 @@ class _MeshChatScreenState extends State<MeshChatScreen> {
     });
   }
 
-  void _sendText() {
+  Future<void> _sendText() async {
     final text = _msgCtrl.text.trim();
     if (text.isEmpty) return;
     HapticService.lightTap();
-    final ok = meshService.sendMessage(text, targetEndpointId: widget.peer.endpointId);
     _msgCtrl.clear();
+    final ok = await meshService.sendMessage(text,
+        targetEndpointId: widget.peer.endpointId);
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -217,15 +209,11 @@ class _MeshChatScreenState extends State<MeshChatScreen> {
   Future<void> _toggleRecording() async {
     HapticService.lightTap();
     if (_recording) {
-      await meshVoiceService.stopRecordingAndSend(
-        targetEndpointId: widget.peer.endpointId,
-      );
-      if (mounted) setState(() => _recording = false);
+      _onRecordingDone(await meshVoiceService.stopRecordingAndSend());
     } else {
       final ok = await meshVoiceService.startRecording(
-        onAutoStop: () {
-          if (mounted) setState(() => _recording = false);
-        },
+        targetEndpointId: widget.peer.endpointId,
+        onAutoStop: _onRecordingDone,
       );
       if (ok && mounted) {
         setState(() => _recording = true);
@@ -236,6 +224,18 @@ class _MeshChatScreenState extends State<MeshChatScreen> {
           ),
         );
       }
+    }
+  }
+
+  void _onRecordingDone(bool sent) {
+    if (!mounted) return;
+    setState(() => _recording = false);
+    if (!sent) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).meshSendMediaFailed),
+        ),
+      );
     }
   }
 

@@ -32,13 +32,23 @@ class SosRelayEngine {
   final Set<String> _seen = <String>{};
   static const int _maxSeen = 256;
 
+  /// Allowed clock drift between phones. Without an upper bound, a payload
+  /// dated years ahead would never reach its TTL.
+  static const Duration futureTolerance = Duration(minutes: 5);
+
+  static bool isFresh(DateTime timestamp,
+      {Duration ttl = const Duration(hours: 1)}) {
+    final age = DateTime.now().difference(timestamp);
+    return age <= ttl && age >= -futureTolerance;
+  }
+
   SosRelayEngine({
     required this.localDevice,
     this.ttl = const Duration(hours: 1),
   });
 
   RelayVerdict onReceive(SosPayload payload, {required String from}) {
-    if (DateTime.now().difference(payload.timestamp) > ttl) {
+    if (!isFresh(payload.timestamp, ttl: ttl)) {
       return RelayVerdict.stale();
     }
     if (_seen.contains(payload.id)) {

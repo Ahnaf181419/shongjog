@@ -4,7 +4,7 @@
     "topic": "ors",
     "lang": "bn",
     "source": "WHO Cholera fact sheet, 2024",
-    "text": "ORS তৈরির সহজ উপায়: ১ লিটার পরিষ্কার পানি নিন। এতে ৬ চা-চামচ চিনি ও আধা চা-চামচ লবণ মেশান। ভালো করে নাড়ুন যতক্ষণ না দ্রবীভূত হয়। পাতলা পায়খানা বা বমির পর প্রতিবার অল্প অল্প করে খাওয়ান। শিশুকে বারবার অল্প পরিমাণে দিন। বানানো ORS কয়েক ঘণ্টা পর নতুন করে বানান।",
+    "text": "ORS তৈরির সহজ উপায়: ১ লিটার পরিষ্কার পানি নিন। এতে ৬ চা-চামচ চিনি ও আধা চা-চামচ লবণ মেশান (চামচ সমান করে মাপুন, উঁচু করে নয়)। লবণ বেশি দেবেন না। ভালো করে নাড়ুন যতক্ষণ না দ্রবীভূত হয়। পাতলা পায়খানা বা বমির পর প্রতিবার অল্প অল্প করে খাওয়ান। শিশুকে বারবার অল্প পরিমাণে দিন। বানানো ORS কয়েক ঘণ্টা পর নতুন করে বানান।",
     "keywords_bn": [
       "ORS",
       "ওআরএস",
@@ -17,7 +17,7 @@
       "খাবার স্যালাইন",
       "ORS বানানো"
     ],
-    "text_en": "Easy ORS recipe: Take 1 liter of clean water. Mix in 6 teaspoons of sugar and half a teaspoon of salt. Stir well until fully dissolved. Give small sips after each loose stool or vomiting. For children, give small amounts frequently. Make a fresh batch every few hours — do not keep ORS for more than a few hours after mixing.",
+    "text_en": "Easy ORS recipe: Take 1 liter of clean water. Mix in 6 level teaspoons of sugar and half a level teaspoon of salt. Never add extra salt. Stir well until fully dissolved. Give small sips after each loose stool or vomiting. For children, give small amounts frequently. Make a fresh batch every few hours — do not keep ORS for more than a few hours after mixing.",
     "source_en": "WHO Cholera fact sheet, 2024",
     "keywords_en": [
       "ors",
@@ -36,7 +36,7 @@
     "topic": "ors",
     "lang": "bn",
     "source": "WHO Diarrhoeal disease fact sheet, 2024",
-    "text": "শিশুদের ORS খাওয়ানোর নিয়ম: ছোট শিশু (৬ মাসের কম) — বমি হলে প্রতিবার ১-২ চা-চামচ করে বারবার দিন। ৬ মাস থেকে ২ বছর — প্রতিবার ১/৪ গ্লাস। ২-৫ বছর — প্রতিবার ১/২ গ্লাস। ৫ বছরের বেশি — প্রতিবার ১ গ্লাস। পাতলা পায়খানার পর প্রতিবার এক গ্লাস। বমি হলে ১০ মিনিট অপেক্ষা করে আবার দিন।",
+    "text": "শিশুদের ORS খাওয়ানোর নিয়ম: প্রতিবার পাতলা পায়খানার পর দিন। ৬ মাসের কম — ১-২ চা-চামচ করে বারবার দিন, বুকের দুধ চালিয়ে যান এবং দ্রুত ডাক্তার দেখান। ৬ মাস থেকে ২ বছর — ১/৪ থেকে ১/২ গ্লাস। ২ বছরের বেশি — ১/২ থেকে ১ গ্লাস। বমি হলে ১০ মিনিট অপেক্ষা করে আবার আস্তে আস্তে দিন। শিশু অজ্ঞান হলে বা খেতে না পারলে মুখে কিছু দেবেন না — এখনই হাসপাতালে নিন।",
     "keywords_bn": [
       "শিশু",
       "বাচ্চা",
@@ -49,7 +49,7 @@
       "খাওয়ানো",
       "খাবার স্যালাইন"
     ],
-    "text_en": "ORS dosing for children: Younger infants (under 6 months) — give 1-2 teaspoons at a time, frequently, especially after vomiting. 6 months to 2 years — one-quarter cup after each episode. 2-5 years — one-half cup each time. Over 5 years — one full cup. After every loose stool, give a full cup. If the child vomits, wait 10 minutes and try again.",
+    "text_en": "ORS dosing for children: Give it after every loose stool. Under 6 months — 1-2 teaspoons at a time, often; keep breastfeeding and see a doctor quickly. 6 months to 2 years — one-quarter to one-half cup. Over 2 years — one-half to one full cup. If the child vomits, wait 10 minutes and try again slowly. If the child is unconscious or cannot drink, give nothing by mouth — go to hospital now.",
     "source_en": "WHO Diarrhoeal disease fact sheet, 2024",
     "keywords_en": [
       "ors",
@@ -68,7 +68,7 @@
     "topic": "ors",
     "lang": "bn",
     "source": "BDRCS First Aid Guide, 2023",
-    "text": "পানিশূন্যতার (ডিহাইড্রেশন) লক্ষণ চিনুন: মুখ শুকনো, চোখ গর্তে গেছে, কান্নায় পানি পড়ে না, প্রস্রাব কম, গাঢ় প্রস্রাব। এই লক্ষণ দেখলে দ্রুত ORS দিন এবং ৯৯৯ এ কল করুন। শিশুর ক্ষেত্রে তাড়াহুড়ো করুন — পানিশূন্যতা শিশুদের জন্য বিপজ্জনক।",
+    "text": "পানিশূন্যতার (ডিহাইড্রেশন) লক্ষণ চিনুন: মুখ শুকনো, চোখ গর্তে গেছে, কান্নায় পানি পড়ে না, প্রস্রাব কম, গাঢ় প্রস্রাব। এই লক্ষণ দেখলে দ্রুত ORS দিন এবং ৯৯৯ এ কল করুন। অজ্ঞান হলে বা খেতে না পারলে মুখে কিছু দেবেন না, এখনই হাসপাতালে নিন। শিশুর ক্ষেত্রে তাড়াহুড়ো করুন — পানিশূন্যতা শিশুদের জন্য বিপজ্জনক।",
     "keywords_bn": [
       "পানিশূন্যতা",
       "ডিহাইড্রেশন",
@@ -80,7 +80,7 @@
       "999",
       "ডাক্তার"
     ],
-    "text_en": "Recognize dehydration warning signs: dry mouth, sunken eyes, no tears when crying, reduced urine, dark-colored urine. If you see these signs, give ORS immediately and call 999. For children, act quickly — dehydration is dangerous for them.",
+    "text_en": "Recognize dehydration warning signs: dry mouth, sunken eyes, no tears when crying, reduced urine, dark-colored urine. If you see these signs, give ORS immediately and call 999. If the person is unconscious or cannot drink, give nothing by mouth and go to hospital now. For children, act quickly — dehydration is dangerous for them.",
     "source_en": "BDRCS First Aid Guide, 2023",
     "keywords_en": [
       "dehydration",
@@ -127,7 +127,7 @@
     "topic": "water",
     "lang": "bn",
     "source": "WHO Water safety fact sheet, 2024",
-    "text": "ফুটানো পানি না পেলে রোদ ব্যবহার করুন: স্বচ্ছ প্লাস্টিক বোতলে পানি ভরুন। বোতলের ঢাকনা খুলে রাখুন না। ৬ ঘণ্টা সরাসরি রোদে রাখুন। পানি গরম হয়েছে কিনা বোতল ধরে বুঝতে পারবেন। মেঘলা দিনে ২ দিন রাখুন। এই পানি ORS বানানোর জন্যও ব্যবহার করতে পারেন।",
+    "text": "ফুটানো পানি না পেলে রোদ ব্যবহার করুন: ঘোলা পানি আগে পরিষ্কার কাপড়ে ছেঁকে নিন। স্বচ্ছ প্লাস্টিক বোতলে পানি ভরুন। বোতলের ঢাকনা খুলবেন না। ৬ ঘণ্টা সরাসরি রোদে রাখুন। পানি গরম হয়েছে কিনা বোতল ধরে বুঝতে পারবেন। মেঘলা দিনে ২ দিন রাখুন। এই পানি ORS বানানোর জন্যও ব্যবহার করতে পারেন।",
     "keywords_bn": [
       "পানি",
       "রোদ",
@@ -138,7 +138,7 @@
       "দুই দিন",
       "SODIS"
     ],
-    "text_en": "If you cannot boil water, use the sun: Fill a clear plastic bottle with water. Do not remove the cap. Place in direct sunlight for 6 hours. You can feel the bottle warming up. On cloudy days, leave it for 2 days. This water is also safe for making ORS.",
+    "text_en": "If you cannot boil water, use the sun: Strain cloudy water through a clean cloth first. Fill a clear plastic bottle with water. Do not remove the cap. Place in direct sunlight for 6 hours. You can feel the bottle warming up. On cloudy days, leave it for 2 days. This water is also safe for making ORS.",
     "source_en": "WHO Water safety fact sheet, 2024",
     "keywords_en": [
       "water",
@@ -157,7 +157,7 @@
     "topic": "water",
     "lang": "bn",
     "source": "CDC Emergency water treatment, 2024",
-    "text": "ক্লোরিন ব্যবহার করে পানি পরিশুদ্ধ করুন: স্বচ্ছ পানিতে অতি সামান্য পরিমাণ ব্লিচ (হাইপোক্লোরাইট) মেশান। ৩০ মিনিট অপেক্ষা করুন। পানিতে হালকা ক্লোরিনের গন্ধ আসলে বুঝবেন কাজ হয়েছে। গন্ধ না আসলে আবার একটু বেশি দিন। ব্লিচ না থাকলে পানি ফুটিয়ে নিন।",
+    "text": "ব্লিচ (ক্লোরিন) দিয়ে পানি বিশুদ্ধ করুন: শুধু গন্ধ ও রং ছাড়া সাধারণ তরল ব্লিচ নিন (৫-৬%)। ঘোলা পানি আগে পরিষ্কার কাপড়ে ছেঁকে নিন। ১ লিটার পরিষ্কার পানিতে ২ ফোঁটা ব্লিচ দিন, পানি ঘোলা হলে ৪ ফোঁটা। নেড়ে ৩০ মিনিট অপেক্ষা করুন। হালকা ক্লোরিনের গন্ধ থাকলে পানি খাওয়া যাবে। গন্ধ না থাকলে একই মাপে আর একবার দিন ও আরও ৩০ মিনিট রাখুন। তবু গন্ধ না হলে, বা ব্লিচ কত শতাংশ তা জানা না থাকলে, পানি ফুটিয়ে নিন। মাপের বেশি ব্লিচ দেবেন না।",
     "keywords_bn": [
       "পানি",
       "ক্লোরিন",
@@ -167,7 +167,7 @@
       "মিশানো",
       "অপেক্ষা"
     ],
-    "text_en": "Purify water with chlorine: Add a tiny amount of bleach (sodium hypochlorite) to clear water. Wait 30 minutes. If you can smell a faint chlorine odor, it has worked. If you cannot smell it, add a little more. If you do not have bleach, boil the water instead.",
+    "text_en": "Purify water with bleach (chlorine): Use only plain, unscented, uncoloured liquid household bleach (5-6%). Strain cloudy water through a clean cloth first. Add 2 drops of bleach to 1 litre of clear water, or 4 drops if the water is cloudy. Stir and wait 30 minutes. If there is a faint chlorine smell, the water is ready to drink. If not, repeat the same dose once and wait another 30 minutes. If there is still no smell, or you do not know the bleach strength, boil the water instead. Never add more bleach than this.",
     "source_en": "CDC Emergency water treatment, 2024",
     "keywords_en": [
       "water",
@@ -185,7 +185,7 @@
     "topic": "diarrhea",
     "lang": "bn",
     "source": "WHO Diarrhoeal disease fact sheet, 2024",
-    "text": "প্রচণ্ড ডায়রিয়া হলে: ১. বারবার ORS খাওয়ান — প্রতিবার পাতলা পায়খানার পর ১ গ্লাস। ২. বেশি পানি পান করুন। ৩. খিদে না লাগলেও অল্প অল্প করে খাবার খান। ৪. বমি হলে অল্প অল্প করে ORS দিন। ৫. রক্ত মিশ্রিত পায়খানা হলে বা ২৪ ঘণ্টার বেশি ডায়রিয়া হলে দ্রুত ডাক্তার দেখান।",
+    "text": "প্রচণ্ড ডায়রিয়া হলে: ১. বারবার ORS খাওয়ান — প্রতিবার পাতলা পায়খানার পর ১ গ্লাস। ২. বেশি পানি পান করুন। ৩. খিদে না লাগলেও অল্প অল্প করে খাবার খান। ৪. বমি হলে অল্প অল্প করে ORS দিন। ৫. পানির মতো পায়খানা বারবার হলে, রোগী নেতিয়ে পড়লে বা খেতে না পারলে এখনই হাসপাতালে নিন। ৬. রক্ত মিশ্রিত পায়খানা হলে বা ২৪ ঘণ্টার বেশি ডায়রিয়া হলে দ্রুত ডাক্তার দেখান।",
     "keywords_bn": [
       "ডায়রিয়া",
       "পায়খানা",
@@ -198,7 +198,7 @@
       "বাচ্চা",
       "বাচ্চার ডায়রিয়া"
     ],
-    "text_en": "For severe diarrhea: 1. Give ORS frequently — one full cup after every loose stool. 2. Drink plenty of water. 3. Even without appetite, take small amounts of food. 4. If vomiting, give ORS in small sips. 5. If stools have blood or diarrhea lasts more than 24 hours, see a doctor quickly.",
+    "text_en": "For severe diarrhea: 1. Give ORS frequently — one full cup after every loose stool. 2. Drink plenty of water. 3. Even without appetite, take small amounts of food. 4. If vomiting, give ORS in small sips. 5. If watery stools keep coming, or the person is limp or cannot drink, go to hospital now. 6. If stools have blood or diarrhea lasts more than 24 hours, see a doctor quickly.",
     "source_en": "WHO Diarrhoeal disease fact sheet, 2024",
     "keywords_en": [
       "diarrhea",
@@ -217,7 +217,7 @@
     "topic": "diarrhea",
     "lang": "bn",
     "source": "WHO Cholera fact sheet, 2024",
-    "text": "কলেরা হলে: পানিঝুলি ডায়রিয়া হলে তাড়াহুড়ো করুন। প্রতিবার ORS দিন — পাতলা পায়খানার পর ১-২ গ্লাস। চালের পানি (মাড়) ORS এর ভালো বিকল্প। শিশুকে বুকের দুধ খাওয়াতে থাকুন। ২৪ ঘণ্টার বেশি পানিঝুলি ডায়রিয়া হলে দ্রুত হাসপাতালে যান। ৯৯৯ এ কল করুন।",
+    "text": "কলেরা হলে: চাল ধোয়া পানির মতো পাতলা পায়খানা বারবার হলে কলেরা হতে পারে। দেরি করবেন না — এখনই হাসপাতালে যান বা ৯৯৯ এ কল করুন। পথে বারবার ORS খাওয়ান: প্রতিবার পাতলা পায়খানার পর ১-২ গ্লাস, ছোট শিশুকে অল্প অল্প করে। ORS না থাকলে হাসপাতালে পৌঁছানো পর্যন্ত সামান্য লবণ দেওয়া ভাতের মাড় দিন। শিশুকে বুকের দুধ খাওয়াতে থাকুন। রোগী অজ্ঞান হলে মুখে কিছু দেবেন না।",
     "keywords_bn": [
       "কলেরা",
       "ডায়রিয়া",
@@ -229,7 +229,7 @@
       "999",
       "বাচ্চার ডায়রিয়া"
     ],
-    "text_en": "For cholera: Act fast if there is watery diarrhea. Give ORS after every episode — 1-2 cups each time. Rice water (kanji) is a good alternative to ORS. Continue breastfeeding for infants. If watery diarrhea persists beyond 24 hours, go to the hospital quickly. Call 999.",
+    "text_en": "For cholera: Repeated watery diarrhea that looks like rice-washing water may be cholera. Do not wait — go to hospital immediately or call 999. Give ORS again and again on the way: 1-2 cups after every loose stool, small sips for young children. If you have no ORS, give rice water (kanji) with a little salt until you reach the hospital. Continue breastfeeding for infants. If the person is unconscious, give nothing by mouth.",
     "source_en": "WHO Cholera fact sheet, 2024",
     "keywords_en": [
       "cholera",
@@ -248,7 +248,7 @@
     "topic": "snakebite",
     "lang": "bn",
     "source": "WHO Snakebite fact sheet, 2024",
-    "text": "সাপে কামড়ালে যা করবেন না: ১. কাটবেন না — এতে সংক্রমণ বাড়ে। ২. চুষে বের করার চেষ্টা করবেন না — কাজ করে না। ৩. বরফ দেবেন না — রক্ত সঞ্চার কমিয়ে ক্ষতি করে। ৪. ফিতা বেঁধে রাখবেন না — রক্ত চলাচল বন্ধ হয়ে গায়ে মরে যেতে পারে। ৫. হোমিওপ্যাথি বা লেপ ব্যবহার করবেন না।",
+    "text": "সাপে কামড়ালে যা করবেন না: ১. কাটবেন না — এতে সংক্রমণ বাড়ে। ২. চুষে বের করার চেষ্টা করবেন না — কাজ করে না। ৩. বরফ দেবেন না — রক্ত সঞ্চার কমিয়ে ক্ষতি করে। ৪. ফিতা বেঁধে রাখবেন না — রক্ত চলাচল বন্ধ হয়ে হাত-পা নষ্ট হতে পারে। ৫. হোমিওপ্যাথি বা লেপ ব্যবহার করবেন না।",
     "keywords_bn": [
       "সাপ",
       "কামড়",
@@ -279,7 +279,7 @@
     "topic": "snakebite",
     "lang": "bn",
     "source": "BDRCS First Aid Guide, 2023",
-    "text": "সাপে কামড়ালে সঠিক প্রথম সহায়তা: ১. শান্ত থাকুন এবং আক্রান্ত ব্যক্তিকে শান্ত করুন। ২. আক্রান্ত অংশ নিচু রাখুন। ৩. নড়াচড়া কমান। ৪. ঢিলের কাপড় দিয়ে হালকা বেঁধে রাখুন (শুধু আঙুল দিয়ে চাপ দিয়ে চেকুন)। ৫. দ্রুত নিকটস্থ হাসপাতালে যান। ৬. ৯৯৯ এ কল করুন। সাপকে মারুন না বা ধরুন না।",
+    "text": "সাপে কামড়ালে সঠিক প্রথম সহায়তা: ১. রোগীকে শান্ত রাখুন — হাঁটতে বা দৌড়াতে দেবেন না। ২. আংটি, চুড়ি, ঘড়ি ও আঁটসাঁট কাপড় খুলে দিন। ৩. কামড়ের হাত বা পা নড়াবেন না। কাঠি বা শক্ত কাগজ পাশে রেখে ঢিলা করে বেঁধে স্থির রাখুন। ৪. আক্রান্ত অংশ নিচু রাখুন। ৫. শক্ত করে বাঁধবেন না, কাটবেন না, চুষবেন না। ৬. এখনই হাসপাতালে নিন ও ৯৯৯ এ কল করুন। সাপ মারতে বা ধরতে যাবেন না।",
     "keywords_bn": [
       "সাপ",
       "কামড়",
@@ -292,7 +292,7 @@
       "বিষ",
       "সাপে কামড়"
     ],
-    "text_en": "Correct first aid after a snakebite: 1. Stay calm and calm the bitten person. 2. Keep the bitten limb lower than the heart. 3. Limit movement. 4. Wrap loosely with a wide cloth bandage (you should be able to slip a finger under it). 5. Get to the nearest hospital quickly. 6. Call 999. Do not try to kill or catch the snake.",
+    "text_en": "Correct first aid after a snakebite: 1. Keep the person calm — do not let them walk or run. 2. Remove rings, bangles, watches and tight clothing. 3. Keep the bitten arm or leg still. Support it with a stick or stiff card, tied loosely as a splint. 4. Keep the bitten limb low. 5. No tight tie, no cutting, no sucking. 6. Go to hospital now and call 999. Do not try to kill or catch the snake.",
     "source_en": "BDRCS First Aid Guide, 2023",
     "keywords_en": [
       "snake",
@@ -311,7 +311,7 @@
     "topic": "bleeding",
     "lang": "bn",
     "source": "IFRC First Aid Guide, 2023",
-    "text": "রক্তপাত বন্ধ করার উপায়: ১. পরিষ্কার কাপড় বা গজ দিয়ে জোর দিয়ে চাপ দিন। ২. আক্রান্ত অংশ উঁচুতে রাখুন। ৩. ১০ মিনিট ধরে চাপ অব্যাহত রাখুন। ৪. কাপড় ভেজলে উপরে আরেকটি কাপড় রাখুন, তুলবেন না। ৫. ১০ মিনিটের বেশি রক্ত বইলে ৯৯৯ এ কল করুন।",
+    "text": "রক্তপাত বন্ধ করার উপায়: ১. পরিষ্কার কাপড় বা গজ দিয়ে জোর দিয়ে চাপ দিন। ২. আক্রান্ত অংশ উঁচুতে রাখুন। ৩. ১০ মিনিট ধরে চাপ অব্যাহত রাখুন। ৪. কাপড় ভেজলে উপরে আরেকটি কাপড় রাখুন, তুলবেন না। ৫. রক্ত খুব বেশি পড়লে সাথে সাথে ৯৯৯ এ কল করুন। ১০ মিনিটেও না থামলে হাসপাতালে নিন, চাপ ছাড়বেন না।",
     "keywords_bn": [
       "রক্তপাত",
       "কাপড়",
@@ -322,7 +322,7 @@
       "কল",
       "999"
     ],
-    "text_en": "How to stop bleeding: 1. Apply firm pressure with a clean cloth or gauze. 2. Raise the bleeding part above heart level. 3. Maintain pressure for 10 minutes. 4. If the cloth soaks through, add another layer on top — do not remove the first. 5. If bleeding continues beyond 10 minutes, call 999.",
+    "text_en": "How to stop bleeding: 1. Apply firm pressure with a clean cloth or gauze. 2. Raise the bleeding part above heart level. 3. Maintain pressure for 10 minutes. 4. If the cloth soaks through, add another layer on top — do not remove the first. 5. If bleeding is heavy, call 999 at once. If it has not stopped after 10 minutes, go to hospital and keep pressing.",
     "source_en": "IFRC First Aid Guide, 2023",
     "keywords_en": [
       "bleeding",
@@ -371,7 +371,7 @@
     "topic": "bleeding",
     "lang": "bn",
     "source": "BDRCS First Aid Guide, 2023",
-    "text": "পোড়া দাগের চিকিৎসা: ১. ঠাণ্ডা চলার পানি (বরফ নয়) দিয়ে ১০-২০ মিনিট ধুয়ে নিন। ২. গয়না বা গায়ে আটকে থাকা জিনিস সরিয়ে ফেলুন। ৩. ফোলা ফুলে থাকলে সোজা কাঁচি দিয়ে কাপড় কাটুন। ৪. পরিষ্কার গজ দিয়ে ঢাকুন। ৫. মাখুন না। ৬. গুরুতর পোড়া হলে ৯৯৯ এ কল করুন।",
+    "text": "পুড়ে গেলে করণীয়: ১. সাথে সাথে চলমান ঠাণ্ডা পানি (বরফ নয়) ২০ মিনিট ঢালুন। ২. ফোলার আগেই গয়না ও আলগা কাপড় খুলে ফেলুন। ৩. চামড়ায় আটকে থাকা কাপড় বা কিছু কখনো টেনে তুলবেন না — চারপাশ কাঁচি দিয়ে কেটে দিন। ৪. পরিষ্কার গজ বা কাপড় দিয়ে ঢিলা করে ঢাকুন। ৫. মলম, টুথপেস্ট, ডিম বা তেল লাগাবেন না। ফোসকা ফাটাবেন না। ৬. বড় পোড়া হলে, বা মুখ, হাত কিংবা শিশু পুড়লে ৯৯৯ এ কল করুন।",
     "keywords_bn": [
       "পোড়া",
       "দাগ",
@@ -383,7 +383,7 @@
       "কাঁচি",
       "999"
     ],
-    "text_en": "Burn treatment: 1. Run cool (not ice-cold) running water over the burn for 10-20 minutes. 2. Remove jewelry or clothing stuck to the skin before swelling. 3. If the area is swollen, cut clothing away with scissors. 4. Cover with clean gauze. 5. Do not apply ointments. 6. For severe burns, call 999.",
+    "text_en": "Burn first aid: 1. Cool the burn at once under cool running water (not ice) for 20 minutes. 2. Take off jewelry and loose clothing before swelling starts. 3. Never pull off clothing or anything else stuck to the skin — cut around it with scissors. 4. Cover loosely with clean gauze or cloth. 5. Do not apply ointment, toothpaste, egg or oil. Do not burst blisters. 6. Call 999 for a large burn, a burn to the face or hands, or a burned child.",
     "source_en": "BDRCS First Aid Guide, 2023",
     "keywords_en": [
       "burn",
@@ -401,18 +401,18 @@
     "topic": "cyclone",
     "lang": "bn",
     "source": "MoDMR Cyclone preparedness advisory, 2024",
-    "text": "ঝড় আসার আগে প্রস্তুতি: ১. নিকটস্থ আশ্রয়কেন্দ্রের দিক জেনে রাখুন। ২. খাবার ও পানি ৩ দিনের মতো জমা রাখুন। ৩. জরুরি বাগান (ইড কিট) প্রস্তুত করুন। ৪. মূল্যবান কাগজপত্র ও ওষুধ জলরোধী বাক্সে রাখুন। ৫. বৈদ্যুতিক যন্ত্রপাতি খুলে দিন। ৬. গাছ ও বৈদ্যুতিক খুঁটি থেকে দূরে থাকুন।",
+    "text": "ঝড় আসার আগে প্রস্তুতি: ১. নিকটস্থ আশ্রয়কেন্দ্র কোথায় জেনে রাখুন। যেতে বললে দেরি না করে চলে যান। ২. খাবার ও পানি ৩ দিনের মতো জমা রাখুন। ৩. জরুরি ব্যাগ গুছিয়ে রাখুন — টর্চ, শুকনো খাবার, পানি, ওষুধ। ৪. মূল্যবান কাগজপত্র ও ওষুধ জলরোধী বাক্সে রাখুন। ৫. বৈদ্যুতিক যন্ত্রের প্লাগ খুলে রাখুন। ৬. গাছ ও বৈদ্যুতিক খুঁটি থেকে দূরে থাকুন।",
     "keywords_bn": [
       "ঝড়",
       "আশ্রয়কেন্দ্র",
       "খাবার",
       "পানি",
-      "ইড কিট",
+      "জরুরি ব্যাগ",
       "কাগজপত্র",
       "ওষুধ",
       "বৈদ্যুতিক"
     ],
-    "text_en": "Before a cyclone: 1. Know the location of the nearest shelter. 2. Stock up on food and water for 3 days. 3. Prepare an emergency go-bag. 4. Keep important papers and medicines in a waterproof box. 5. Disconnect electrical appliances. 6. Stay away from trees and electric poles.",
+    "text_en": "Before a cyclone: 1. Know the location of the nearest shelter. Go without delay when told to evacuate. 2. Stock up on food and water for 3 days. 3. Pack an emergency go-bag — torch, dry food, water, medicine. 4. Keep important papers and medicines in a waterproof box. 5. Disconnect electrical appliances. 6. Stay away from trees and electric poles.",
     "source_en": "MoDMR Cyclone preparedness advisory, 2024",
     "keywords_en": [
       "cyclone",
@@ -431,7 +431,7 @@
     "topic": "cyclone",
     "lang": "bn",
     "source": "BMD Cyclone warning guidelines, 2024",
-    "text": "ঝড় চলাকালীন: ১. নিরাপদ স্থানে থাকুন — বাইরে বের হবেন না। ২. জানালা বন্ধ করুন। ৩. শক্ত টেবিলের নিচে বা দেয়ালের পাশে আস্তান নিন। ৪. বিদ্যুৎ চলে গেলে মোমবাতি জ্বালাবেন না — গ্যাস নিরাপদ। ৫. শিশুদের কোলে রাখুন। ৬. ঝড় থামার আগে বাইরে যাবেন না।",
+    "text": "ঝড় চলাকালীন: ১. নিরাপদ স্থানে থাকুন — বাইরে বের হবেন না। ২. জানালা বন্ধ করুন। ৩. শক্ত টেবিলের নিচে বা দেয়ালের পাশে আশ্রয় নিন। ৪. বিদ্যুৎ চলে গেলে টর্চ জ্বালান। মোমবাতি বা আগুন জ্বালাবেন না। গ্যাসের চুলা ও সিলিন্ডার বন্ধ রাখুন। ৫. শিশুদের কোলে রাখুন। ৬. ঝড় পুরোপুরি না থামা পর্যন্ত বাইরে যাবেন না।",
     "keywords_bn": [
       "ঝড়",
       "নিরাপদ",
@@ -442,7 +442,7 @@
       "শিশু",
       "বাইরে"
     ],
-    "text_en": "During a cyclone: 1. Stay in a safe place — do not go outside. 2. Close all windows. 3. Take shelter under a sturdy table or against an interior wall. 4. If power goes out, do not light candles — gas lights are safer. 5. Keep children close. 6. Do not go outside until the storm has fully passed.",
+    "text_en": "During a cyclone: 1. Stay in a safe place — do not go outside. 2. Close all windows. 3. Take shelter under a sturdy table or against an interior wall. 4. If power goes out, use a torch. Do not light candles or any flame. Turn the gas stove and cylinder off. 5. Keep children close. 6. Do not go outside until the storm has fully passed.",
     "source_en": "BMD Cyclone warning guidelines, 2024",
     "keywords_en": [
       "cyclone",
@@ -461,7 +461,7 @@
     "topic": "cyclone",
     "lang": "bn",
     "source": "MoDMR Flood safety advisory, 2024",
-    "text": "বন্যায় নিরাপদ থাকুন: ১. উঁচু স্থানে যান — ছাদ, তলানি, বা উঁচু ভূমি। ২. বন্যার পানিতে হাঁটবেন না — গভীরতা বোঝা যায় না। ৩. বিদ্যুৎ পোল বা তার স্পর্শ করবেন না। ৪. পরিষ্কার পানি পান করুন — বন্যার পানি পান করবেন না। ৫. মোবাইল চার্জ রাখুন। ৬. ৯৯৯ এ কল করুন।",
+    "text": "বন্যায় নিরাপদ থাকুন: ১. উঁচু স্থানে যান — ছাদ, দোতলা বা উঁচু জায়গা। ২. বন্যার পানিতে হাঁটবেন না — গভীরতা বোঝা যায় না। ৩. বিদ্যুৎ পোল বা তার স্পর্শ করবেন না। ৪. পরিষ্কার পানি পান করুন — বন্যার পানি পান করবেন না। ৫. মোবাইল চার্জ রাখুন। ৬. ৯৯৯ এ কল করুন।",
     "keywords_bn": [
       "বন্যা",
       "নিরাপদ",
@@ -492,7 +492,7 @@
     "topic": "drowning",
     "lang": "bn",
     "source": "WHO Drowning prevention fact sheet, 2024",
-    "text": "ডুবে যাওয়া ব্যক্তিকে উদ্ধার: ১. পানিতে নামবেন না — দড়ি বা লাঠি দিয়ে টানুন। ২. সাঁতারু না হলে পানিতে ঝাঁপাবেন না। ৩. ব্যক্তিকে পানির বাইরে টেনে আনুন। ৪. নাকে-মুখে পানি পড়লে গায়ের ওপর চাপ দিন। ৫. শ্বাস নেওয়া বন্ধ হলে CPR দিন। ৬. ৯৯৯ এ কল করুন।",
+    "text": "ডুবে যাওয়া ব্যক্তিকে উদ্ধার: ১. নিজে পানিতে নামবেন না — দড়ি, বাঁশ বা লাঠি বাড়িয়ে টানুন। ২. পানি থেকে তুলে শক্ত জায়গায় চিৎ করে শোয়ান। কাউকে ৯৯৯ এ কল করতে বলুন। ৩. পেট বা বুক চেপে, বা উল্টো করে ঝুলিয়ে পানি বের করার চেষ্টা করবেন না। ৪. শ্বাস না নিলে আগে মুখে ৫ বার ফুঁ দিন। ৫. তারপর CPR: বুকে ৩০ বার জোরে চাপ, ২ বার ফুঁ — বারবার। ৬. শ্বাস ফেরা বা সাহায্য আসা পর্যন্ত থামবেন না। শ্বাস ফিরলে কাত করে শুইয়ে হাসপাতালে নিন।",
     "keywords_bn": [
       "ডুব",
       "উদ্ধার",
@@ -504,7 +504,7 @@
       "999",
       "শ্বাস"
     ],
-    "text_en": "Rescuing a drowning person: 1. Do not enter the water — extend a rope or stick from shore. 2. Do not jump in unless you are a strong swimmer. 3. Pull the person to dry ground. 4. If water has entered the mouth or nose, press on the back to help drain it. 5. If breathing has stopped, start CPR. 6. Call 999.",
+    "text_en": "Rescuing a drowning person: 1. Do not enter the water yourself — reach out with a rope, bamboo or stick. 2. Once out of the water, lay the person on their back on firm ground. Ask someone to call 999. 3. Never press the belly or chest, or hang them upside down, to drain water. 4. If they are not breathing, first give 5 rescue breaths. 5. Then CPR: 30 hard chest compressions and 2 breaths, again and again. 6. Do not stop until breathing returns or help arrives. If breathing returns, turn them on their side and go to hospital.",
     "source_en": "WHO Drowning prevention fact sheet, 2024",
     "keywords_en": [
       "drowning",
@@ -523,7 +523,7 @@
     "topic": "drowning",
     "lang": "bn",
     "source": "WHO Drowning prevention fact sheet, 2024",
-    "text": "শিশুর ডুব: ১. শিশুকে তুলে নিন — মুখ উপরে রাখুন। ২. শ্বাস নিচ্ছে কিনা দেখুন। ৩. শ্বাস নেওয়া বন্ধ হলে ৫ বার মুখে বাতাস দিন (শিশুর মুখ ঢাকিয়ে)। ৪. বুকে ৩০ বার চাপ দিন (দুই আঙুল দিয়ে)। ৫. শ্বাস ফিরলে পাশ করে রাখুন। ৬. দ্রুত ৯৯৯ এ কল করুন। শিশুকে উল্টিয়ে পানি বের করার চেষ্টা করবেন না।",
+    "text": "শিশুর ডুব: ১. শিশুকে তুলে শক্ত জায়গায় চিৎ করে শোয়ান। কাউকে ৯৯৯ এ কল করতে বলুন। ২. শ্বাস নিচ্ছে কিনা দেখুন। ৩. শ্বাস না নিলে আগে মুখে ৫ বার ফুঁ দিন (১ বছরের কম হলে মুখ ও নাক একসাথে ঢেকে)। ৪. বুকের মাঝখানে ৩০ বার জোরে চাপ দিন, বুকের তিন ভাগের এক ভাগ গভীর। ১ বছরের কম হলে দুই আঙুল, বড় শিশু হলে এক হাতের তালুর গোড়া দিয়ে। ৫. ২ বার ফুঁ দিন, আবার ৩০ বার চাপ — শ্বাস ফেরা বা সাহায্য আসা পর্যন্ত চালিয়ে যান। ৬. শ্বাস ফিরলে কাত করে শুইয়ে হাসপাতালে নিন। শিশুকে উল্টিয়ে বা পেট চেপে পানি বের করার চেষ্টা করবেন না।",
     "keywords_bn": [
       "শিশু",
       "ডুব",
@@ -535,7 +535,7 @@
       "999",
       "উল্টানো"
     ],
-    "text_en": "Child drowning rescue: 1. Lift the child out — keep the face up. 2. Check whether they are breathing. 3. If not breathing, give 5 rescue breaths (cover the child's mouth with yours). 4. Give 30 chest compressions with two fingers. 5. If breathing returns, place the child on their side. 6. Call 999 quickly. Do not try to drain water by hanging the child upside down.",
+    "text_en": "Child drowning rescue: 1. Lift the child out and lay them on their back on a firm surface. Ask someone to call 999. 2. Check whether they are breathing. 3. If not breathing, first give 5 rescue breaths (under 1 year, cover the mouth and nose together). 4. Press hard on the center of the chest 30 times, about one third of the chest depth. Use two fingers only for babies under 1 year; use the heel of one hand for older children. 5. Give 2 breaths, then 30 compressions again — continue until breathing returns or help arrives. 6. If breathing returns, place the child on their side and go to hospital. Never try to drain water by hanging the child upside down or pressing the belly.",
     "source_en": "WHO Drowning prevention fact sheet, 2024",
     "keywords_en": [
       "child",
@@ -554,7 +554,7 @@
     "topic": "fever",
     "lang": "bn",
     "source": "WHO Fever management guidance, 2023",
-    "text": "জ্বর হলে: ১. প্রচুর পানি পান করুন। ২. হালকা কাপড় পরুন। ৩. প্যারাসিটামল খান (ডোজ অনুযায়ী)। ৪. ঠাণ্ডা পানির কম্প্রেস গায়ে রাখুন। ৫. ঘরের তাপমাত্রা মাঝারি রাখুন। ৬. ৩ দিনের বেশি জ্বর থাকলে ডাক্তার দেখান।",
+    "text": "জ্বর হলে: ১. প্রচুর পানি পান করুন। ২. হালকা কাপড় পরুন। ৩. শুধু প্যারাসিটামল খান (ডোজ অনুযায়ী)। ডেঙ্গু হতে পারে — আইবুপ্রোফেন, অ্যাসপিরিন বা ডাইক্লোফেনাক খাবেন না, এতে রক্তক্ষরণ হতে পারে। ৪. সাধারণ পানিতে ভেজা কাপড় দিয়ে গা মুছুন, বরফ নয়। ৫. ঘরের তাপমাত্রা মাঝারি রাখুন। ৬. ৩ দিনের বেশি জ্বর থাকলে ডাক্তার দেখান। অজ্ঞান হলে মুখে কিছু দেবেন না।",
     "keywords_bn": [
       "জ্বর",
       "পানি",
@@ -564,7 +564,7 @@
       "তাপমাত্রা",
       "ডাক্তার"
     ],
-    "text_en": "For fever: 1. Drink plenty of water. 2. Wear light clothing. 3. Take paracetamol (follow dosage instructions). 4. Apply a cool water compress to the forehead. 5. Keep the room at a moderate temperature. 6. See a doctor if fever lasts more than 3 days.",
+    "text_en": "For fever: 1. Drink plenty of water. 2. Wear light clothing. 3. Take only paracetamol (follow dosage instructions). It could be dengue — do not take ibuprofen, aspirin or diclofenac, they can cause bleeding. 4. Sponge the body with a cloth wet with ordinary water, not ice. 5. Keep the room at a moderate temperature. 6. See a doctor if fever lasts more than 3 days. If the person is unconscious, give nothing by mouth.",
     "source_en": "WHO Fever management guidance, 2023",
     "keywords_en": [
       "fever",
@@ -581,7 +581,7 @@
     "topic": "fever",
     "lang": "bn",
     "source": "CDC Fever danger signs, 2024",
-    "text": "জ্বরের বিপজ্জনক লক্ষণ: ১. মাথায় তীব্র ব্যথা ও ঘাড় শক্ত। ২. মাথার গায়ে লাল দাগ (রক্তজমাট বাঁধার চিহ্ন)। ৩. খিঁচুনি হওয়া। ৪. অজ্ঞান হওয়া বা বিভ্রান্তি। ৫. হাঁপানি বা বুকে ব্যথা। ৬. এই লক্ষণ দেখলে দ্রুত ৯৯৯ এ কল করুন।",
+    "text": "জ্বরের বিপজ্জনক লক্ষণ: ১. মাথায় তীব্র ব্যথা ও ঘাড় শক্ত। ২. গায়ে লাল দাগ, বা নাক-মাড়ি দিয়ে রক্ত পড়া। ৩. খিঁচুনি হওয়া। ৪. অজ্ঞান হওয়া বা বিভ্রান্তি। ৫. শ্বাসকষ্ট বা বুকে ব্যথা। ৬. এই লক্ষণ দেখলে দ্রুত ৯৯৯ এ কল করুন।",
     "keywords_bn": [
       "জ্বর",
       "মাথা",
@@ -593,7 +593,7 @@
       "হাঁপানি",
       "999"
     ],
-    "text_en": "Danger signs with fever: 1. Severe headache with stiff neck. 2. Rash on the head or body (sign of blood-clotting problems). 3. Seizures. 4. Loss of consciousness or confusion. 5. Difficulty breathing or chest pain. 6. If you see these signs, call 999 immediately.",
+    "text_en": "Danger signs with fever: 1. Severe headache with stiff neck. 2. Red spots on the body, or bleeding from the nose or gums. 3. Seizures. 4. Loss of consciousness or confusion. 5. Difficulty breathing or chest pain. 6. If you see these signs, call 999 immediately.",
     "source_en": "CDC Fever danger signs, 2024",
     "keywords_en": [
       "fever",
@@ -611,7 +611,7 @@
     "topic": "infant",
     "lang": "bn",
     "source": "WHO Infant feeding in emergencies, 2023",
-    "text": "দুর্যোগের সময় শিশুর খাদ্য: ১. বুকের দুধ চালিয়ে যান — এটি সবচেয়ে নিরাপদ। ২. বুকের দুধ পর্যাপ্ত না হলে ORS দিন। ৩. বোতলের দুধ দিলে পরিষ্কার পানি দিয়ে বানান। ৪. খাবার পানি পরিশুদ্ধ করুন। ৫. শিশুকে বারবার অল্প অল্প করে খাওয়ান। ৬. শিশুর ওজন কমলে ডাক্তার দেখান।",
+    "text": "দুর্যোগের সময় শিশুর খাদ্য: ১. বুকের দুধ চালিয়ে যান — এটি সবচেয়ে নিরাপদ। ২. বুকের দুধ কম মনে হলে আরও ঘন ঘন খাওয়ান এবং স্বাস্থ্যকর্মীর সাহায্য নিন। ORS খাবার নয় — শুধু ডায়রিয়া হলে দিন। ৩. গুঁড়া দুধ দিতেই হলে ফুটানো পানি দিয়ে বানান, পরিষ্কার কাপে খাওয়ান। ৪. ৬ মাসের কম শিশুকে আলাদা পানি দেবেন না। বড় শিশুকে ফুটানো পানি দিন। ৫. শিশুকে বারবার অল্প অল্প করে খাওয়ান। ৬. শিশুর ওজন কমলে ডাক্তার দেখান।",
     "keywords_bn": [
       "শিশু",
       "বুকের দুধ",
@@ -622,7 +622,7 @@
       "ওজন",
       "ডাক্তার"
     ],
-    "text_en": "Infant feeding during disasters: 1. Continue breastfeeding — it is the safest food. 2. If breast milk is insufficient, give ORS. 3. If using formula, prepare it with clean water. 4. Boil or purify all drinking water. 5. Feed the infant small amounts frequently. 6. See a doctor if the infant loses weight.",
+    "text_en": "Infant feeding during disasters: 1. Continue breastfeeding — it is the safest food. 2. If breast milk seems low, feed more often and get help from a health worker. ORS is not food — give it only for diarrhea. 3. If you must use formula, prepare it with boiled water and feed it from a clean cup. 4. Do not give extra water to babies under 6 months. Give older children boiled water. 5. Feed the infant small amounts frequently. 6. See a doctor if the infant loses weight.",
     "source_en": "WHO Infant feeding in emergencies, 2023",
     "keywords_en": [
       "infant",
@@ -640,7 +640,7 @@
     "topic": "infant",
     "lang": "bn",
     "source": "UNICEF Child hygiene in emergencies, 2023",
-    "text": "দুর্যোগের সময় শিশুর স্বাস্থ্যবিধি: ১. হাত ধুয়ে শিশুকে স্পর্শ করুন। ২. শিশুর পায়ের পরিষ্কার রাখুন। ৩. ডায়াপার বা কাপড় পরিষ্কার রাখুন। ৪. শিশুর মুখে খাবার দেওয়ার আগে হাত ধুয়ে নিন। ৫. শিশুকে মাটি বা ময়লা থেকে দূরে রাখুন। ৬. অসুস্থ লাগলে দ্রুত ডাক্তার দেখান।",
+    "text": "দুর্যোগের সময় শিশুর স্বাস্থ্যবিধি: ১. হাত ধুয়ে শিশুকে স্পর্শ করুন। ২. শিশুর পা পরিষ্কার রাখুন। ৩. ডায়াপার বা কাপড় পরিষ্কার রাখুন। ৪. শিশুর মুখে খাবার দেওয়ার আগে হাত ধুয়ে নিন। ৫. শিশুকে মাটি বা ময়লা থেকে দূরে রাখুন। ৬. অসুস্থ লাগলে দ্রুত ডাক্তার দেখান।",
     "keywords_bn": [
       "শিশু",
       "স্বাস্থ্যবিধি",
@@ -669,7 +669,7 @@
     "topic": "emotional",
     "lang": "bn",
     "source": "IFRC Psychosocial support guide, 2023",
-    "text": "ভয় বা ঘাবড়ে যাওয়া ব্যক্তিকে সাহায্য করুন: ১. ধীরে ধীরে কথা বলুন। ২. নাম ধরে ডাকুন। ৩. গভীর শ্বাস নিতে বলুন — ৪ সেকেন্ড শ্বাস নিন, ৪ সেকেন্ধ ছেড়ে দিন। ৪. হাতের স্পর্শ দিয়ে সান্ত্বনা দিন (অনুমতি নিয়ে)। ৫. নিরাপদ আছেন বলে নিশ্চিত করুন। ৬. একা রাখবেন না।",
+    "text": "ভয় বা ঘাবড়ে যাওয়া ব্যক্তিকে সাহায্য করুন: ১. ধীরে ধীরে কথা বলুন। ২. নাম ধরে ডাকুন। ৩. গভীর শ্বাস নিতে বলুন — ৪ সেকেন্ড শ্বাস নিন, ৪ সেকেন্ড ধরে ছেড়ে দিন। ৪. হাতের স্পর্শ দিয়ে সান্ত্বনা দিন (অনুমতি নিয়ে)। ৫. নিরাপদ আছেন বলে নিশ্চিত করুন। ৬. একা রাখবেন না।",
     "keywords_bn": [
       "ভয়",
       "ঘাবড়ে",
@@ -698,7 +698,7 @@
     "topic": "heat",
     "lang": "bn",
     "source": "WHO Heatwave guidance, 2024",
-    "text": "তাপদাহ বা হিট স্ট্রোক: ১. রোগীকে ছায়ায় বা ঠাণ্ডা জায়গায় নিয়ে যান। ২. শরীরে ঠাণ্ডা পানি ছিটিয়ে দিন বা ভেজা কাপড় দিন। ৩. প্রচুর পানি পান করান। ৪. গায়ের জামাকাপড় ঢিলা করুন। ৫. শরীরের তাপমাত্রা স্বাভাবিক না হলে দ্রুত হাসপাতালে নিন। ৬. ৯৯৯ এ কল করুন। তাপদাহ জীবনের জন্য বিপজ্জনক।",
+    "text": "তাপদাহ বা হিট স্ট্রোক: ১. রোগীকে ছায়ায় বা ঠাণ্ডা জায়গায় নিয়ে যান। ২. জামাকাপড় ঢিলা করুন। ৩. সারা গায়ে ঠাণ্ডা পানি ঢালুন বা ভেজা কাপড় দিন, বাতাস করুন। ৪. পুরো সজাগ থাকলে অল্প অল্প করে পানি বা ORS খাওয়ান। অজ্ঞান হলে বা ঝিমালে মুখে কিছু দেবেন না। ৫. এলোমেলো কথা, খিঁচুনি বা অজ্ঞান হওয়া মানে হিট স্ট্রোক — সাথে সাথে ৯৯৯ এ কল করুন এবং শরীর ঠাণ্ডা করতে থাকুন। হিট স্ট্রোক জীবনের জন্য বিপজ্জনক।",
     "keywords_bn": [
       "তাপদাহ",
       "হিট স্ট্রোক",
@@ -709,7 +709,7 @@
       "তাপমাত্রা",
       "999"
     ],
-    "text_en": "Heat exhaustion or heat stroke: 1. Move the person to shade or a cool place. 2. Splash cool water on the body or apply wet cloths. 3. Give plenty of water to drink. 4. Loosen tight clothing. 5. If body temperature does not return to normal, take them to a hospital quickly. 6. Call 999. Heat stroke is life-threatening.",
+    "text_en": "Heat exhaustion or heat stroke: 1. Move the person to shade or a cool place. 2. Loosen their clothing. 3. Pour cool water over the body or apply wet cloths, and fan them. 4. If they are fully conscious, give small sips of water or ORS. If they are unconscious or drowsy, give nothing by mouth. 5. Confusion, seizures or unconsciousness mean heat stroke — call 999 at once and keep cooling the body. Heat stroke is life-threatening.",
     "source_en": "WHO Heatwave guidance, 2024",
     "keywords_en": [
       "heat stroke",
@@ -758,7 +758,7 @@
     "topic": "cold",
     "lang": "bn",
     "source": "WHO Cold weather health guidance, 2024",
-    "text": "শীতে সতর্কতা: ১. গরম কাপড় পরুন — স্তরে স্তরে। ২. বাচ্চা ও বৃদ্ধদের অতিরিক্ত গরম কাপড় দিন। ৩. ঘরের জানালা-দরজা বন্ধ রাখুন। ৪. গরম পানি ও গরম খাবার খান। ৫. ভেজা কাপড় পরবেন না। ৬. শরীর কাঁপলে গরম করুন এবং ডাক্তার দেখান।",
+    "text": "শীতে সতর্কতা: ১. গরম কাপড় পরুন — স্তরে স্তরে। ২. বাচ্চা ও বৃদ্ধদের অতিরিক্ত গরম কাপড় দিন। ৩. ঠাণ্ডা বাতাস আটকান। কিন্তু বন্ধ ঘরে কয়লা বা কাঠের আগুন জ্বালাবেন না — বিষাক্ত ধোঁয়ায় মৃত্যু হতে পারে। ৪. গরম পানি ও গরম খাবার খান। ৫. ভেজা কাপড় পরবেন না। ৬. শরীর কাঁপলে গরম করুন এবং ডাক্তার দেখান।",
     "keywords_bn": [
       "শীত",
       "গরম",
@@ -769,7 +769,7 @@
       "ভেজা",
       "কাঁপুনি"
     ],
-    "text_en": "Cold weather precautions: 1. Wear warm clothing in layers. 2. Give extra warm clothing to children and the elderly. 3. Keep windows and doors closed. 4. Drink warm water and eat warm food. 5. Do not wear wet clothing. 6. If the body is shivering, warm up and see a doctor.",
+    "text_en": "Cold weather precautions: 1. Wear warm clothing in layers. 2. Give extra warm clothing to children and the elderly. 3. Keep cold wind out. But never burn coal or wood in a closed room — the poisonous fumes can kill. 4. Drink warm water and eat warm food. 5. Do not wear wet clothing. 6. If the body is shivering, warm up and see a doctor.",
     "source_en": "WHO Cold weather health guidance, 2024",
     "keywords_en": [
       "cold",
@@ -787,7 +787,7 @@
     "topic": "cold",
     "lang": "bn",
     "source": "WHO Cold weather health guidance, 2024",
-    "text": "হাইপোথার্মিয়া (অতিরিক্ত ঠাণ্ডা): ১. রোগীকে গরম জায়গায় নিয়ে যান। ২. ভেজা কাপড় তুলে শুকনো গরম কাপড় পরান। ৩. গরম কম্বলে ঢেকে রাখুন। ৪. গরম মিষ্টি পানি খাওয়ান। ৫. রোগী ঘোরালে বা কথা বলতে না পারলে দ্রুত ৯৯৯ এ কল করুন।",
+    "text": "হাইপোথার্মিয়া (অতিরিক্ত ঠাণ্ডা): ১. রোগীকে গরম জায়গায় নিয়ে যান। ২. ভেজা কাপড় তুলে শুকনো গরম কাপড় পরান। ৩. গরম কম্বলে ঢেকে রাখুন। ৪. পুরো সজাগ থাকলে তবেই গরম মিষ্টি পানি খাওয়ান। ৫. রোগী ঝিমালে, এলোমেলো কথা বললে বা কথা বলতে না পারলে দ্রুত ৯৯৯ এ কল করুন।",
     "keywords_bn": [
       "হাইপোথার্মিয়া",
       "ঠাণ্ডা",
@@ -797,7 +797,7 @@
       "পানি",
       "999"
     ],
-    "text_en": "Hypothermia (excessive cold): 1. Move the person to a warm place. 2. Remove wet clothes and put on dry, warm ones. 3. Cover with a warm blanket. 4. Give warm sweet water to drink. 5. If the person becomes confused or cannot speak, call 999 immediately.",
+    "text_en": "Hypothermia (excessive cold): 1. Move the person to a warm place. 2. Remove wet clothes and put on dry, warm ones. 3. Cover with a warm blanket. 4. Give warm sweet water only if they are fully conscious. 5. If the person becomes drowsy, confused or cannot speak, call 999 immediately.",
     "source_en": "WHO Cold weather health guidance, 2024",
     "keywords_en": [
       "hypothermia",
@@ -814,7 +814,7 @@
     "topic": "pregnancy",
     "lang": "bn",
     "source": "WHO Pregnancy care in emergencies, 2023",
-    "text": "গর্ভবতী মহিলার জরুরি অবস্থা: ১. পেটে তীব্র ব্যথা হলে সাথে সাথে ৯৯৯ কল করুন। ২. রক্তক্ষরণ হলে শুয়ে পড়ুন, পা উঁচু করুন। ৩. পানি ভেঙে গেলে পরিষ্কার কাপড় ব্যবহার করুন। ৪. শিশুর নড়াচড়া কম লাগলে দ্রুত ডাক্তার দেখান। ৫. গর্ভবতী মহিলাকে একা ছাড়বেন না। ৬. ওষুধ চিকিৎসকের পরামর্শ ছাড়া দেবেন না।",
+    "text": "গর্ভবতী মহিলার জরুরি অবস্থা: ১. পেটে তীব্র ব্যথা হলে সাথে সাথে ৯৯৯ কল করুন। ২. রক্তক্ষরণ হলে সাথে সাথে ৯৯৯ কল করুন, বাঁ পাশে কাত হয়ে শুয়ে থাকুন। ৩. পানি ভেঙে গেলে পরিষ্কার কাপড় দিন এবং হাসপাতালে যান। ৪. শিশুর নড়াচড়া কম লাগলে দ্রুত ডাক্তার দেখান। ৫. গর্ভবতী মহিলাকে একা ছাড়বেন না। ৬. ওষুধ চিকিৎসকের পরামর্শ ছাড়া দেবেন না।",
     "keywords_bn": [
       "গর্ভবতী",
       "পেট",
@@ -826,7 +826,7 @@
       "999",
       "ওষুধ"
     ],
-    "text_en": "Emergency signs in pregnancy: 1. Severe abdominal pain — call 999 immediately. 2. Bleeding — lie down and elevate the legs. 3. If the water breaks, use a clean cloth. 4. If fetal movement decreases, see a doctor quickly. 5. Do not leave a pregnant woman alone. 6. Do not give any medicine without medical advice.",
+    "text_en": "Emergency signs in pregnancy: 1. Severe abdominal pain — call 999 immediately. 2. Bleeding — call 999 immediately and lie on the left side. 3. If the water breaks, use a clean cloth and go to hospital. 4. If fetal movement decreases, see a doctor quickly. 5. Do not leave a pregnant woman alone. 6. Do not give any medicine without medical advice.",
     "source_en": "WHO Pregnancy care in emergencies, 2023",
     "keywords_en": [
       "pregnancy",
@@ -906,7 +906,7 @@
     "topic": "elderly",
     "lang": "bn",
     "source": "WHO Older persons in emergencies, 2023",
-    "text": "বৃদ্ধদের ওষুধ ব্যবস্থাপনা: ১. সমস্ত ওষুধ পানির বোতলে ভরে জলরোধী ব্যাগে রাখুন। ২. প্রতিটি ওষুধের নাম ও সময় লিখে রাখুন। ৩. সরিয়ে নেওয়ার সময় ওষুধ সবার আগে নিন। ৪. ওষুধ ভিজে গেলে খাবেন না। ৫. জরুরি অবস্থায় ওষুধের তালিকা ডাক্তারকে দেখান।",
+    "text": "বৃদ্ধদের ওষুধ ব্যবস্থাপনা: ১. সব ওষুধ নিজের মোড়কে রেখে শুকনো, মুখবন্ধ পাত্রে রাখুন। পাত্রের গায়ে নাম লিখুন। কখনো পানির বোতলে রাখবেন না। ২. প্রতিটি ওষুধের নাম ও সময় লিখে রাখুন। ৩. সরিয়ে নেওয়ার সময় ওষুধ সবার আগে নিন। ৪. ওষুধ ভিজে গেলে খাবেন না — দ্রুত নতুন ওষুধ নিন। ৫. জরুরি অবস্থায় ওষুধের তালিকা ডাক্তারকে দেখান।",
     "keywords_bn": [
       "বৃদ্ধ",
       "ওষুধ",
@@ -917,7 +917,7 @@
       "ভেজা",
       "ডাক্তার"
     ],
-    "text_en": "Managing medicine for the elderly: 1. Pack all medicines in water bottles inside a waterproof bag. 2. Write down each medicine's name and timing. 3. When evacuating, take medicines first. 4. Do not take medicine that has gotten wet. 5. Show the medicine list to a doctor in an emergency.",
+    "text_en": "Managing medicine for the elderly: 1. Keep all medicines dry, in their own packs, inside a labelled, sealed container. Never keep them in water bottles. 2. Write down each medicine's name and timing. 3. When evacuating, take medicines first. 4. Do not take medicine that has gotten wet — get a replacement quickly. 5. Show the medicine list to a doctor in an emergency.",
     "source_en": "WHO Older persons in emergencies, 2023",
     "keywords_en": [
       "elderly",
@@ -964,7 +964,7 @@
     "topic": "electrical",
     "lang": "bn",
     "source": "IFRC First Aid Guide, 2023",
-    "text": "বিদ্যুৎ শক খেলে প্রতিক্রিয়া: ১. আগে বিদ্যুৎ বিচ্ছিন্ন করুন — মেইন সুইচ বন্ধ করুন। ২. বিদ্যুৎ বন্ধ না হলে রোগীকে স্পর্শ করবেন না। ৩. শুকনো কাঠের লাঠি দিয়ে তার সরান। ৪. বিদ্যুৎ বন্ধ হলে রোগীর নাড়ি দেখুন। ৫. শ্বাস বন্ধ হলে CPR দিন। ৬. দ্রুত ৯৯৯ এ কল করুন। পানি দেবেন না।",
+    "text": "বিদ্যুৎ শক খেলে প্রতিক্রিয়া: ১. আগে বিদ্যুৎ বিচ্ছিন্ন করুন — মেইন সুইচ বন্ধ করুন। ২. বিদ্যুৎ বন্ধ না হলে রোগীকে স্পর্শ করবেন না। ৩. শুকনো কাঠের লাঠি দিয়ে তার সরান। বড় লাইনের (হাই ভোল্টেজ) তারের কাছে যাবেন না। ৪. বিদ্যুৎ বন্ধ হলে রোগীর নাড়ি দেখুন। ৫. শ্বাস বন্ধ হলে CPR দিন। ৬. দ্রুত ৯৯৯ এ কল করুন। পানি দেবেন না।",
     "keywords_bn": [
       "বিদ্যুৎ",
       "শক",
@@ -976,7 +976,7 @@
       "999",
       "পানি"
     ],
-    "text_en": "Response to electrical shock: 1. First disconnect the power — turn off the main breaker. 2. Do not touch the person if power is still on. 3. Use a dry wooden stick to move the wire away. 4. Once power is off, check the person's pulse. 5. If breathing has stopped, give CPR. 6. Call 999 immediately. Do not give water.",
+    "text_en": "Response to electrical shock: 1. First disconnect the power — turn off the main breaker. 2. Do not touch the person if power is still on. 3. Use a dry wooden stick to move the wire away. Never go near high-voltage lines. 4. Once power is off, check the person's pulse. 5. If breathing has stopped, give CPR. 6. Call 999 immediately. Do not give water.",
     "source_en": "IFRC First Aid Guide, 2023",
     "keywords_en": [
       "electricity",
@@ -1025,7 +1025,7 @@
     "topic": "hygiene",
     "lang": "bn",
     "source": "CDC Mold cleanup guidance, 2024",
-    "text": "বন্যার পর ছাঁচ (মোল্ড) পরিষ্কার: ১. ভেজা কাপড়, কার্পেট তুলে ফেলুন। ২. দেয়াল ও মেঝে পরিষ্কার পানি ও সাবান দিয়ে ধুয়ে নিন। ৩. জায়গা ভালোভাবে শুকান — জানালা খুলে বাতাস চলাচল করান। ৪. ছাঁচ দূর করতে ব্লিচ ব্যবহার করতে পারেন। ৫. ছাঁচ অনেক হলে মাস্ক পরুন। ৬. শ্বাসকষ্ট হলে ডাক্তার দেখান।",
+    "text": "বন্যার পর ছাঁচ (মোল্ড) পরিষ্কার: ১. ভেজা কাপড়, কার্পেট তুলে ফেলুন। ২. দেয়াল ও মেঝে পরিষ্কার পানি ও সাবান দিয়ে ধুয়ে নিন। ৩. জায়গা ভালোভাবে শুকান — জানালা খুলে বাতাস চলাচল করান। ৪. ছাঁচ দূর করতে ব্লিচ ব্যবহার করতে পারেন, তবে অন্য ক্লিনারের সাথে মেশাবেন না — বিষাক্ত গ্যাস হয়। ৫. ছাঁচ অনেক হলে মাস্ক পরুন। ৬. শ্বাসকষ্ট হলে ডাক্তার দেখান।",
     "keywords_bn": [
       "ছাঁচ",
       "মোল্ড",
@@ -1037,7 +1037,7 @@
       "মাস্ক",
       "শ্বাসকষ্ট"
     ],
-    "text_en": "Cleaning mold after floods: 1. Remove wet clothing and carpets. 2. Wash walls and floors with clean water and soap. 3. Let the area dry well — open windows for ventilation. 4. You can use bleach to kill mold. 5. If there is a lot of mold, wear a mask. 6. See a doctor for breathing difficulty.",
+    "text_en": "Cleaning mold after floods: 1. Remove wet clothing and carpets. 2. Wash walls and floors with clean water and soap. 3. Let the area dry well — open windows for ventilation. 4. You can use bleach to kill mold, but never mix it with other cleaners — it makes poisonous gas. 5. If there is a lot of mold, wear a mask. 6. See a doctor for breathing difficulty.",
     "source_en": "CDC Mold cleanup guidance, 2024",
     "keywords_en": [
       "mold",
@@ -1205,7 +1205,7 @@
     "topic": "cpr",
     "lang": "bn",
     "source": "IFRC CPR guidelines, 2023",
-    "text": "প্রাপ্তবয়স্কদের CPR: ১. রোগীকে শক্ত মেঝেতে শুইয়ে দিন। ২. বুকের মাঝখানে হাতের তালু রাখুন। ৩. শক্ত করে ৩০ বার চাপ দিন — প্রতি মিনিটে ১১০-১২০ বার। ৪. চাপ দেওয়ার গভীরতা ৫ সেমি। ৫. ৩০ চাপের পর ২ বার মুখে বাতাস দিন। ৬. শ্বাস ফিরলে পাশ করে শুইয়ে দিন। ৭. ৯৯৯ এ কল করুন। শ্বাস না ফেরা পর্যন্ত CPR চালিয়ে যান।",
+    "text": "প্রাপ্তবয়স্কদের CPR: ১. সাড়া না দিলে ও স্বাভাবিক শ্বাস না নিলে ৯৯৯ এ কল করুন বা কাউকে করতে বলুন। ২. রোগীকে শক্ত মেঝেতে চিৎ করে শোয়ান। ৩. বুকের মাঝখানে এক হাতের তালুর গোড়া রেখে তার ওপর অন্য হাত রাখুন। ৪. ৩০ বার জোরে চাপ দিন — মিনিটে ১০০-১২০ বার, ৫-৬ সেমি গভীর। ৫. ২ বার মুখে ফুঁ দিন। ফুঁ দিতে না পারলে শুধু চাপ চালিয়ে যান। ৬. শ্বাস ফেরা বা সাহায্য আসা পর্যন্ত থামবেন না। শ্বাস ফিরলে পাশ করে শুইয়ে দিন।",
     "keywords_bn": [
       "CPR",
       "বুক",
@@ -1216,7 +1216,7 @@
       "পাশ",
       "999"
     ],
-    "text_en": "Adult CPR: 1. Lay the person flat on a hard surface. 2. Place the heel of your hand in the center of the chest. 3. Push hard 30 times — at a rate of 110-120 per minute. 4. Compress to a depth of 5 cm. 5. After 30 compressions, give 2 rescue breaths. 6. If breathing returns, place on their side. 7. Call 999. Continue CPR until breathing returns.",
+    "text_en": "Adult CPR: 1. If the person does not respond and is not breathing normally, call 999 or ask someone to call. 2. Lay the person on their back on a hard surface. 3. Place the heel of one hand in the center of the chest, with your other hand on top. 4. Push hard 30 times — 100-120 per minute, 5-6 cm deep. 5. Give 2 rescue breaths. If you cannot give breaths, keep pushing without them. 6. Do not stop until breathing returns or help arrives. If breathing returns, place them on their side.",
     "source_en": "IFRC CPR guidelines, 2023",
     "keywords_en": [
       "cpr",
@@ -1234,7 +1234,7 @@
     "topic": "cpr",
     "lang": "bn",
     "source": "IFRC First Aid Guide, 2023",
-    "text": "হেইমলিচ ম্যানুভার (কিছু আটকে গেলে): ১. রোগীর পেছনে দাঁড়ান। ২. এক হাত মুষ্টিবদ্ধ করে নাভির উপরে পেটে রাখুন। ৩. অন্য হাত দিয়ে মুষ্টি ধরুন। ৪. ভেতরের দিকে ও উপরে শক্ত করে ধাক্কা দিন। ৫. বাধা দূর না হলে ৫ বার পিঠে চাপড়িয়ে দিন। ৬. কিছুতেই কাজ না হলে ৯৯৯ এ কল করুন।",
+    "text": "গলায় কিছু আটকে গেলে (হেইমলিচ): ১. কাশতে পারলে জোরে কাশতে বলুন। ২. কাশতে বা কথা বলতে না পারলে সামনে ঝুঁকিয়ে দুই কাঁধের মাঝে হাতের তালুর গোড়া দিয়ে ৫ বার জোরে আঘাত করুন। ৩. না বের হলে পেছনে দাঁড়িয়ে নাভির একটু উপরে মুষ্টি রেখে ভেতরে ও উপরের দিকে ৫ বার জোরে ধাক্কা দিন। গর্ভবতী হলে পেটে নয়, বুকে দিন। ৪. পিঠে ৫ বার, পেটে ৫ বার — বারবার করুন এবং ৯৯৯ এ কল করুন। ৫. অজ্ঞান হলে সাথে সাথে CPR শুরু করুন। ৬. ১ বছরের কম শিশুর পেটে কখনো ধাক্কা দেবেন না। উপুড় করে মাথা নিচু রেখে পিঠে ৫ বার আঘাত করুন, তারপর চিৎ করে বুকের মাঝখানে দুই আঙুলে ৫ বার চাপ দিন।",
     "keywords_bn": [
       "হেইমলিচ",
       "আটকে",
@@ -1245,7 +1245,7 @@
       "পিঠ",
       "999"
     ],
-    "text_en": "Heimlich maneuver (when something is stuck): 1. Stand behind the person. 2. Make a fist with one hand and place it above the navel on the abdomen. 3. Grasp the fist with your other hand. 4. Thrust inward and upward sharply. 5. If the obstruction does not clear, give 5 back blows. 6. If nothing works, call 999.",
+    "text_en": "Choking, when something is stuck in the throat (Heimlich): 1. If they can cough, tell them to keep coughing hard. 2. If they cannot cough or speak, lean them forward and give 5 firm back blows between the shoulder blades with the heel of your hand. 3. If it does not come out, stand behind them, place your fist just above the navel and give 5 sharp abdominal thrusts inward and upward. In pregnancy, thrust on the chest, not the abdomen. 4. Keep repeating 5 back blows and 5 abdominal thrusts, and call 999. 5. If they become unconscious, start CPR at once. 6. Never give abdominal thrusts to a baby under 1 year. Lay the baby face down with the head low and give 5 back blows, then turn face up and give 5 chest thrusts with two fingers in the center of the chest.",
     "source_en": "IFRC First Aid Guide, 2023",
     "keywords_en": [
       "heimlich",
@@ -1292,7 +1292,7 @@
     "topic": "animal_bite",
     "lang": "bn",
     "source": "WHO Rabies fact sheet, 2024",
-    "text": "কুকুর বা অন্য প্রাণীর কামড়: ১. কামড়ের জায়গা পরিষ্কার পানি ও সাবান দিয়ে অন্তত ১৫ মিনিট ধুয়ে নিন। ২. জীবাণুনাশক লাগান। ৩. পরিষ্কার কাপড় দিয়ে ঢেকে রাখুন। ৪. যত দ্রুত সম্ভব ডাক্তার দেখান — রেবিস টিকা লাগবে। ৫. কামড়ানো প্রাণীকে ১০ দিন পর্যবেক্ষণে রাখুন। ৬. রেবিস প্রাণঘাতী — চিকিৎসা বাধ্যতামূলক।",
+    "text": "কুকুর বা অন্য প্রাণীর কামড়: ১. কামড়ের জায়গা পরিষ্কার পানি ও সাবান দিয়ে অন্তত ১৫ মিনিট ধুয়ে নিন। ২. জীবাণুনাশক লাগান। ৩. পরিষ্কার কাপড় দিয়ে ঢেকে রাখুন। ৪. যত দ্রুত সম্ভব ডাক্তার দেখান — রেবিস টিকা লাগবে। ৫. টিকা নিতে দেরি করবেন না। সম্ভব হলে প্রাণীটিকে ১০ দিন দূর থেকে নজরে রাখুন। ৬. রেবিস প্রাণঘাতী — চিকিৎসা বাধ্যতামূলক।",
     "keywords_bn": [
       "কুকুর",
       "কামড়",
@@ -1303,7 +1303,7 @@
       "টিকা",
       "ডাক্তার"
     ],
-    "text_en": "Dog or other animal bites: 1. Wash the bite area with clean water and soap for at least 15 minutes. 2. Apply antiseptic. 3. Cover with a clean cloth. 4. See a doctor as soon as possible — a rabies vaccine is needed. 5. Keep the biting animal under observation for 10 days. 6. Rabies is fatal — treatment is mandatory.",
+    "text_en": "Dog or other animal bites: 1. Wash the bite area with clean water and soap for at least 15 minutes. 2. Apply antiseptic. 3. Cover with a clean cloth. 4. See a doctor as soon as possible — a rabies vaccine is needed. 5. Do not delay the vaccine. If possible, watch the animal from a safe distance for 10 days. 6. Rabies is fatal — treatment is mandatory.",
     "source_en": "WHO Rabies fact sheet, 2024",
     "keywords_en": [
       "dog",
@@ -1321,7 +1321,7 @@
     "topic": "food",
     "lang": "bn",
     "source": "WHO Foodborne illnesses fact sheet, 2024",
-    "text": "খাদ্য বিষক্রিয়া: ১. প্রচুর পানি ও ORS খান। ২. বমি হলে অল্প অল্প করে পানি খান। ৩. হালকা খাবার খান — ভাতের মাড়, সাধারণ ভাত। ৪. ডিহাইড্রেশনের লক্ষণ দেখলে ORS খান। ৫. রক্ত বমি হলে বা ২৪ ঘণ্টায় না ভালো হলে ডাক্তার দেখান। ৬. জ্বর হলে ডাক্তার দেখান।",
+    "text": "খাদ্য বিষক্রিয়া: ১. প্রচুর পানি ও ORS খান। ২. বমি হলে অল্প অল্প করে পানি খান। ৩. হালকা খাবার খান — ভাতের মাড়, সাধারণ ভাত। ৪. পানিশূন্যতার লক্ষণ দেখলে ORS খান। অজ্ঞান হলে মুখে কিছু দেবেন না। ৫. রক্ত বমি হলে বা ২৪ ঘণ্টায় না ভালো হলে ডাক্তার দেখান। ৬. জ্বর হলে ডাক্তার দেখান।",
     "keywords_bn": [
       "খাদ্য বিষ",
       "বমি",
@@ -1333,7 +1333,7 @@
       "ডাক্তার",
       "জ্বর"
     ],
-    "text_en": "Food poisoning: 1. Drink plenty of water and ORS. 2. If vomiting, sip water in small amounts. 3. Eat light foods — rice water (kanji), plain rice. 4. Give ORS if you see signs of dehydration. 5. See a doctor if there is blood in vomit or if symptoms persist past 24 hours. 6. See a doctor if there is fever.",
+    "text_en": "Food poisoning: 1. Drink plenty of water and ORS. 2. If vomiting, sip water in small amounts. 3. Eat light foods — rice water (kanji), plain rice. 4. Give ORS if you see signs of dehydration. If the person is unconscious, give nothing by mouth. 5. See a doctor if there is blood in vomit or if symptoms persist past 24 hours. 6. See a doctor if there is fever.",
     "source_en": "WHO Foodborne illnesses fact sheet, 2024",
     "keywords_en": [
       "food poisoning",

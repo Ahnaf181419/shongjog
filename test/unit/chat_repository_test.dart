@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_gemma/core/tool.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/core/connectivity_provider.dart';
+import 'package:shongjog/features/household/household_models.dart';
 import 'package:shongjog/features/cloud_ai/api_key_ring.dart';
 import 'package:shongjog/features/cloud_ai/cloud_ai_service.dart';
 import 'package:shongjog/features/chat/chat_repository.dart';
@@ -470,6 +472,44 @@ void main() {
           await repo.ask(null, 'ORS কিভাবে বানাবো', onPath: paths.add);
       expect(answer, contains('ORS'));
       expect(paths, [GenerationPath.corpus]);
+    });
+  });
+
+  group('household facts and the cloud', () {
+    Future<String> cloudRequestBody() async {
+      connectivityProvider.debugSetOnline(true);
+      addTearDown(() => connectivityProvider.debugSetOnline(false));
+      var body = '';
+      final repo = ChatRepository(
+        kb: KnowledgeBase(
+          chunks: const [],
+          keywordRetriever: const KeywordRetriever(chunks: []),
+        ),
+        householdProvider: () async => const HouseholdProfile(members: [
+          HouseholdMember(
+              name: 'করিম', relation: 'বাবা', medicalNotes: 'ডায়াবেটিস'),
+        ]),
+        cloudAi: CloudAiService(
+          keys: ApiKeyRing.single('test-key'),
+          httpClient: MockClient((req) async {
+            body = req.body;
+            return http.Response('{}', 500);
+          }),
+        ),
+      );
+      await repo.ask(null, 'বন্যায় কী করব');
+      expect(body, isNotEmpty);
+      return body;
+    }
+
+    test('stay on the phone unless the user allowed it', () async {
+      SharedPreferences.setMockInitialValues({});
+      expect(await cloudRequestBody(), isNot(contains('ডায়াবেটিস')));
+    });
+
+    test('are sent once the user allowed it', () async {
+      SharedPreferences.setMockInitialValues({'pref_cloud_household': true});
+      expect(await cloudRequestBody(), contains('ডায়াবেটিস'));
     });
   });
 }

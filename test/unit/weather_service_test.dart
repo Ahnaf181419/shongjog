@@ -30,6 +30,23 @@ void main() {
     });
   });
 
+  test('a 15-minute rain total becomes a rate per hour', () {
+    WeatherSnapshot snap(Map<String, dynamic> current) =>
+        WeatherSnapshot.fromOpenMeteo({'current': current});
+    final s = snap({
+      'time': '2026-12-23T15:15',
+      'interval': 900,
+      'precipitation': 5.5,
+    });
+    expect(s.precipitationMmPerHour, 22);
+    expect(s.observedAt, DateTime.utc(2026, 12, 23, 9, 15));
+    expect(snap({'interval': 3600, 'precipitation': 5.5}).precipitationMmPerHour,
+        5.5);
+    // 900 s is Open-Meteo's documented step when the field is missing.
+    expect(snap({'precipitation': 1}).precipitationMmPerHour, 4);
+    expect(snap({}).observedAt, isNull);
+  });
+
   test('iconKey covers the full WMO code range', () {
     final codes = [0, 1, 2, 3, 45, 51, 61, 71, 80, 82, 95, 99, 200];
     for (final c in codes) {

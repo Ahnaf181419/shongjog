@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/features/household/household_models.dart';
@@ -14,6 +15,7 @@ void main() {
   late FakeUrlLauncher launcher;
 
   setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
     launcher = FakeUrlLauncher();
     UrlLauncherPlatform.instance = launcher;
   });

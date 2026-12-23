@@ -9,7 +9,8 @@ import 'sos_relay.dart';
 /// Bridges incoming raw mesh bytes to the SOS relay engine.
 ///
 /// On every message, the listener:
-/// 1. Tries to decode the bytes as a [SosPayload].
+/// 1. Tries to decode the bytes as a [SosPayload], or as a
+///    `SAFE:`/`DANGER:` report (see [SosPayload.fromReport]).
 /// 2. If decoding fails, emits a [MeshMessage] with no hopCount
 ///    (it's plain text — pass through).
 /// 3. If decoding succeeds, runs the engine. If the engine says
@@ -29,10 +30,25 @@ class SosRelayListener {
     required this.emit,
   });
 
+  /// Register a report this device is sending, so that when a neighbour
+  /// relays it back it is neither re-sent nor shown as someone else's.
+  void markOwn(String text) {
+    try {
+      final payload = SosPayload.fromReport(text);
+      engine.onReceive(payload, from: engine.localDevice);
+      _emittedIds.add(payload.id);
+    } catch (_) {
+      // Hand-typed "SAFE: ..." chat text, not a report.
+    }
+  }
+
   Future<void> onIncoming(MeshMessage msg, {required Uint8List rawBytes}) async {
+    final text = utf8.decode(rawBytes, allowMalformed: true);
+    final isReport = SosPayload.isReport(text);
     SosPayload payload;
     try {
-      payload = SosPayload.decode(utf8.decode(rawBytes, allowMalformed: true));
+      payload =
+          isReport ? SosPayload.fromReport(text) : SosPayload.decode(text);
     } catch (_) {
       // Not a SOS payload — pass through with no hopCount.
       emit(msg);
@@ -42,11 +58,6 @@ class SosRelayListener {
       payload,
       from: msg.senderName,
     );
-    if (verdict.shouldRelay && verdict.relayed != null) {
-      await sendToAll(
-        Uint8List.fromList(utf8.encode(verdict.relayed!.encode())),
-      );
-    }
     // Only emit once per SOS id — duplicate arrivals from different
     // mesh paths are de-duped here to avoid cluttering the chat.
     if (_emittedIds.add(payload.id)) {
@@ -57,6 +68,12 @@ class SosRelayListener {
         type: MessageType.text,
         hopCount: payload.hopCount,
       ));
+    }
+    // Relay after emitting: a slow radio must not delay the alert here.
+    final next = verdict.relayed;
+    if (verdict.shouldRelay && next != null) {
+      await sendToAll(Uint8List.fromList(
+          utf8.encode(isReport ? next.encodeReport() : next.encode())));
     }
   }
 }

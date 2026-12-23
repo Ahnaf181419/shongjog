@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/core/connectivity_provider.dart';
@@ -86,7 +87,7 @@ void main() {
       // and 'নিকটস্থ আশ্রয়' — tiles that no longer exist. The cards entry
       // moved to the কার্ড tab; the triad is now triage + status beacon
       // (plus a directory tile below). Updated to the current labels.
-      expect(find.text('ট্রায়াজ উইজার্ড'), findsOneWidget);
+      expect(find.text('জরুরি সহায়ক'), findsOneWidget);
       expect(find.text('আমার অবস্থা জানান'), findsOneWidget);
       expect(find.text('জরুরি নম্বর'), findsOneWidget);
       // জরুরি কল lives in the AppBar pill exactly once.
@@ -129,7 +130,8 @@ void main() {
       await tester.pumpWidget(wrapHome());
       await pumpOnce(tester);
       expect(find.text('অফলাইনে চলে'), findsOneWidget);
-      expect(find.text('তথ্য প্রস্তুত'), findsOneWidget);
+      // The old "data ready" chip was a constant, not a fact.
+      expect(find.text('তথ্য প্রস্তুত'), findsNothing);
     });
 
     testWidgets('status line shows online label when provider reports online',
@@ -139,7 +141,8 @@ void main() {
       await tester.pumpWidget(wrapHome());
       await pumpOnce(tester);
       expect(find.text('অনলাইনে চলছে'), findsOneWidget);
-      expect(find.text('তথ্য প্রস্তুত'), findsOneWidget);
+      // The old "data ready" chip was a constant, not a fact.
+      expect(find.text('তথ্য প্রস্তুত'), findsNothing);
       expect(find.text('অফলাইনে চলে'), findsNothing);
     });
 
@@ -265,7 +268,9 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.textContaining('প্রস্তুত'), findsWidgets);
+      // No variant ended up on disk, so the honest result is "failed". This
+      // used to look for 'প্রস্তুত' and matched the constant "data ready" chip.
+      expect(find.textContaining('ডাউনলোড ব্যর্থ'), findsOneWidget);
     });
   });
 
@@ -290,6 +295,7 @@ void main() {
       WeatherCard.debugSkipGps = false;
       threatStateService.reset();
       nearestShelterKm.value = null;
+      hasShelterList.value = false;
     });
 
     testWidgets('peace: no banner, exactly the familiar dashboard',
@@ -304,10 +310,42 @@ void main() {
       expect(find.byType(MarineCard), findsOneWidget);
       await scrollTo(tester, find.byType(AirQualityCard));
       expect(find.byType(AirQualityCard), findsOneWidget);
-      expect(find.text('ট্রায়াজ উইজার্ড'), findsOneWidget);
+      expect(find.text('জরুরি সহায়ক'), findsOneWidget);
       expect(find.text('আমার অবস্থা জানান'), findsOneWidget);
       // …and no cockpit surface appeared.
       expect(find.byType(ThreatBanner), findsNothing);
+    });
+
+    testWidgets('threat refresh runs every 15 minutes and on resume',
+        (tester) async {
+      // The shelter asset read is real I/O; give it real time to finish.
+      Future<void> settle() async {
+        for (var i = 0; i < 5; i++) {
+          await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 20)));
+          await tester.pump();
+        }
+      }
+
+      // An earlier test may have left a half-finished read in the cache.
+      rootBundle.clear();
+      await tester.pumpWidget(wrapHome());
+      await settle();
+
+      // Every pass re-reads the shelter list, which is empty, so a forced
+      // true flips back only if a pass really ran.
+      hasShelterList.value = true;
+      await tester.pump(const Duration(minutes: 14));
+      expect(hasShelterList.value, isTrue);
+      await tester.pump(const Duration(minutes: 1));
+      await settle();
+      expect(hasShelterList.value, isFalse);
+
+      hasShelterList.value = true;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await settle();
+      expect(hasShelterList.value, isFalse);
     });
 
     testWidgets('watch: banner strip renders with the watch label, '
@@ -349,11 +387,16 @@ void main() {
 
       expect(find.byType(ThreatBanner), findsOneWidget);
       expect(
-        find.text('বিপদ সংকেত জারি — আশ্রয়কেন্দ্রের দূরত্ব দেখে রাখুন'),
+        find.text(
+            'বড় বিপদের আশঙ্কা — কোথায় আশ্রয় নেবেন, এখনই জেনে রাখুন'),
         findsOneWidget,
       );
       // Shelter distance line omits itself without a GPS fix.
       expect(find.textContaining('নিকটস্থ আশ্রয়'), findsNothing);
+      // With no verified list it says so and names who to ask.
+      expect(find.textContaining('যাচাই করা আশ্রয়কেন্দ্রের তালিকা নেই'),
+          findsOneWidget);
+      expect(find.textContaining('ইউনিয়ন পরিষদ'), findsOneWidget);
     });
 
     testWidgets('crisis: three giant targets, everything else REMOVED',
@@ -383,7 +426,7 @@ void main() {
       expect(find.byType(MarineCard), findsNothing);
       expect(find.byType(AirQualityCard), findsNothing);
       expect(find.byType(ThreatBanner), findsNothing);
-      expect(find.text('ট্রায়াজ উইজার্ড'), findsNothing);
+      expect(find.text('জরুরি সহায়ক'), findsNothing);
 
       // Tap targets are giant: all three are well past the 96dp minimum
       // (itself double the 48dp accessibility floor).

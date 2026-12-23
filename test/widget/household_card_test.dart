@@ -4,6 +4,8 @@
 //
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,8 +26,10 @@ void main() {
   // `flutter test` — the in-memory store keeps the queue logic identical
   // (same pattern as safety_status_gps_test.dart).
   setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({});
     pendingSmsService.useStore(MemorySmsQueueStore());
+    mockSmsPermission();
     connectivityProvider.debugSetOnline(false);
   });
 
@@ -109,6 +113,12 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'pref_household_profile': HouseholdProfile.encode(populatedProfile),
     });
+    // No cell signal: the radio refuses the message.
+    const sms = MethodChannel('dev.hackathon.shongjog/sms');
+    tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(sms, (_) async => false);
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(sms, null));
     // GPS denied — the fix must fail quietly, not block the check-in.
     GeolocatorPlatform.instance = _FakeGeolocator(
       permission: LocationPermission.deniedForever,
@@ -126,10 +136,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(seconds: 1));
 
-    // One member has a phone (no emergency contacts saved) → one queued
-    // SMS, and the offline branch of the feedback.
+    // One member has a phone (no emergency contacts saved) and the radio
+    // did not take it → one queued SMS, and the card says it has NOT gone.
     expect(pendingSmsService.pending, 1);
-    expect(find.text('অফলাইন — নেট ফিরলে পাঠানো হবে'), findsOneWidget);
+    expect(find.textContaining('এখনো জানানো যায়নি'), findsOneWidget);
   });
 }
 

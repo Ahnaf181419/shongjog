@@ -23,7 +23,16 @@ extension ThreatLevelEscalation on ThreatLevel {
 /// evaluation, but the Cockpit UI will want to say *why* it is in a state
 /// ("GDACS reports…"), and debugging a wrong level without source tags is
 /// guesswork.
-enum HazardSource { gdacs, usgs, eonet }
+enum HazardSource {
+  gdacs('GDACS'),
+  usgs('USGS'),
+  eonet('NASA EONET');
+
+  const HazardSource(this.label);
+
+  /// Proper name of the feed, shown to the user as the source of an alert.
+  final String label;
+}
 
 /// Hazard taxonomy across the three feeds. `cyclone` exists as its own
 /// value (not just "storm") because it is the only type the season rule
@@ -57,9 +66,11 @@ enum SignalSeverity { high, moderate, low, unknown }
 /// Field semantics:
 ///   [distanceKm] — distance from the *user*, null when it cannot be
 ///   computed (no GPS fix, or the adapter hasn't run yet). Null does NOT
-///   mean far: all three feeds are pre-filtered to the Bangladesh region,
-///   so an unknown distance is treated as "in the region" (near, but
-///   never very-near — that judgement needs real numbers).
+///   mean far: the feeds are pre-filtered to the Bangladesh region, so an
+///   unknown distance is treated as "in the region" (near, but never
+///   very-near — that judgement needs real numbers). Cyclones are kept from
+///   the whole Bay of Bengal, so the GDACS adapter measures those from the
+///   coast when there is no fix instead of passing null.
 ///
 ///   [eventTime] — when the event happened/started. Null means undated;
 ///   undated events are assumed current rather than dropped, because the
@@ -67,13 +78,13 @@ enum SignalSeverity { high, moderate, low, unknown }
 ///   make the cockpit go blind exactly when a feed omits a timestamp.
 ///
 ///   [isActive] — three states, because the feeds differ:
-///     null  = one-shot/unknown lifetime (GDACS alert, USGS quake) —
-///             expires via the 24 h staleness gate;
-///     true  = confirmed ongoing (EONET `closed == null`) — stays live
-///             regardless of age: an EONET flood open for 3 days is
-///             still flooding;
-///     false = confirmed over (EONET `closed != null`) — ignored
-///             entirely.
+///     null  = one-shot/unknown lifetime (any earthquake) — expires via
+///             the 24 h staleness gate;
+///     true  = confirmed ongoing (EONET `closed == null`, GDACS
+///             `iscurrent`) — stays live regardless of age: a flood open
+///             for 3 days is still flooding;
+///     false = confirmed over (EONET `closed != null`, GDACS no longer
+///             current) — ignored entirely.
 class HazardSignal {
   final HazardSource source;
   final HazardType type;
@@ -96,28 +107,32 @@ class HazardSignal {
 /// fields that can move the threat level; the UI keeps using the full
 /// snapshot for display.
 ///
-///   [precipitationMmPerHour] — Open-Meteo `current.precipitation`
-///   (mm in the last hour). Null = no data → no contribution.
+///   [precipitationMmPerHour] — rain rate. Open-Meteo reports a 15-minute
+///   total; `WeatherSnapshot` converts it. Null = no data → no contribution.
 ///   [windKph] — Open-Meteo `current.wind_speed_10m`.
 ///   [weatherCode] — WMO interpretation code (95/96/99 thunderstorm,
 ///   65 heavy rain, 82 heavy showers). A qualitative backstop for when
 ///   the quantitative fields are absent or zero.
+///   [observedAt] — when the reading was taken. Provenance only.
 class WeatherSignal {
   final double? precipitationMmPerHour;
   final double? windKph;
   final int? weatherCode;
+  final DateTime? observedAt;
 
   const WeatherSignal({
     this.precipitationMmPerHour,
     this.windKph,
     this.weatherCode,
+    this.observedAt,
   });
 }
 
 /// A coordinator/admin broadcast, projected from `AdminMessage`.
-/// Today's messages carry only free text, so the adapter (Round 2)
-/// derives [isEmergency] from whatever flag/keyword the coordinator
-/// surface settles on — the evaluator only needs to know the intent.
+///
+/// Today's messages carry only free text, so the adapter always passes both
+/// flags as false and **no broadcast changes the threat level yet**. The
+/// evaluator is ready for the day the coordinator screen sends a real flag.
 class BroadcastSignal {
   /// "Authorities say pay attention" — raises whatever the machine
   /// signals concluded by one level.
@@ -142,16 +157,33 @@ const double _nearKm = 150;
 /// regional news; it is probably about to affect the user directly.
 const double _veryNearKm = 50;
 
+/// Cyclones get their own, larger radii, because the feed gives the position
+/// of the EYE while the harm reaches far beyond it:
+///
+///   * a Bay of Bengal storm moves about 15-25 km/h. 300 km is roughly 12-20
+///     hours before the eye arrives — the time people need to move livestock,
+///     papers and children in daylight. That is `warning`.
+///   * damaging wind and the surge arrive hours before the eye, and gale winds
+///     commonly reach 100 km or more from it. At 100 km it is time to already
+///     be in shelter. That is `crisis`.
+///
+/// Anything farther out in the Bay is `watch`, whatever its severity.
+const double _cycloneNearKm = 300;
+const double _cycloneVeryNearKm = 100;
+
 /// A one-shot/undated event stops counting 24 h after its timestamp. A
 /// M6 quake or a red GDACS alert from 3 days ago must not keep the app
 /// locked in warning mode — alert fatigue is itself a safety hazard.
 const Duration _staleAfter = Duration(hours: 24);
 
-/// Rain, mm in the last hour. BMD-style conventions are stated per day
+/// Rain rate, mm per hour. BMD-style conventions are stated per day
 /// (44+ mm/24 h = "heavy"); Open-Meteo gives us the current hour, so
-/// these are the hourly rates that feel equivalent. Tunable.
+/// this is the hourly rate that feels equivalent. Tunable.
+///
+/// Rain alone never goes past `watch`. A 15-minute monsoon shower easily
+/// passes 20 mm/h, and a full-screen warning for every shower teaches people
+/// to dismiss the one that matters.
 const double _rainWatchMmPerHour = 8; // ~200 mm/day sustained: heavy rain.
-const double _rainWarningMmPerHour = 20; // Cloudburst: urban flooding now.
 
 /// Wind, kph. 62 kph is the BMD "cyclonic storm" floor — the point at
 /// which a storm stops being weather and becomes a named event. 40 kph
@@ -180,23 +212,43 @@ ThreatLevel evaluateThreatLevel({
   required WeatherSignal? weather,
   required BroadcastSignal? broadcast,
   DateTime? now,
-}) {
-  final at = now ?? DateTime.now();
+}) =>
+    _evaluate(hazards, weather, broadcast, now ?? DateTime.now()).level;
 
+/// [evaluateThreatLevel] plus the signal that drove the result, so the alert
+/// screen can say who reported the danger and when.
+({ThreatLevel level, String? source, DateTime? time}) _evaluate(
+  List<HazardSignal> hazards,
+  WeatherSignal? weather,
+  BroadcastSignal? broadcast,
+  DateTime at,
+) {
   var level = ThreatLevel.peace;
+  String? source;
+  DateTime? time;
   for (final signal in hazards) {
     final s = _hazardSignalLevel(signal, at);
-    if (s.index > level.index) level = s;
+    if (s.index > level.index) {
+      level = s;
+      source = signal.source.label;
+      time = signal.eventTime;
+    }
   }
 
   final w = _weatherLevel(weather);
-  if (w.index > level.index) level = w;
+  if (w.index > level.index) {
+    level = w;
+    source = 'Open-Meteo';
+    time = weather?.observedAt;
+  }
 
   // Cyclone season + ANY active nearby tropical-storm signal → +1.
   // "Nearby" reuses the 150 km near test; an undated distance counts as
   // nearby because the feeds are already region-filtered. A storm in
   // season that is 400 km out to sea is the classic "signal 1-4" day:
-  // feeds alone say watch, the season says take it seriously.
+  // feeds alone say watch, the season says take it seriously. The bump keeps
+  // the 150 km radius rather than the 300 km cyclone tier: bumping at 300 km
+  // would jump straight from watch to crisis and skip the warning entirely.
   final stormNearby = hazards.any(
     (s) => _counts(s, at) && s.type == HazardType.cyclone && _isNear(s),
   );
@@ -209,10 +261,15 @@ ThreatLevel evaluateThreatLevel({
     // authorities escalate, the machine only advises. It saturates at
     // crisis: there is nothing above "everything is about the 3 targets".
     if (broadcast.isEmergency) level = level.escalated;
-    if (broadcast.isCrisis) level = ThreatLevel.crisis;
+    if (broadcast.isCrisis) {
+      level = ThreatLevel.crisis;
+      // A human raised this, not a feed — do not credit one.
+      source = null;
+      time = null;
+    }
   }
 
-  return level;
+  return (level: level, source: source, time: time);
 }
 
 /// Level contribution of a single hazard signal.
@@ -228,9 +285,14 @@ ThreatLevel _hazardSignalLevel(HazardSignal s, DateTime now) {
   // High severity (GDACS red/orange, USGS M6+). Undated distance maps
   // to the near boundary: in-region but never very-near without real
   // numbers — "possibly 40 km away" must not put the app in crisis.
+  final isCyclone = s.type == HazardType.cyclone;
   final effectiveKm = s.distanceKm ?? _nearKm;
-  if (effectiveKm <= _veryNearKm) return ThreatLevel.crisis;
-  if (effectiveKm <= _nearKm) return ThreatLevel.warning;
+  if (effectiveKm <= (isCyclone ? _cycloneVeryNearKm : _veryNearKm)) {
+    return ThreatLevel.crisis;
+  }
+  if (effectiveKm <= (isCyclone ? _cycloneNearKm : _nearKm)) {
+    return ThreatLevel.warning;
+  }
 
   // High severity but far: serious, regional, not yet this user's
   // emergency.
@@ -259,9 +321,7 @@ ThreatLevel _weatherLevel(WeatherSignal? w) {
   var level = ThreatLevel.peace;
 
   final rain = w.precipitationMmPerHour;
-  if (rain != null && rain >= _rainWarningMmPerHour) {
-    level = ThreatLevel.warning;
-  } else if (rain != null && rain >= _rainWatchMmPerHour) {
+  if (rain != null && rain >= _rainWatchMmPerHour) {
     level = ThreatLevel.watch;
   }
 
@@ -297,6 +357,15 @@ class ThreatStateService extends ChangeNotifier {
 
   ThreatLevel get level => _level;
 
+  String? _source;
+  DateTime? _sourceTime;
+
+  /// Name of the feed behind the current [level] ("GDACS"), and the time of
+  /// its report. Null at peace, or when the feed gave no time. Updated on
+  /// every [update], including ones that leave the level unchanged.
+  String? get source => _source;
+  DateTime? get sourceTime => _sourceTime;
+
   /// Re-evaluate from fresh signals. Pass the full signal set each call
   /// (not a delta) — evaluation is a pure function of its inputs.
   void update({
@@ -305,20 +374,20 @@ class ThreatStateService extends ChangeNotifier {
     BroadcastSignal? broadcast,
     DateTime? now,
   }) {
-    final next = evaluateThreatLevel(
-      hazards: hazards,
-      weather: weather,
-      broadcast: broadcast,
-      now: now,
-    );
-    if (next != _level) {
-      _level = next;
+    final next =
+        _evaluate(hazards, weather, broadcast, now ?? DateTime.now());
+    _source = next.source;
+    _sourceTime = next.time;
+    if (next.level != _level) {
+      _level = next.level;
       notifyListeners();
     }
   }
 
   /// Back to [ThreatLevel.peace]. For app-reset / forced-calm flows.
   void reset() {
+    _source = null;
+    _sourceTime = null;
     if (_level != ThreatLevel.peace) {
       _level = ThreatLevel.peace;
       notifyListeners();

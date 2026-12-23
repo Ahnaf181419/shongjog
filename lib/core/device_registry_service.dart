@@ -8,9 +8,8 @@ import 'firebase_auth_service.dart';
 
 /// One device that has run Shongjog and signed in anonymously.
 ///
-/// Written to `users/{uid}` by the device itself — the same doc the admin
-/// role is claimed on, so a device's registration and its role live
-/// together rather than in two collections that could drift apart.
+/// Written to `users/{uid}` by the device itself. It says nothing about admin
+/// rights: those live only in the signed-in account's token.
 class RegisteredDevice {
   final String uid;
   final String name;
@@ -18,17 +17,11 @@ class RegisteredDevice {
   /// Last time this device wrote its heartbeat. Drives [isOnline].
   final DateTime? lastSeen;
 
-  /// `'admin'` for a device that has passed the admin PIN gate, else null.
-  final String? role;
-
   const RegisteredDevice({
     required this.uid,
     required this.name,
     this.lastSeen,
-    this.role,
   });
-
-  bool get isAdmin => role == 'admin';
 
   /// A device is "online" if its heartbeat is fresher than
   /// [DeviceRegistryService.onlineWindow]. Android suspends timers for a
@@ -45,7 +38,6 @@ class RegisteredDevice {
         'uid': uid,
         'name': name,
         'lastSeen': lastSeen?.toIso8601String(),
-        if (role != null) 'role': role,
       };
 
   static RegisteredDevice fromJson(String uid, Map<String, dynamic> m) =>
@@ -53,7 +45,6 @@ class RegisteredDevice {
         uid: m['uid'] as String? ?? uid,
         name: m['name'] as String? ?? '',
         lastSeen: DateTime.tryParse(m['lastSeen'] as String? ?? '')?.toUtc(),
-        role: m['role'] as String?,
       );
 }
 
@@ -130,10 +121,12 @@ class DeviceRegistryService extends ChangeNotifier {
   Future<void> initialize() async {
     if (_initialized) return;
     _initialized = true;
-    await registerSelf();
+    // Not awaited: offline, a Firestore write completes only when the server
+    // answers, which would stall everything that boots after this.
+    unawaited(registerSelf());
     // NOTE: the roster stream is deliberately NOT started here. Every install
     // calls initialize() at boot, and this collection carries every user's
-    // real name plus the admin-role flag — subscribing unconditionally meant
+    // real name — subscribing unconditionally meant
     // each device downloaded and held the entire roster. `firestore.rules`
     // now allows read only for self-or-admin, so the roster is fetched by
     // [refreshSubscription], which the admin panel calls on login, exactly
@@ -167,9 +160,8 @@ class DeviceRegistryService extends ChangeNotifier {
     }
   }
 
-  /// Write this device's row. Uses `merge` so it never clobbers the
-  /// `role: 'admin'` field [FirebaseAuthService.claimAdminRole] writes to
-  /// the same doc.
+  /// Write this device's row. Exactly these three keys: `firestore.rules`
+  /// refuses any other.
   ///
   /// Everything is inside the try: reading the uid goes through
   /// `FirebaseAuth.instance`, which *throws synchronously* when no Firebase

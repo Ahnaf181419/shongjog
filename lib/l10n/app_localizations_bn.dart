@@ -55,13 +55,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get onboardingGps => 'অবস্থান (GPS)';
 
   @override
-  String get onboardingGpsDesc => 'নিকটস্থ আশ্রয়কেন্দ্র খুঁজতে';
+  String get onboardingGpsDesc => 'বিপদে আপনার অবস্থান পরিবারকে জানাতে';
 
   @override
-  String get onboardingPhone => 'ফোন ও SMS';
+  String get onboardingPhone => 'SOS মেসেজ (SMS)';
 
   @override
-  String get onboardingPhoneDesc => 'জরুরি কল ও SOS পাঠাতে';
+  String get onboardingPhoneDesc => 'ইন্টারনেট না থাকলেও পরিবারকে খবর পাঠাতে';
 
   @override
   String get onboardingPermHint =>
@@ -72,7 +72,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get onboardingModelDesc =>
-      'সম্পূর্ণ অফলাইন AI সহায়কের জন্য Gemma 4 E2B মডেল (~1.5 GB) ডাউনলোড করুন।\n\nইন্টারনেট থাকলে ক্লাউড AI কাজ করবে। অফলাইনে ক্লাউড AI ছাড়াই দ্রুত কার্ড ও তথ্যকোষ থেকে উত্তর পাবেন।';
+      'সম্পূর্ণ অফলাইন AI সহায়কের জন্য Gemma 4 E2B মডেল (~2.5 GB) ডাউনলোড করুন।\n\nইন্টারনেট থাকলে ক্লাউড AI কাজ করবে। অফলাইনে ক্লাউড AI ছাড়াই দ্রুত কার্ড ও তথ্যকোষ থেকে উত্তর পাবেন।';
 
   @override
   String get onboardingModelHint => 'মডেল ডাউনলোড করতে সেটিংস → AI মডেল এ যান।';
@@ -91,6 +91,13 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get settingsTitle => 'সেটিংস';
+
+  @override
+  String get privacyCloudHousehold => 'ক্লাউড সহায়ককে পরিবারের তথ্য দিন';
+
+  @override
+  String get privacyCloudHouseholdDesc =>
+      'চালু করলে পরিবারের সদস্যদের বয়স ও স্বাস্থ্যের তথ্য ইন্টারনেটে অনলাইন AI-এর কাছে যায়। বন্ধ থাকলে তা ফোনেই থাকে।';
 
   @override
   String get sectionAppearance => 'উপস্থিতি';
@@ -145,12 +152,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get soundHintDesc => 'AI উত্তর প্রস্তুত হলে চিম বাজবে';
-
-  @override
-  String get prepTips => 'প্রস্তুতি পরামর্শ';
-
-  @override
-  String get prepTipsDesc => 'চ্যাট ইতিহাস অনুযায়ী হোম স্ক্রিনে পরামর্শ কার্ড';
 
   @override
   String get meshAutoSaveMedia => 'মেশ মিডিয়া গ্যালারিতে সেভ করুন';
@@ -209,12 +210,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get aboutAppDesc => 'তথ্যসূত্র, লাইসেন্স, সংস্করণ';
-
-  @override
-  String get adminLogin => 'অ্যাডমিন লগইন';
-
-  @override
-  String get adminLoginDesc => 'বার্তা ব্রডকাস্ট এবং ব্যবস্থাপনা';
 
   @override
   String get clearCacheConfirmTitle => 'ক্যাশ মুছুন?';
@@ -296,9 +291,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get statusOffline => 'অফলাইনে চলে';
 
   @override
-  String get dataReady => 'তথ্য প্রস্তুত';
-
-  @override
   String get emergencyCards => 'জরুরি কার্ড';
 
   @override
@@ -326,7 +318,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get imSafeDesc => 'নিরাপদ বা বিপদে';
 
   @override
-  String get triageWizard => 'ট্রায়াজ উইজার্ড';
+  String get triageWizard => 'জরুরি সহায়ক';
 
   @override
   String get firstAid => 'প্রাথমিক চিকিৎসা';
@@ -336,7 +328,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeTip1 =>
-      'বন্যা মৌসুমে পানি অন্তত ১ মিনিট ফুটিয়ে পান। পানিবাহিত রোগ প্রতিরোধে ORS মজুত রাখুন।';
+      'বন্যা মৌসুমে পানি অন্তত ১ মিনিট ফুটিয়ে পান। ডায়রিয়া হলে খাওয়ানোর জন্য ORS মজুত রাখুন।';
 
   @override
   String get homeTip2 =>
@@ -356,7 +348,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeTip6 =>
-      'ডায়রিয়ায় ORS ঘরে তৈরি করুন: ১ লিটার ফুটিয়ে ঠান্ডা করা পানিতে ১ চা চামচ চিনি + আধা চা চামচ লবণ মেশান।';
+      'ডায়রিয়ায় ORS ঘরে তৈরি করুন: ১ লিটার ফুটিয়ে ঠান্ডা করা পানিতে ৬ চা-চামচ চিনি ও আধা চা-চামচ লবণ মেশান। চামচ সমান করে মাপুন।';
 
   @override
   String get homeTip7 =>
@@ -380,7 +372,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeTip12 =>
-      'তীব্র ঝড়ে বাড়ির বাইরে থাকলে নিচু জায়গায় মাটিতে শুয়ে পড়ুন। গাছের পাশে দাঁড়াবেন না।';
+      'ঝড়ে বাইরে থাকলে দ্রুত আশ্রয়কেন্দ্রে বা পাকা দালানের উঁচু তলায় যান। নিচু জায়গায় থাকবেন না, জলোচ্ছ্বাসে ডুবে যেতে পারেন। গাছ ও বিদ্যুতের খুঁটি থেকে দূরে থাকুন।';
 
   @override
   String get homeTip13 =>
@@ -400,11 +392,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeTip17 =>
-      'জ্বর হলে শরীর ভেজা কাপড় দিয়ে মুছে দিন এবং প্রচুর পানি পান করুন। ৪০° সেলসিয়াসের বেশি হলে হাসপাতালে যান।';
+      'জ্বর হলে ভেজা কাপড়ে শরীর মুছুন, প্রচুর পানি ও শুধু প্যারাসিটামল খান। ডেঙ্গু হতে পারে, তাই আইবুপ্রোফেন বা অ্যাসপিরিন খাবেন না। জ্বর ১০২° ফারেনহাইটের বেশি বা ৩ দিনের বেশি হলে ডাক্তার দেখান।';
 
   @override
   String get homeTip18 =>
-      'সামুদ্রিক ঝড়ের সময় সমুদ্র থেকে দূরে থাকুন। ঢেউ অস্বাভাবিক মনে হলে তাৎক্ষণিক উঁচু জায়গায় যান।';
+      'সামুদ্রিক ঝড়ের সংকেত পেলে সমুদ্র থেকে দূরে সরে আশ্রয়কেন্দ্রে বা উঁচু জায়গায় যান। ঢেউ বাড়ার অপেক্ষা করবেন না।';
 
   @override
   String get homeTip19 =>
@@ -530,13 +522,8 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String smsSent(Object count) {
-    return '$countটি এসএমএস পাঠানো হয়েছে।';
-  }
-
-  @override
   String willNotifyOnReconnect(Object count) {
-    return '$countজনকে জানানো হবে সংযোগ ফিরলে।';
+    return '$count জনকে এখনো জানানো যায়নি। সিগন্যাল পেলে আবার চেষ্টা হবে।';
   }
 
   @override
@@ -618,7 +605,14 @@ class AppLocalizationsBn extends AppLocalizations {
       'কাছের ডিভাইস খোঁজা হচ্ছে...\nWi-Fi চালু রাখুন এবং Shongjog\nব্যবহারকারী কাছে থাকলে এখানে দেখা যাবে।';
 
   @override
-  String get meshWifiOff => 'Wi-Fi বন্ধ আছে — Wi-Fi চালু করে আবার চেষ্টা করুন';
+  String meshDangerTitle(String name) {
+    return '$name বিপদে আছেন';
+  }
+
+  @override
+  String meshDangerBody(String danger, String phone) {
+    return '$danger · $phone\nঅফলাইন মেশ থেকে পাওয়া, যাচাই করা হয়নি';
+  }
 
   @override
   String get meshPermissions => 'Wi-Fi ও অনুমতি প্রয়োজন — সেটিংসে অনুমতি দিন';
@@ -810,7 +804,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get meshEarpiece => 'ইয়ারপিস';
 
   @override
-  String get triageTitle => 'ট্রায়াজ উইজার্ড';
+  String get triageTitle => 'জরুরি সহায়ক';
 
   @override
   String get triageRestart => 'পুনরায় শুরু';
@@ -836,16 +830,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String get triageCalling999 => '৯৯৯ কল করুন — ফোন অ্যাপে ডায়াল করুন';
 
   @override
-  String get shelterTitle => 'নিকটস্থ আশ্রয়কেন্দ্র';
+  String get shelterTitle => 'আশ্রয় ও মানচিত্র';
 
   @override
-  String get shelterSearchTooltip => 'আশ্রয় খুঁজুন';
+  String get shelterSearchTooltip => 'মানচিত্রে খুঁজুন';
 
   @override
   String get shelterClearRoute => 'রুট মুছুন';
 
   @override
-  String get shelterOfflineBanner => 'অফলাইন — ক্যাশ টাইলস দেখাচ্ছে';
+  String get shelterOfflineBanner => 'অফলাইন';
 
   @override
   String get shelterMapView => 'মানচিত্র';
@@ -895,7 +889,23 @@ class AppLocalizationsBn extends AppLocalizations {
   String get shelterDetails => 'বিস্তারিত';
 
   @override
-  String get shelterNoData => 'কোনো আশ্রয়কেন্দ্রের তথ্য নেই';
+  String get shelterNoData =>
+      'এই ফোনে এখনো যাচাই করা আশ্রয়কেন্দ্রের তালিকা নেই।';
+
+  @override
+  String get shelterAskLocal =>
+      'কোথায় যাবেন, তা আপনার ইউনিয়ন পরিষদ বা সিপিপি স্বেচ্ছাসেবকের কাছে জেনে নিন। তাদের না পেলে ৯৯৯ বা ৩৩৩ নম্বরে ফোন করুন।';
+
+  @override
+  String get shelterSearchMap => 'মানচিত্রে জায়গা খুঁজুন';
+
+  @override
+  String get shelterMapResultsNote =>
+      'এগুলো ওপেনস্ট্রিটম্যাপের খোঁজের ফল, সরকারি আশ্রয়কেন্দ্রের তালিকা নয়।';
+
+  @override
+  String get summaryEmpty =>
+      'সারাংশ করার মতো কোনো তথ্য এখনো নেই। এআই-কে প্রশ্ন করলে বা নিজের অবস্থা জানালে এখানে সারাংশ তৈরি করা যাবে।';
 
   @override
   String get shelterBriefLoading => 'এই শেল্টারের তথ্য লোড হচ্ছে।';
@@ -914,7 +924,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get shelterKm => 'কিমি';
 
   @override
-  String get shelterSearchHint => 'আশ্রয়কেন্দ্র খুঁজুন...';
+  String get shelterSearchHint => 'এলাকা, হাসপাতাল বা থানা খুঁজুন';
 
   @override
   String get shelterSelectDistrict => 'জেলা নির্বাচন করুন';
@@ -1053,23 +1063,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get emergencyCallButton => 'কল করুন';
 
   @override
-  String get emergencyDefaultUser => 'ব্যবহারকারী';
-
-  @override
-  String get emergencyDefaultPhone => 'অজানা';
-
-  @override
-  String get emergencyGpsDenied => 'GPS অনুমতি দেওয়া হয়নি';
-
-  @override
-  String get emergencyGpsNotFound =>
-      'GPS পাওয়া যায়নি (স্যাটেলাইট সিগন্যাল নেই?)';
-
-  @override
-  String get emergencySosFailed =>
-      'SOS পাঠানো যায়নি — স্মস অ্যাপ খুঁজে পাওয়া যায়নি';
-
-  @override
   String get emergencyCallFallback => 'কে কল করুন বা ৯৯৯।';
 
   @override
@@ -1142,7 +1135,19 @@ class AppLocalizationsBn extends AppLocalizations {
   String get sosAiSuccess => 'AI দিয়ে গঠন সম্পন্ন — যাচাই করুন।';
 
   @override
-  String get sosSentOk => 'SOS রিপোর্ট ৯৯৯ পাঠানো হয়েছে।';
+  String sosSentOk(String count) {
+    return 'SOS মেসেজ পাঠানো হয়েছে ($countটি নম্বরে)। ৯৯৯ মেসেজ না-ও দেখতে পারে — এখনই কল করুন।';
+  }
+
+  @override
+  String get smsHandedOff => 'মেসেজ লেখা আছে। এখন \"পাঠান\" চাপুন।';
+
+  @override
+  String get emergencyDialFailed =>
+      'কল করা গেল না। ফোনের কল অ্যাপ খুলে ৯৯৯ চাপুন।';
+
+  @override
+  String get permissionAllow => 'অনুমতি দিন';
 
   @override
   String get sosSendFailed => 'SOS পাঠানো যায়নি — এখনই ৯৯৯ কল করুন।';
@@ -1265,6 +1270,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminBroadcastSuccess => 'বার্তা পাঠানো হয়েছে';
 
   @override
+  String get adminBroadcastQueued =>
+      'এখনো পৌঁছায়নি। ইন্টারনেট ফিরলে বার্তাটি পাঠানো হবে।';
+
+  @override
+  String get adminBroadcastFailed => 'বার্তা পাঠানো যায়নি। কেউ এটি পায়নি।';
+
+  @override
   String get adminBroadcastSection => 'গ্লোবাল ব্রডকাস্ট';
 
   @override
@@ -1277,7 +1289,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminBroadcastButton => 'বার্তা পাঠান';
 
   @override
-  String get adminLoginError => 'ভুল ব্যবহারকারীর নাম অথবা পাসওয়ার্ড।';
+  String get adminLoginError => 'ভুল ইমেইল অথবা পাসওয়ার্ড।';
+
+  @override
+  String get adminLoginNotAdmin => 'এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই।';
+
+  @override
+  String get adminLoginOffline =>
+      'সার্ভারে পৌঁছানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';
 
   @override
   String get adminLoginTitle => 'অ্যাডমিন লগইন';
@@ -1290,10 +1309,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'অনুগ্রহ করে আপনার সঠিক পরিচয় পত্র প্রদান করুন।';
 
   @override
-  String get adminUsernameLabel => 'ব্যবহারকারীর নাম';
+  String get adminUsernameLabel => 'ইমেইল';
 
   @override
-  String get adminUsernameValidator => 'ব্যবহারকারীর নাম লিখুন';
+  String get adminUsernameValidator => 'ইমেইল লিখুন';
 
   @override
   String get adminPasswordLabel => 'পাসওয়ার্ড';
@@ -1654,7 +1673,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get safetyStatusDesc =>
-      'আপনার বর্তমান অবস্থা জানান। বন্ধুবান্ধব ও জরুরি পরিষেবাকে অবহিত করুন।';
+      'আপনার অবস্থা পরিবার ও জরুরি পরিচিতিদের SMS-এ জানান। জরুরি সেবার জন্য ৯৯৯ নম্বরে কল করুন।';
 
   @override
   String get safetySafeButton => 'আমি নিরাপদ';
@@ -1668,17 +1687,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String dangerSmsSummary(Object pending, Object sent) {
-    return '$sentটি এসএমএস পাঠানো হয়েছে, $pendingটি অপেক্ষমান।';
+    return '$sent জনকে জানানো হয়েছে, $pending জনকে এখনো যায়নি। আবার চেষ্টা হবে।';
   }
 
   @override
-  String get safetyDangerSent => 'বিপদ সংকেত পাঠানো হয়েছে।';
-
-  @override
   String get safetyStatusSent => 'নিরাপদ বার্তা পাঠানো হয়েছে';
-
-  @override
-  String get dangerAlertSent => 'বিপদ সংকেত পাঠানো হয়েছে — সাহায্য আসছে';
 
   @override
   String get safetyStatusNone => 'কোনো অবস্থা জানানো হয়নি';
@@ -1750,7 +1763,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get triageRouteBleeding => 'রক্তপাত বন্ধ করুন';
 
   @override
-  String get triageRouteDrowning => 'ডুবে যাওয়া — নিষ্কাশন ও সিপিআর';
+  String get triageRouteDrowning => 'ডুবে যাওয়া — পানি থেকে তুলে শ্বাস দেখুন';
 
   @override
   String get triageRouteSnakebite => 'সাপে কামড় — চিকিৎসা সহায়তা নিন';
@@ -1762,34 +1775,39 @@ class AppLocalizationsBn extends AppLocalizations {
   String get triageRouteBurn => 'গুরুতর পোড়া — ঠাণ্ডা পানি দিন';
 
   @override
-  String get triageRouteChoking => 'শ্বাসরোধ — পিঠে ও পেটে চাপ দিন';
+  String get triageRouteChoking =>
+      'গলায় কিছু আটকেছে — আগে পিঠে ৫ বার আঘাত করুন';
 
   @override
   String get triageRouteEscalation => 'জরুরি সহায়তা প্রয়োজন';
 
   @override
-  String get triageStepCpr => 'বুকে ১১০ বার/মিনিট হারে চাপ দিন। ৩০:২ অনুপাত।';
+  String get triageStepCpr =>
+      'বুকের মাঝখানে মিনিটে ১০০–১২০ বার জোরে চাপ দিন। ৩০ বার চাপ, তারপর ২ বার ফুঁ।';
 
   @override
   String get triageStepBleeding =>
-      'চাপ দিয়ে রক্তপাত বন্ধ করুন। পরিষ্কার কাপড় দিয়ে চাপ।';
+      'পরিষ্কার কাপড় দিয়ে জোরে চেপে ধরুন। চাপ ছাড়বেন না।';
 
   @override
-  String get triageStepDrowning => 'শ্বাস নিচ্ছে কিনা দেখুন। প্রয়োজনে সিপিআর।';
+  String get triageStepDrowning =>
+      'শ্বাস নিচ্ছে কিনা দেখুন। না নিলে আগে মুখে ৫ বার ফুঁ দিন, তারপর সিপিআর।';
 
   @override
   String get triageStepSnakebite =>
-      'শান্ত রাখুন, কাটা বা চুষবেন না। দ্রুত হাসপাতালে।';
+      'শান্ত ও স্থির রাখুন। কাটবেন না, চুষবেন না, শক্ত করে বাঁধবেন না। এখনই হাসপাতালে নিন।';
 
   @override
   String get triageStepRecovery =>
       'পাশ ফিরিয়ে শুইয়ে দিন। শ্বাস পরীক্ষা করুন।';
 
   @override
-  String get triageStepBurn => 'কুসুম-গরম পানি ২০ মিনিট চলমান রাখুন।';
+  String get triageStepBurn =>
+      'চলমান ঠাণ্ডা পানি ২০ মিনিট ঢালুন। বরফ দেবেন না।';
 
   @override
-  String get triageStepChoking => 'পিঠে ৫ বার চাপ, তারপর পেটে ৫ বার হিথলিক।';
+  String get triageStepChoking =>
+      'দুই কাঁধের মাঝে ৫ বার জোরে আঘাত করুন, তারপর পেটে ৫ বার জোরে ধাক্কা দিন। ১ বছরের কম শিশুর পেটে নয়, বুকে।';
 
   @override
   String get triageStepEscalation =>
@@ -2035,7 +2053,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get shelterOfflineTiles =>
-      'অফলাইন — মানচিত্রের টাইলস লোড হবে না, তবে আশ্রয়কেন্দ্রের অবস্থান দেখা যাচ্ছে';
+      'অফলাইন — মানচিত্রের টাইলস লোড হবে না, শুধু আগে দেখা অংশ দেখা যাবে';
 
   @override
   String get shelterNoResults => 'কোনো আশ্রয়কেন্দ্র পাওয়া যায়নি';
@@ -2571,32 +2589,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get modelInfoRamE4b => '~৫ GB';
 
   @override
-  String get demoSeedQ1Question => 'ওআরএস কীভাবে বানাবো?';
-
-  @override
-  String get demoSeedQ1Answer =>
-      '১ লিটার পরিষ্কার পানিতে ৬ চা চামচ চিনি ও আধা চা চামচ লবণ মেশান। ভালো করে নাড়ুন এবং ২৪ ঘণ্টার মধ্যে খেয়ে ফেলুন। শিশুদের বারবার চামচ দিয়ে খাওয়ান।';
-
-  @override
-  String get demoSeedQ2Question => 'নিকটস্থ আশ্রয়কেন্দ্র কোথায়?';
-
-  @override
-  String get demoSeedQ2Answer =>
-      'আশ্রয় মানচিত্রে (হোম → আশ্রয়) নিকটস্থ ঘূর্ণিঝড় আশ্রয়কেন্দ্র দেখুন। GPS অনুমতি দিলে দূরত্ব অনুযায়ী সাজানো তালিকা পাবেন।';
-
-  @override
-  String get demoSeedQ3Question => 'সাপে কামড়ালে কী করবো?';
-
-  @override
-  String get demoSeedQ3Answer =>
-      'রোগীকে শান্ত রাখুন। কাটা, চুষা বা টর্নিকেট ব্যবহার করবেন না। আক্রান্ত স্থান নড়াচলা বন্ধ রাখুন এবং দ্রুত নিকটস্থ হাসপাতালে নিন。';
-
-  @override
   String get insightCycloneTitle => 'ঘূর্ণিঝড় প্রস্তুতি';
 
   @override
   String get insightCycloneBody =>
-      'আপনার নিকটবর্তী আশ্রয়কেন্দ্র আগে থেকেই ম্যাপে দেখে রাখুন।';
+      'কোথায় আশ্রয় নেবেন, আগে থেকেই ইউনিয়ন পরিষদ বা সিপিপি স্বেচ্ছাসেবকের কাছে জেনে রাখুন।';
 
   @override
   String get insightFloodTitle => 'বন্যা সতর্কতা';
@@ -2691,21 +2688,16 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String emergencyGpsFallbackNotice(String warning, String phone) {
-    return '$warning — $phone নম্বরে কল করুন';
-  }
-
-  @override
   String get threatLevelPeace => 'স্বাভাবিক';
 
   @override
-  String get threatLevelWatch => 'সতর্ক সংকেত';
+  String get threatLevelWatch => 'সতর্ক থাকুন';
 
   @override
-  String get threatLevelWarning => 'বিপদ সংকেত';
+  String get threatLevelWarning => 'বড় ঝুঁকি';
 
   @override
-  String get threatLevelCrisis => 'মহাবিপদ সংকেত';
+  String get threatLevelCrisis => 'চরম বিপদ';
 
   @override
   String get threatBannerWatch =>
@@ -2713,7 +2705,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get threatBannerWarning =>
-      'বিপদ সংকেত জারি — আশ্রয়কেন্দ্রের দূরত্ব দেখে রাখুন';
+      'বড় বিপদের আশঙ্কা — কোথায় আশ্রয় নেবেন, এখনই জেনে রাখুন';
 
   @override
   String get threatBannerCrisis => 'এখনই নিরাপদ স্থানে যান';
@@ -2764,9 +2756,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String householdCheckInSent(String count) {
     return '$count জনকে জানানো হয়েছে';
   }
-
-  @override
-  String get householdCheckInQueued => 'অফলাইন — নেট ফিরলে পাঠানো হবে';
 
   @override
   String householdLastCheckIn(String name, String time) {

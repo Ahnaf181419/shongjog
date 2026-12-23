@@ -1,3 +1,4 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/core/connectivity_provider.dart';
@@ -16,6 +17,7 @@ void main() {
   //    the danger path so operators see the truth.
 
   setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({});
     connectivityProvider.debugSetOnline(true);
   });
@@ -36,8 +38,13 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    // The misleading "০জনকে জানানো হবে সংযোগ ফিরলে।" must NOT appear
-    // when there are zero contacts — there are no "0 to notify".
-    expect(find.text('০জনকে জানানো হবে সংযোগ ফিরলে।'), findsNothing);
+    // Location (15 s) and the message itself (12 s) both have hard limits.
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pump();
+    // Nobody was told, so the screen must say exactly that: never "sent",
+    // never "0 people will be notified".
+    expect(find.textContaining('কোনো জরুরি যোগাযোগ সেট করা নেই'),
+        findsOneWidget);
+    expect(find.textContaining('০ জন'), findsNothing);
   });
 }

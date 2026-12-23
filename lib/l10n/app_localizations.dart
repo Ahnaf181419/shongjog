@@ -188,19 +188,19 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingGpsDesc.
   ///
   /// In bn, this message translates to:
-  /// **'নিকটস্থ আশ্রয়কেন্দ্র খুঁজতে'**
+  /// **'বিপদে আপনার অবস্থান পরিবারকে জানাতে'**
   String get onboardingGpsDesc;
 
   /// No description provided for @onboardingPhone.
   ///
   /// In bn, this message translates to:
-  /// **'ফোন ও SMS'**
+  /// **'SOS মেসেজ (SMS)'**
   String get onboardingPhone;
 
   /// No description provided for @onboardingPhoneDesc.
   ///
   /// In bn, this message translates to:
-  /// **'জরুরি কল ও SOS পাঠাতে'**
+  /// **'ইন্টারনেট না থাকলেও পরিবারকে খবর পাঠাতে'**
   String get onboardingPhoneDesc;
 
   /// No description provided for @onboardingPermHint.
@@ -218,7 +218,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingModelDesc.
   ///
   /// In bn, this message translates to:
-  /// **'সম্পূর্ণ অফলাইন AI সহায়কের জন্য Gemma 4 E2B মডেল (~1.5 GB) ডাউনলোড করুন।\n\nইন্টারনেট থাকলে ক্লাউড AI কাজ করবে। অফলাইনে ক্লাউড AI ছাড়াই দ্রুত কার্ড ও তথ্যকোষ থেকে উত্তর পাবেন।'**
+  /// **'সম্পূর্ণ অফলাইন AI সহায়কের জন্য Gemma 4 E2B মডেল (~2.5 GB) ডাউনলোড করুন।\n\nইন্টারনেট থাকলে ক্লাউড AI কাজ করবে। অফলাইনে ক্লাউড AI ছাড়াই দ্রুত কার্ড ও তথ্যকোষ থেকে উত্তর পাবেন।'**
   String get onboardingModelDesc;
 
   /// No description provided for @onboardingModelHint.
@@ -256,6 +256,18 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'সেটিংস'**
   String get settingsTitle;
+
+  /// No description provided for @privacyCloudHousehold.
+  ///
+  /// In bn, this message translates to:
+  /// **'ক্লাউড সহায়ককে পরিবারের তথ্য দিন'**
+  String get privacyCloudHousehold;
+
+  /// No description provided for @privacyCloudHouseholdDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'চালু করলে পরিবারের সদস্যদের বয়স ও স্বাস্থ্যের তথ্য ইন্টারনেটে অনলাইন AI-এর কাছে যায়। বন্ধ থাকলে তা ফোনেই থাকে।'**
+  String get privacyCloudHouseholdDesc;
 
   /// No description provided for @sectionAppearance.
   ///
@@ -364,18 +376,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'AI উত্তর প্রস্তুত হলে চিম বাজবে'**
   String get soundHintDesc;
-
-  /// No description provided for @prepTips.
-  ///
-  /// In bn, this message translates to:
-  /// **'প্রস্তুতি পরামর্শ'**
-  String get prepTips;
-
-  /// No description provided for @prepTipsDesc.
-  ///
-  /// In bn, this message translates to:
-  /// **'চ্যাট ইতিহাস অনুযায়ী হোম স্ক্রিনে পরামর্শ কার্ড'**
-  String get prepTipsDesc;
 
   /// Mesh media auto-save consent toggle
   ///
@@ -490,18 +490,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'তথ্যসূত্র, লাইসেন্স, সংস্করণ'**
   String get aboutAppDesc;
-
-  /// No description provided for @adminLogin.
-  ///
-  /// In bn, this message translates to:
-  /// **'অ্যাডমিন লগইন'**
-  String get adminLogin;
-
-  /// No description provided for @adminLoginDesc.
-  ///
-  /// In bn, this message translates to:
-  /// **'বার্তা ব্রডকাস্ট এবং ব্যবস্থাপনা'**
-  String get adminLoginDesc;
 
   /// No description provided for @clearCacheConfirmTitle.
   ///
@@ -659,12 +647,6 @@ abstract class AppLocalizations {
   /// **'অফলাইনে চলে'**
   String get statusOffline;
 
-  /// No description provided for @dataReady.
-  ///
-  /// In bn, this message translates to:
-  /// **'তথ্য প্রস্তুত'**
-  String get dataReady;
-
   /// No description provided for @emergencyCards.
   ///
   /// In bn, this message translates to:
@@ -716,7 +698,7 @@ abstract class AppLocalizations {
   /// No description provided for @triageWizard.
   ///
   /// In bn, this message translates to:
-  /// **'ট্রায়াজ উইজার্ড'**
+  /// **'জরুরি সহায়ক'**
   String get triageWizard;
 
   /// No description provided for @firstAid.
@@ -734,7 +716,7 @@ abstract class AppLocalizations {
   /// Rotating home-screen preparedness tip #1
   ///
   /// In bn, this message translates to:
-  /// **'বন্যা মৌসুমে পানি অন্তত ১ মিনিট ফুটিয়ে পান। পানিবাহিত রোগ প্রতিরোধে ORS মজুত রাখুন।'**
+  /// **'বন্যা মৌসুমে পানি অন্তত ১ মিনিট ফুটিয়ে পান। ডায়রিয়া হলে খাওয়ানোর জন্য ORS মজুত রাখুন।'**
   String get homeTip1;
 
   /// Rotating home-screen preparedness tip #2
@@ -764,7 +746,7 @@ abstract class AppLocalizations {
   /// Rotating home-screen preparedness tip #6
   ///
   /// In bn, this message translates to:
-  /// **'ডায়রিয়ায় ORS ঘরে তৈরি করুন: ১ লিটার ফুটিয়ে ঠান্ডা করা পানিতে ১ চা চামচ চিনি + আধা চা চামচ লবণ মেশান।'**
+  /// **'ডায়রিয়ায় ORS ঘরে তৈরি করুন: ১ লিটার ফুটিয়ে ঠান্ডা করা পানিতে ৬ চা-চামচ চিনি ও আধা চা-চামচ লবণ মেশান। চামচ সমান করে মাপুন।'**
   String get homeTip6;
 
   /// Rotating home-screen preparedness tip #7
@@ -800,7 +782,7 @@ abstract class AppLocalizations {
   /// Rotating home-screen preparedness tip #12
   ///
   /// In bn, this message translates to:
-  /// **'তীব্র ঝড়ে বাড়ির বাইরে থাকলে নিচু জায়গায় মাটিতে শুয়ে পড়ুন। গাছের পাশে দাঁড়াবেন না।'**
+  /// **'ঝড়ে বাইরে থাকলে দ্রুত আশ্রয়কেন্দ্রে বা পাকা দালানের উঁচু তলায় যান। নিচু জায়গায় থাকবেন না, জলোচ্ছ্বাসে ডুবে যেতে পারেন। গাছ ও বিদ্যুতের খুঁটি থেকে দূরে থাকুন।'**
   String get homeTip12;
 
   /// Rotating home-screen preparedness tip #13
@@ -830,13 +812,13 @@ abstract class AppLocalizations {
   /// Rotating home-screen preparedness tip #17
   ///
   /// In bn, this message translates to:
-  /// **'জ্বর হলে শরীর ভেজা কাপড় দিয়ে মুছে দিন এবং প্রচুর পানি পান করুন। ৪০° সেলসিয়াসের বেশি হলে হাসপাতালে যান।'**
+  /// **'জ্বর হলে ভেজা কাপড়ে শরীর মুছুন, প্রচুর পানি ও শুধু প্যারাসিটামল খান। ডেঙ্গু হতে পারে, তাই আইবুপ্রোফেন বা অ্যাসপিরিন খাবেন না। জ্বর ১০২° ফারেনহাইটের বেশি বা ৩ দিনের বেশি হলে ডাক্তার দেখান।'**
   String get homeTip17;
 
   /// Rotating home-screen preparedness tip #18
   ///
   /// In bn, this message translates to:
-  /// **'সামুদ্রিক ঝড়ের সময় সমুদ্র থেকে দূরে থাকুন। ঢেউ অস্বাভাবিক মনে হলে তাৎক্ষণিক উঁচু জায়গায় যান।'**
+  /// **'সামুদ্রিক ঝড়ের সংকেত পেলে সমুদ্র থেকে দূরে সরে আশ্রয়কেন্দ্রে বা উঁচু জায়গায় যান। ঢেউ বাড়ার অপেক্ষা করবেন না।'**
   String get homeTip18;
 
   /// Rotating home-screen preparedness tip #19
@@ -1061,16 +1043,10 @@ abstract class AppLocalizations {
   /// **'বীকন পাঠানো হয়েছে। {count}টি অপেক্ষমান।'**
   String beaconSentPending(Object count);
 
-  /// No description provided for @smsSent.
-  ///
-  /// In bn, this message translates to:
-  /// **'{count}টি এসএমএস পাঠানো হয়েছে।'**
-  String smsSent(Object count);
-
   /// No description provided for @willNotifyOnReconnect.
   ///
   /// In bn, this message translates to:
-  /// **'{count}জনকে জানানো হবে সংযোগ ফিরলে।'**
+  /// **'{count} জনকে এখনো জানানো যায়নি। সিগন্যাল পেলে আবার চেষ্টা হবে।'**
   String willNotifyOnReconnect(Object count);
 
   /// No description provided for @chatTitle.
@@ -1217,11 +1193,17 @@ abstract class AppLocalizations {
   /// **'কাছের ডিভাইস খোঁজা হচ্ছে...\nWi-Fi চালু রাখুন এবং Shongjog\nব্যবহারকারী কাছে থাকলে এখানে দেখা যাবে।'**
   String get meshSearching;
 
-  /// No description provided for @meshWifiOff.
+  /// No description provided for @meshDangerTitle.
   ///
   /// In bn, this message translates to:
-  /// **'Wi-Fi বন্ধ আছে — Wi-Fi চালু করে আবার চেষ্টা করুন'**
-  String get meshWifiOff;
+  /// **'{name} বিপদে আছেন'**
+  String meshDangerTitle(String name);
+
+  /// No description provided for @meshDangerBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'{danger} · {phone}\nঅফলাইন মেশ থেকে পাওয়া, যাচাই করা হয়নি'**
+  String meshDangerBody(String danger, String phone);
 
   /// No description provided for @meshPermissions.
   ///
@@ -1592,7 +1574,7 @@ abstract class AppLocalizations {
   /// No description provided for @triageTitle.
   ///
   /// In bn, this message translates to:
-  /// **'ট্রায়াজ উইজার্ড'**
+  /// **'জরুরি সহায়ক'**
   String get triageTitle;
 
   /// No description provided for @triageRestart.
@@ -1640,13 +1622,13 @@ abstract class AppLocalizations {
   /// No description provided for @shelterTitle.
   ///
   /// In bn, this message translates to:
-  /// **'নিকটস্থ আশ্রয়কেন্দ্র'**
+  /// **'আশ্রয় ও মানচিত্র'**
   String get shelterTitle;
 
   /// No description provided for @shelterSearchTooltip.
   ///
   /// In bn, this message translates to:
-  /// **'আশ্রয় খুঁজুন'**
+  /// **'মানচিত্রে খুঁজুন'**
   String get shelterSearchTooltip;
 
   /// No description provided for @shelterClearRoute.
@@ -1658,7 +1640,7 @@ abstract class AppLocalizations {
   /// No description provided for @shelterOfflineBanner.
   ///
   /// In bn, this message translates to:
-  /// **'অফলাইন — ক্যাশ টাইলস দেখাচ্ছে'**
+  /// **'অফলাইন'**
   String get shelterOfflineBanner;
 
   /// No description provided for @shelterMapView.
@@ -1754,8 +1736,32 @@ abstract class AppLocalizations {
   /// No description provided for @shelterNoData.
   ///
   /// In bn, this message translates to:
-  /// **'কোনো আশ্রয়কেন্দ্রের তথ্য নেই'**
+  /// **'এই ফোনে এখনো যাচাই করা আশ্রয়কেন্দ্রের তালিকা নেই।'**
   String get shelterNoData;
+
+  /// No description provided for @shelterAskLocal.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোথায় যাবেন, তা আপনার ইউনিয়ন পরিষদ বা সিপিপি স্বেচ্ছাসেবকের কাছে জেনে নিন। তাদের না পেলে ৯৯৯ বা ৩৩৩ নম্বরে ফোন করুন।'**
+  String get shelterAskLocal;
+
+  /// No description provided for @shelterSearchMap.
+  ///
+  /// In bn, this message translates to:
+  /// **'মানচিত্রে জায়গা খুঁজুন'**
+  String get shelterSearchMap;
+
+  /// No description provided for @shelterMapResultsNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'এগুলো ওপেনস্ট্রিটম্যাপের খোঁজের ফল, সরকারি আশ্রয়কেন্দ্রের তালিকা নয়।'**
+  String get shelterMapResultsNote;
+
+  /// No description provided for @summaryEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'সারাংশ করার মতো কোনো তথ্য এখনো নেই। এআই-কে প্রশ্ন করলে বা নিজের অবস্থা জানালে এখানে সারাংশ তৈরি করা যাবে।'**
+  String get summaryEmpty;
 
   /// No description provided for @shelterBriefLoading.
   ///
@@ -1784,7 +1790,7 @@ abstract class AppLocalizations {
   /// No description provided for @shelterSearchHint.
   ///
   /// In bn, this message translates to:
-  /// **'আশ্রয়কেন্দ্র খুঁজুন...'**
+  /// **'এলাকা, হাসপাতাল বা থানা খুঁজুন'**
   String get shelterSearchHint;
 
   /// No description provided for @shelterSelectDistrict.
@@ -2039,36 +2045,6 @@ abstract class AppLocalizations {
   /// **'কল করুন'**
   String get emergencyCallButton;
 
-  /// No description provided for @emergencyDefaultUser.
-  ///
-  /// In bn, this message translates to:
-  /// **'ব্যবহারকারী'**
-  String get emergencyDefaultUser;
-
-  /// No description provided for @emergencyDefaultPhone.
-  ///
-  /// In bn, this message translates to:
-  /// **'অজানা'**
-  String get emergencyDefaultPhone;
-
-  /// No description provided for @emergencyGpsDenied.
-  ///
-  /// In bn, this message translates to:
-  /// **'GPS অনুমতি দেওয়া হয়নি'**
-  String get emergencyGpsDenied;
-
-  /// No description provided for @emergencyGpsNotFound.
-  ///
-  /// In bn, this message translates to:
-  /// **'GPS পাওয়া যায়নি (স্যাটেলাইট সিগন্যাল নেই?)'**
-  String get emergencyGpsNotFound;
-
-  /// No description provided for @emergencySosFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'SOS পাঠানো যায়নি — স্মস অ্যাপ খুঁজে পাওয়া যায়নি'**
-  String get emergencySosFailed;
-
   /// No description provided for @emergencyCallFallback.
   ///
   /// In bn, this message translates to:
@@ -2216,8 +2192,26 @@ abstract class AppLocalizations {
   /// No description provided for @sosSentOk.
   ///
   /// In bn, this message translates to:
-  /// **'SOS রিপোর্ট ৯৯৯ পাঠানো হয়েছে।'**
-  String get sosSentOk;
+  /// **'SOS মেসেজ পাঠানো হয়েছে ({count}টি নম্বরে)। ৯৯৯ মেসেজ না-ও দেখতে পারে — এখনই কল করুন।'**
+  String sosSentOk(String count);
+
+  /// No description provided for @smsHandedOff.
+  ///
+  /// In bn, this message translates to:
+  /// **'মেসেজ লেখা আছে। এখন \"পাঠান\" চাপুন।'**
+  String get smsHandedOff;
+
+  /// No description provided for @emergencyDialFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'কল করা গেল না। ফোনের কল অ্যাপ খুলে ৯৯৯ চাপুন।'**
+  String get emergencyDialFailed;
+
+  /// No description provided for @permissionAllow.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমতি দিন'**
+  String get permissionAllow;
 
   /// No description provided for @sosSendFailed.
   ///
@@ -2453,6 +2447,18 @@ abstract class AppLocalizations {
   /// **'বার্তা পাঠানো হয়েছে'**
   String get adminBroadcastSuccess;
 
+  /// No description provided for @adminBroadcastQueued.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো পৌঁছায়নি। ইন্টারনেট ফিরলে বার্তাটি পাঠানো হবে।'**
+  String get adminBroadcastQueued;
+
+  /// No description provided for @adminBroadcastFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'বার্তা পাঠানো যায়নি। কেউ এটি পায়নি।'**
+  String get adminBroadcastFailed;
+
   /// No description provided for @adminBroadcastSection.
   ///
   /// In bn, this message translates to:
@@ -2480,8 +2486,20 @@ abstract class AppLocalizations {
   /// No description provided for @adminLoginError.
   ///
   /// In bn, this message translates to:
-  /// **'ভুল ব্যবহারকারীর নাম অথবা পাসওয়ার্ড।'**
+  /// **'ভুল ইমেইল অথবা পাসওয়ার্ড।'**
   String get adminLoginError;
+
+  /// No description provided for @adminLoginNotAdmin.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই।'**
+  String get adminLoginNotAdmin;
+
+  /// No description provided for @adminLoginOffline.
+  ///
+  /// In bn, this message translates to:
+  /// **'সার্ভারে পৌঁছানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'**
+  String get adminLoginOffline;
 
   /// No description provided for @adminLoginTitle.
   ///
@@ -2504,13 +2522,13 @@ abstract class AppLocalizations {
   /// No description provided for @adminUsernameLabel.
   ///
   /// In bn, this message translates to:
-  /// **'ব্যবহারকারীর নাম'**
+  /// **'ইমেইল'**
   String get adminUsernameLabel;
 
   /// No description provided for @adminUsernameValidator.
   ///
   /// In bn, this message translates to:
-  /// **'ব্যবহারকারীর নাম লিখুন'**
+  /// **'ইমেইল লিখুন'**
   String get adminUsernameValidator;
 
   /// No description provided for @adminPasswordLabel.
@@ -3212,7 +3230,7 @@ abstract class AppLocalizations {
   /// No description provided for @safetyStatusDesc.
   ///
   /// In bn, this message translates to:
-  /// **'আপনার বর্তমান অবস্থা জানান। বন্ধুবান্ধব ও জরুরি পরিষেবাকে অবহিত করুন।'**
+  /// **'আপনার অবস্থা পরিবার ও জরুরি পরিচিতিদের SMS-এ জানান। জরুরি সেবার জন্য ৯৯৯ নম্বরে কল করুন।'**
   String get safetyStatusDesc;
 
   /// No description provided for @safetySafeButton.
@@ -3236,26 +3254,14 @@ abstract class AppLocalizations {
   /// No description provided for @dangerSmsSummary.
   ///
   /// In bn, this message translates to:
-  /// **'{sent}টি এসএমএস পাঠানো হয়েছে, {pending}টি অপেক্ষমান।'**
+  /// **'{sent} জনকে জানানো হয়েছে, {pending} জনকে এখনো যায়নি। আবার চেষ্টা হবে।'**
   String dangerSmsSummary(Object pending, Object sent);
-
-  /// No description provided for @safetyDangerSent.
-  ///
-  /// In bn, this message translates to:
-  /// **'বিপদ সংকেত পাঠানো হয়েছে।'**
-  String get safetyDangerSent;
 
   /// No description provided for @safetyStatusSent.
   ///
   /// In bn, this message translates to:
   /// **'নিরাপদ বার্তা পাঠানো হয়েছে'**
   String get safetyStatusSent;
-
-  /// No description provided for @dangerAlertSent.
-  ///
-  /// In bn, this message translates to:
-  /// **'বিপদ সংকেত পাঠানো হয়েছে — সাহায্য আসছে'**
-  String get dangerAlertSent;
 
   /// No description provided for @safetyStatusNone.
   ///
@@ -3398,7 +3404,7 @@ abstract class AppLocalizations {
   /// No description provided for @triageRouteDrowning.
   ///
   /// In bn, this message translates to:
-  /// **'ডুবে যাওয়া — নিষ্কাশন ও সিপিআর'**
+  /// **'ডুবে যাওয়া — পানি থেকে তুলে শ্বাস দেখুন'**
   String get triageRouteDrowning;
 
   /// No description provided for @triageRouteSnakebite.
@@ -3422,7 +3428,7 @@ abstract class AppLocalizations {
   /// No description provided for @triageRouteChoking.
   ///
   /// In bn, this message translates to:
-  /// **'শ্বাসরোধ — পিঠে ও পেটে চাপ দিন'**
+  /// **'গলায় কিছু আটকেছে — আগে পিঠে ৫ বার আঘাত করুন'**
   String get triageRouteChoking;
 
   /// No description provided for @triageRouteEscalation.
@@ -3434,25 +3440,25 @@ abstract class AppLocalizations {
   /// No description provided for @triageStepCpr.
   ///
   /// In bn, this message translates to:
-  /// **'বুকে ১১০ বার/মিনিট হারে চাপ দিন। ৩০:২ অনুপাত।'**
+  /// **'বুকের মাঝখানে মিনিটে ১০০–১২০ বার জোরে চাপ দিন। ৩০ বার চাপ, তারপর ২ বার ফুঁ।'**
   String get triageStepCpr;
 
   /// No description provided for @triageStepBleeding.
   ///
   /// In bn, this message translates to:
-  /// **'চাপ দিয়ে রক্তপাত বন্ধ করুন। পরিষ্কার কাপড় দিয়ে চাপ।'**
+  /// **'পরিষ্কার কাপড় দিয়ে জোরে চেপে ধরুন। চাপ ছাড়বেন না।'**
   String get triageStepBleeding;
 
   /// No description provided for @triageStepDrowning.
   ///
   /// In bn, this message translates to:
-  /// **'শ্বাস নিচ্ছে কিনা দেখুন। প্রয়োজনে সিপিআর।'**
+  /// **'শ্বাস নিচ্ছে কিনা দেখুন। না নিলে আগে মুখে ৫ বার ফুঁ দিন, তারপর সিপিআর।'**
   String get triageStepDrowning;
 
   /// No description provided for @triageStepSnakebite.
   ///
   /// In bn, this message translates to:
-  /// **'শান্ত রাখুন, কাটা বা চুষবেন না। দ্রুত হাসপাতালে।'**
+  /// **'শান্ত ও স্থির রাখুন। কাটবেন না, চুষবেন না, শক্ত করে বাঁধবেন না। এখনই হাসপাতালে নিন।'**
   String get triageStepSnakebite;
 
   /// No description provided for @triageStepRecovery.
@@ -3464,13 +3470,13 @@ abstract class AppLocalizations {
   /// No description provided for @triageStepBurn.
   ///
   /// In bn, this message translates to:
-  /// **'কুসুম-গরম পানি ২০ মিনিট চলমান রাখুন।'**
+  /// **'চলমান ঠাণ্ডা পানি ২০ মিনিট ঢালুন। বরফ দেবেন না।'**
   String get triageStepBurn;
 
   /// No description provided for @triageStepChoking.
   ///
   /// In bn, this message translates to:
-  /// **'পিঠে ৫ বার চাপ, তারপর পেটে ৫ বার হিথলিক।'**
+  /// **'দুই কাঁধের মাঝে ৫ বার জোরে আঘাত করুন, তারপর পেটে ৫ বার জোরে ধাক্কা দিন। ১ বছরের কম শিশুর পেটে নয়, বুকে।'**
   String get triageStepChoking;
 
   /// No description provided for @triageStepEscalation.
@@ -3908,7 +3914,7 @@ abstract class AppLocalizations {
   /// No description provided for @shelterOfflineTiles.
   ///
   /// In bn, this message translates to:
-  /// **'অফলাইন — মানচিত্রের টাইলস লোড হবে না, তবে আশ্রয়কেন্দ্রের অবস্থান দেখা যাচ্ছে'**
+  /// **'অফলাইন — মানচিত্রের টাইলস লোড হবে না, শুধু আগে দেখা অংশ দেখা যাবে'**
   String get shelterOfflineTiles;
 
   /// No description provided for @shelterNoResults.
@@ -4901,42 +4907,6 @@ abstract class AppLocalizations {
   /// **'~৫ GB'**
   String get modelInfoRamE4b;
 
-  /// No description provided for @demoSeedQ1Question.
-  ///
-  /// In bn, this message translates to:
-  /// **'ওআরএস কীভাবে বানাবো?'**
-  String get demoSeedQ1Question;
-
-  /// No description provided for @demoSeedQ1Answer.
-  ///
-  /// In bn, this message translates to:
-  /// **'১ লিটার পরিষ্কার পানিতে ৬ চা চামচ চিনি ও আধা চা চামচ লবণ মেশান। ভালো করে নাড়ুন এবং ২৪ ঘণ্টার মধ্যে খেয়ে ফেলুন। শিশুদের বারবার চামচ দিয়ে খাওয়ান।'**
-  String get demoSeedQ1Answer;
-
-  /// No description provided for @demoSeedQ2Question.
-  ///
-  /// In bn, this message translates to:
-  /// **'নিকটস্থ আশ্রয়কেন্দ্র কোথায়?'**
-  String get demoSeedQ2Question;
-
-  /// No description provided for @demoSeedQ2Answer.
-  ///
-  /// In bn, this message translates to:
-  /// **'আশ্রয় মানচিত্রে (হোম → আশ্রয়) নিকটস্থ ঘূর্ণিঝড় আশ্রয়কেন্দ্র দেখুন। GPS অনুমতি দিলে দূরত্ব অনুযায়ী সাজানো তালিকা পাবেন।'**
-  String get demoSeedQ2Answer;
-
-  /// No description provided for @demoSeedQ3Question.
-  ///
-  /// In bn, this message translates to:
-  /// **'সাপে কামড়ালে কী করবো?'**
-  String get demoSeedQ3Question;
-
-  /// No description provided for @demoSeedQ3Answer.
-  ///
-  /// In bn, this message translates to:
-  /// **'রোগীকে শান্ত রাখুন। কাটা, চুষা বা টর্নিকেট ব্যবহার করবেন না। আক্রান্ত স্থান নড়াচলা বন্ধ রাখুন এবং দ্রুত নিকটস্থ হাসপাতালে নিন。'**
-  String get demoSeedQ3Answer;
-
   /// No description provided for @insightCycloneTitle.
   ///
   /// In bn, this message translates to:
@@ -4946,7 +4916,7 @@ abstract class AppLocalizations {
   /// No description provided for @insightCycloneBody.
   ///
   /// In bn, this message translates to:
-  /// **'আপনার নিকটবর্তী আশ্রয়কেন্দ্র আগে থেকেই ম্যাপে দেখে রাখুন।'**
+  /// **'কোথায় আশ্রয় নেবেন, আগে থেকেই ইউনিয়ন পরিষদ বা সিপিপি স্বেচ্ছাসেবকের কাছে জেনে রাখুন।'**
   String get insightCycloneBody;
 
   /// No description provided for @insightFloodTitle.
@@ -5111,12 +5081,6 @@ abstract class AppLocalizations {
   /// **'{type} প্রত্যাখ্যান করা হয়েছে'**
   String adminRequestRejected(String type);
 
-  /// No description provided for @emergencyGpsFallbackNotice.
-  ///
-  /// In bn, this message translates to:
-  /// **'{warning} — {phone} নম্বরে কল করুন'**
-  String emergencyGpsFallbackNotice(String warning, String phone);
-
   /// No description provided for @threatLevelPeace.
   ///
   /// In bn, this message translates to:
@@ -5126,19 +5090,19 @@ abstract class AppLocalizations {
   /// No description provided for @threatLevelWatch.
   ///
   /// In bn, this message translates to:
-  /// **'সতর্ক সংকেত'**
+  /// **'সতর্ক থাকুন'**
   String get threatLevelWatch;
 
   /// No description provided for @threatLevelWarning.
   ///
   /// In bn, this message translates to:
-  /// **'বিপদ সংকেত'**
+  /// **'বড় ঝুঁকি'**
   String get threatLevelWarning;
 
   /// No description provided for @threatLevelCrisis.
   ///
   /// In bn, this message translates to:
-  /// **'মহাবিপদ সংকেত'**
+  /// **'চরম বিপদ'**
   String get threatLevelCrisis;
 
   /// No description provided for @threatBannerWatch.
@@ -5150,7 +5114,7 @@ abstract class AppLocalizations {
   /// No description provided for @threatBannerWarning.
   ///
   /// In bn, this message translates to:
-  /// **'বিপদ সংকেত জারি — আশ্রয়কেন্দ্রের দূরত্ব দেখে রাখুন'**
+  /// **'বড় বিপদের আশঙ্কা — কোথায় আশ্রয় নেবেন, এখনই জেনে রাখুন'**
   String get threatBannerWarning;
 
   /// No description provided for @threatBannerCrisis.
@@ -5236,12 +5200,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'{count} জনকে জানানো হয়েছে'**
   String householdCheckInSent(String count);
-
-  /// No description provided for @householdCheckInQueued.
-  ///
-  /// In bn, this message translates to:
-  /// **'অফলাইন — নেট ফিরলে পাঠানো হবে'**
-  String get householdCheckInQueued;
 
   /// No description provided for @householdLastCheckIn.
   ///

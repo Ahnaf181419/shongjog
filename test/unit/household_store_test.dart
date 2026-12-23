@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/features/household/household_models.dart';
@@ -244,6 +245,77 @@ void main() {
       final p = await HouseholdStore.load();
       expect(p.members, hasLength(1));
       expect(p.members[0].name, 'এক');
+    });
+  });
+
+  group('encrypted storage', () {
+    const key = 'pref_household_profile';
+    const channel =
+        MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
+    const one = HouseholdProfile(members: [HouseholdMember(name: 'মা', relation: 'মা')]);
+    late Map<String, String> secure;
+    late bool writesFail, readsFail;
+
+    setUp(() {
+      secure = {};
+      writesFail = readsFail = false;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+        final args = (call.arguments as Map).cast<String, dynamic>();
+        if (call.method == 'write') {
+          if (writesFail) throw PlatformException(code: 'keystore');
+          secure[args['key'] as String] = args['value'] as String;
+        }
+        if (call.method == 'read') {
+          if (readsFail) throw PlatformException(code: 'keystore');
+          return secure[args['key']];
+        }
+        return null;
+      });
+    });
+    tearDown(() => TestDefaultBinaryMessengerBinding
+        .instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null));
+
+    Future<String?> plain() async =>
+        (await SharedPreferences.getInstance()).getString(key);
+
+    test('a new profile never touches plain preferences', () async {
+      await HouseholdStore.save(one);
+      expect(await plain(), isNull);
+      expect(secure[key], HouseholdProfile.encode(one));
+      expect((await HouseholdStore.load()).members.single.name, 'মা');
+    });
+
+    test('an old plain profile is moved once, then deleted', () async {
+      SharedPreferences.setMockInitialValues(
+          {key: HouseholdProfile.encode(one)});
+      expect((await HouseholdStore.load()).members.single.name, 'মা');
+      expect(await plain(), isNull);
+      expect(secure[key], HouseholdProfile.encode(one));
+      expect((await HouseholdStore.load()).members.single.name, 'মা');
+    });
+
+    test('a failing store keeps the plain copy and retries later', () async {
+      SharedPreferences.setMockInitialValues(
+          {key: HouseholdProfile.encode(one)});
+      writesFail = true;
+      await HouseholdStore.addMember(const HouseholdMember(name: 'বাবা', relation: 'বাবা'));
+      expect((await HouseholdStore.load()).members.length, 2);
+      expect(await plain(), isNotNull);
+
+      writesFail = false;
+      expect((await HouseholdStore.load()).members.length, 2);
+      expect(await plain(), isNull);
+    });
+
+    test('an unreadable profile is not overwritten by an edit', () async {
+      await HouseholdStore.save(one);
+      readsFail = true;
+      expect((await HouseholdStore.load()).members, isEmpty);
+      await HouseholdStore.addMember(const HouseholdMember(name: 'বাবা', relation: 'বাবা'));
+      readsFail = false;
+      expect((await HouseholdStore.load()).members.single.name, 'মা');
     });
   });
 }

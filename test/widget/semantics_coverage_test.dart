@@ -85,7 +85,7 @@ void main() {
       );
 
       // 3. Shelter → the shelter tab.
-      final shelter = find.bySemanticsLabel('আশ্রয় — নিকটস্থ আশ্রয়কেন্দ্র');
+      final shelter = find.bySemanticsLabel('আশ্রয় — আশ্রয় ও মানচিত্র');
       expect(shelter, findsOneWidget);
       expect(
         tester.getSemantics(shelter)
@@ -108,7 +108,7 @@ void main() {
       // The status strip is one merged node — the app's state in one
       // announcement.
       expect(
-        find.bySemanticsLabel('অফলাইনে চলে, তথ্য প্রস্তুত'),
+        find.bySemanticsLabel('অফলাইনে চলে'),
         findsOneWidget,
       );
 
@@ -124,7 +124,7 @@ void main() {
       // what is on screen, and off-screen children carry the "hidden"
       // semantics flag (TalkBack skips them).
       await tester.dragUntilVisible(
-        find.text('ট্রায়াজ উইজার্ড'),
+        find.text('জরুরি সহায়ক'),
         find.byType(ListView),
         const Offset(0, -220),
       );
@@ -133,7 +133,7 @@ void main() {
       // The three tiles name themselves + their destination.
       expect(
         find.bySemanticsLabel(
-          'ট্রায়াজ উইজার্ড — ১০+ ধরনের জরুরি অবস্থায় প্রাথমিক চিকিৎসা',
+          'জরুরি সহায়ক — ১০+ ধরনের জরুরি অবস্থায় প্রাথমিক চিকিৎসা',
         ),
         findsOneWidget,
       );
@@ -259,7 +259,7 @@ void main() {
 
       // The icon-only search button is named too (a tooltip is not a
       // name on Android).
-      expect(find.bySemanticsLabel('আশ্রয় খুঁজুন'), findsOneWidget);
+      expect(find.bySemanticsLabel('মানচিত্রে খুঁজুন'), findsOneWidget);
 
       // Tear the screen down so its GPS/pulse work does not outlive the
       // test.
@@ -305,8 +305,8 @@ void main() {
       );
       expect(
         find.bySemanticsLabel(
-          'আমি নিরাপদ — আপনার বর্তমান অবস্থা জানান। '
-          'বন্ধুবান্ধব ও জরুরি পরিষেবাকে অবহিত করুন।',
+          'আমি নিরাপদ — আপনার অবস্থা পরিবার ও জরুরি পরিচিতিদের SMS-এ জানান। '
+          'জরুরি সেবার জন্য ৯৯৯ নম্বরে কল করুন।',
         ),
         findsOneWidget,
       );
@@ -318,6 +318,7 @@ void main() {
   // ════════════════════════════════════════════════════════════════
   group('SOS composer semantics', () {
     testWidgets('the send button names what it sends', (tester) async {
+      mockNoLocation();
       await tester.pumpWidget(localizedApp(const SosComposerScreen()));
       await tester.pumpAndSettle();
 

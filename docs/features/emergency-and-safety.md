@@ -51,8 +51,8 @@ When cellular voice channels are congested or signal strength is too weak for vo
 
 ## 4. Offline Shelter GIS & Turn-by-Turn Navigation
 
-- **263 Bundled Shelters**: Stored locally in GeoJSON format ([`assets/shelter/cyclone_shelters.geojson`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/assets/shelter/cyclone_shelters.geojson)). Includes coastal cyclone shelters, flood havens, and designated community schools across vulnerable districts.
-- **Haversine Distance Ranking**: Pure-Dart spherical geometry calculates distance from current device coordinates to all 263 shelters in under 2 milliseconds.
+- **Shelter list**: `assets/shelter/cyclone_shelters.geojson` is empty until a verified list is added. The earlier 263 entries were invented and have been removed. The loader rejects any point without a source.
+- **Haversine Distance Ranking**: Pure-Dart spherical geometry calculates distance from current device coordinates to every listed shelter.
 - **Dual Map/List Views**: Segmented control allows switching between an interactive GIS map and a distance-sorted list view.
 - **Offline Tile Cache**: Tiles downloaded while online are cached persistently via `CachedTileProvider`. When offline, the map renders cached tiles alongside stylized vector fallback basemaps.
 - **OSRM Turn-by-Turn Routing**: Turn-by-turn directions generated via Open Source Routing Machine (OSRM) endpoints when connected, with distance and compass bearing guidance when offline.

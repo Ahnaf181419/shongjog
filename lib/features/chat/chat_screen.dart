@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../app/main_shell.dart';
+import '../../core/quick_location.dart';
 import '../../core/api_key_store.dart';
 import '../../core/locale_controller.dart';
 import '../../core/connectivity_provider.dart';
@@ -32,7 +32,6 @@ import '../voice/tts_service.dart';
 import 'chat_input.dart';
 import 'chat_repository.dart';
 import 'chat_store.dart';
-import 'demo_seeder.dart';
 import 'message_bubble.dart';
 
 /// Chat screen — voice-first Bangla emergency assistant.
@@ -220,7 +219,7 @@ class _ChatScreenState extends State<ChatScreen> {
     _voiceInputEnabled = prefs.getBool('pref_voice_input') ?? true;
 
     final saved = await _store.load();
-    var restored = saved.reversed
+    final restored = saved.reversed
         .map((m) {
           GenerationPath? genPath;
           if (m.path != null) {
@@ -233,35 +232,6 @@ class _ChatScreenState extends State<ChatScreen> {
           return _Msg(m.text, m.isUser, path: genPath);
         })
         .toList();
-
-    // First-run demo pack: if no chat history exists AND we haven't
-    // seeded before, prepend 3 pre-answered Q&As so the chat
-    // never looks empty in a judge's hands. Idempotent via the
-    // 'pref_demo_seeded_v1' flag.
-    if (restored.isEmpty &&
-        !(prefs.getBool('pref_demo_seeded_v1') ?? false)) {
-      if (!mounted) return;
-      final l10n = AppLocalizations.of(context);
-      final seeds = DemoSeeder.seeds(l10n);
-      final seeded = <_Msg>[];
-      for (final s in seeds) {
-        seeded.add(_Msg(s.question, true));
-        seeded.add(_Msg(s.answer, false));
-      }
-      // Newest-first in memory, oldest-first on disk; reverse so the
-      // user sees the first Q&A pair at the top of the list.
-      restored = seeded.reversed.toList();
-      // Persist so the seed survives app restarts.
-      await _store.save(
-        seeds
-            .expand((s) => [
-                  ChatMessage(text: s.question, isUser: true),
-                  ChatMessage(text: s.answer, isUser: false),
-                ])
-            .toList(),
-      );
-      await prefs.setBool('pref_demo_seeded_v1', true);
-    }
 
     KnowledgeBase? kb;
     try {
@@ -298,19 +268,12 @@ class _ChatScreenState extends State<ChatScreen> {
     // ── Make the chat usable HERE, not at the end of this method. ──────
     //
     // `_onSubmit` bails while `_repo` is null, so the input box was dead
-    // until every remaining await below had finished — and two of them are
-    // slow for reasons that have nothing to do with chat: `ApiKeyStore`
-    // reads go through Android Keystore crypto, and `_stt.init()` binds to
-    // the platform speech-recognition service over IPC, which can take
-    // seconds on a cold start.
+    // until every remaining await below had finished, and `ApiKeyStore`
+    // reads go through Android Keystore crypto, which is slow.
     //
     // Everything the offline path actually needs is ready now: the corpus
-    // (measured at ~10ms cold, <1ms warm) and the on-device model. Cloud and
-    // STT are enhancements that attach themselves below as they arrive.
-    ShelterRepository().loadAll().then((list) {
-      _shelterCache = list;
-    }).catchError((_) {});
-
+    // (measured at ~10ms cold, <1ms warm) and the on-device model. Cloud
+    // attaches itself below when it arrives.
     setState(() {
       _messages.addAll(restored);
       _wiredEmbedderStatus = embedding != null
@@ -370,19 +333,8 @@ class _ChatScreenState extends State<ChatScreen> {
       debugPrint('CloudAI init error: $e');
     }
 
-    // ── Voice input: the slowest step, and needed last. ────────────────
-    // Binding the platform recogniser gates only the mic button, so it runs
-    // after the chat is already typeable.
-    try {
-      final ready = await _stt.init();
-      if (mounted) setState(() => _sttReady = ready);
-    } catch (e) {
-      debugPrint('STT init error: $e');
-      if (mounted) setState(() => _sttReady = false);
-    }
-
-    // Drain again: a prompt may have been queued while the cloud tier and
-    // the recogniser were still attaching. The earlier drain, right after
+    // Drain again: a prompt may have been queued while the cloud tier
+    // was still attaching. The earlier drain, right after
     // the repository was created, is the one that matters for cold start.
     if (mounted) _drainPendingPrompt();
   }
@@ -404,38 +356,24 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  /// Cached shelter list for the conversational shelter-search feature.
-  /// Loaded lazily on the first shelter-intent query so the chat tab's
-  /// cold-start isn't slowed by reading the bundled GeoJSON.
-  List<Shelter>? _shelterCache;
-  List<Shelter> _shelterProvider() {
-    final cached = _shelterCache;
-    if (cached != null) return cached;
-    // Synchronous fallback: return empty so the repository falls through
-    // to the normal path. The async load below populates the cache; the
-    // NEXT shelter query gets the real list.
-    ShelterRepository().loadAll().then((list) {
-      _shelterCache = list;
-    }).catchError((_) {});
-    return const [];
+  /// Loaded once, on the first use. A failed load is retried next time and,
+  /// for this question, counts as "no list".
+  Future<List<Shelter>>? _shelters;
+  Future<List<Shelter>> _shelterProvider() async {
+    try {
+      return await (_shelters ??= ShelterRepository().loadAll());
+    } catch (e) {
+      debugPrint('Shelter list failed to load: $e');
+      _shelters = null;
+      return const [];
+    }
   }
 
   /// Resolve the user's GPS for shelter ranking. Returns null when the
   /// permission is denied or the fix times out — the repository then
   /// falls through to the normal chat tiers.
-  Future<({double lat, double lon})?> _resolveUserLocation() async {
-    try {
-      final p = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.low,
-          timeLimit: Duration(seconds: 5),
-        ),
-      );
-      return (lat: p.latitude, lon: p.longitude);
-    } catch (_) {
-      return null;
-    }
-  }
+  Future<({double lat, double lon})?> _resolveUserLocation() =>
+      quickLocation();
 
   Future<void> _onSubmit(String q) async {
     if (_repo == null || _busy) return;
@@ -562,9 +500,8 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() => _listening = false);
       return;
     }
-    // `_sttReady` is captured once during screen init. A single transient
-    // failure there used to disable the mic for the whole session, so retry
-    // before giving up — init() is cheap and idempotent once ready.
+    // First tap on the mic: init() asks for the microphone, so it must never
+    // run just because the tab was opened. Retried on every tap until ready.
     if (!_sttReady) {
       try {
         _sttReady = await _stt.init();

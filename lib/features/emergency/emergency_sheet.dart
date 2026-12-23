@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/theme.dart';
 import '../../core/haptics.dart';
+import '../../core/quick_location.dart';
 import '../../l10n/app_localizations.dart';
 import 'emergency_actions.dart';
+import 'sms_feedback.dart';
 import 'sos_sms_template.dart';
 
 /// Full-screen emergency action sheet with slide-to-confirm dial.
@@ -18,7 +19,7 @@ import 'sos_sms_template.dart';
 /// - Large ৯৯৯ in alertRed, 96sp
 /// - Slide-to-confirm knob (≥90% track width triggers dial)
 /// - SOS SMS secondary link
-/// - Accessibility fallback: collapses to large button for reduced motion
+/// - Accessibility fallback: a plain button for reduced motion and TalkBack
 class EmergencySheet extends StatefulWidget {
   const EmergencySheet({super.key});
 
@@ -43,10 +44,14 @@ class EmergencySheet extends StatefulWidget {
 
 class _EmergencySheetState extends State<EmergencySheet> {
   double _dragProgress = 0.0;
+  bool _dragging = false;
+  bool _sending = false;
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    // A drag cannot be performed with a screen reader.
+    final mq = MediaQuery.of(context);
+    final tapInstead = mq.disableAnimations || mq.accessibleNavigation;
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
@@ -62,22 +67,26 @@ class _EmergencySheetState extends State<EmergencySheet> {
         ),
         title: Text(l10n.emergencyCallTitle),
       ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32),
+      // Scrolls when text is large; the controls that get help are pinned
+      // below it, so no font size can push them off the screen.
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
           child: Column(
             children: [
-              const Spacer(),
               const Icon(Icons.phone_in_talk_rounded,
                   size: 56, color: ShongjogTheme.alertBright),
               const SizedBox(height: 16),
-              Text(
-                l10n.emergencyCallNumber,
-                style: const TextStyle(
-                  fontSize: 96,
-                  fontWeight: FontWeight.w600,
-                  color: ShongjogTheme.alertBright,
-                  letterSpacing: -0.02,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  l10n.emergencyCallNumber,
+                  style: const TextStyle(
+                    fontSize: 96,
+                    fontWeight: FontWeight.w600,
+                    color: ShongjogTheme.alertBright,
+                    letterSpacing: -0.02,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -89,29 +98,34 @@ class _EmergencySheetState extends State<EmergencySheet> {
                 ),
                 textAlign: TextAlign.center,
               ),
-              const Spacer(),
-              if (reduceMotion)
-                _reducedMotionButton()
-              else
-                _slideToConfirm(),
-              const SizedBox(height: 24),
-              TextButton(
-                onPressed: _sendSos,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Was oceanBright — the DARK-mode step — which measured
-                    // 2.14:1 on the light sheet. cs.primary resolves per mode.
-                    Icon(Icons.message_outlined,
-                        color: Theme.of(context).colorScheme.primary),
-                    const SizedBox(width: 8),
-                    Text(l10n.emergencySendSos,
-                        style: TextStyle(
-                            color: Theme.of(context).colorScheme.primary)),
-                  ],
+            ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(32, 8, 32, 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (tapInstead) _callButton() else _slideToConfirm(),
+              const SizedBox(height: 16),
+              // This sheet is dark in both themes, so the theme's primary
+              // would be unreadable here in light mode.
+              TextButton.icon(
+                onPressed: _sending ? null : _sendSos,
+                style: TextButton.styleFrom(
+                  foregroundColor: ShongjogTheme.inkDark,
+                  minimumSize: const Size(0, 48),
                 ),
+                icon: _sending
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.message_outlined),
+                label: Text(l10n.emergencySendSos),
               ),
-              const SizedBox(height: 40),
             ],
           ),
         ),
@@ -144,14 +158,16 @@ class _EmergencySheetState extends State<EmergencySheet> {
                           : l10n.emergencySlideHint,
                       style: TextStyle(
                         fontSize: ShongjogTheme.bodyFloor,
-                        color: ShongjogTheme.inkDark.withValues(alpha: 0.4),
+                        color: ShongjogTheme.inkDark.withValues(alpha: 0.7),
                       ),
                     ),
                   ),
                   AnimatedPositioned(
-                    duration: _dragProgress == 0 || _dragProgress >= 0.9
-                        ? const Duration(milliseconds: 240)
-                        : Duration.zero,
+                    // Under the finger the knob tracks exactly; it only
+                    // animates on the way back.
+                    duration: _dragging
+                        ? Duration.zero
+                        : const Duration(milliseconds: 200),
                     curve: Curves.easeOutCubic,
                     left: 4 + (_dragProgress * maxDrag),
                     top: 4,
@@ -161,6 +177,7 @@ class _EmergencySheetState extends State<EmergencySheet> {
                       // is the control that dials 999 and had no behavioural
                       // test until plan 008.
                       key: const Key('emergencySlideKnob'),
+                      onHorizontalDragStart: (_) => _dragging = true,
                       onHorizontalDragUpdate: (d) {
                         final prev = _dragProgress;
                         setLocalState(() {
@@ -176,6 +193,7 @@ class _EmergencySheetState extends State<EmergencySheet> {
                         }
                       },
                       onHorizontalDragEnd: (_) {
+                        _dragging = false;
                         if (_dragProgress >= 0.9) {
                           _confirmDial();
                         } else {
@@ -216,7 +234,7 @@ class _EmergencySheetState extends State<EmergencySheet> {
     );
   }
 
-  Widget _reducedMotionButton() {
+  Widget _callButton() {
     final l10n = AppLocalizations.of(context);
     return SizedBox(
       width: double.infinity,
@@ -230,91 +248,63 @@ class _EmergencySheetState extends State<EmergencySheet> {
   }
 
   Future<void> _confirmDial() async {
+    // The reserved strongest pattern: a confirmed 999 dial is the single
+    // event in this app allowed to use it (importance-frequency rule —
+    // a pattern used often stops meaning anything).
+    //
+    // NOT awaited: the haptic is feedback, the dial is the action.
+    unawaited(HapticService.sosConfirm());
+    var opened = false;
     try {
-      // The reserved strongest pattern: a confirmed 999 dial is the single
-      // event in this app allowed to use it (importance-frequency rule —
-      // a pattern used often stops meaning anything).
-      //
-      // NOT awaited: the haptic is feedback, the dial is the action. A
-      // pattern that takes 120ms must never sit between a finger and a
-      // rescue call — fire it and dial immediately.
-      unawaited(HapticService.sosConfirm());
-      await EmergencyActions.dial(EmergencyActions.police);
+      opened = await EmergencyActions.dial(EmergencyActions.police);
     } catch (e) {
       debugPrint('EmergencySheet: dial failed: $e');
     }
-    if (mounted) Navigator.pop(context);
+    if (!mounted) return;
+    if (opened) {
+      Navigator.pop(context);
+    } else {
+      setState(() => _dragProgress = 0);
+      _tell(AppLocalizations.of(context).emergencyDialFailed);
+    }
   }
 
   Future<void> _sendSos() async {
     final l10n = AppLocalizations.of(context);
-    double? lat;
-    double? lon;
-    String name = l10n.emergencyDefaultUser;
-    String phone = l10n.emergencyDefaultPhone;
-    String? gpsWarning;
-
+    setState(() => _sending = true);
     try {
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
+      final gps = await quickLocation();
+      var name = '';
+      var phone = '';
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        name = prefs.getString('user_name') ?? '';
+        phone = prefs.getString('user_phone') ?? '';
+      } catch (e) {
+        debugPrint('EmergencySheet: profile unavailable: $e');
       }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        gpsWarning = l10n.emergencyGpsDenied;
-      } else {
-        final pos = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.medium,
-            timeLimit: Duration(seconds: 5),
-          ),
-        );
-        lat = pos.latitude;
-        lon = pos.longitude;
-      }
-    } catch (_) {
-      gpsWarning = l10n.emergencyGpsNotFound;
+      final report = await EmergencyActions.sendSos(sosSmsBody(
+        name: name,
+        phone: phone,
+        lat: gps?.lat,
+        lon: gps?.lon,
+      ));
+      if (!mounted) return;
+      // The sheet stays open whatever happened: calling 999 is still the
+      // next step, and the slider is right there.
+      _tell(sosFeedback(l10n, report));
+    } finally {
+      if (mounted) setState(() => _sending = false);
     }
+  }
 
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      name = prefs.getString('user_name') ?? name;
-      phone = prefs.getString('user_phone') ?? phone;
-    } catch (e) { debugPrint("[Catch] emergency_sheet: $e"); }
-
-    final body = sosSmsBody(
-      name: name,
-      phone: phone,
-      lat: lat,
-      lon: lon,
-      gpsWarning: gpsWarning,
+  void _tell(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: ShongjogTheme.toneFill(context, SemanticTone.danger),
+        duration: const Duration(seconds: 8),
+      ),
     );
-
-    final smsOk = await EmergencyActions.sendSos(body);
-
-    if (!mounted) return;
-
-    if (!smsOk) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.emergencySosFailed),
-          backgroundColor: ShongjogTheme.alertBright,
-          duration: const Duration(seconds: 5),
-        ),
-      );
-      return;
-    }
-
-    if (gpsWarning != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.emergencyGpsFallbackNotice(gpsWarning, phone)),
-          backgroundColor: ShongjogTheme.alertBright,
-          duration: const Duration(seconds: 5),
-        ),
-      );
-      return;
-    }
-    Navigator.pop(context);
   }
 }

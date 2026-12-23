@@ -9,7 +9,7 @@
         "title": "ORS তৈরি",
         "steps": [
           "১ লিটার পরিষ্কার পানি নিন",
-          "৬ চা-চামচ চিনি ও আধা চা-চামচ লবণ মেশান",
+          "৬ চা-চামচ চিনি ও আধা চা-চামচ লবণ মেশান (চামচ সমান করে মাপুন)",
           "ভালো করে নাড়ুন যতক্ষণ না দ্রবীভূত হয়",
           "একটু একটু করে বারবার খাওয়ান",
           "বানানো ORS কয়েক ঘণ্টা পর নতুন করে বানান"
@@ -22,8 +22,8 @@
         "title": "পানি শুদ্ধ করা",
         "steps": [
           "পানি ফুটিয়ে নিন (কমপক্ষে ১ মিনিট)",
-          "ফুটানো সম্ভব না হলে পরিষ্কার কাপড়ে ছেঁকে নিন",
-          "স্বচ্ছ প্লাস্টিক বোতলে ৬ ঘণ্টা রোদে রাখুন",
+          "ফুটানো সম্ভব না হলে আগে পরিষ্কার কাপড়ে ছেঁকে নিন — শুধু ছাঁকলে পানি নিরাপদ হয় না",
+          "তারপর স্বচ্ছ প্লাস্টিক বোতলে ৬ ঘণ্টা কড়া রোদে রাখুন, মেঘলা হলে ২ দিন",
           "ORS-এর জন্য এই পানি ব্যবহার করুন"
         ]
       },
@@ -46,11 +46,12 @@
         "title": "ডুবে যাওয়া ব্যক্তি",
         "steps": [
           "নিজে পানিতে নামবেন না — দড়ি বা লাঠি দিয়ে টানুন",
-          "সাঁতার না জানলে কখনো পানিতে ঝাঁপাবেন না",
-          "ব্যক্তিকে পানির বাইরে টেনে আনুন",
-          "নাকে-মুখে পানি থাকলে গায়ের ওপর চাপ দিন",
-          "শ্বাস না নিলে ৩০ সেকেন্ড CPR দিন",
-          "দ্রুত ৯৯৯ এ কল করুন"
+          "পানি থেকে তুলে শক্ত জায়গায় চিৎ করে শোয়ান, কাউকে ৯৯৯ এ কল করতে বলুন",
+          "পেট বা বুক চেপে, বা উল্টো করে ঝুলিয়ে পানি বের করবেন না",
+          "শ্বাস না নিলে আগে মুখে ৫ বার ফুঁ দিন",
+          "তারপর CPR: বুকে ৩০ বার জোরে চাপ, ২ বার ফুঁ — বারবার",
+          "শ্বাস ফেরা বা সাহায্য আসা পর্যন্ত থামবেন না",
+          "শ্বাস ফিরলে কাত করে শুইয়ে হাসপাতালে নিন"
         ]
       },
       {
@@ -59,11 +60,11 @@
         "colorHex": "#DC2626",
         "title": "সাপের কামড়",
         "steps": [
-          "কাটবেন না, চুষবেন না, বরফ দেবেন না",
+          "কাটবেন না, চুষবেন না, বরফ দেবেন না, শক্ত করে বাঁধবেন না",
           "আক্রান্ত স্থান নিচু রাখুন ও নড়াচড়া কমান",
-          "শিকারকে শান্ত রাখুন — দৌড় নয়",
-          "দ্রুত নিকটস্থ হাসপাতালে যান",
-          "জরুরি হলে ৯৯৯ এ কল করুন"
+          "রোগীকে শান্ত রাখুন — হাঁটতে বা দৌড়াতে দেবেন না",
+          "এখনই নিকটস্থ হাসপাতালে নিন",
+          "৯৯৯ এ কল করুন"
         ]
       },
       {
@@ -73,9 +74,11 @@
         "title": "প্রচণ্ড ডায়রিয়া",
         "steps": [
           "বারবার ORS খাওয়ান",
-          "প্রতিবার পাতলা পায়খানার পর ১ গ্লাস পানিঝুলি",
+          "প্রতিবার পাতলা পায়খানার পর ১ গ্লাস ORS, ২ বছরের কম হলে ১/৪ থেকে ১/২ গ্লাস",
           "শিশু বমি করলে অল্প অল্প করে বারবার দিন",
-          "রক্ত মিশ্রিত বা ২৪ ঘণ্টার বেশি হলে ডাক্তার দেখান"
+          "রক্ত মিশ্রিত বা ২৪ ঘণ্টার বেশি হলে ডাক্তার দেখান",
+          "পানির মতো পায়খানা বারবার হলে বা নেতিয়ে পড়লে এখনই হাসপাতালে নিন, পথে ORS দিন",
+          "অজ্ঞান হলে মুখে কিছু দেবেন না"
         ]
       },
       {
@@ -87,7 +90,7 @@
           "পরিষ্কার কাপড় দিয়ে জায়গায় চাপ দিন",
           "আক্রান্ত অংশ হৃদয়ের চেয়ে উঁচুতে রাখুন",
           "১০ মিনিট ধরে চাপ অব্যাহত রাখুন",
-          "না থামলে ৯৯৯ এ কল করুন"
+          "রক্ত খুব বেশি পড়লে সাথে সাথে, বা ১০ মিনিটেও না থামলে ৯৯৯ এ কল করুন"
         ]
       },
       {
@@ -96,12 +99,13 @@
         "colorHex": "#DC2626",
         "title": "জ্বর হলে করণীয়",
         "steps": [
-          "প্রচুর পানি ও তরল খাওয়ান",
+          "প্রচুর পানি ও তরল খাওয়ান — অজ্ঞান হলে মুখে কিছু দেবেন না",
           "হালকা ঢিলেঢালা কাপড় পরুন",
-          "প্যারাসিটামল সঠিক ডোজে দিন (বয়স অনুযায়ী)",
-          "কপালে ও বগলে ঠাণ্ডা পানির সেঁক দিন",
+          "শুধু প্যারাসিটামল দিন, বয়স অনুযায়ী সঠিক ডোজে",
+          "ডেঙ্গু হতে পারে — আইবুপ্রোফেন, অ্যাসপিরিন বা ডাইক্লোফেনাক দেবেন না",
+          "সাধারণ পানিতে ভেজা কাপড় দিয়ে গা মুছে দিন, বরফ নয়",
           "৩ দিনের বেশি জ্বর বা ১০২°F উপরে হলে ডাক্তার দেখান",
-          "শিশুর দাঁড়ি-ঝাড়া খিঁচুনি বা অজ্ঞান হলে ৯৯৯ কল করুন"
+          "খিঁচুনি হলে বা অজ্ঞান হলে ৯৯৯ কল করুন"
         ]
       },
       {
@@ -157,7 +161,7 @@
           "কাপড়ে আগুন লাগলে দৌড়াবেন না, মাটিতে গড়াগড়ি দিন",
           "বের হওয়ার দরজা না পেলে জানালায় এসে সাহায্য চান",
           "ফায়ার সার্ভিস বা জরুরি সাহায্যের জন্য ৯৯৯ এ কল করুন",
-          "পুড়ে যাওয়া স্থানে অন্তত ১০-২০ মিনিট ঠাণ্ডা পানি দিন"
+          "পুড়ে যাওয়া স্থানে ২০ মিনিট চলমান ঠাণ্ডা পানি দিন, বরফ নয়"
         ]
       },
       {
@@ -169,7 +173,7 @@
           "পাহাড়ের পাদদেশে ঝুঁকিপূর্ণ বসতি পরিহার করুন",
           "টানা ভারী বৃষ্টিপাত হলে নিরাপদ আশ্রয়ে চলে যান",
           "পাহাড়ি ঢাল দিয়ে কাদা বা পাথর ধসে পড়তে দেখলে নিরাপদ দূরত্বে যান",
-          "ধসের পর মাটিতে আটকে পড়া মানুষের জন্য দ্রুত উদ্ধার তৎপরতা চালান",
+          "কেউ আটকে পড়লে ৯৯৯ এ জানান — আবার ধস হতে পারে, নিজে ধসের জায়গায় যাবেন না",
           "বৈদ্যুতিক তার ও ভাঙা গাছপালা থেকে দূরে থাকুন",
           "জরুরি সাহায্যের জন্য দ্রুত ৯৯৯ এ কল করুন"
         ]
@@ -213,7 +217,7 @@
           "হালকা, ঢিলেঢালা এবং সুতি কাপড় পরিধান করুন",
           "রোদে বের হতে হলে ছাতা বা চওড়া টুপি ব্যবহার করুন",
           "অতিরিক্ত পরিশ্রমের কাজ এড়িয়ে চলুন এবং ঠাণ্ডা স্থানে বিশ্রাম নিন",
-          "হিট স্ট্রোক বা অজ্ঞান হওয়ার লক্ষণ দেখলে দ্রুত হাসপাতালে নিয়ে যান"
+          "এলোমেলো কথা, খিঁচুনি বা অজ্ঞান হলে ৯৯৯ এ কল করুন, গায়ে ঠাণ্ডা পানি ঢালুন, মুখে কিছু দেবেন না"
         ]
       },
       {
@@ -225,7 +229,7 @@
           "পর্যাপ্ত পরিমাণে গরম ও ভারী সুতি বা পশমি কাপড় পরিধান করুন",
           "মাথা, কান ও হাত-পা ভালোভাবে ঢেকে রাখুন",
           "উষ্ণ পানীয় ও পুষ্টিকর গরম খাবার গ্রহণ করুন",
-          "ঘর ও চারপাশ যথাসম্ভব উষ্ণ রাখার ব্যবস্থা করুন",
+          "ঘর উষ্ণ রাখুন, কিন্তু বন্ধ ঘরে কয়লা বা কাঠের আগুন জ্বালাবেন না",
           "শিশু এবং বয়স্কদের ঘরের ভেতরে রাখুন ও বাড়তি যত্ন নিন",
           "ঠাণ্ডাজনিত তীব্র শ্বাসকষ্ট বা অসুস্থতায় ডাক্তারের পরামর্শ নিন"
         ]
@@ -253,7 +257,7 @@
           "পানি সাশ্রয় করুন এবং গৃহস্থালির কাজে পানির অপচয় বন্ধ করুন",
           "বৃষ্টির পানি ধরে রাখার ও সংরক্ষণের ব্যবস্থা গ্রহণ করুন",
           "খরাসহনশীল ফসল চাষে জোর দিন এবং জমিতে পরিমিত সেচ দিন",
-          "খাবারের জন্য নিরাপদ পানি ফুটিয়ে বা ছেঁকে ব্যবহার করুন",
+          "খাওয়া ও রান্নার পানি ফুটিয়ে নিন — শুধু ছাঁকলে নিরাপদ হয় না",
           "গবাদি পশুর জন্য পর্যাপ্ত পানীয় জল ও খাদ্যের ব্যবস্থা রাখুন",
           "তীব্র খাদ্য বা পানীয় সংকটে স্থানীয় প্রশাসনের সাহায্য নিন"
         ]
@@ -267,7 +271,7 @@
           "রাসায়নিক গ্যাস বা ধোঁয়া ছড়ালে মুখ ও নাক ভেজা কাপড় দিয়ে ঢেকে রাখুন",
           "বাতাসের বিপরীত দিকে অথবা উঁচুতে নিরাপদ স্থানে চলে যান",
           "ঘরের ভেতরে থাকলে সব দরজা-জানালা এবং ভেন্টিলেটর বন্ধ করুন",
-          "ত্বকে ক্ষতিকারক রাসায়নিক লাগলে দ্রুত প্রচ্ছ পানি দিয়ে ধুয়ে ফেলুন",
+          "ত্বকে ক্ষতিকারক রাসায়নিক লাগলে দ্রুত প্রচুর পানি দিয়ে ধুয়ে ফেলুন",
           "জরুরি উদ্ধার ও সাহায্যের জন্য দ্রুত ৯৯৯ এ কল করুন",
           "ডাক্তারের পরামর্শ ছাড়া কোনো মলম বা ওষুধ ক্ষতে লাগাবেন না"
         ]
@@ -279,10 +283,12 @@
         "title": "সিপিআর (হৃদযন্ত্রের ম্যাসাজ)",
         "steps": [
           "ব্যক্তি সমতল ও শক্ত জায়গায় শুইয়ে নিন",
-          "বুকের মাঝখানে দুই হাত রেখে ১১০ বার/মিনিট হারে চাপ দিন",
-          "প্রতি ৩০ টি চাপের পর ২ টি শ্বাস দিন (৩০:২ অনুপাত)",
-          "শিশুর ক্ষেত্রে এক হাত বা দুই আঙুল দিয়ে আলতো চাপ দিন",
-          "অ্যাম্বুলেন্স বা ৯৯৯ না আসা পর্যন্ত থামবেন না"
+          "কাউকে ৯৯৯ এ কল করতে বলুন",
+          "বুকের মাঝখানে দুই হাত রেখে মিনিটে ১০০–১২০ বার জোরে চাপ দিন, ৫–৬ সেমি গভীর",
+          "প্রতি ৩০ টি চাপের পর ২ বার মুখে ফুঁ দিন (৩০:২)",
+          "ডুবে গেলে বা শিশু হলে চাপ দেওয়ার আগে ৫ বার ফুঁ দিন",
+          "শিশুকে জোরে চাপ দিন, বুকের তিন ভাগের এক ভাগ গভীর — ১ বছরের কম হলে দুই আঙুল, বড় হলে এক হাত",
+          "শ্বাস ফেরা বা সাহায্য আসা পর্যন্ত থামবেন না"
         ]
       },
       {
@@ -305,12 +311,13 @@
         "colorHex": "#DC2626",
         "title": "শ্বাসরোধ (আটকে যাওয়া)",
         "steps": [
-          "ব্যক্তি যদি কাশি দিতে পারে — কাশি দিতে উৎসাহিত করুন",
-          "কাশি বন্ধ হয়ে গেলে পিঠে ৫ বার জোরে চাপ দিন",
-          "তারপর পেটের উপর ৫ বার হিথলিক চাপ দিন (হেইমলিখ)",
-          "চাপ দেওয়ার সময় ব্যক্তিকে সামনে ঝুঁকিয়ে রাখুন",
-          "শিশুর ক্ষেত্রে এক হাতে পিঠে চাপ দিন, অন্য হাতে পেটে",
-          "বস না বের হলে ৯৯৯ কল করুন এবং পুনরাবৃত্তি করুন"
+          "কাশতে পারলে জোরে কাশতে বলুন",
+          "কাশতে না পারলে সামনে ঝুঁকিয়ে দুই কাঁধের মাঝে হাতের তালুর গোড়া দিয়ে ৫ বার জোরে আঘাত করুন",
+          "না বের হলে পেছন থেকে নাভির একটু উপরে মুষ্টি রেখে ভেতরে ও উপরের দিকে ৫ বার জোরে ধাক্কা দিন",
+          "বের না হওয়া পর্যন্ত পিঠে ৫ বার, পেটে ৫ বার চালিয়ে যান এবং ৯৯৯ এ কল করুন",
+          "অজ্ঞান হলে শুইয়ে সাথে সাথে CPR শুরু করুন",
+          "১ বছরের কম শিশু: পেটে ধাক্কা দেবেন না। উপুড় করে মাথা নিচু রেখে পিঠে ৫ বার আঘাত, তারপর চিৎ করে বুকের মাঝখানে দুই আঙুলে ৫ বার চাপ",
+          "গর্ভবতী হলে পেটে নয়, বুকে ধাক্কা দিন"
         ]
       },
       {
@@ -319,11 +326,11 @@
         "colorHex": "#DC2626",
         "title": "গুরুতর পোড়া",
         "steps": [
-          "পোড়া স্থানে ঠাণ্ডা (কুসুম-গরম) পানি ২০ মিনিট চলমান রাখুন",
-          "বরফ বা আঠা ব্যবহার করবেন না",
-          "আঁটসাঁট আংটি, ঘড়ি বা গয়না থাকলে খুলে দিন",
-          "পরিষ্কার, ঢিলেঢালা কাপড় বা প্লাস্টিক র্যাপ দিয়ে ঢাকুন",
-          "ফোসকা ফাটাবেন না, মলম লাগাবেন না",
+          "পোড়া স্থানে সাথে সাথে চলমান ঠাণ্ডা পানি ২০ মিনিট ঢালুন",
+          "ফোলার আগেই আংটি, ঘড়ি, গয়না ও আলগা কাপড় খুলে ফেলুন",
+          "চামড়ায় আটকে থাকা কিছু কখনো টেনে তুলবেন না",
+          "বরফ, টুথপেস্ট, ডিম, তেল বা মলম লাগাবেন না, ফোসকা ফাটাবেন না",
+          "পরিষ্কার কাপড় বা পাতলা প্লাস্টিক দিয়ে ঢিলা করে ঢাকুন",
           "গুরুতর পোড়া হলে দ্রুত ৯৯৯ কল করুন বা হাসপাতালে যান"
         ]
       },
@@ -336,9 +343,9 @@
           "ব্যক্তিকে পাশ ফিরিয়ে শুইয়ে দিন (কাত হয়ে)",
           "নিচের পা সোজা, উপরের পা ভাঁজ করে হাঁটু ভূমিতে রাখুন",
           "মাথা পেছনে হেলিয়ে মুখ নিচুর দিকে রাখুন",
-          "শ্বাসপথ পরিষ্কার রাখতে মুখ থেকে থুতু বা বমি বের করুন",
+          "মুখ থেকে থুতু বা বমি বেরিয়ে যেতে দিন — মুখে কিছু খাওয়াবেন না",
           "গরম কাপড় দিয়ে ঢেকে দিন — শরীর উষ্ণ রাখুন",
-          "প্রতি ১–২ মিনিট শ্বাস ও নাড়ি পরীক্ষা করুন"
+          "৯৯৯ এ কল করুন। প্রতি ১–২ মিনিটে শ্বাস দেখুন, শ্বাস বন্ধ হলে সাথে সাথে CPR শুরু করুন"
         ]
       }
     ]
@@ -352,7 +359,7 @@
         "title": "Making ORS",
         "steps": [
           "Take 1 litre of clean water",
-          "Mix 6 teaspoons of sugar and half a teaspoon of salt",
+          "Mix 6 level teaspoons of sugar and half a level teaspoon of salt",
           "Stir well until fully dissolved",
           "Give it to drink in small sips, repeatedly",
           "Discard and remake the ORS after a few hours"
@@ -365,8 +372,8 @@
         "title": "Purifying Water",
         "steps": [
           "Boil the water (for at least 1 minute)",
-          "If boiling is not possible, filter it through a clean cloth",
-          "Leave it in a clear plastic bottle in sunlight for 6 hours",
+          "If boiling is not possible, first strain it through a clean cloth — straining alone does not make it safe",
+          "Then leave it in a clear plastic bottle in strong sunlight for 6 hours, or 2 days if cloudy",
           "Use this water for making ORS"
         ]
       },
@@ -389,11 +396,12 @@
         "title": "Drowning Person",
         "steps": [
           "Do not enter the water yourself — pull with a rope or pole",
-          "Never jump in if you cannot swim",
-          "Pull the person out of the water",
-          "If water is in the nose or mouth, press on the chest",
-          "If not breathing, start CPR for 30 seconds",
-          "Call 999 quickly"
+          "Once out of the water, lay them on their back on firm ground and ask someone to call 999",
+          "Never press the belly or chest, or hang them upside down, to drain water",
+          "If not breathing, first give 5 rescue breaths",
+          "Then CPR: 30 hard chest compressions and 2 breaths, again and again",
+          "Do not stop until breathing returns or help arrives",
+          "If breathing returns, turn them on their side and go to hospital"
         ]
       },
       {
@@ -402,11 +410,11 @@
         "colorHex": "#DC2626",
         "title": "Snakebite",
         "steps": [
-          "Do not cut, suck, or apply ice",
+          "Do not cut, suck, apply ice, or tie it tightly",
           "Keep the bitten limb lowered and limit movement",
-          "Keep the victim calm — no running",
-          "Get to the nearest hospital quickly",
-          "Call 999 in an emergency"
+          "Keep the person calm — no walking or running",
+          "Go to the nearest hospital now",
+          "Call 999"
         ]
       },
       {
@@ -416,9 +424,11 @@
         "title": "Severe Diarrhea",
         "steps": [
           "Give ORS repeatedly",
-          "One glass of fluids after every loose stool",
+          "One glass of ORS after every loose stool; under 2 years, one-quarter to one-half glass",
           "If a child is vomiting, give fluids in small amounts often",
-          "See a doctor if there is blood or it lasts over 24 hours"
+          "See a doctor if there is blood or it lasts over 24 hours",
+          "If watery stools keep coming or the person is limp, go to hospital now and give ORS on the way",
+          "If unconscious, give nothing by mouth"
         ]
       },
       {
@@ -430,7 +440,7 @@
           "Press on the wound with a clean cloth",
           "Raise the injured part above heart level",
           "Keep applying pressure for 10 minutes",
-          "Call 999 if it does not stop"
+          "Call 999 at once if bleeding is heavy, or if it has not stopped after 10 minutes"
         ]
       },
       {
@@ -439,12 +449,13 @@
         "colorHex": "#DC2626",
         "title": "What to Do for Fever",
         "steps": [
-          "Give plenty of water and fluids",
+          "Give plenty of water and fluids — nothing by mouth if unconscious",
           "Dress in light, loose clothing",
-          "Give paracetamol at the correct dose (by age)",
-          "Apply cool wet compresses to the forehead and armpits",
+          "Give only paracetamol, at the correct dose for age",
+          "It could be dengue — do not give ibuprofen, aspirin or diclofenac",
+          "Sponge the body with a cloth wet with ordinary water, not ice",
           "See a doctor if fever lasts over 3 days or exceeds 102°F",
-          "Call 999 if a child has convulsions or loses consciousness"
+          "Call 999 if there are convulsions or loss of consciousness"
         ]
       },
       {
@@ -500,7 +511,7 @@
           "If clothes catch fire, do not run — roll on the ground",
           "If no exit is available, go to a window and call for help",
           "Call 999 for the fire service or emergency help",
-          "Run cool water over burns for at least 10–20 minutes"
+          "Cool burns under cool running water for 20 minutes, not ice"
         ]
       },
       {
@@ -512,7 +523,7 @@
           "Avoid risky settlements at the foot of hills",
           "Move to safe shelter during continuous heavy rain",
           "If mud or rocks slide down a slope, move to a safe distance",
-          "After a slide, act quickly to rescue anyone trapped",
+          "If anyone is trapped, tell 999 — it may slide again, so do not go onto the slide yourself",
           "Stay away from power lines and broken trees",
           "Call 999 quickly for emergency help"
         ]
@@ -556,7 +567,7 @@
           "Wear light, loose cotton clothing",
           "Use an umbrella or wide hat when out in the sun",
           "Avoid strenuous work and rest in a cool place",
-          "At signs of heatstroke or fainting, get to a hospital fast"
+          "For confusion, convulsions or fainting, call 999, pour cool water over the body and give nothing by mouth"
         ]
       },
       {
@@ -568,7 +579,7 @@
           "Wear enough warm, heavy cotton or woolen clothes",
           "Keep the head, ears, hands and feet well covered",
           "Take warm drinks and nutritious hot food",
-          "Keep the house and surroundings as warm as possible",
+          "Keep the house warm, but never burn coal or wood in a closed room",
           "Keep children and the elderly indoors with extra care",
           "Consult a doctor for severe cold-related breathing trouble"
         ]
@@ -596,7 +607,7 @@
           "Save water and stop wasting it on household chores",
           "Set up rainwater harvesting and storage",
           "Prioritize drought-tolerant crops and irrigate moderately",
-          "Boil or filter water before using it for food",
+          "Boil water for drinking and cooking — straining alone does not make it safe",
           "Keep enough drinking water and feed for livestock",
           "Seek help from local administration in severe shortages"
         ]
@@ -622,10 +633,12 @@
         "title": "CPR (Cardiac Massage)",
         "steps": [
           "Lay the person flat on a firm surface",
-          "Place both hands on the center of the chest and press at 110/min",
-          "After every 30 compressions give 2 breaths (30:2 ratio)",
-          "For a child, press gently with one hand or two fingers",
-          "Do not stop until the ambulance or 999 arrives"
+          "Ask someone to call 999",
+          "Place both hands on the center of the chest and push hard, 100–120 per minute, 5–6 cm deep",
+          "After every 30 compressions give 2 breaths (30:2)",
+          "For drowning, or for a child, give 5 breaths before the compressions",
+          "For a child, press firmly, about one third of the chest depth — two fingers under 1 year, one hand if older",
+          "Do not stop until breathing returns or help arrives"
         ]
       },
       {
@@ -648,12 +661,13 @@
         "colorHex": "#DC2626",
         "title": "Choking",
         "steps": [
-          "If the person can cough — encourage them to cough",
-          "If coughing stops, give 5 firm back blows",
-          "Then give 5 abdominal thrusts (Heimlich)",
-          "Keep the person leaning forward while delivering thrusts",
-          "For a child: back blows with one hand, abdominal with the other",
-          "If the object does not come out, call 999 and repeat"
+          "If the person can cough, tell them to keep coughing hard",
+          "If they cannot cough, lean them forward and give 5 firm back blows between the shoulder blades with the heel of your hand",
+          "If it does not come out, stand behind, place a fist just above the navel and give 5 sharp abdominal thrusts inward and upward",
+          "Keep repeating 5 back blows and 5 abdominal thrusts until it comes out, and call 999",
+          "If they become unconscious, lay them down and start CPR at once",
+          "Baby under 1 year: no abdominal thrusts. Face down with the head low, give 5 back blows, then face up, give 5 chest thrusts with two fingers in the center of the chest",
+          "In pregnancy, thrust on the chest, not the abdomen"
         ]
       },
       {
@@ -662,11 +676,11 @@
         "colorHex": "#DC2626",
         "title": "Severe Burns",
         "steps": [
-          "Run cool (lukewarm) water over the burn for 20 minutes",
-          "Do not use ice or adhesive substances",
-          "Remove tight rings, watches or jewelry",
-          "Cover with a clean, loose cloth or plastic wrap",
-          "Do not burst blisters or apply ointment",
+          "Cool the burn at once under cool running water for 20 minutes",
+          "Take off rings, watches, jewelry and loose clothing before swelling starts",
+          "Never pull off anything stuck to the skin",
+          "Do not use ice, toothpaste, egg, oil or ointment, and do not burst blisters",
+          "Cover loosely with a clean cloth or plastic wrap",
           "For severe burns, call 999 or go to a hospital fast"
         ]
       },
@@ -679,9 +693,9 @@
           "Roll the person onto their side",
           "Keep the lower leg straight; bend the upper leg at the knee",
           "Tilt the head back with the face angled downward",
-          "Let saliva or vomit drain from the mouth to keep the airway clear",
+          "Let saliva or vomit drain from the mouth — give nothing by mouth",
           "Cover with warm cloth — keep the body warm",
-          "Check breathing and pulse every 1–2 minutes"
+          "Call 999. Check breathing every 1–2 minutes and start CPR at once if it stops"
         ]
       }
     ]

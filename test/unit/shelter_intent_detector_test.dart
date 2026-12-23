@@ -34,6 +34,26 @@ void main() {
       );
     });
 
+    test('false for disaster questions that do not ask where a shelter is', () {
+      for (final q in [
+        'বন্যার পানি কীভাবে বিশুদ্ধ করব?',
+        'ঘূর্ণিঝড়ের আগে কী করব?',
+        'কোথায় ব্যথা হলে হাসপাতালে যাব?',
+        'আশ্রয়কেন্দ্রে যাওয়ার সময় কী কী নেব?',
+        'what should I pack for a cyclone?',
+      ]) {
+        expect(ShelterIntentDetector.isShelterQuery(q), isFalse, reason: q);
+      }
+    });
+
+    test('matches either way a keyboard encodes the letter', () {
+      expect(
+        ShelterIntentDetector.isShelterQuery(
+            'আশ\u09CDর\u09DFকেন্দ্র কোথা\u09DF?'),
+        isTrue,
+      );
+    });
+
     test('false for an unrelated health query', () {
       expect(
         ShelterIntentDetector.isShelterQuery('আমার পেট খারাপ, কী করব?'),

@@ -86,8 +86,9 @@ class _MedicalCardScreenState extends State<MedicalCardScreen> {
     final body = _shareText(l10n.localeName);
     final uri = Uri(
       scheme: 'sms',
-      path: '',
-      queryParameters: {'body': body},
+      // Not queryParameters: that writes spaces as '+', which the SMS app
+      // shows literally.
+      query: 'body=${Uri.encodeComponent(body)}',
     );
     try {
       if (await canLaunchUrl(uri)) {

@@ -1,6 +1,3 @@
-import 'dart:convert';
-
-import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
 
@@ -9,42 +6,14 @@ import '../../app/theme.dart';
 import '../../core/firebase_auth_service.dart';
 import '../safe_beacon/safety_status_service.dart';
 import 'campaign_request.dart';
+import '../../core/community_report_service.dart';
 import '../../core/device_registry_service.dart';
 
-/// SHA-256 digests of the admin credentials.
-///
-/// The pair used to sit in this file as `user == 'admin' && pass ==
-/// 'admin123'` — two plaintext string constants, recoverable from the
-/// shipped `libapp.so` with `strings`, on a screen an operator types in
-/// front of an audience.
-///
-/// Comparing digests is obfuscation, not authentication: the gate is still
-/// client-asserted and a determined attacker can patch past it. That is
-/// already documented as a known limit in `firestore.rules`, which is where
-/// the real boundary lives. What this buys is that the working password is
-/// no longer a readable literal, and that a deployment can set its own pair
-/// at build time without editing source:
-///
-/// ```
-/// flutter build apk \
-///   --dart-define=ADMIN_USER_SHA256=<hex> \
-///   --dart-define=ADMIN_PASS_SHA256=<hex>
-/// ```
-const String _kUserDigest = String.fromEnvironment(
-  'ADMIN_USER_SHA256',
-  defaultValue:
-      '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918',
-);
-const String _kPassDigest = String.fromEnvironment(
-  'ADMIN_PASS_SHA256',
-  defaultValue:
-      '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9',
-);
-
-String _digest(String value) => sha256.convert(utf8.encode(value)).toString();
-
 class AdminLoginScreen extends StatefulWidget {
-  const AdminLoginScreen({super.key});
+  const AdminLoginScreen({super.key, this.auth});
+
+  /// Injectable for tests; the app uses the shared [firebaseAuthService].
+  final FirebaseAuthService? auth;
 
   @override
   State<AdminLoginScreen> createState() => _AdminLoginScreenState();
@@ -52,7 +21,7 @@ class AdminLoginScreen extends StatefulWidget {
 
 class _AdminLoginScreenState extends State<AdminLoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _usernameController = TextEditingController();
+  final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   String? _errorMessage;
   bool _obscurePassword = true;
@@ -60,15 +29,14 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
   @override
   void dispose() {
-    _usernameController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
   Future<void> _handleLogin() async {
-    // `claimAdminRole` is awaited, and the button used to stay live across
-    // that await — a double tap fired two role claims and two
-    // `pushReplacementNamed` calls.
+    // The button used to stay live across the await below — a double tap
+    // fired two sign-ins and two `pushReplacementNamed` calls.
     if (_busy) return;
 
     setState(() {
@@ -77,32 +45,32 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
     if (!_formKey.currentState!.validate()) return;
 
-    final user = _usernameController.text.trim();
-    final pass = _passwordController.text;
-
-    if (_digest(user) == _kUserDigest && _digest(pass) == _kPassDigest) {
-      setState(() => _busy = true);
-      // Claim the admin role on this device's Firestore user doc so the
-      // Firestore security rules let it read/write campaigns and
-      // broadcasts. Never throws (see FirebaseAuthService.claimAdminRole)
-      // — login proceeds locally even if this device is offline right now.
-      await firebaseAuthService.claimAdminRole();
-      // Now that this device holds the role, re-issue the Firestore queries
-      // as an admin: the panel needs pending campaigns and the safety feed,
-      // neither of which a non-admin subscription returns.
+    setState(() => _busy = true);
+    final result = await (widget.auth ?? firebaseAuthService)
+        .signInAdmin(_emailController.text.trim(), _passwordController.text);
+    if (result == AdminSignInResult.success) {
+      // Re-issue the Firestore queries as an admin: the panel needs pending
+      // campaigns, the safety feed and the device roster, none of which a
+      // non-admin subscription returns.
       campaignRequestService.refreshSubscription();
       safetyStatusService.refreshSubscription();
-      // The device roster is admin-read-only in firestore.rules, so it is
-      // subscribed on claim and dropped on release like the other two.
       deviceRegistryService.refreshSubscription();
+      communityReportService.refreshSubscription();
       if (!mounted) return;
       // Navigate to Admin Panel and remove Login screen from history
       Navigator.pushReplacementNamed(context, AppRoutes.adminPanel);
-    } else {
-      setState(() {
-        _errorMessage = AppLocalizations.of(context).adminLoginError;
-      });
+      return;
     }
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    setState(() {
+      _busy = false;
+      _errorMessage = switch (result) {
+        AdminSignInResult.notAdmin => l10n.adminLoginNotAdmin,
+        AdminSignInResult.offline => l10n.adminLoginOffline,
+        _ => l10n.adminLoginError,
+      };
+    });
   }
 
   @override
@@ -202,8 +170,10 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     const SizedBox(height: 16),
                   ],
                   TextFormField(
-                    controller: _usernameController,
+                    controller: _emailController,
                     enabled: !_busy,
+                    keyboardType: TextInputType.emailAddress,
+                    autocorrect: false,
                     // No `border:` override — the app's own themed
                     // inputDecorationTheme (filled, tinted, rounded to
                     // match every other field in the app) was previously
@@ -213,7 +183,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     // like a different, more generic app.
                     decoration: InputDecoration(
                       labelText: l10n.adminUsernameLabel,
-                      prefixIcon: const Icon(Icons.person_rounded),
+                      prefixIcon: const Icon(Icons.mail_rounded),
                     ),
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) {

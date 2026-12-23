@@ -34,8 +34,11 @@ void main() {
   setUp(() async {
     fakeFs = FakeFirebaseFirestore();
     auth = FirebaseAuthService(
-      auth: MockFirebaseAuth(signedIn: true),
-      firestore: fakeFs,
+      // Holds the claim, so tests that set the saved admin flag keep it.
+      auth: MockFirebaseAuth(
+        signedIn: true,
+        mockUser: MockUser(customClaim: {'admin': true}),
+      ),
     );
     SharedPreferences.setMockInitialValues({});
     await auth.loadAdminFlag();

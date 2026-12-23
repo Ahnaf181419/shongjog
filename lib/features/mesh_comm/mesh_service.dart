@@ -8,7 +8,6 @@ import 'package:gal/gal.dart';
 import 'package:nearby_connections/nearby_connections.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -119,15 +118,25 @@ class MeshService {
   bool _running = false;
   bool get isRunning => _running;
 
-  Future<bool> requestPermissions() async {
-    // 🔴 FIX 3: Added nearbyWifiDevices for Android 13+ P2P_CLUSTER
-    final statuses = await [
-      Permission.bluetoothAdvertise,
-      Permission.bluetoothConnect,
-      Permission.bluetoothScan,
-      Permission.location,
-      Permission.nearbyWifiDevices,
-    ].request();
+  /// Set by the first [start]; lets [resume] retry a start that failed
+  /// without ever being the one to start mesh.
+  bool _wanted = false;
+  bool _paused = false;
+
+  // 🔴 FIX 3: Added nearbyWifiDevices for Android 13+ P2P_CLUSTER
+  static const _permissions = [
+    Permission.bluetoothAdvertise,
+    Permission.bluetoothConnect,
+    Permission.bluetoothScan,
+    Permission.location,
+    Permission.nearbyWifiDevices,
+  ];
+
+  /// With [ask] false, only checks what is already granted.
+  Future<bool> requestPermissions({bool ask = true}) async {
+    final statuses = ask
+        ? await _permissions.request()
+        : {for (final p in _permissions) p: await p.status};
 
     return statuses[Permission.bluetoothAdvertise]!.isGranted &&
         statuses[Permission.bluetoothConnect]!.isGranted &&
@@ -140,24 +149,26 @@ class MeshService {
     // required for P2P_CLUSTER Wi-Fi Direct operations.
   }
 
-  /// Pre-flight check: P2P_CLUSTER needs the Wi-Fi radio.
-  /// `connectivity_plus` reports Wi-Fi as a transport, not the radio state,
-  /// so we treat any non-airplane "wifi|wifi+cellular" as Wi-Fi on. The
-  /// final word comes from startAdvertising/startDiscovery actually
-  /// returning true; this check just gives a fast, honest failure message.
-  Future<bool> _wifiRadioAvailable() async {
-    try {
-      final results = await Connectivity().checkConnectivity();
-      // Ignore "none" (airplane / radio off). A connected Wi-Fi network is
-      // not required — P2P_CLUSTER creates its own group.
-      return results.any((r) => r != ConnectivityResult.none);
-    } catch (_) {
-      return true; // Don't block on a connectivity check failure.
-    }
+  Future<MeshStartResult>? _starting;
+
+  /// Start advertising and discovery. Concurrent calls share one attempt: the
+  /// permission dialog itself pauses and resumes the app, so [resume] fires
+  /// while the first start is still waiting on it.
+  ///
+  /// There is deliberately no connectivity pre-check. `connectivity_plus`
+  /// reports whether there is a NETWORK, not whether the radio is on, so
+  /// "none" is the normal state when the towers are down — exactly when mesh
+  /// is needed. startAdvertising/startDiscovery are the only honest test.
+  Future<MeshStartResult> start({bool askPermissions = true}) {
+    _wanted = true;
+    return _starting ??= _start(askPermissions).whenComplete(() {
+      _starting = null;
+    });
   }
 
-  Future<MeshStartResult> start() async {
+  Future<MeshStartResult> _start(bool askPermissions) async {
     if (_running) return MeshStartResult.success;
+    ensureRelayEngine();
 
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -167,16 +178,10 @@ class MeshService {
       }
     } catch (_) {}
 
-    final granted = await requestPermissions();
+    final granted = await requestPermissions(ask: askPermissions);
     if (!granted) {
       debugPrint('MeshService: permissions denied');
       return MeshStartResult.fail('permissions', wifiOn: true);
-    }
-
-    final wifiOn = await _wifiRadioAvailable();
-    if (!wifiOn) {
-      debugPrint('MeshService: Wi-Fi radio off — cannot start any transport');
-      return MeshStartResult.fail('wifi_off', wifiOn: false);
     }
 
     // ── Dual-Stack Transport Selection ───────────────────────────────────
@@ -222,7 +227,7 @@ class MeshService {
         ok: true,
         advertisingOk: advertisingOk,
         discoveryOk: discoveryOk,
-        wifiOn: wifiOn,
+        wifiOn: true,
       );
     }
 
@@ -231,7 +236,7 @@ class MeshService {
     final wdt = WifiDirectTransport();
     final wdOk = await wdt.start(userName);
     if (!wdOk) {
-      return MeshStartResult.fail('radio_unavailable', wifiOn: wifiOn);
+      return MeshStartResult.fail('radio_unavailable', wifiOn: true);
     }
 
     _wifiDirectTransport = wdt;
@@ -239,6 +244,8 @@ class MeshService {
 
     // Bridge WifiDirectTransport peers/messages into MeshService streams.
     _wdPeerSub = wdt.peers.listen((peers) {
+      final gone = _peers.keys.toSet()..removeAll(peers.map((p) => p.id));
+      gone.forEach(meshCallService.peerGone);
       _peers.clear();
       for (final p in peers) {
         _peers[p.id] = MeshPeer(
@@ -251,23 +258,72 @@ class MeshService {
     });
 
     _wdMsgSub = wdt.messages.listen((msg) {
-      _messagesController.add(MeshMessage(
-        senderId: msg.senderId,
+      // The id inside the message is the sender's own, not the plugin's
+      // client id we address peers by, so match on name to get a sender we
+      // can reply to.
+      final peer =
+          _peers.values.where((p) => p.name == msg.senderName).firstOrNull;
+      _onBytes(
+        peer?.endpointId ?? msg.senderId,
+        _wifiDirectBytes(msg.text),
         senderName: msg.senderName,
-        text: msg.text,
-        type: MessageType.text,
-      ));
+      );
     });
 
     _running = true;
     _startDiscoveryTimer();
     _peersController.add(peerList);
-    return MeshStartResult(
-      ok: true,
-      advertisingOk: true,
-      discoveryOk: true,
-      wifiOn: wifiOn,
-    );
+    return MeshStartResult.success;
+  }
+
+  /// Undo [WifiDirectTransport.sendBytes]' base64 wrapping; anything else is
+  /// plain text.
+  static Uint8List _wifiDirectBytes(String text) {
+    if (text.startsWith(WifiDirectTransport.bytesPrefix)) {
+      try {
+        return base64
+            .decode(text.substring(WifiDirectTransport.bytesPrefix.length));
+      } on FormatException {
+        // A chat message that merely starts with the prefix.
+      }
+    }
+    return utf8.encode(text);
+  }
+
+  /// App went to the background: stop scanning and the refresh timer to save
+  /// battery. Advertising keeps running so other peers can still find us.
+  void pause() {
+    _paused = true;
+    _discoveryTimer?.cancel();
+    _discoveryTimer = null;
+    if (!_running || activeTransport == MeshTransportType.wifiDirect) return;
+    Nearby().stopDiscovery().catchError(
+        (e) => debugPrint('MeshService: pause stopDiscovery failed: $e'));
+  }
+
+  /// App came back to the foreground: retry a start that failed earlier (the
+  /// user may have just turned a radio on), or resume the scan — but NOT
+  /// underneath a live connection.
+  ///
+  /// `resumed` is not rare: it fires for a pulled-down notification shade, a
+  /// dismissed permission dialog, the screen waking, or any app that briefly
+  /// took focus. Restarting discovery AND advertising on every one of those
+  /// tears down radio state that an established `P2P_CLUSTER` link is sitting
+  /// on — so a mesh chat dropped every time a notification arrived.
+  ///
+  /// Advertising is deliberately not restarted here: [pause] never stopped
+  /// it, so bouncing it is pure harm.
+  void resume() {
+    _paused = false;
+    if (!_wanted) return;
+    if (!_running) {
+      // Never prompt from here: closing the permission dialog resumes the
+      // app, which would prompt again.
+      unawaited(start(askPermissions: false));
+      return;
+    }
+    _startDiscoveryTimer();
+    if (!hasLiveLink) unawaited(restartDiscovery());
   }
 
   /// True while any peer is connected or mid-reconnect — i.e. while the
@@ -311,6 +367,7 @@ class MeshService {
   /// the refresh resumes on the next tick.
   void _startDiscoveryTimer() {
     _discoveryTimer?.cancel();
+    if (_paused) return; // resume() starts it
     _discoveryTimer = Timer.periodic(_discoveryInterval, (_) {
       if (!_running) return;
       if (hasLiveLink) return;
@@ -362,6 +419,7 @@ class MeshService {
 
   Future<void> stop() async {
     _running = false;
+    _wanted = false;
     _discoveryTimer?.cancel();
     _discoveryTimer = null;
     _wdPeerSub?.cancel();
@@ -506,6 +564,7 @@ class MeshService {
   }
 
   void _onDisconnected(String id) {
+    meshCallService.peerGone(id);
     final peer = _peers[id];
     if (peer == null) return;
     // Mark as reconnecting — Nearby may auto-reconnect if the peer
@@ -588,82 +647,92 @@ class MeshService {
     if (payload.type == PayloadType.BYTES) {
       final bytes = payload.bytes;
       if (bytes == null) return;
-      
-      final callPrefix = utf8.encode('CALL_AUDIO:');
-      if (bytes.length >= callPrefix.length) {
-        bool match = true;
-        for (int i = 0; i < callPrefix.length; i++) {
-          if (bytes[i] != callPrefix[i]) {
-            match = false;
-            break;
-          }
-        }
-        if (match) {
-          final audioData = bytes.sublist(callPrefix.length);
-          meshCallService.feedIncomingAudio(audioData);
-          return;
-        }
-      }
-
-      final text = utf8.decode(bytes, allowMalformed: true);
-      // Voice filename hint: "voice:<payloadId>:<basename>". Cache the
-      // basename for the FILE payload's SUCCESS handler. Non-voice chat
-      // bytes that happen to start with "voice:" are ignored safely.
-      if (text.startsWith('voice:')) {
-        final parts = text.split(':');
-        if (parts.length >= 3) {
-          final id = int.tryParse(parts[1]);
-          if (id != null) _incomingFilenames[id] = parts[2];
-        }
-        return;
-      }
-      // Media (image/video) filename hint: "media:<payloadId>:<basename>:<type>"
-      if (text.startsWith(_kMediaHintPrefix)) {
-        final parts = text.split(':');
-        if (parts.length >= 4) {
-          final id = int.tryParse(parts[1]);
-          if (id != null) {
-            // Store basename + type separated by '|'
-            _incomingFilenames[id] = '${parts[2]}|${parts[3]}';
-          }
-        }
-        return;
-      }
-      if (text.startsWith('CALL_SIG:')) {
-        meshCallService.handleRawSignal(
-          text.substring('CALL_SIG:'.length),
-          endpointId,
-        );
-        return;
-      }
-      // Safety-status intercept: feed into SafetyStatusService so the
-      // admin dashboard sees live safe/danger counts. Does NOT
-      // suppress the chat bubble — the user still sees the report as
-      // a text message in mesh chat.
-      if (text.startsWith('SAFE:') || text.startsWith('DANGER:')) {
-        final jsonPart = text.substring(text.indexOf(':') + 1);
-        safetyStatusService.ingestJson(jsonPart);
-      }
-      final peerName = _peers[endpointId]?.name ?? endpointId;
-      final msg = MeshMessage(
-        senderId: endpointId,
-        senderName: peerName,
-        text: text,
-        type: MessageType.text,
-      );
-      // Run through the relay engine if wired. The listener handles
-      // emission back to the controller so we don't double-emit.
-      final listener = _relayListener;
-      if (listener != null) {
-        listener.onIncoming(msg, rawBytes: bytes);
-      } else {
-        _messagesController.add(msg);
-      }
+      _onBytes(endpointId, bytes);
     } else if (payload.type == PayloadType.FILE) {
       // 🔴 FIX 1: Store the file URI, but DO NOT send to UI yet.
       if (payload.uri != null) {
         _incomingFiles[payload.id] = payload.uri!;
       }
+    }
+  }
+
+  /// Feed [text] in as if [endpointId] had sent it, without a radio.
+  @visibleForTesting
+  void debugReceive(String endpointId, String text) =>
+      _onBytes(endpointId, utf8.encode(text));
+
+  /// Handle one incoming bytes payload, whichever transport carried it.
+  void _onBytes(String endpointId, Uint8List bytes, {String? senderName}) {
+    final callPrefix = utf8.encode('CALL_AUDIO:');
+    if (bytes.length >= callPrefix.length) {
+      bool match = true;
+      for (int i = 0; i < callPrefix.length; i++) {
+        if (bytes[i] != callPrefix[i]) {
+          match = false;
+          break;
+        }
+      }
+      if (match) {
+        final audioData = bytes.sublist(callPrefix.length);
+        meshCallService.feedIncomingAudio(audioData, endpointId);
+        return;
+      }
+    }
+
+    final text = utf8.decode(bytes, allowMalformed: true);
+    // Voice filename hint: "voice:<payloadId>:<basename>". Cache the
+    // basename for the FILE payload's SUCCESS handler. Non-voice chat
+    // bytes that happen to start with "voice:" are ignored safely.
+    if (text.startsWith('voice:')) {
+      final parts = text.split(':');
+      if (parts.length >= 3) {
+        final id = int.tryParse(parts[1]);
+        if (id != null) _incomingFilenames[id] = parts[2];
+      }
+      return;
+    }
+    // Media (image/video) filename hint: "media:<payloadId>:<basename>:<type>"
+    if (text.startsWith(_kMediaHintPrefix)) {
+      final parts = text.split(':');
+      if (parts.length >= 4) {
+        final id = int.tryParse(parts[1]);
+        if (id != null) {
+          // Store basename + type separated by '|'
+          _incomingFilenames[id] = '${parts[2]}|${parts[3]}';
+        }
+      }
+      return;
+    }
+    if (text.startsWith('CALL_SIG:')) {
+      meshCallService.handleRawSignal(
+        text.substring('CALL_SIG:'.length),
+        endpointId,
+      );
+      return;
+    }
+    // Safety-status intercept: feed into SafetyStatusService so the
+    // admin dashboard sees live safe/danger counts. Does NOT
+    // suppress the chat bubble — the user still sees the report as
+    // a text message in mesh chat.
+    if (SosPayload.isReport(text)) {
+      final jsonPart = text.substring(text.indexOf(':') + 1);
+      safetyStatusService.ingestJson(jsonPart);
+    }
+    final peerName =
+        _peers[endpointId]?.name ?? senderName ?? endpointId;
+    final msg = MeshMessage(
+      senderId: endpointId,
+      senderName: peerName,
+      text: text,
+      type: MessageType.text,
+    );
+    // Run through the relay engine if wired. The listener handles
+    // emission back to the controller so we don't double-emit.
+    final listener = _relayListener;
+    if (listener != null) {
+      listener.onIncoming(msg, rawBytes: bytes);
+    } else {
+      _messagesController.add(msg);
     }
   }
 
@@ -762,23 +831,72 @@ class MeshService {
     }
   }
 
-  /// Returns true if at least one peer received the message.
-  bool sendMessage(String text, {String? targetEndpointId, bool echoSelf = true}) {
-    if (_peers.isEmpty) return false;
-    final bytes = Uint8List.fromList(utf8.encode(text));
-    var delivered = false;
-    for (final peer in _peers.values) {
-      if (peer.status == PeerStatus.connected) {
-        if (targetEndpointId == null || peer.endpointId == targetEndpointId) {
-          try {
-            Nearby().sendBytesPayload(peer.endpointId, bytes);
-            delivered = true;
-          } catch (e) {
-            debugPrint('MeshService: sendBytes failed to ${peer.name}: $e');
-          }
+  /// Connected peers, or just [targetEndpointId] if it is connected.
+  List<MeshPeer> _connectedPeers(String? targetEndpointId) => [
+        for (final p in _peers.values)
+          if (p.status == PeerStatus.connected &&
+              (targetEndpointId == null || p.endpointId == targetEndpointId))
+            p,
+      ];
+
+  /// Send [text] over the active transport. True once at least one peer's
+  /// transport has accepted it — accepted, not acknowledged: neither
+  /// transport reports that the other phone received it.
+  Future<bool> _sendText(String text, {String? targetEndpointId}) async {
+    final bytes = utf8.encode(text);
+    final sent = await Future.wait(
+        _connectedPeers(targetEndpointId).map((peer) async {
+      try {
+        if (activeTransport == MeshTransportType.wifiDirect) {
+          return await _wifiDirectTransport?.sendTextToPeer(
+                  peer.endpointId, text) ??
+              false;
         }
+        await Nearby().sendBytesPayload(peer.endpointId, bytes);
+        return true;
+      } catch (e) {
+        debugPrint('MeshService: send failed to ${peer.name}: $e');
+        return false;
       }
-    }
+    }));
+    return sent.contains(true);
+  }
+
+  /// Send a file, then the bytes hint that tells the receiver what it is.
+  /// True once at least one peer's transport has accepted the file.
+  Future<bool> _sendFile(
+    String path,
+    String Function(int payloadId) hint, {
+    String? targetEndpointId,
+  }) async {
+    // ponytail: no files over Wi-Fi Direct — our transport never downloads
+    // what it is offered, so a "sent" file would reach nobody. Wire
+    // streamReceivedFilesInfo/downloadFile to lift this.
+    if (activeTransport == MeshTransportType.wifiDirect) return false;
+    final sent = await Future.wait(
+        _connectedPeers(targetEndpointId).map((peer) async {
+      try {
+        final id = await Nearby().sendFilePayload(peer.endpointId, path);
+        await Nearby()
+            .sendBytesPayload(peer.endpointId, utf8.encode(hint(id)));
+        return true;
+      } catch (e) {
+        debugPrint('MeshService: file send failed to ${peer.name}: $e');
+        return false;
+      }
+    }));
+    return sent.contains(true);
+  }
+
+  /// Returns true if the message was handed to at least one peer.
+  ///
+  /// `SAFE:`/`DANGER:` reports sent through here are relayed onward by every
+  /// phone that receives them (see [SosRelayListener]).
+  Future<bool> sendMessage(String text,
+      {String? targetEndpointId, bool echoSelf = true}) async {
+    if (SosPayload.isReport(text)) ensureRelayEngine().markOwn(text);
+    final delivered =
+        await _sendText(text, targetEndpointId: targetEndpointId);
     // H7 FIX: only add to chat when at least one peer confirmed delivery.
     // Previously the self-bubble was unconditional so the user saw "sent"
     // even when no peers were connected.
@@ -802,56 +920,31 @@ class MeshService {
   /// Lazily wire the SOS relay engine. Idempotent — call from app
   /// startup. Returns the same listener on subsequent calls.
   SosRelayListener ensureRelayEngine() {
-    final engine = _relayEngine ??= SosRelayEngine(localDevice: userName);
+    // A random id, not the user's name: two people with the same name would
+    // each refuse to relay what the other had already passed on.
+    final engine = _relayEngine ??= SosRelayEngine(
+      localDevice: Random.secure().nextInt(1 << 32).toRadixString(16),
+    );
     return _relayListener ??= SosRelayListener(
       engine: engine,
-      sendToAll: (Uint8List bytes) async => sendBytesToAll(bytes),
+      sendToAll: (bytes) => _sendText(utf8.decode(bytes)),
       emit: _messagesController.add,
     );
-  }
-
-  /// Send raw bytes to all connected peers.
-  void sendBytesToAll(Uint8List bytes) {
-    if (_peers.isEmpty) return;
-    for (final peer in _peers.values) {
-      try {
-        Nearby().sendBytesPayload(peer.endpointId, bytes);
-      } catch (e) {
-        debugPrint('MeshService: failed to send bytes to ${peer.name}: $e');
-      }
-    }
   }
 
   /// Send raw bytes to a specific peer, using the active transport.
   /// H5 FIX: used by MeshCallService for audio chunks so that
   /// GMS-free (WifiDirect) devices don't crash on Nearby().
-  void sendBytesToPeer(String endpointId, Uint8List bytes) {
-    if (activeTransport == MeshTransportType.wifiDirect) {
-      _wifiDirectTransport?.sendBytes(endpointId, bytes);
-    } else {
-      try {
-        Nearby().sendBytesPayload(endpointId, bytes);
-      } catch (e) {
-        debugPrint('MeshService: sendBytesToPeer failed to $endpointId: $e');
+  Future<void> sendBytesToPeer(String endpointId, Uint8List bytes) async {
+    try {
+      if (activeTransport == MeshTransportType.wifiDirect) {
+        await _wifiDirectTransport?.sendBytes(endpointId, bytes);
+      } else {
+        await Nearby().sendBytesPayload(endpointId, bytes);
       }
+    } catch (e) {
+      debugPrint('MeshService: sendBytesToPeer failed to $endpointId: $e');
     }
-  }
-
-  /// Broadcast a SOS payload over the mesh and add a local copy
-  /// to the chat history with hopCount: 0.
-  void broadcastSos(SosPayload payload) {
-    final encoded = utf8.encode(payload.encode());
-    sendBytesToAll(Uint8List.fromList(encoded));
-    final selfName = userName.startsWith(kMeshPeerPrefix)
-        ? userName.substring(kMeshPeerPrefix.length)
-        : userName;
-    _messagesController.add(MeshMessage(
-      senderId: kMeshSelfId,
-      senderName: selfName,
-      text: payload.message,
-      type: MessageType.text,
-      hopCount: 0,
-    ));
   }
 
   /// Send a voice file to connected peers.
@@ -871,7 +964,7 @@ class MeshService {
   /// null if no peers are connected.
   Future<String?> sendVoiceMessage(String filePath,
       {String? targetEndpointId}) async {
-    if (_peers.isEmpty) return null;
+    if (_connectedPeers(targetEndpointId).isEmpty) return null;
     final basename = filePath.split('/').last;
 
     // Persist the recording into app-private storage so it survives the
@@ -891,25 +984,11 @@ class MeshService {
     }
 
     final sendPath = localPath ?? filePath;
-    var delivered = false;
-    for (final peer in _peers.values) {
-      if (peer.status == PeerStatus.connected) {
-        if (targetEndpointId == null || peer.endpointId == targetEndpointId) {
-          try {
-            final filePayloadId =
-                Nearby().sendFilePayload(peer.endpointId, sendPath);
-            delivered = true;
-            filePayloadId.then((payloadId) {
-              final hint = utf8.encode('voice:$payloadId:$basename');
-              Nearby().sendBytesPayload(
-                peer.endpointId,
-                Uint8List.fromList(hint),
-              );
-            }).catchError((_) {});
-          } catch (e) { debugPrint("[Catch] mesh_service: $e"); }
-        }
-      }
-    }
+    final delivered = await _sendFile(
+      sendPath,
+      (id) => 'voice:$id:$basename',
+      targetEndpointId: targetEndpointId,
+    );
     // Same contract as sendMessage's H7 FIX: only show the "sent" bubble when
     // a payload actually went to a connected peer. Every peer can be
     // reconnecting at send time, which is a normal mesh-radio state — echoing
@@ -949,7 +1028,7 @@ class MeshService {
     String? targetEndpointId,
   }) async {
     assert(type == MessageType.image || type == MessageType.video);
-    if (_peers.isEmpty) return null;
+    if (_connectedPeers(targetEndpointId).isEmpty) return null;
     final basename = filePath.split('/').last;
     final typeTag = type == MessageType.video ? 'video' : 'image';
 
@@ -969,29 +1048,11 @@ class MeshService {
     }
 
     final sendPath = localPath ?? filePath;
-    var delivered = false;
-    for (final peer in _peers.values) {
-      if (peer.status == PeerStatus.connected) {
-        if (targetEndpointId == null || peer.endpointId == targetEndpointId) {
-          try {
-            final filePayloadId =
-                Nearby().sendFilePayload(peer.endpointId, sendPath);
-            delivered = true;
-            filePayloadId.then((payloadId) {
-              // hint: "media:<id>:<basename>:<type>"
-              final hint = utf8.encode(
-                  '$_kMediaHintPrefix$payloadId:$basename:$typeTag');
-              Nearby().sendBytesPayload(
-                peer.endpointId,
-                Uint8List.fromList(hint),
-              );
-            }).catchError((_) {});
-          } catch (e) {
-            debugPrint('MeshService: sendMediaMessage failed: $e');
-          }
-        }
-      }
-    }
+    final delivered = await _sendFile(
+      sendPath,
+      (id) => '$_kMediaHintPrefix$id:$basename:$typeTag',
+      targetEndpointId: targetEndpointId,
+    );
 
     // As in sendMessage/sendVoiceMessage: no "sent" bubble unless a payload
     // actually reached a connected peer.

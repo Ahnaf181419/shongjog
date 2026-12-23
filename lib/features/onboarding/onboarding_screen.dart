@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/router.dart';
@@ -33,6 +34,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   bool _voiceGuidance = false;
 
   static const _pages = 4;
+
+  final Set<Permission> _granted = {};
+
+  /// One permission per tap, next to the reason for it. Asking here, while
+  /// the user is calm, is what lets an SOS leave without a system dialog.
+  Future<void> _ask(Permission permission) async {
+    try {
+      final status = await permission.request();
+      if (status.isPermanentlyDenied) await openAppSettings();
+      if (mounted && status.isGranted) {
+        setState(() => _granted.add(permission));
+      }
+    } catch (e) {
+      debugPrint('[Onboarding] permission request failed: $e');
+    }
+  }
 
   /// The spoken text for [page] — title plus the lines that matter,
   /// built from the same l10n strings the page shows.
@@ -294,16 +311,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             icon: Icons.mic_rounded,
             title: AppLocalizations.of(context).onboardingMic,
             desc: AppLocalizations.of(context).onboardingMicDesc,
+            permission: Permission.microphone,
           ),
           _permissionItem(
             icon: Icons.location_on_rounded,
             title: AppLocalizations.of(context).onboardingGps,
             desc: AppLocalizations.of(context).onboardingGpsDesc,
+            permission: Permission.locationWhenInUse,
           ),
           _permissionItem(
-            icon: Icons.phone_rounded,
+            icon: Icons.sms_rounded,
             title: AppLocalizations.of(context).onboardingPhone,
             desc: AppLocalizations.of(context).onboardingPhoneDesc,
+            permission: Permission.sms,
           ),
           const SizedBox(height: 24),
           Text(
@@ -371,6 +391,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     required IconData icon,
     required String title,
     required String desc,
+    required Permission permission,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -398,6 +419,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ],
             ),
           ),
+          const SizedBox(width: 8),
+          if (_granted.contains(permission))
+            Icon(Icons.check_circle_rounded,
+                color: ShongjogTheme.success, semanticLabel: title)
+          else
+            Semantics(
+              label: title,
+              child: FilledButton.tonal(
+                // The theme's buttons fill the width; in a row that leaves
+                // no room for the text.
+                style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: () => _ask(permission),
+                child: Text(AppLocalizations.of(context).permissionAllow),
+              ),
+            ),
         ],
       ),
     );
@@ -431,14 +467,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   icon: const Icon(Icons.arrow_back_rounded),
                 ),
               ],
-              const Spacer(),
               // Voice guidance: the one affordance a user who cannot read
               // Bangla needs. Tapping it reads the page aloud AND turns
               // guidance on for the pages that follow.
-              OutlinedButton.icon(
-                onPressed: _speakCurrentPage,
-                icon: const Icon(Icons.volume_up_rounded, size: 20),
-                label: Text(AppLocalizations.of(context).onboardingSpeak),
+              // Takes the free space and wraps, so large text can never push
+              // the Next button off the screen.
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: OutlinedButton.icon(
+                    onPressed: _speakCurrentPage,
+                    icon: const Icon(Icons.volume_up_rounded, size: 20),
+                    label: Text(AppLocalizations.of(context).onboardingSpeak),
+                  ),
+                ),
               ),
               const SizedBox(width: 8),
               IconButton.filledTonal(

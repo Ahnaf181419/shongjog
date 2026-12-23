@@ -6,6 +6,7 @@ import 'package:shongjog/l10n/app_localizations.dart';
 import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../core/bangla_numerals.dart';
+import '../../core/community_report_service.dart';
 import '../../core/device_registry_service.dart';
 import '../../core/firebase_auth_service.dart';
 import '../../features/admin/campaign_request.dart';
@@ -32,19 +33,15 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
   }
 
   void _logout() {
-    // Actually give up the role, don't just navigate away from it. Logging
-    // out used to leave `role: 'admin'` on this device's users/{uid} doc
-    // permanently, so the phone kept the ability to create broadcasts and
-    // approve campaigns for the life of the install — including for whoever
-    // picked it up next. Fire-and-forget: releaseAdminRole never throws, and
-    // Firestore queues the write if this device is offline.
-    unawaited(firebaseAuthService.releaseAdminRole().then((_) {
+    // Actually leave the admin account, don't just navigate away from it, or
+    // the phone keeps the ability to broadcast and approve campaigns for
+    // whoever picks it up next. signOutAdmin never throws.
+    unawaited(firebaseAuthService.signOutAdmin().then((_) {
       // Narrow the live queries back down as soon as the role is gone.
       campaignRequestService.refreshSubscription();
       safetyStatusService.refreshSubscription();
-      // The device roster is admin-read-only in firestore.rules, so it is
-      // subscribed on claim and dropped on release like the other two.
       deviceRegistryService.refreshSubscription();
+      communityReportService.refreshSubscription();
     }));
     Navigator.of(context).pop();
   }
@@ -58,9 +55,8 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         final shouldPop = await _confirmLogout();
-        if (shouldPop && context.mounted) {
-          Navigator.of(context).pop();
-        }
+        // The back button promises a logout, so it has to be one.
+        if (shouldPop && context.mounted) _logout();
       },
       child: ListenableBuilder(
         listenable: campaignRequestService,

@@ -26,6 +26,17 @@ class MeshChatMessage {
     DateTime? timestamp,
   }) : timestamp = timestamp ?? DateTime.now();
 
+  MeshChatMessage.fromMesh(MeshMessage m)
+      : this(
+          senderId: m.senderId,
+          senderName: m.senderName,
+          text: m.text,
+          type: m.type,
+          filePath: m.filePath,
+          hopCount: m.hopCount,
+          timestamp: m.timestamp,
+        );
+
   /// Whether this message was sent by the local device.
   bool get isMe => senderId == kMeshSelfId;
 
@@ -178,20 +189,30 @@ class MeshChatStore {
     }
   }
 
+  /// Tail of the queue that [append] and [clearPeer] run in. Append reads,
+  /// adds and rewrites the file, so two at once would drop a message. Static
+  /// because the inbox and the chat screen each hold their own store.
+  static Future<void> _queue = Future.value();
+
+  Future<void> _enqueue(Future<void> Function() job) => _queue =
+      _queue.then((_) => job()).catchError((Object e) =>
+          debugPrint('[MeshChatStore] queued write failed: $e'));
+
   /// Append a single message to the store for a peer by display name.
-  Future<void> append(String displayName, MeshChatMessage message) async {
-    final existing = await load(displayName);
-    existing.add(message);
-    await save(displayName, existing);
-  }
+  Future<void> append(String displayName, MeshChatMessage message) =>
+      _enqueue(() async {
+        final existing = await load(displayName);
+        existing.add(message);
+        await save(displayName, existing);
+      });
 
   /// Delete all stored messages for a peer by display name.
-  Future<void> clearPeer(String displayName) async {
-    try {
-      final f = await _fileForKey(displayName);
-      if (await f.exists()) await f.delete();
-    } catch (_) {}
-  }
+  Future<void> clearPeer(String displayName) => _enqueue(() async {
+        try {
+          final f = await _fileForKey(displayName);
+          if (await f.exists()) await f.delete();
+        } catch (_) {}
+      });
 
   /// Delete all mesh chat history.
   Future<void> clearAll() async {

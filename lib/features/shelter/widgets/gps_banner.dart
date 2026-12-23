@@ -29,7 +29,7 @@ class GpsBanner extends StatelessWidget {
     return Positioned(
       top: stackedBelowOfflinePill ? 56 : 16,
       left: 16,
-      right: 16,
+      right: 72, // clear of the zoom buttons
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(

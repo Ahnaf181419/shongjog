@@ -205,11 +205,41 @@ void main() {
     });
   });
 
-  group('evaluateThreatLevel — weather thresholds', () {
-    test('heavy rain ≥20 mm/h → warning', () {
+  group('evaluateThreatLevel — cyclone distance tiers', () {
+    // July: no season bump, so the tiers stand alone.
+    ThreatLevel at(double km, [SignalSeverity s = SignalSeverity.high]) =>
+        evaluate(
+          hazards: [storm(severity: s, distanceKm: km)],
+          at: DateTime(2026, 7, 15),
+        );
+
+    test('high severity: 100 km crisis, 300 km warning, beyond watch', () {
+      expect(at(100), ThreatLevel.crisis);
+      expect(at(101), ThreatLevel.warning);
+      expect(at(300), ThreatLevel.warning);
+      expect(at(301), ThreatLevel.watch);
+    });
+
+    test('distance alone never lifts a low-severity storm past watch', () {
+      expect(at(20, SignalSeverity.low), ThreatLevel.watch);
+    });
+
+    test('in season a storm at 250 km is still a warning, not a crisis', () {
       expect(
-        evaluate(weather: const WeatherSignal(precipitationMmPerHour: 22)),
+        evaluate(hazards: [
+          storm(severity: SignalSeverity.high, distanceKm: 250),
+        ]),
         ThreatLevel.warning,
+      );
+    });
+  });
+
+  group('evaluateThreatLevel — weather thresholds', () {
+    test('rain alone never passes watch: a monsoon shower is not an alarm',
+        () {
+      expect(
+        evaluate(weather: const WeatherSignal(precipitationMmPerHour: 60)),
+        ThreatLevel.watch,
       );
     });
 

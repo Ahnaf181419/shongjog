@@ -41,18 +41,6 @@ String checkInReportId(DateTime now) =>
 /// never drift apart on the shape.
 String checkInDedupeKey(String reportId, String phone) => '$reportId|$phone';
 
-/// SMS body for the check-in — the same "আমি নিরাপদ" message the safety
-/// beacon sends (mirrors the private `_safeMessage` in
-/// `safety_status_screen.dart`). Hardcoded Bangla on purpose: it is SMS
-/// payload for a Bangla-speaking recipient, not UI copy — identical to
-/// the beacon precedent.
-String checkInSmsBody(String name, String phone, double? lat, double? lon) {
-  final loc = (lat != null && lon != null)
-      ? 'অবস্থান: https://maps.google.com/?q=$lat,$lon'
-      : '';
-  return 'আমি নিরাপদ আছি। আমি $name। ফোন: $phone।$loc';
-}
-
 /// Which feedback the card shows after a check-in.
 enum CheckInOutcome { sent, queued, noRecipients }
 

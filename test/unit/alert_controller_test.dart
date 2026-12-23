@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/core/threat_state_service.dart';
 import 'package:shongjog/features/alerts/alert_controller.dart';
 
@@ -78,6 +79,53 @@ void main() {
       // consume the "previous" slot for an alert, but it IS the level
       // we are rising from now.
       expect(c.shouldAlert(ThreatLevel.warning, t0.add(const Duration(seconds: 1))),
+          isTrue);
+    });
+  });
+
+  group('AlertController — across restarts', () {
+    TestWidgetsFlutterBinding.ensureInitialized();
+
+    /// What the app does on a cold start.
+    Future<AlertController> coldStart() async {
+      await pumpEventQueue(); // let the previous run's save finish
+      AlertController.debugRestart();
+      await AlertController.restore();
+      return AlertController(initialLevel: ThreatLevel.peace);
+    }
+
+    DateTime after(int hours) => t0.add(Duration(hours: hours));
+
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+    tearDown(AlertController.debugRestart);
+
+    test('a standing warning does not sound again on a cold start', () async {
+      expect((await coldStart()).shouldAlert(ThreatLevel.warning, t0), isTrue);
+      expect((await coldStart()).shouldAlert(ThreatLevel.warning, after(1)),
+          isFalse);
+      expect((await coldStart()).shouldAlert(ThreatLevel.warning, after(2)),
+          isFalse);
+    });
+
+    test('a worse level after a restart does sound', () async {
+      (await coldStart()).shouldAlert(ThreatLevel.warning, t0);
+      expect((await coldStart()).shouldAlert(ThreatLevel.crisis, after(1)),
+          isTrue);
+    });
+
+    test('a danger that eased and came back does sound', () async {
+      (await coldStart()).shouldAlert(ThreatLevel.crisis, t0);
+      final c = await coldStart();
+      expect(c.shouldAlert(ThreatLevel.warning, after(1)), isFalse);
+      expect(c.shouldAlert(ThreatLevel.crisis, after(2)), isTrue);
+      c.shouldAlert(ThreatLevel.peace, after(3));
+      expect((await coldStart()).shouldAlert(ThreatLevel.warning, after(4)),
+          isTrue);
+    });
+
+    test('after 12 hours a standing danger sounds once more', () async {
+      (await coldStart()).shouldAlert(ThreatLevel.warning, t0);
+      expect((await coldStart()).shouldAlert(ThreatLevel.warning, after(13)),
           isTrue);
     });
   });

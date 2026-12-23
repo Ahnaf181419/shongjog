@@ -15,18 +15,20 @@
   "onboardingMic": "মাইক্রোফোন",
   "onboardingMicDesc": "ভয়েসে প্রশ্ন করার জন্য",
   "onboardingGps": "অবস্থান (GPS)",
-  "onboardingGpsDesc": "নিকটস্থ আশ্রয়কেন্দ্র খুঁজতে",
-  "onboardingPhone": "ফোন ও SMS",
-  "onboardingPhoneDesc": "জরুরি কল ও SOS পাঠাতে",
+  "onboardingGpsDesc": "বিপদে আপনার অবস্থান পরিবারকে জানাতে",
+  "onboardingPhone": "SOS মেসেজ (SMS)",
+  "onboardingPhoneDesc": "ইন্টারনেট না থাকলেও পরিবারকে খবর পাঠাতে",
   "onboardingPermHint": "পরবর্তীতে সেটিংস থেকে যেকোনো সময় পরিবর্তন করতে পারবেন",
   "onboardingModelTitle": "AI মডেল ডাউনলোড",
-  "onboardingModelDesc": "সম্পূর্ণ অফলাইন AI সহায়কের জন্য Gemma 4 E2B মডেল (~1.5 GB) ডাউনলোড করুন।\n\nইন্টারনেট থাকলে ক্লাউড AI কাজ করবে। অফলাইনে ক্লাউড AI ছাড়াই দ্রুত কার্ড ও তথ্যকোষ থেকে উত্তর পাবেন।",
+  "onboardingModelDesc": "সম্পূর্ণ অফলাইন AI সহায়কের জন্য Gemma 4 E2B মডেল (~2.5 GB) ডাউনলোড করুন।\n\nইন্টারনেট থাকলে ক্লাউড AI কাজ করবে। অফলাইনে ক্লাউড AI ছাড়াই দ্রুত কার্ড ও তথ্যকোষ থেকে উত্তর পাবেন।",
   "onboardingModelHint": "মডেল ডাউনলোড করতে সেটিংস → AI মডেল এ যান।",
   "skip": "স্কিপ",
   "back": "পূর্ববর্তী",
   "next": "পরবর্তী",
   "goToHome": "হোমে যান",
   "settingsTitle": "সেটিংস",
+  "privacyCloudHousehold": "ক্লাউড সহায়ককে পরিবারের তথ্য দিন",
+  "privacyCloudHouseholdDesc": "চালু করলে পরিবারের সদস্যদের বয়স ও স্বাস্থ্যের তথ্য ইন্টারনেটে অনলাইন AI-এর কাছে যায়। বন্ধ থাকলে তা ফোনেই থাকে।",
   "sectionAppearance": "উপস্থিতি",
   "themeLabel": "থিম",
   "themeDesc": "লাইট, ডার্ক, বা সিস্টেম অনুসরণ",
@@ -45,8 +47,6 @@
   "voiceInputDesc": "কথা বলে প্রশ্ন করুন",
   "soundHint": "শব্দ ইঙ্গিত",
   "soundHintDesc": "AI উত্তর প্রস্তুত হলে চিম বাজবে",
-  "prepTips": "প্রস্তুতি পরামর্শ",
-  "prepTipsDesc": "চ্যাট ইতিহাস অনুযায়ী হোম স্ক্রিনে পরামর্শ কার্ড",
   "meshAutoSaveMedia": "মেশ মিডিয়া গ্যালারিতে সেভ করুন",
   "@meshAutoSaveMedia": {
     "description": "Mesh media auto-save consent toggle"
@@ -72,8 +72,6 @@
   "clearCacheDesc": "চ্যাট ইতিহাস মুছে ফেলুন",
   "aboutApp": "অ্যাপ সম্পর্কে",
   "aboutAppDesc": "তথ্যসূত্র, লাইসেন্স, সংস্করণ",
-  "adminLogin": "অ্যাডমিন লগইন",
-  "adminLoginDesc": "বার্তা ব্রডকাস্ট এবং ব্যবস্থাপনা",
   "clearCacheConfirmTitle": "ক্যাশ মুছুন?",
   "clearCacheConfirmDesc": "সব চ্যাট ইতিহাস মুছে যাবে। এটি পূর্বাবস্থায় ফেরানো যাবে না।",
   "cancel": "বাতিল",
@@ -100,7 +98,6 @@
   "notificationsTooltip": "বিজ্ঞপ্তি",
   "statusOnline": "অনলাইনে চলছে",
   "statusOffline": "অফলাইনে চলে",
-  "dataReady": "তথ্য প্রস্তুত",
   "emergencyCards": "জরুরি কার্ড",
   "emergencyCardsCount": "{count}টি দ্রুত নির্দেশিকা",
   "nearbyShelter": "নিকটস্থ আশ্রয়",
@@ -109,10 +106,10 @@
   "emergencyDirectoryDesc": "অফলাইন ডিরেক্টরি — জাতীয় ও বিভাগীয় হটলাইন",
   "imSafe": "আমার অবস্থা জানান",
   "imSafeDesc": "নিরাপদ বা বিপদে",
-  "triageWizard": "ট্রায়াজ উইজার্ড",
+  "triageWizard": "জরুরি সহায়ক",
   "firstAid": "প্রাথমিক চিকিৎসা",
   "todaysTip": "আজকের পরামর্শ",
-  "homeTip1": "বন্যা মৌসুমে পানি অন্তত ১ মিনিট ফুটিয়ে পান। পানিবাহিত রোগ প্রতিরোধে ORS মজুত রাখুন।",
+  "homeTip1": "বন্যা মৌসুমে পানি অন্তত ১ মিনিট ফুটিয়ে পান। ডায়রিয়া হলে খাওয়ানোর জন্য ORS মজুত রাখুন।",
   "@homeTip1": {
     "description": "Rotating home-screen preparedness tip #1"
   },
@@ -132,7 +129,7 @@
   "@homeTip5": {
     "description": "Rotating home-screen preparedness tip #5"
   },
-  "homeTip6": "ডায়রিয়ায় ORS ঘরে তৈরি করুন: ১ লিটার ফুটিয়ে ঠান্ডা করা পানিতে ১ চা চামচ চিনি + আধা চা চামচ লবণ মেশান।",
+  "homeTip6": "ডায়রিয়ায় ORS ঘরে তৈরি করুন: ১ লিটার ফুটিয়ে ঠান্ডা করা পানিতে ৬ চা-চামচ চিনি ও আধা চা-চামচ লবণ মেশান। চামচ সমান করে মাপুন।",
   "@homeTip6": {
     "description": "Rotating home-screen preparedness tip #6"
   },
@@ -156,7 +153,7 @@
   "@homeTip11": {
     "description": "Rotating home-screen preparedness tip #11"
   },
-  "homeTip12": "তীব্র ঝড়ে বাড়ির বাইরে থাকলে নিচু জায়গায় মাটিতে শুয়ে পড়ুন। গাছের পাশে দাঁড়াবেন না।",
+  "homeTip12": "ঝড়ে বাইরে থাকলে দ্রুত আশ্রয়কেন্দ্রে বা পাকা দালানের উঁচু তলায় যান। নিচু জায়গায় থাকবেন না, জলোচ্ছ্বাসে ডুবে যেতে পারেন। গাছ ও বিদ্যুতের খুঁটি থেকে দূরে থাকুন।",
   "@homeTip12": {
     "description": "Rotating home-screen preparedness tip #12"
   },
@@ -176,11 +173,11 @@
   "@homeTip16": {
     "description": "Rotating home-screen preparedness tip #16"
   },
-  "homeTip17": "জ্বর হলে শরীর ভেজা কাপড় দিয়ে মুছে দিন এবং প্রচুর পানি পান করুন। ৪০° সেলসিয়াসের বেশি হলে হাসপাতালে যান।",
+  "homeTip17": "জ্বর হলে ভেজা কাপড়ে শরীর মুছুন, প্রচুর পানি ও শুধু প্যারাসিটামল খান। ডেঙ্গু হতে পারে, তাই আইবুপ্রোফেন বা অ্যাসপিরিন খাবেন না। জ্বর ১০২° ফারেনহাইটের বেশি বা ৩ দিনের বেশি হলে ডাক্তার দেখান।",
   "@homeTip17": {
     "description": "Rotating home-screen preparedness tip #17"
   },
-  "homeTip18": "সামুদ্রিক ঝড়ের সময় সমুদ্র থেকে দূরে থাকুন। ঢেউ অস্বাভাবিক মনে হলে তাৎক্ষণিক উঁচু জায়গায় যান।",
+  "homeTip18": "সামুদ্রিক ঝড়ের সংকেত পেলে সমুদ্র থেকে দূরে সরে আশ্রয়কেন্দ্রে বা উঁচু জায়গায় যান। ঢেউ বাড়ার অপেক্ষা করবেন না।",
   "@homeTip18": {
     "description": "Rotating home-screen preparedness tip #18"
   },
@@ -224,8 +221,7 @@
   "noNumbersInDivision": "এই বিভাগে কোনো নম্বর পাওয়া যায়নি",
   "callTooltip": "কল করুন",
   "beaconSentPending": "বীকন পাঠানো হয়েছে। {count}টি অপেক্ষমান।",
-  "smsSent": "{count}টি এসএমএস পাঠানো হয়েছে।",
-  "willNotifyOnReconnect": "{count}জনকে জানানো হবে সংযোগ ফিরলে।",
+  "willNotifyOnReconnect": "{count} জনকে এখনো জানানো যায়নি। সিগন্যাল পেলে আবার চেষ্টা হবে।",
   "chatTitle": "AI সহায়ক",
   "chatStatusCorpus": "অফলাইন (তথ্যকোষ)",
   "chatStatusCloud": "ক্লাউড এআই (Gemma 4)",
@@ -250,7 +246,19 @@
   "meshDeviceCount": "{count} ডিভাইস",
   "meshConnecting": "Wi-Fi সংযোগ চালু হচ্ছে...",
   "meshSearching": "কাছের ডিভাইস খোঁজা হচ্ছে...\nWi-Fi চালু রাখুন এবং Shongjog\nব্যবহারকারী কাছে থাকলে এখানে দেখা যাবে।",
-  "meshWifiOff": "Wi-Fi বন্ধ আছে — Wi-Fi চালু করে আবার চেষ্টা করুন",
+  "meshDangerTitle": "{name} বিপদে আছেন",
+  "@meshDangerTitle": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "meshDangerBody": "{danger} · {phone}\nঅফলাইন মেশ থেকে পাওয়া, যাচাই করা হয়নি",
+  "@meshDangerBody": {
+    "placeholders": {
+      "danger": { "type": "String" },
+      "phone": { "type": "String" }
+    }
+  },
   "meshPermissions": "Wi-Fi ও অনুমতি প্রয়োজন — সেটিংসে অনুমতি দিন",
   "meshStartFailed": "মেশ সংযোগ শুরু করা যায়নি — Wi-Fi চালু আছে কিনা দেখুন",
   "meshRecordingFailed": "রেকর্ডিং শুরু করা যায়নি — মাইক্রোফোন অনুমতি দিন",
@@ -319,7 +327,7 @@
   "meshEndCall": "শেষ করুন",
   "meshSpeaker": "স্পিকার",
   "meshEarpiece": "ইয়ারপিস",
-  "triageTitle": "ট্রায়াজ উইজার্ড",
+  "triageTitle": "জরুরি সহায়ক",
   "triageRestart": "পুনরায় শুরু",
   "triageQuestion": "প্রশ্ন {num} / {total}",
   "@triageQuestion": {
@@ -337,10 +345,10 @@
   "triageViewCard": "কার্ড দেখুন",
   "triageCall999": "৯৯৯ কল করুন",
   "triageCalling999": "৯৯৯ কল করুন — ফোন অ্যাপে ডায়াল করুন",
-  "shelterTitle": "নিকটস্থ আশ্রয়কেন্দ্র",
-  "shelterSearchTooltip": "আশ্রয় খুঁজুন",
+  "shelterTitle": "আশ্রয় ও মানচিত্র",
+  "shelterSearchTooltip": "মানচিত্রে খুঁজুন",
   "shelterClearRoute": "রুট মুছুন",
-  "shelterOfflineBanner": "অফলাইন — ক্যাশ টাইলস দেখাচ্ছে",
+  "shelterOfflineBanner": "অফলাইন",
   "shelterMapView": "মানচিত্র",
   "shelterListView": "তালিকা",
   "shelterZoomIn": "জুম ইন",
@@ -363,12 +371,16 @@
   },
   "shelterFindingRoute": "রুট খুঁজছি...",
   "shelterDetails": "বিস্তারিত",
-  "shelterNoData": "কোনো আশ্রয়কেন্দ্রের তথ্য নেই",
+  "shelterNoData": "এই ফোনে এখনো যাচাই করা আশ্রয়কেন্দ্রের তালিকা নেই।",
+  "shelterAskLocal": "কোথায় যাবেন, তা আপনার ইউনিয়ন পরিষদ বা সিপিপি স্বেচ্ছাসেবকের কাছে জেনে নিন। তাদের না পেলে ৯৯৯ বা ৩৩৩ নম্বরে ফোন করুন।",
+  "shelterSearchMap": "মানচিত্রে জায়গা খুঁজুন",
+  "shelterMapResultsNote": "এগুলো ওপেনস্ট্রিটম্যাপের খোঁজের ফল, সরকারি আশ্রয়কেন্দ্রের তালিকা নয়।",
+  "summaryEmpty": "সারাংশ করার মতো কোনো তথ্য এখনো নেই। এআই-কে প্রশ্ন করলে বা নিজের অবস্থা জানালে এখানে সারাংশ তৈরি করা যাবে।",
   "shelterBriefLoading": "এই শেল্টারের তথ্য লোড হচ্ছে।",
   "shelterBriefDistance": "{name} আপনার অবস্থান থেকে {dist} কিমি দূরে।",
   "shelterBriefCapacity": " ধারণক্ষমতা {count} জন।",
   "shelterKm": "কিমি",
-  "shelterSearchHint": "আশ্রয়কেন্দ্র খুঁজুন...",
+  "shelterSearchHint": "এলাকা, হাসপাতাল বা থানা খুঁজুন",
   "shelterSelectDistrict": "জেলা নির্বাচন করুন",
   "shelterAllDistricts": "সব জেলা",
   "shelterMyLocation": "আমার অবস্থান",
@@ -432,11 +444,6 @@
   "emergencySlideRelease": "ছেড়ে দিন",
   "emergencySlideHint": "ডানে স্লাইড করুন",
   "emergencyCallButton": "কল করুন",
-  "emergencyDefaultUser": "ব্যবহারকারী",
-  "emergencyDefaultPhone": "অজানা",
-  "emergencyGpsDenied": "GPS অনুমতি দেওয়া হয়নি",
-  "emergencyGpsNotFound": "GPS পাওয়া যায়নি (স্যাটেলাইট সিগন্যাল নেই?)",
-  "emergencySosFailed": "SOS পাঠানো যায়নি — স্মস অ্যাপ খুঁজে পাওয়া যায়নি",
   "emergencyCallFallback": "কে কল করুন বা ৯৯৯।",
   "sosReportTitle": "SOS রিপোর্ট",
   "sosDescribeHeading": "জরুরি অবস্থা বর্ণনা করুন",
@@ -461,7 +468,11 @@
   "sosModelNotReady": "মডেল লোড করা নেই — নিজে পূরণ করুন।",
   "sosAiFailed": "AI গঠন করতে পারেনি — নিজে পূরণ করুন।",
   "sosAiSuccess": "AI দিয়ে গঠন সম্পন্ন — যাচাই করুন।",
-  "sosSentOk": "SOS রিপোর্ট ৯৯৯ পাঠানো হয়েছে।",
+  "sosSentOk": "SOS মেসেজ পাঠানো হয়েছে ({count}টি নম্বরে)। ৯৯৯ মেসেজ না-ও দেখতে পারে — এখনই কল করুন।",
+  "smsHandedOff": "মেসেজ লেখা আছে। এখন \"পাঠান\" চাপুন।",
+  "emergencyDialFailed": "কল করা গেল না। ফোনের কল অ্যাপ খুলে ৯৯৯ চাপুন।",
+  "permissionAllow": "অনুমতি দিন",
+  "@sosSentOk": {"placeholders": {"count": {"type": "String"}}},
   "sosSendFailed": "SOS পাঠানো যায়নি — এখনই ৯৯৯ কল করুন।",
   "hazardsAllAlerts": "সকল সতর্কতা",
   "quickCardsTitle": "জরুরি সহায়তা কার্ড",
@@ -508,16 +519,20 @@
   "adminProximityNotified": "নিকটস্থ ব্যবহারকারীদের বিজ্ঞপ্তি পাঠানো হয়েছে",
   "adminNotesHint": "নোট লিখুন...",
   "adminBroadcastSuccess": "বার্তা পাঠানো হয়েছে",
+  "adminBroadcastQueued": "এখনো পৌঁছায়নি। ইন্টারনেট ফিরলে বার্তাটি পাঠানো হবে।",
+  "adminBroadcastFailed": "বার্তা পাঠানো যায়নি। কেউ এটি পায়নি।",
   "adminBroadcastSection": "গ্লোবাল ব্রডকাস্ট",
   "adminBroadcastSubtitle": "সব ব্যবহারকারীকে একটি বার্তা পাঠান",
   "adminBroadcastHint": "বার্তা লিখুন…",
   "adminBroadcastButton": "বার্তা পাঠান",
-  "adminLoginError": "ভুল ব্যবহারকারীর নাম অথবা পাসওয়ার্ড।",
+  "adminLoginError": "ভুল ইমেইল অথবা পাসওয়ার্ড।",
+  "adminLoginNotAdmin": "এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই।",
+  "adminLoginOffline": "সার্ভারে পৌঁছানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
   "adminLoginTitle": "অ্যাডমিন লগইন",
   "adminLoginHeading": "অ্যাডমিন প্যানেল প্রবেশাধিকার",
   "adminLoginSubtitle": "অনুগ্রহ করে আপনার সঠিক পরিচয় পত্র প্রদান করুন।",
-  "adminUsernameLabel": "ব্যবহারকারীর নাম",
-  "adminUsernameValidator": "ব্যবহারকারীর নাম লিখুন",
+  "adminUsernameLabel": "ইমেইল",
+  "adminUsernameValidator": "ইমেইল লিখুন",
   "adminPasswordLabel": "পাসওয়ার্ড",
   "adminPasswordValidator": "পাসওয়ার্ড লিখুন",
   "adminLoginButton": "প্রবেশ করুন",
@@ -641,14 +656,12 @@
   "adminBroadcastSend": "পাঠান",
   "adminPageBackTooltip": "পিছনে",
   "safetyStatusTitle": "আমার অবস্থা",
-  "safetyStatusDesc": "আপনার বর্তমান অবস্থা জানান। বন্ধুবান্ধব ও জরুরি পরিষেবাকে অবহিত করুন।",
+  "safetyStatusDesc": "আপনার অবস্থা পরিবার ও জরুরি পরিচিতিদের SMS-এ জানান। জরুরি সেবার জন্য ৯৯৯ নম্বরে কল করুন।",
   "safetySafeButton": "আমি নিরাপদ",
   "safetyDangerButton": "আমি বিপদে আছি",
   "safetyNoContacts": "কোনো জরুরি যোগাযোগ সেট করা নেই। সেটিংস → জরুরি নম্বর থেকে যোগ করুন।",
-  "dangerSmsSummary": "{sent}টি এসএমএস পাঠানো হয়েছে, {pending}টি অপেক্ষমান।",
-  "safetyDangerSent": "বিপদ সংকেত পাঠানো হয়েছে।",
+  "dangerSmsSummary": "{sent} জনকে জানানো হয়েছে, {pending} জনকে এখনো যায়নি। আবার চেষ্টা হবে।",
   "safetyStatusSent": "নিরাপদ বার্তা পাঠানো হয়েছে",
-  "dangerAlertSent": "বিপদ সংকেত পাঠানো হয়েছে — সাহায্য আসছে",
   "safetyStatusNone": "কোনো অবস্থা জানানো হয়নি",
   "safetyCurrentSafe": "বর্তমান অবস্থা: নিরাপদ",
   "safetyCurrentDanger": "বর্তমান অবস্থা",
@@ -672,19 +685,19 @@
   "triageCardNotFound": "কার্ড পাওয়া যায়নি",
   "triageRouteCpr": "সিপিআর শুরু করুন",
   "triageRouteBleeding": "রক্তপাত বন্ধ করুন",
-  "triageRouteDrowning": "ডুবে যাওয়া — নিষ্কাশন ও সিপিআর",
+  "triageRouteDrowning": "ডুবে যাওয়া — পানি থেকে তুলে শ্বাস দেখুন",
   "triageRouteSnakebite": "সাপে কামড় — চিকিৎসা সহায়তা নিন",
   "triageRouteRecovery": "রিকভারি পজিশনে রাখুন",
   "triageRouteBurn": "গুরুতর পোড়া — ঠাণ্ডা পানি দিন",
-  "triageRouteChoking": "শ্বাসরোধ — পিঠে ও পেটে চাপ দিন",
+  "triageRouteChoking": "গলায় কিছু আটকেছে — আগে পিঠে ৫ বার আঘাত করুন",
   "triageRouteEscalation": "জরুরি সহায়তা প্রয়োজন",
-  "triageStepCpr": "বুকে ১১০ বার/মিনিট হারে চাপ দিন। ৩০:২ অনুপাত।",
-  "triageStepBleeding": "চাপ দিয়ে রক্তপাত বন্ধ করুন। পরিষ্কার কাপড় দিয়ে চাপ।",
-  "triageStepDrowning": "শ্বাস নিচ্ছে কিনা দেখুন। প্রয়োজনে সিপিআর।",
-  "triageStepSnakebite": "শান্ত রাখুন, কাটা বা চুষবেন না। দ্রুত হাসপাতালে।",
+  "triageStepCpr": "বুকের মাঝখানে মিনিটে ১০০–১২০ বার জোরে চাপ দিন। ৩০ বার চাপ, তারপর ২ বার ফুঁ।",
+  "triageStepBleeding": "পরিষ্কার কাপড় দিয়ে জোরে চেপে ধরুন। চাপ ছাড়বেন না।",
+  "triageStepDrowning": "শ্বাস নিচ্ছে কিনা দেখুন। না নিলে আগে মুখে ৫ বার ফুঁ দিন, তারপর সিপিআর।",
+  "triageStepSnakebite": "শান্ত ও স্থির রাখুন। কাটবেন না, চুষবেন না, শক্ত করে বাঁধবেন না। এখনই হাসপাতালে নিন।",
   "triageStepRecovery": "পাশ ফিরিয়ে শুইয়ে দিন। শ্বাস পরীক্ষা করুন।",
-  "triageStepBurn": "কুসুম-গরম পানি ২০ মিনিট চলমান রাখুন।",
-  "triageStepChoking": "পিঠে ৫ বার চাপ, তারপর পেটে ৫ বার হিথলিক।",
+  "triageStepBurn": "চলমান ঠাণ্ডা পানি ২০ মিনিট ঢালুন। বরফ দেবেন না।",
+  "triageStepChoking": "দুই কাঁধের মাঝে ৫ বার জোরে আঘাত করুন, তারপর পেটে ৫ বার জোরে ধাক্কা দিন। ১ বছরের কম শিশুর পেটে নয়, বুকে।",
   "triageStepEscalation": "৯৯৯ কল করুন বা পরিবার/প্রতিবেশীদের সাহায্য নিন।",
   "triageStateOngoing": "চলমান",
   "triageStateUnknown": "অজানা",
@@ -755,7 +768,7 @@
   "shelterGpsServiceDisabled": "ডিভাইসের লোকেশন সার্ভিস বন্ধ আছে — চালু করুন",
   "shelterGpsNotFound": "GPS পাওয়া যায়নি",
   "shelterGpsUnavailable": "সমগ্র বাংলাদেশ দেখানো হচ্ছে — GPS থেকে দূরত্ব নির্ণয় করা যাবে না",
-  "shelterOfflineTiles": "অফলাইন — মানচিত্রের টাইলস লোড হবে না, তবে আশ্রয়কেন্দ্রের অবস্থান দেখা যাচ্ছে",
+  "shelterOfflineTiles": "অফলাইন — মানচিত্রের টাইলস লোড হবে না, শুধু আগে দেখা অংশ দেখা যাবে",
   "shelterNoResults": "কোনো আশ্রয়কেন্দ্র পাওয়া যায়নি",
   "shelterUnitKm": "কিমি",
   "shelterUnitPeople": "জন",
@@ -1106,14 +1119,8 @@
       }
     }
   },
-  "demoSeedQ1Question": "ওআরএস কীভাবে বানাবো?",
-  "demoSeedQ1Answer": "১ লিটার পরিষ্কার পানিতে ৬ চা চামচ চিনি ও আধা চা চামচ লবণ মেশান। ভালো করে নাড়ুন এবং ২৪ ঘণ্টার মধ্যে খেয়ে ফেলুন। শিশুদের বারবার চামচ দিয়ে খাওয়ান।",
-  "demoSeedQ2Question": "নিকটস্থ আশ্রয়কেন্দ্র কোথায়?",
-  "demoSeedQ2Answer": "আশ্রয় মানচিত্রে (হোম → আশ্রয়) নিকটস্থ ঘূর্ণিঝড় আশ্রয়কেন্দ্র দেখুন। GPS অনুমতি দিলে দূরত্ব অনুযায়ী সাজানো তালিকা পাবেন।",
-  "demoSeedQ3Question": "সাপে কামড়ালে কী করবো?",
-  "demoSeedQ3Answer": "রোগীকে শান্ত রাখুন। কাটা, চুষা বা টর্নিকেট ব্যবহার করবেন না। আক্রান্ত স্থান নড়াচলা বন্ধ রাখুন এবং দ্রুত নিকটস্থ হাসপাতালে নিন。",
   "insightCycloneTitle": "ঘূর্ণিঝড় প্রস্তুতি",
-  "insightCycloneBody": "আপনার নিকটবর্তী আশ্রয়কেন্দ্র আগে থেকেই ম্যাপে দেখে রাখুন।",
+  "insightCycloneBody": "কোথায় আশ্রয় নেবেন, আগে থেকেই ইউনিয়ন পরিষদ বা সিপিপি স্বেচ্ছাসেবকের কাছে জেনে রাখুন।",
   "insightFloodTitle": "বন্যা সতর্কতা",
   "insightFloodBody": "পানি বিশুদ্ধ করার নিয়মগুলো জেনে নিন।",
   "insightMedicalTitle": "চিকিৎসা সহায়তা",
@@ -1181,23 +1188,12 @@
       }
     }
   },
-  "emergencyGpsFallbackNotice": "{warning} — {phone} নম্বরে কল করুন",
-  "@emergencyGpsFallbackNotice": {
-    "placeholders": {
-      "warning": {
-        "type": "String"
-      },
-      "phone": {
-        "type": "String"
-      }
-    }
-  },
   "threatLevelPeace": "স্বাভাবিক",
-  "threatLevelWatch": "সতর্ক সংকেত",
-  "threatLevelWarning": "বিপদ সংকেত",
-  "threatLevelCrisis": "মহাবিপদ সংকেত",
+  "threatLevelWatch": "সতর্ক থাকুন",
+  "threatLevelWarning": "বড় ঝুঁকি",
+  "threatLevelCrisis": "চরম বিপদ",
   "threatBannerWatch": "দুর্যোগের আভাস রয়েছে — প্রস্তুতি সম্পন্ন করুন",
-  "threatBannerWarning": "বিপদ সংকেত জারি — আশ্রয়কেন্দ্রের দূরত্ব দেখে রাখুন",
+  "threatBannerWarning": "বড় বিপদের আশঙ্কা — কোথায় আশ্রয় নেবেন, এখনই জেনে রাখুন",
   "threatBannerCrisis": "এখনই নিরাপদ স্থানে যান",
   "crisisModeTitle": "জরুরি অবস্থা",
   "crisisActionHelp": "সাহায্য চাই",
@@ -1240,7 +1236,6 @@
       }
     }
   },
-  "householdCheckInQueued": "অফলাইন — নেট ফিরলে পাঠানো হবে",
   "householdLastCheckIn": "{name} — {time} এ ঠিক আছে",
   "@householdLastCheckIn": {
     "placeholders": {
