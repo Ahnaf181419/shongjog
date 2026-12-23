@@ -40,7 +40,7 @@ void main() {
         type: MessageType.text,
       );
 
-  // _sanitize keeps [a-zA-Z0-9_-] only, so these names map 1:1 to filenames.
+  // Names made of [a-zA-Z0-9_-] map 1:1 to filenames.
   File peerFile(String name) => File('${tempDir.path}/mesh_chat/$name.json');
 
   group('MeshChatStore persistence', () {
@@ -107,6 +107,51 @@ void main() {
       // The oldest 50 are dropped; the newest 200 survive in order.
       expect(loaded.first.text, 'msg 50');
       expect(loaded.last.text, 'msg 249');
+    });
+
+    // "করিম" and "রহিম" are both four code units: one file before the fix.
+    MeshChatMessage from(String name, String text) => MeshChatMessage(
+        senderId: 'ep-$name',
+        senderName: name,
+        text: text,
+        type: MessageType.text);
+
+    test('Bangla names of equal length keep separate chats', () async {
+      final store = MeshChatStore();
+      await store.append('করিম', from('করিম', 'a'));
+      await store.append('রহিম', from('রহিম', 'b'));
+      expect((await store.load('করিম')).map((m) => m.text), ['a']);
+      expect((await store.load('রহিম')).map((m) => m.text), ['b']);
+      await store.clearPeer('করিম');
+      expect(await store.load('করিম'), isEmpty);
+      expect(await store.load('রহিম'), hasLength(1));
+    });
+
+    test('an old shared file is split by sender', () async {
+      final old = peerFile('____')..createSync(recursive: true);
+      old.writeAsStringSync(jsonEncode([
+        from('করিম', 'a'),
+        msg('mine', senderId: kMeshSelfId),
+        from('রহিম', 'b'),
+      ].map((m) => m.toJson()).toList()));
+      final store = MeshChatStore();
+      expect((await store.load('করিম')).map((m) => m.text), ['a']);
+      expect((await store.load('রহিম')).map((m) => m.text), ['b']);
+      expect(File('${old.path}.mixed').existsSync(), isTrue);
+      await store.clearPeer('করিম');
+      expect(await store.load('করিম'), isEmpty, reason: 'must stay deleted');
+      expect(File('${old.path}.mixed').existsSync(), isFalse);
+    });
+
+    test('an old file with one person keeps the sent messages too', () async {
+      peerFile('____')
+        ..createSync(recursive: true)
+        ..writeAsStringSync(jsonEncode([
+          from('করিম', 'a'),
+          msg('mine', senderId: kMeshSelfId),
+        ].map((m) => m.toJson()).toList()));
+      expect((await MeshChatStore().load('করিম')).map((m) => m.text),
+          ['a', 'mine']);
     });
   });
 }
