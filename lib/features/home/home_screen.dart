@@ -18,7 +18,10 @@ import '../alerts/alert_controller.dart';
 import '../emergency/emergency_sheet.dart';
 import '../profile/profile_screen.dart';
 import '../household/household_card.dart';
+import '../places/my_places.dart';
+import '../places/places_store.dart';
 import '../voice/tts_service.dart';
+import '../warnings/warning_screen.dart';
 import 'crisis_mode.dart';
 import 'threat_adapters.dart';
 import 'threat_banner.dart';
@@ -81,9 +84,15 @@ class HomeScreen extends StatelessWidget {
                       ? Duration.zero
                       : ShongjogTheme.durBase,
                   child: level == ThreatLevel.crisis
-                      ? CrisisMode(
+                      ? Column(
                           key: const ValueKey('cockpit-crisis'),
-                          onNavigateToTab: onNavigateToTab,
+                          children: [
+                            const _CrisisWarning(),
+                            Expanded(
+                              child:
+                                  CrisisMode(onNavigateToTab: onNavigateToTab),
+                            ),
+                          ],
                         )
                       : _HomeDashboard(
                           key: const ValueKey('cockpit-dashboard'),
@@ -97,6 +106,24 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The official words behind a crisis, kept to two lines so that the three
+/// big targets stay in reach. Nothing when BMD has no warning for this person.
+class _CrisisWarning extends StatelessWidget {
+  const _CrisisWarning();
+
+  @override
+  Widget build(BuildContext context) => MyPlacesBuilder(
+        builder: (context, mine) {
+          final worst = mine?.warnings().mine.firstOrNull;
+          if (worst == null) return const SizedBox.shrink();
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: WarningTile(worst, mine!, brief: true),
+          );
+        },
+      );
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -303,6 +330,7 @@ class _ThreatCockpitListenerState extends State<_ThreatCockpitListener> {
     _wasOnline = connectivityProvider.isOnline;
     threatStateService.addListener(_onThreatChanged);
     connectivityProvider.addListener(_onConnectivityChanged);
+    PlacesStore.changes.addListener(_onPlacesChanged);
     // Defer the fetch pass so the first paint completes before I/O —
     // same pattern as the weather card.
     WidgetsBinding.instance.addPostFrameCallback((_) => _refreshThreat());
@@ -314,8 +342,13 @@ class _ThreatCockpitListenerState extends State<_ThreatCockpitListener> {
     _lifecycle.dispose();
     threatStateService.removeListener(_onThreatChanged);
     connectivityProvider.removeListener(_onConnectivityChanged);
+    PlacesStore.changes.removeListener(_onPlacesChanged);
     super.dispose();
   }
+
+  /// A new place may lie inside a warning this phone already holds. Judge the
+  /// kept answers again; no need to download them.
+  void _onPlacesChanged() => unawaited(updateThreatState(isOnline: false));
 
   /// Auto-refresh when the network returns — the cards' trigger.
   void _onConnectivityChanged() {

@@ -13,7 +13,10 @@ import '../../core/haptics.dart';
 import '../../core/threat_state_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../home/nearest_shelter_line.dart';
+import '../places/my_places.dart';
 import '../voice/tts_service.dart';
+import '../warnings/cap_alert.dart';
+import '../warnings/warning_screen.dart';
 
 /// The app's siren (master plan PHASE 3.1): the full-screen alert that
 /// takes over when the threat level RISES to warning or crisis.
@@ -82,14 +85,27 @@ class _AlertScreenState extends State<AlertScreen> {
     // read from initState.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final l10n = AppLocalizations.of(context);
-      unawaited(_speakIfAutoRead([
-        _banner(l10n),
-        l10n.crisisActionShelter,
-        l10n.crisisActionImSafe,
-        l10n.crisisActionHelp,
-      ].join('. ')));
+      unawaited(_announce(AppLocalizations.of(context)));
     });
+  }
+
+  bool get _official => _source == HazardSource.bmd.label;
+
+  Future<void> _announce(AppLocalizations l10n) async {
+    String? headline;
+    if (_official) {
+      final mine = await MyPlacesBuilder.load(l10n.localeName);
+      final alert = mine.warnings().mine.firstOrNull;
+      if (alert != null) headline = headlineOf(alert, l10n.localeName).text;
+      if (!mounted) return;
+    }
+    await _speakIfAutoRead([
+      _banner(l10n),
+      ?headline,
+      l10n.crisisActionShelter,
+      l10n.crisisActionImSafe,
+      l10n.crisisActionHelp,
+    ].join('. '));
   }
 
   @override
@@ -132,8 +148,51 @@ class _AlertScreenState extends State<AlertScreen> {
     return '$line · ${l10n.hoursAgo(numberForLocale(age.inHours, l10n.localeName))}';
   }
 
+  /// The sender's own headline, under the app's one-line summary.
+  List<Widget> _officialHeadline(CapAlert alert) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final headline = headlineOf(alert, l10n.localeName);
+    return [
+      const SizedBox(height: ShongjogTheme.space3),
+      if (headline.other)
+        Text(l10n.warnOtherLanguage, style: text.bodySmall),
+      Text(headline.text, style: text.titleLarge),
+    ];
+  }
+
+  /// What the sender says to do, and the way to the whole warning. Below the
+  /// three actions: it can be long, and they must not leave the screen.
+  List<Widget> _officialInstruction(CapAlert alert) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final instruction =
+        wordsOf(alert, l10n.localeName, (t) => t.instruction);
+    return [
+      const SizedBox(height: ShongjogTheme.space4),
+      if (instruction.text.isNotEmpty) ...[
+        Text(l10n.warnInstruction, style: text.titleMedium),
+        if (instruction.other)
+          Text(l10n.warnOtherLanguage, style: text.bodySmall),
+        Text(instruction.text, style: text.bodyLarge),
+        const SizedBox(height: ShongjogTheme.space3),
+      ],
+      OutlinedButton.icon(
+        onPressed: () => openWarning(context, alert.id),
+        icon: const Icon(Icons.campaign_rounded),
+        label: Text(l10n.warnOpen),
+      ),
+    ];
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _official
+      ? MyPlacesBuilder(
+          builder: (context, mine) =>
+              _screen(context, mine?.warnings().mine.firstOrNull))
+      : _screen(context, null);
+
+  Widget _screen(BuildContext context, CapAlert? alert) {
     final l10n = AppLocalizations.of(context);
     final isCrisis = widget.level == ThreatLevel.crisis;
 
@@ -175,6 +234,7 @@ class _AlertScreenState extends State<AlertScreen> {
                   color: ShongjogTheme.body(context),
                 ),
               ),
+              if (alert != null) ..._officialHeadline(alert),
               const SizedBox(height: ShongjogTheme.space5),
               Text(
                 l10n.crisisTapToAct,
@@ -220,6 +280,7 @@ class _AlertScreenState extends State<AlertScreen> {
                   pushNamedSafe(context, AppRoutes.emergencyContacts);
                 },
               ),
+              if (alert != null) ..._officialInstruction(alert),
               const SizedBox(height: ShongjogTheme.space4),
               // The same shelter line CrisisMode shows.
               NearestShelterLine(
