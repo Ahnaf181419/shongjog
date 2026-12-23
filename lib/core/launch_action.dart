@@ -11,6 +11,11 @@ class LaunchAction extends ValueNotifier<String?> {
   static const imOk = 'im_ok';
   static const warnings = 'warnings';
 
+  /// A `shongjog://pair` link that opened the app, or null. Kept apart from
+  /// [value], whose listeners know only the two words above. Unchecked: any
+  /// app or web page can send one. Whoever handles it sets it back to null.
+  final ValueNotifier<String?> pairLink = ValueNotifier(null);
+
   static const _channel = MethodChannel('dev.hackathon.shongjog/launch');
 
   /// Picks up the tap that opened the app and listens for later ones. Add
@@ -28,7 +33,8 @@ class LaunchAction extends ValueNotifier<String?> {
   Future<void> _fetch() async {
     try {
       final action = await _channel.invokeMethod<String>('takeAction');
-      if (action != null) value = action;
+      if (action == null) return;
+      (action.startsWith('shongjog:') ? pairLink : this).value = action;
     } on MissingPluginException {
       // Tests, and platforms without the widget.
     } on PlatformException catch (e) {
