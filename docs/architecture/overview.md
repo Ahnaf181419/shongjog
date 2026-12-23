@@ -17,7 +17,8 @@ The Dart codebase resides in `lib/` and is strictly partitioned into distinct la
 ```
 lib/
 ├── app/                  # Application initialization, routing, theming & root shell
-│   ├── main_shell.dart   # Bottom navigation shell (5 tabs) + persistent drawer
+│   ├── main_shell.dart   # Bottom navigation shell (5 tabs)
+│   ├── ui.dart           # Shared building blocks: AppCard, ActionTile, SectionLabel, ResultView
 │   ├── router.dart       # Named route definitions & pushNamedSafe deduplication
 │   ├── theme.dart        # High-contrast accessible color palette & WCAG AAA tokens
 │   └── startup_gate.dart # Onboarding & initial model check gate
@@ -46,10 +47,13 @@ lib/
 │   ├── triage/           # Pure-Dart deterministic first-aid decision tree
 │   ├── emergency/        # Slide-to-confirm 999 dialer & SOS SMS composer
 │   ├── hazards/          # Live disaster feeds (GDACS, NASA EONET, USGS)
-│   ├── weather/          # Open-Meteo weather & marine surge feeds
+│   ├── weather/          # Open-Meteo weather
+│   ├── environment/      # Open-Meteo air quality & sea state
+│   ├── home/             # Home tab, Today card, HomeData (one fetch for every feed), threat level
+│   ├── help/             # Help tab: triage, first-aid cards, hotlines, damage reports
+│   ├── household/        # Family tab, members, one-tap check-in, medical card
 │   ├── admin/            # Coordinator emergency broadcast & status dashboard
-│   ├── safe_beacon/      # SafetyStatusScreen & SMS retry queue
-│   └── tools/            # ToolsScreen grid hosting the specialized AI tools
+│   └── safe_beacon/      # SafetyStatusScreen & SMS retry queue
 └── l10n/                 # Localization ARB templates (app_bn.arb, app_en.arb)
 ```
 
@@ -86,10 +90,11 @@ Shongjog avoids bloated state-management frameworks in favor of lightweight, pre
 
 The primary user experience is structured around the `MainShell` ([`lib/app/main_shell.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/app/main_shell.dart)):
 1. **5 Bottom Navigation Tabs**:
-   - **হোম (Home)**: High-level dashboard, status beacon summary, slide-to-confirm 999 dialer, and quick access cards.
-   - **এআই (AI Chat)**: Conversational emergency assistant backed by RAG and dual cloud/local inference.
-   - **টুলস (Tools)**: 2-column grid linking to the 5 specialized AI tools: Family Disaster Planner, Emergency Kit Generator, Risk Assessment, Damage Scanner, and Situation Summary.
-   - **কার্ড (Quick Cards)**: 25 offline expandable first-aid and hazard quick-reference guides.
-   - **আশ্রয় (Shelters)**: Offline GIS map and list of 263 cyclone/flood shelters.
+   - **হোম (Home)**: status, three big actions (999, "I'm OK", "What do I do?"), the family, and one Today card for weather, alerts, sea and air.
+   - **সাহায্য (Help)**: guided first-aid questions, first-aid cards, hotlines, and damage reports. Works offline.
+   - **আশ্রয় (Shelters)**: map and list of shelters. The list ships empty until a verified one exists.
+   - **পরিবার (Family)**: household, check-in, contacts, medical card, nearby messages, readiness, plan, kit and home risk.
+   - **সহায়ক (Assistant)**: conversational assistant backed by RAG and dual cloud/local inference.
+   - Tab numbers live in `AppTab` in `router.dart`. The situation summary moved to the admin console.
 2. **Navigation Deduplication (`pushNamedSafe`)**:
    - All critical navigation calls route through `pushNamedSafe` in [`lib/app/router.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/app/router.dart), preventing rapid multi-tap screen stacking and race conditions.

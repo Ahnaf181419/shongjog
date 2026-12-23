@@ -60,6 +60,18 @@ class DeviceCapability {
 
   static int? _cachedRamMb;
 
+  /// Whether the on-device engine can load at all. Its native library needs
+  /// functions Android only has from version 11, so on older phones a 2.5 GB
+  /// download would end in an error.
+  static Future<bool> supportsLocalModel() async {
+    try {
+      if (!Platform.isAndroid) return true;
+      return (await DeviceInfoPlugin().androidInfo).version.sdkInt >= 30;
+    } catch (_) {
+      return true;
+    }
+  }
+
   /// Detect device tier using device_info_plus for accurate RAM detection.
   ///
   /// On Android, uses [AndroidDeviceInfo.totalMemory] which reads the

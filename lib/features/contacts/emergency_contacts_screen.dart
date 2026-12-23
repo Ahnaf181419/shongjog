@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../app/theme.dart';
+import '../../app/ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../emergency/emergency_actions.dart';
 import '../emergency/emergency_sheet.dart';
@@ -54,8 +55,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
           const SizedBox(height: 24),
 
           // ── National list ──
-          _SectionLabel(AppLocalizations.of(context).nationalNumbers),
-          const SizedBox(height: 8),
+          SectionLabel(AppLocalizations.of(context).nationalNumbers),
           ...buildNationalContacts(AppLocalizations.of(context)).map((c) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: _ContactRow(
@@ -66,8 +66,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
 
           // ── Custom contacts ──
           const SizedBox(height: 24),
-          _SectionLabel(AppLocalizations.of(context).myContacts),
-          const SizedBox(height: 8),
+          SectionLabel(AppLocalizations.of(context).myContacts),
           if (_loading)
             const Padding(
               padding: EdgeInsets.all(24),
@@ -297,27 +296,8 @@ class _ContactRow extends StatelessWidget {
 }
 
 // ════════════════════════════════════════════════════════════════
-//  Section label + empty state
+//  Empty state
 // ════════════════════════════════════════════════════════════════
-
-class _SectionLabel extends StatelessWidget {
-  final String text;
-  const _SectionLabel(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        fontFamily: ShongjogTheme.fontFamily,
-        fontFamilyFallback: ShongjogTheme.fontFallback,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-      ),
-    );
-  }
-}
 
 class _EmptyCustomState extends StatelessWidget {
   final VoidCallback onAdd;

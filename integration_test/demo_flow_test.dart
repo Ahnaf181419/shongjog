@@ -27,24 +27,25 @@ void main() {
       expect(find.byType(MainShell), findsOneWidget);
     });
 
-    testWidgets('all four tabs are reachable', (tester) async {
+    testWidgets('all five tabs are reachable', (tester) async {
       await tester.pumpWidget(const MaterialApp(home: MainShell()));
       await tester.pumpAndSettle();
 
       expect(find.text('হোম'), findsOneWidget);
-      expect(find.text('এআই'), findsOneWidget);
-      expect(find.text('কার্ড'), findsOneWidget);
+      expect(find.text('সাহায্য'), findsOneWidget);
       expect(find.text('আশ্রয়'), findsOneWidget);
+      expect(find.text('পরিবার'), findsOneWidget);
+      expect(find.text('সহায়ক'), findsOneWidget);
     });
 
     testWidgets('switching tabs does not crash', (tester) async {
       await tester.pumpWidget(const MaterialApp(home: MainShell()));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('এআই'));
+      await tester.tap(find.text('সহায়ক'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('কার্ড'));
+      await tester.tap(find.text('সাহায্য'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('আশ্রয়'));
@@ -62,7 +63,7 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: MainShell()));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('এআই'));
+      await tester.tap(find.text('সহায়ক'));
       await tester.pumpAndSettle();
 
       expect(find.text('AI সহায়ক'), findsOneWidget);
@@ -74,7 +75,7 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: MainShell()));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('এআই'));
+      await tester.tap(find.text('সহায়ক'));
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.mic), findsOneWidget);
@@ -86,7 +87,9 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: MainShell()));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('কার্ড'));
+      await tester.tap(find.text('সাহায্য'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('সব কার্ড দেখুন'));
       await tester.pumpAndSettle();
 
       expect(find.byType(ExpansionTile), findsWidgets);
@@ -96,7 +99,9 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: MainShell()));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('কার্ড'));
+      await tester.tap(find.text('সাহায্য'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('সব কার্ড দেখুন'));
       await tester.pumpAndSettle();
 
       final firstCard = find.byType(ExpansionTile).first;

@@ -43,12 +43,21 @@ class _ReadinessCardState extends State<ReadinessCard> {
   ReadinessState _state = ReadinessState.empty;
   bool _loading = true;
 
+  String? _locale;
+
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The checklist text is loaded per language, so a language switch has to
+    // load it again.
+    final locale = AppLocalizations.of(context).localeName;
+    if (locale == _locale) return;
+    _locale = locale;
     // Post-frame, like HouseholdCard._load: first paint completes before
     // storage and asset I/O begins.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _load();
+    });
   }
 
   Future<void> _load() async {
@@ -57,7 +66,7 @@ class _ReadinessCardState extends State<ReadinessCard> {
     final locale = AppLocalizations.of(context).localeName;
     final content = await loadReadinessContent(locale);
     final state = await ReadinessStore.load();
-    if (!mounted) return;
+    if (!mounted || locale != _locale) return;
     setState(() {
       _content = content;
       _state = state;

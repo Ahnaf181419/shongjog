@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
+import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
@@ -260,6 +261,7 @@ class ModelManager extends ChangeNotifier implements LocalLlm {
   Future<void> ensureModel({
     ModelVariant? variant,
     void Function(double)? onProgress,
+    bool wifiOnly = true,
   }) async {
     final v = variant ?? _activeVariant;
 
@@ -270,7 +272,7 @@ class ModelManager extends ChangeNotifier implements LocalLlm {
     final existing = _downloadFutures[v];
     if (existing != null) return existing;
 
-    final fut = _doEnsureModel(v, onProgress: onProgress);
+    final fut = _doEnsureModel(v, onProgress: onProgress, wifiOnly: wifiOnly);
     _downloadFutures[v] = fut;
     try {
       await fut;
@@ -282,6 +284,7 @@ class ModelManager extends ChangeNotifier implements LocalLlm {
   Future<void> _doEnsureModel(
     ModelVariant v, {
     void Function(double)? onProgress,
+    required bool wifiOnly,
   }) async {
     final recs = await DeviceCapability.getRecommendations();
     final rec = recs.firstWhere((r) => r.variant == v);
@@ -313,6 +316,8 @@ class ModelManager extends ChangeNotifier implements LocalLlm {
       updates: Updates.statusAndProgress,
       retries: 3,
       allowPause: true,
+      // 2.5 GB is more than many monthly packs: mobile data only when asked.
+      requiresWiFi: wifiOnly,
     );
 
     try {
@@ -381,6 +386,7 @@ class ModelManager extends ChangeNotifier implements LocalLlm {
   }
 
   Future<InferenceModel> _doInitialize() async {
+    await ensureGemma();
     await _purgeIncompatibleLegacyFiles();
 
     if (!await isOnDisk(_activeVariant)) {
@@ -504,8 +510,22 @@ class ModelManager extends ChangeNotifier implements LocalLlm {
   bool get _effectiveThinking =>
       kThinkingModeSupported && (_enableThinking ?? false);
 
+  /// Counts running answers, so memory pressure never closes the engine
+  /// under one.
+  Future<T> _whileGenerating<T>(Future<T> Function() run) async {
+    _generating++;
+    try {
+      return await run();
+    } finally {
+      _generating--;
+    }
+  }
+
   @override
-  Future<String> generate(String prompt) async {
+  Future<String> generate(String prompt) =>
+      _whileGenerating(() => _generate(prompt));
+
+  Future<String> _generate(String prompt) async {
     final model = await initialize();
     // A fresh session per query: each ask() is single-shot RAG (the prompt
     // already carries its context), so leftover KV-cache history would only
@@ -638,7 +658,10 @@ class ModelManager extends ChangeNotifier implements LocalLlm {
   Future<String?> generateStructured({
     required String prompt,
     required List<Tool> tools,
-  }) async {
+  }) =>
+      _whileGenerating(() => _generateStructured(prompt, tools));
+
+  Future<String?> _generateStructured(String prompt, List<Tool> tools) async {
     final model = await initialize();
     final session = await model.createSession(
       temperature: kTemperature,
@@ -682,6 +705,25 @@ class ModelManager extends ChangeNotifier implements LocalLlm {
 
   @override
   bool get isReady => state == ModelState.ready;
+
+  /// Load the weights now if they are on disk, so the first question does not
+  /// wait for them. For screens that are about to use the model; never at
+  /// launch, where it cost 1-2 GB of memory for people who never ask.
+  Future<void> warmUp() async {
+    try {
+      if (await isAnyOnDisk()) await initialize();
+    } catch (e) {
+      debugPrint('[ModelManager] warm-up failed (will retry on use): $e');
+    }
+  }
+
+  int _generating = 0;
+
+  /// Give the memory back when Android runs short. Skipped while an answer is
+  /// being written; the next question loads the model again.
+  Future<void> releaseIfIdle() async {
+    if (_generating == 0 && _model != null) await resetSession();
+  }
 
   /// Drop the loaded model, closing the native engine handle.
   ///
@@ -894,3 +936,15 @@ class ModelManager extends ChangeNotifier implements LocalLlm {
 }
 
 final ModelManager modelManager = ModelManager();
+
+Future<void>? _gemma;
+
+/// flutter_gemma registers no engine by itself, so this must finish before
+/// any model or embedder call. Runs once, on first use: launch does not need
+/// it.
+Future<void> ensureGemma() => _gemma ??=
+        FlutterGemma.initialize(inferenceEngines: [LiteRtLmEngine()])
+            .catchError((Object e) {
+      _gemma = null;
+      debugPrint('FlutterGemma.initialize failed: $e');
+    });

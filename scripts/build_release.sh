@@ -74,12 +74,16 @@ fi
 echo "==> Verifying source before build..."
 PRE_FAILED=0
 
-# a. The engine must be registered in main.dart, or getActiveModel() throws
-#    "add the engine package" at runtime — libs present, app still broken.
-if grep -q "LiteRtLmEngine()" "$REPO_ROOT/lib/main.dart"; then
-  echo "  ✓ LiteRtLmEngine registered in main.dart"
+# a. The engine must be registered before any model call, or getActiveModel()
+#    throws "add the engine package" at runtime — libs present, app still
+#    broken. It is registered on first use, so check the definition and that
+#    both users wait for it.
+if grep -q "inferenceEngines: \[LiteRtLmEngine()\]" "$REPO_ROOT/lib/core/model_manager.dart" \
+    && grep -q "await ensureGemma();" "$REPO_ROOT/lib/core/model_manager.dart" \
+    && grep -q "ensureGemma" "$REPO_ROOT/lib/core/embedder_service.dart"; then
+  echo "  ✓ LiteRtLmEngine registered before every model call"
 else
-  echo "  ✗ main.dart does not register LiteRtLmEngine() — offline AI will"
+  echo "  ✗ nothing registers LiteRtLmEngine() before model calls — offline AI will"
   echo "    throw 'add the engine package' at runtime. See AGENTS.md."
   PRE_FAILED=1
 fi
@@ -251,6 +255,14 @@ if [[ -n "$OTHER_ABIS" ]]; then
   FAILED=1
 else
   echo "  ✓ arm64-v8a only"
+fi
+
+# 2b. The Qualcomm NPU libraries are 53 MB the app never loads.
+if grep -qE "/lib(Qnn|LiteRtDispatch_Qualcomm)" <<<"$ENTRIES"; then
+  echo "  ✗ Unused Qualcomm NPU libraries are back in the APK"
+  FAILED=1
+else
+  echo "  ✓ No unused NPU libraries"
 fi
 
 # 3. R8 must not have deleted any Java class the engine reflects into.

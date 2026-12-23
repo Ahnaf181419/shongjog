@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import '../../app/ui.dart';
 import '../../l10n/app_localizations.dart';
 import 'risk_prompt_builder.dart';
 import 'risk_service.dart';
+import '../../core/model_manager.dart';
 import '../../core/bangla_numerals.dart';
 
 /// AI Risk Assessment screen (Module C).
@@ -15,6 +19,13 @@ class RiskScreen extends StatefulWidget {
 }
 
 class _RiskScreenState extends State<RiskScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Loads while the form is being filled in.
+    unawaited(modelManager.warmUp());
+  }
+
   final _svc = const RiskService();
 
   HomeMaterial _material = HomeMaterial.tinShed;
@@ -56,9 +67,12 @@ class _RiskScreenState extends State<RiskScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _result != null
-              ? _ResultView(
-                  result: _result!,
-                  onReset: () => setState(() => _result = null),
+              ? ResultView(
+                  header: _RiskScore(_result!),
+                  body: '${_result!.summary}\n\n${_result!.improvements}',
+                  retryLabel: l10n.riskRetry,
+                  doneLabel: l10n.riskDone,
+                  onRetry: () => setState(() => _result = null),
                 )
               : _buildForm(l10n),
     );
@@ -70,7 +84,7 @@ class _RiskScreenState extends State<RiskScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _SectionLabel(l10n.riskHomeType),
+          SectionLabel(l10n.riskHomeType),
           Wrap(
             spacing: 8,
             children: HomeMaterial.values
@@ -82,7 +96,7 @@ class _RiskScreenState extends State<RiskScreen> {
                 .toList(),
           ),
           const SizedBox(height: 16),
-          _SectionLabel(l10n.riskFloodHistory),
+          SectionLabel(l10n.riskFloodHistory),
           Wrap(
             spacing: 8,
             children: FloodHistory.values
@@ -94,7 +108,7 @@ class _RiskScreenState extends State<RiskScreen> {
                 .toList(),
           ),
           const SizedBox(height: 16),
-          _SectionLabel(l10n.riskElevation),
+          SectionLabel(l10n.riskElevation),
           Wrap(
             spacing: 8,
             children: Elevation.values
@@ -106,7 +120,7 @@ class _RiskScreenState extends State<RiskScreen> {
                 .toList(),
           ),
           const SizedBox(height: 16),
-          _SectionLabel(l10n.riskOther),
+          SectionLabel(l10n.riskOther),
           SwitchListTile(
             title: Text(l10n.riskNearbyRiver),
             value: _river,
@@ -146,10 +160,9 @@ class _RiskScreenState extends State<RiskScreen> {
   }
 }
 
-class _ResultView extends StatelessWidget {
+class _RiskScore extends StatelessWidget {
   final RiskResult result;
-  final VoidCallback onReset;
-  const _ResultView({required this.result, required this.onReset});
+  const _RiskScore(this.result);
 
   /// Severity band for the score.
   ///
@@ -181,12 +194,7 @@ class _ResultView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final scoreBn =
         numberForLocale(result.score, l10n.localeName);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
+    return Center(
             child: Column(
               children: [
                 Container(
@@ -253,56 +261,6 @@ class _ResultView extends StatelessWidget {
                         fontSize: 14)),
               ],
             ),
-          ),
-          const SizedBox(height: 24),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(ShongjogTheme.radiusSm),
-            ),
-            child: Text(result.summary,
-                style: const TextStyle(fontSize: 14, height: 1.6)),
-          ),
-          const SizedBox(height: 16),
-          Text(result.improvements,
-              style: const TextStyle(fontSize: 14, height: 1.6)),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: onReset,
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: Text(l10n.riskRetry),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.check_rounded),
-                  label: Text(l10n.riskDone),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SectionLabel extends StatelessWidget {
-  final String text;
-  const _SectionLabel(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(text,
-          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
     );
   }
 }

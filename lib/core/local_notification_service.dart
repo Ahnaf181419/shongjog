@@ -73,8 +73,8 @@ class LocalNotificationService {
   FlutterLocalNotificationsPlugin get _plugin =>
       FlutterLocalNotificationsPlugin();
 
-  /// Set up the plugin and ask for the Android 13+ POST_NOTIFICATIONS
-  /// runtime permission. Safe to call more than once.
+  /// Set up the plugin. Safe to call more than once. Asks for nothing: see
+  /// [askPermission].
   Future<void> initialize() async {
     if (_initialized) return;
     _initialized = true;
@@ -85,13 +85,24 @@ class LocalNotificationService {
           android: AndroidInitializationSettings(smallIcon),
         ),
       );
-      // No-op below Android 13, where the permission is install-time.
+    } catch (e) {
+      debugPrint('LocalNotificationService: initialize failed: $e');
+    }
+  }
+
+  /// Ask for Android 13's notification permission. Onboarding asks with the
+  /// reason beside it; the shell calls this for anyone who skipped that page,
+  /// because a warning nobody sees is worth nothing. Android shows no dialog
+  /// once the question has been answered for good.
+  Future<void> askPermission() async {
+    if (debugSinkOverride != null) return;
+    try {
       await _plugin
           .resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin>()
           ?.requestNotificationsPermission();
     } catch (e) {
-      debugPrint('LocalNotificationService: initialize failed: $e');
+      debugPrint('LocalNotificationService: permission request failed: $e');
     }
   }
 

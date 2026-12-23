@@ -10,7 +10,6 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:geolocator/geolocator.dart';
 
 import '../../core/admin_broadcast_service.dart';
 import '../../core/bangla_numerals.dart';
@@ -24,6 +23,7 @@ import '../shelter/nearest_shelter.dart';
 import '../shelter/shelter_model.dart';
 import '../shelter/shelter_repository.dart';
 import '../weather/weather_service.dart';
+import 'home_data.dart';
 
 // ════════════════════════════════════════════════════════════════
 //  Pure projections (unit-testable, no I/O)
@@ -210,20 +210,43 @@ class _LastGood<T> {
     return _value;
   }
 
-  void clear() => _value = null;
+  /// Start from an answer kept on disk, with its real age.
+  void seed(T? value, DateTime? at) {
+    if (value == null || at == null || _at != null) return;
+    _value = value;
+    _at = at;
+  }
+
+  void clear() {
+    _value = null;
+    _at = null;
+  }
 }
 
 // Hazards: two 6-hourly cyclone bulletins. Weather goes stale much faster.
-// ponytail: memory only, so a restart while a feed is down starts blind.
-// Persist the raw answers if that turns out to matter.
 const _hazardMaxAge = Duration(hours: 12);
 final _eonet = _LastGood<List<EonetEvent>>(_hazardMaxAge);
 final _quakes = _LastGood<List<EarthquakeEvent>>(_hazardMaxAge);
 final _gdacs = _LastGood<List<GdacsAlert>>(_hazardMaxAge);
 final _weather = _LastGood<WeatherSnapshot>(const Duration(hours: 2));
 
+bool _seeded = false;
+
+/// Pick up what the last run knew, so a restart without internet during a
+/// cyclone does not start from "all normal".
+Future<void> _seedFromDisk() async {
+  if (_gdacs._at != null || _weather._at != null) return;
+  await homeData.restore();
+  _eonet.seed(homeData.eonet.value, homeData.eonet.at);
+  _quakes.seed(homeData.quakes.value, homeData.quakes.at);
+  _gdacs.seed(homeData.gdacs.value, homeData.gdacs.at);
+  _weather.seed(homeData.weather.value, homeData.weather.at);
+  _seeded = [_eonet, _quakes, _gdacs, _weather].any((f) => f._at != null);
+}
+
 @visibleForTesting
 void debugClearFeeds() {
+  _seeded = false;
   for (final feed in [_eonet, _quakes, _gdacs, _weather]) {
     feed.clear();
   }
@@ -242,10 +265,16 @@ void applyFeeds({
   double? userLon,
   DateTime? now,
 }) {
-  // Nothing answered => we learned nothing; the last level stands.
-  if (eonet == null && quakes == null && gdacs == null && weather == null) {
+  // Nothing answered => we learned nothing; the last level stands. Answers
+  // kept from before a restart do count, once.
+  if (!_seeded &&
+      eonet == null &&
+      quakes == null &&
+      gdacs == null &&
+      weather == null) {
     return;
   }
+  _seeded = false;
   final at = now ?? DateTime.now();
   final currentWeather = _weather.next(weather, at);
 
@@ -268,10 +297,6 @@ void applyFeeds({
   );
 }
 
-/// Last known position, so one failed GPS fix cannot turn a storm 80 km away
-/// into a storm at an unknown distance.
-Position? _lastPosition;
-
 /// One fetch pass over every cockpit input (three hazard feeds +
 /// weather + broadcast), then a full re-evaluate on
 /// [threatStateService.update].
@@ -286,73 +311,35 @@ Future<void> updateThreatState({required bool isOnline}) async {
     debugPrint('[ThreatAdapters] shelter load failed: $e');
   }
   hasShelterList.value = shelters.isNotEmpty;
-  if (!isOnline) return;
 
   // Must be in memory before the level can rise, or a warning that was
   // already shown before a restart would sound again.
   await AlertController.restore();
+  await _seedFromDisk();
+  if (!isOnline) {
+    applyFeeds();
+    return;
+  }
 
-  // GPS via the marine card's helper pattern (low accuracy, 5 s cap,
-  // silent null on denial) — one fix shared by hazard distance and the
-  // nearest-shelter line. No separate location flow.
-  final pos = _lastPosition = await _tryPosition() ?? _lastPosition;
-  // Weather needs coordinates even without a fix — the Dhaka fallback
-  // is exactly what the weather card fetches and displays in that
-  // case, so the cockpit's level agrees with the weather the user sees.
-  final lat = pos?.latitude ?? 23.81;
-  final lon = pos?.longitude ?? 90.41;
-
-  final results = await Future.wait([
-    EonetService.fetchOpenHazards(isOnline: true),
-    UsgsEarthquakeService.fetchRecent(isOnline: true),
-    GdacsService.fetchBangladeshAlerts(isOnline: true),
-    WeatherService.fetch(lat: lat, lon: lon, isOnline: true),
-  ]);
+  await homeData.refresh();
+  final pos = homeData.position;
 
   // Nearest-shelter line first, so the crisis surface that may appear on the
   // update below finds the distance already resolved.
   final ranked = pos == null
       ? const <RankedShelter>[]
-      : nearestShelters(
-          lat: pos.latitude, lon: pos.longitude, all: shelters, k: 1);
+      : nearestShelters(lat: pos.lat, lon: pos.lon, all: shelters, k: 1);
   nearestShelterKm.value = ranked.isEmpty ? null : ranked.first.km;
 
+  T? answer<T>(Feed<T> feed) => feed.failed ? null : feed.value;
   applyFeeds(
-    eonet: results[0] as List<EonetEvent>?,
-    quakes: results[1] as List<EarthquakeEvent>?,
-    gdacs: results[2] as List<GdacsAlert>?,
-    weather: results[3] as WeatherSnapshot?,
-    userLat: pos?.latitude,
-    userLon: pos?.longitude,
+    eonet: answer(homeData.eonet),
+    quakes: answer(homeData.quakes),
+    gdacs: answer(homeData.gdacs),
+    weather: answer(homeData.weather),
+    userLat: pos?.lat,
+    userLon: pos?.lon,
   );
-}
-
-/// The permission dialog may appear once per run. This pass repeats every 15
-/// minutes, and nobody should be asked every 15 minutes.
-bool _askedForPermission = false;
-
-/// GPS fix — the same permission-gated, low-accuracy, capped pattern
-/// the marine card uses. Returns null (never throws) on any failure.
-Future<Position?> _tryPosition() async {
-  try {
-    var p = await Geolocator.checkPermission();
-    if (p == LocationPermission.denied && !_askedForPermission) {
-      _askedForPermission = true;
-      p = await Geolocator.requestPermission();
-    }
-    if (p == LocationPermission.denied ||
-        p == LocationPermission.deniedForever) {
-      return null;
-    }
-    return await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.low,
-        timeLimit: Duration(seconds: 5),
-      ),
-    );
-  } catch (_) {
-    return null;
-  }
 }
 
 /// Shelter distance formatted the way every shelter surface formats

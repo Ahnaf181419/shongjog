@@ -194,7 +194,7 @@ class _AlertScreenState extends State<AlertScreen> {
                   // The shelter map is a shell TAB, not a route — the
                   // alert has to come down before the shell can show it.
                   Navigator.of(context).pop();
-                  widget.onNavigateToTab?.call(4);
+                  widget.onNavigateToTab?.call(AppTab.shelter);
                 },
               ),
               const SizedBox(height: ShongjogTheme.space3),

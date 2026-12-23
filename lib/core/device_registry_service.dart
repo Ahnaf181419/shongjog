@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'firebase_auth_service.dart';
@@ -24,8 +24,8 @@ class RegisteredDevice {
   });
 
   /// A device is "online" if its heartbeat is fresher than
-  /// [DeviceRegistryService.onlineWindow]. Android suspends timers for a
-  /// backgrounded isolate, so a phone that has been put away stops
+  /// [DeviceRegistryService.onlineWindow]. The heartbeat is written when the
+  /// app is opened, so a phone that has been put away stops
   /// heartbeating and ages out on its own — no explicit sign-out needed.
   bool get isOnline {
     final seen = lastSeen;
@@ -71,12 +71,10 @@ class DeviceRegistryService extends ChangeNotifier {
 
   static const _collection = 'users';
 
-  /// How fresh a heartbeat must be for a device to count as online.
-  /// Comfortably longer than [heartbeatInterval] so one dropped write
-  /// doesn't flip a live device to offline.
+  /// How recently a device must have opened the app to count as active.
   static const Duration onlineWindow = Duration(minutes: 8);
 
-  /// How often a foregrounded device rewrites its `lastSeen`.
+  /// At most how often opening the app rewrites `lastSeen`.
   static const Duration heartbeatInterval = Duration(minutes: 3);
 
   // Resolved lazily — this is a top-level singleton whose constructor runs
@@ -94,7 +92,8 @@ class DeviceRegistryService extends ChangeNotifier {
   String? get _uid => (_uidProvider ?? () => firebaseAuthService.uid)();
 
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _sub;
-  Timer? _heartbeat;
+  AppLifecycleListener? _lifecycle;
+  DateTime? _lastBeat;
 
   final Map<String, RegisteredDevice> _byUid = {};
 
@@ -131,7 +130,14 @@ class DeviceRegistryService extends ChangeNotifier {
     // now allows read only for self-or-admin, so the roster is fetched by
     // [refreshSubscription], which the admin panel calls on login, exactly
     // like campaignRequestService and safetyStatusService already do.
-    _heartbeat = Timer.periodic(heartbeatInterval, (_) => registerSelf());
+    // On return to the app, not on a timer: a write every 3 minutes kept the
+    // radio awake for as long as the screen was on.
+    _lifecycle = AppLifecycleListener(onResume: () {
+      final last = _lastBeat;
+      if (last == null || DateTime.now().difference(last) > heartbeatInterval) {
+        unawaited(registerSelf());
+      }
+    });
   }
 
   /// (Re)subscribe to the roster. Called when this device claims or releases
@@ -171,6 +177,7 @@ class DeviceRegistryService extends ChangeNotifier {
     try {
       final uid = _uid;
       if (uid == null) return; // anonymous sign-in hasn't landed yet
+      _lastBeat = DateTime.now();
       final prefs = await SharedPreferences.getInstance();
       final name = prefs.getString('user_name') ?? '';
       await _firestore.collection(_collection).doc(uid).set({
@@ -185,7 +192,7 @@ class DeviceRegistryService extends ChangeNotifier {
 
   @override
   void dispose() {
-    _heartbeat?.cancel();
+    _lifecycle?.dispose();
     _sub?.cancel();
     super.dispose();
   }

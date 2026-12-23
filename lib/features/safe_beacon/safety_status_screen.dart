@@ -225,8 +225,7 @@ class _SafetyStatusScreenState extends State<SafetyStatusScreen> {
                         shape: RoundedRectangleBorder(
                             borderRadius:
                                 BorderRadius.circular(ShongjogTheme.radiusLg)),
-                        textStyle: const TextStyle(
-                            fontSize: 22, fontWeight: FontWeight.w700),
+                        textStyle: ShongjogTheme.buttonText(22),
                       ),
                       icon: _sending
                           ? SizedBox(
@@ -263,8 +262,7 @@ class _SafetyStatusScreenState extends State<SafetyStatusScreen> {
                         shape: RoundedRectangleBorder(
                             borderRadius:
                                 BorderRadius.circular(ShongjogTheme.radiusLg)),
-                        textStyle: const TextStyle(
-                            fontSize: 22, fontWeight: FontWeight.w700),
+                        textStyle: ShongjogTheme.buttonText(22),
                       ),
                       icon: _sending
                           ? SizedBox(

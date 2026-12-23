@@ -124,6 +124,7 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
                         itemBuilder: (context, i) {
                           final e = _entries![i];
                           return ListTile(
+                            onTap: () => _call(e.phone),
                             leading: CircleAvatar(
                               backgroundColor: cs.primaryContainer,
                               foregroundColor: cs.onPrimaryContainer,

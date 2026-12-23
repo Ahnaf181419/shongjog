@@ -53,11 +53,7 @@ void main() {
   /// entry must cite the documented rule in docs/design.md §5.4 — a bare
   /// exemption without prose in the spec is how the scale drifted in the
   /// first place.
-  const radiusFileExempt = <String, String>{
-    'lib/app/main_shell.dart':
-        'floating nav pill container + selected-item chip (40/30dp) — '
-            'documented exception in docs/design.md §5.4, added 2026-09',
-  };
+  const radiusFileExempt = <String, String>{};
 
   Iterable<File> dartFiles() sync* {
     for (final e in Directory('lib').listSync(recursive: true)) {

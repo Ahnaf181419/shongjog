@@ -424,6 +424,17 @@ class ShongjogTheme {
         minimumSize: WidgetStatePropertyAll(Size(88, 52)),
       );
 
+  /// Label style for a button that needs its own size. A bare `TextStyle` in
+  /// `styleFrom` replaces the theme's and silently drops the Bangla font.
+  static TextStyle buttonText(double size,
+          [FontWeight weight = FontWeight.w700]) =>
+      TextStyle(
+        fontSize: size,
+        fontWeight: weight,
+        fontFamily: fontFamily,
+        fontFamilyFallback: fontFallback,
+      );
+
   static Color hairline(BuildContext c) =>
       Theme.of(c).colorScheme.outlineVariant;
 
@@ -458,6 +469,10 @@ class ShongjogTheme {
       brightness: b,
       primary: primaryColor,
       onPrimary: onPrimaryColor,
+      // Unset, these fall back to `primary` itself: headings came out blue on
+      // blue at 2.3:1.
+      primaryContainer: isLight ? tonalFill : tonalFillDark,
+      onPrimaryContainer: isLight ? infoInk : infoInkDark,
       secondary: primaryColor,
       onSecondary: onPrimaryColor,
       // FilledButton.tonal is a real emphasis level between filled and text,
@@ -481,6 +496,12 @@ class ShongjogTheme {
       surface: surfaceColor,
       onSurface: textPrimary,
       surfaceContainerHighest: isLight ? surfaceDim : surfaceDimDark,
+      // Chips, sheets, menus and dialogs. Left undefined these fall back to
+      // Material's violet-tinted greys.
+      surfaceContainerLowest: isLight ? surface : surfaceDark,
+      surfaceContainerLow: isLight ? surface : surfaceDark,
+      surfaceContainer: isLight ? surface : surfaceDimDark,
+      surfaceContainerHigh: isLight ? surface : surfaceDimDark,
       error: errorColor,
       onError: onPrimaryColor,
       // Same leak on the alert side: undefined errorContainer /
@@ -495,6 +516,9 @@ class ShongjogTheme {
     return base.copyWith(
       colorScheme: colorScheme,
       scaffoldBackgroundColor: scaffoldBg,
+      // What a chip without a fill is painted on. copyWith keeps the base
+      // theme's, which is Material's pale violet.
+      canvasColor: surfaceColor,
       dividerColor: borderColor,
       textTheme: tt.copyWith(
         // Enforce the body floor (17sp) and caption floor (14sp) globally.
@@ -575,13 +599,14 @@ class ShongjogTheme {
             // than content, each paired with a 26px icon that carries the
             // affordance. Five Bangla labels at 14sp overflow the 72px bar.
             fontSize: 12,
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w600,
+            color: textPrimary,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
-            color: selected ? primaryColor : (isLight ? inkMuted : inkMutedDark),
+            color: selected ? primaryColor : textSecondary,
             size: 26,
           );
         }),
@@ -700,7 +725,7 @@ class ShongjogTheme {
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return primaryColor.withValues(alpha: 0.5);
+            return primaryColor;
           }
           return borderColor;
         }),

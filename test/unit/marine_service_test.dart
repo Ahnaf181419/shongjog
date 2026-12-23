@@ -4,10 +4,16 @@ import 'package:shongjog/features/environment/marine_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   group('MarineService', () {
-    test('returns null when offline', () async {
-      final result =
-          await MarineService.fetch(lat: 21.4, lon: 92.0, isOnline: false);
-      expect(result, isNull);
+    test('an unusable answer is null', () {
+      expect(MarineService.parse('<html>busy</html>'), isNull);
+    });
+
+    test('a day without a height is left out, not shown as a calm sea', () {
+      final snap = MarineSnapshot.fromOpenMeteo(const {
+        'time': ['2026-07-24', '2026-07-25'],
+        'wave_height_max': [null, 3.2],
+      });
+      expect(snap.days.single.waveHeightMaxM, 3.2);
     });
   });
 
@@ -41,13 +47,14 @@ void main() {
       expect(snap.today!.waveHeightMaxM, 1.5);
     });
 
-    test('missing fields default to 0 without throwing', () {
+    test('missing direction defaults to 0, missing height drops the day', () {
       final snap = MarineSnapshot.fromOpenMeteo({
-        'time': ['2026-07-24'],
+        'time': ['2026-07-24', '2026-07-25'],
+        'wave_height_max': [1.0],
       });
-      expect(snap.days.length, 1);
-      expect(snap.days.first.waveHeightMaxM, 0);
-      expect(snap.days.first.waveDirectionDeg, 0);
+      // 0 m would read as "calm": the one thing we do not know.
+      expect(snap.days.single.waveHeightMaxM, 1.0);
+      expect(snap.days.single.waveDirectionDeg, 0);
     });
   });
 

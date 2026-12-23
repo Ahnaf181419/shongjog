@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shongjog/app/router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/core/threat_state_service.dart';
 import 'package:shongjog/features/alerts/alert_screen.dart';
@@ -137,7 +138,7 @@ void main() {
       await tester.tap(find.text('আশ্রয়'));
       await tester.pump();
 
-      expect(tab, 4);
+      expect(tab, AppTab.shelter);
     });
   });
 }

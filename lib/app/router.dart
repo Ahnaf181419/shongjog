@@ -2,6 +2,15 @@ import 'package:flutter/material.dart';
 
 import 'theme.dart';
 
+/// The bottom tabs, in order.
+abstract final class AppTab {
+  static const home = 0;
+  static const help = 1;
+  static const shelter = 2;
+  static const family = 3;
+  static const assistant = 4;
+}
+
 /// Route constants — push destinations. Top-level tabs live in [MainShell]
 /// and do not use named routes.
 class AppRoutes {

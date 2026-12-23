@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
@@ -5,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import 'family_profile.dart';
 import 'form_widgets.dart';
 import 'kit_service.dart';
+import '../../core/model_manager.dart';
 import '../../core/bangla_numerals.dart';
 
 /// AI Emergency Kit Generator screen (Module B).
@@ -40,6 +43,7 @@ class _KitScreenState extends State<KitScreen> {
   @override
   void initState() {
     super.initState();
+    unawaited(modelManager.warmUp());
     _bootstrap();
   }
 
@@ -164,9 +168,12 @@ class _KitScreenState extends State<KitScreen> {
       return const Center(child: CircularProgressIndicator());
     }
     if (_kit != null) {
-      return _ResultView(
-        kit: _kit!,
-        onReset: () => setState(() => _kit = null),
+      return ResultView(
+        heading: l10n.kitAiKit,
+        body: _kit!,
+        retryLabel: l10n.kitRetry,
+        doneLabel: l10n.kitDone,
+        onRetry: () => setState(() => _kit = null),
       );
     }
     if (_editing) {
@@ -321,62 +328,3 @@ class _SummaryChip extends StatelessWidget {
 }
 
 // ── Result view ──────────────────────────────────────────────────
-
-class _ResultView extends StatelessWidget {
-  final String kit;
-  final VoidCallback onReset;
-  const _ResultView({required this.kit, required this.onReset});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(ShongjogTheme.radiusSm),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.auto_awesome_rounded,
-                    color: Theme.of(context).colorScheme.primary, size: 20),
-                const SizedBox(width: 8),
-                Text(l10n.kitAiKit,
-                    style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: Theme.of(context).colorScheme.primary)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(kit, style: const TextStyle(fontSize: 15, height: 1.6)),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: onReset,
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: Text(l10n.kitRetry),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.check_rounded),
-                  label: Text(l10n.kitDone),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}

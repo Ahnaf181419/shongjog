@@ -1,7 +1,8 @@
-import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:shongjog/core/http_body.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
 
 /// GDACS disaster-alerts client — UN/JRC global alerts feed.
@@ -20,8 +21,6 @@ import 'package:shongjog/l10n/app_localizations.dart';
 /// severity scoring and official alert levels. Degrades to null when
 /// offline.
 class GdacsService {
-  static const _timeout = Duration(seconds: 10);
-
   /// Bangladesh bounding box (loose). GDACS items carry lat/lon as
   /// georss:point; we filter to within this box after parsing.
   static const double _minLat = 18.0;
@@ -37,31 +36,78 @@ class GdacsService {
   static const double _cycloneMinLon = 78.0;
   static const double _cycloneMaxLon = 100.0;
 
-  /// Fetch and parse the GDACS RSS feed, returning alerts within the
-  /// Bangladesh bounding box. Empty list if the feed parses but no
-  /// alert is in the region; null on offline / transport / parse failure.
-  static Future<List<GdacsAlert>?> fetchBangladeshAlerts({
-    bool isOnline = true,
-  }) async {
-    if (!isOnline) return null;
-    final uri = Uri.parse('https://www.gdacs.org/xml/rss.xml');
-    final client = http.Client();
-    try {
-      final res = await client.get(uri).timeout(_timeout);
-      if (res.statusCode != 200) {
-        debugPrint('[Gdacs] non-200 status: ${res.statusCode}');
-        return null;
+  /// The search API returns at most this many events and does not say when it
+  /// dropped some, so a full page counts as an incomplete answer.
+  static const _apiPageSize = 100;
+
+  static const _rss = 'https://www.gdacs.org/xml/rss.xml';
+
+  /// The three searches that together cover what [parse] keeps. Asking for
+  /// everything at once would let wildfires on other continents push a flood
+  /// off the page.
+  @visibleForTesting
+  static List<Uri> searches(DateTime now) {
+    String day(int offset) => now
+        .toUtc()
+        .add(Duration(days: offset))
+        .toIso8601String()
+        .split('T')
+        .first;
+    Uri search(String types, int daysBack, [String extra = '']) => Uri.parse(
+          'https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH'
+          '?eventlist=$types'
+          '&fromdate=${day(-daysBack)}&todate=${day(1)}'
+          '&alertlevel=green;orange;red$extra',
+        );
+    return [
+      search('TC;FL', 10),
+      search('EQ', 2),
+      search('WF;DR;VO', 30, '&country=Bangladesh'),
+    ];
+  }
+
+  /// Raw answer for [parse]: about 8 KB from the search API. If any search
+  /// fails or fills its page, the full 690 KB feed is fetched instead, so a
+  /// cyclone is never missed to save data.
+  static Future<String?> fetch({http.Client? client, DateTime? now}) async {
+    final bodies = await Future.wait([
+      for (final uri in searches(now ?? DateTime.now()))
+        fetchBody(uri, client: client),
+    ]);
+    final features = <Object?>[];
+    for (final body in bodies) {
+      final page = body == null ? null : _features(body);
+      if (page == null || page.length >= _apiPageSize) {
+        return fetchBody(Uri.parse(_rss),
+            client: client, timeout: const Duration(seconds: 30));
       }
-      return _parseRss(res.body);
-    } on TimeoutException {
-      debugPrint('[Gdacs] request timed out after ${_timeout.inSeconds}s');
-      return null;
-    } catch (e) {
-      debugPrint('[Gdacs] fetchBangladeshAlerts failed: $e');
-      return null;
-    } finally {
-      client.close();
+      features.addAll(page);
     }
+    return jsonEncode({'features': features});
+  }
+
+  static List<dynamic>? _features(String body) {
+    // "Nothing found" is an empty body, not an empty list.
+    if (body.trim().isEmpty) return const [];
+    try {
+      return (jsonDecode(body) as Map<String, dynamic>)['features'] as List;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Alerts that matter in Bangladesh, from either source. Empty means none
+  /// right now; null means [body] is unusable.
+  static List<GdacsAlert>? parse(String body) {
+    if (body.trimLeft().startsWith('<')) return _parseRss(body);
+    final features = _features(body);
+    if (features == null) return null;
+    return [
+      for (final f in features)
+        if (f is Map<String, dynamic>)
+          if (GdacsAlert.tryParseFeature(f) case final a?)
+            if (_isRelevant(a)) a,
+    ];
   }
 
   /// Parse the GDACS RSS XML and filter to Bangladesh.
@@ -70,6 +116,8 @@ class GdacsService {
   static List<GdacsAlert>? parseRssForTest(String xmlBody) => _parseRss(xmlBody);
 
   static List<GdacsAlert>? _parseRss(String xml) {
+    // A Wi-Fi login page is not a feed without alerts.
+    if (!xml.contains('<rss')) return null;
     // Lightweight regex parse — avoids pulling in an XML dependency
     // for a single feed. GDACS RSS items are flat and predictable.
     final itemRegex = RegExp(r'<item>([\s\S]*?)</item>', caseSensitive: false);
@@ -79,32 +127,34 @@ class GdacsService {
       final block = match.group(1) ?? '';
       final alert = GdacsAlert.tryParse(block);
       if (alert == null) continue;
-      if (!_inBangladeshBox(alert.latitude, alert.longitude) &&
-          !(alert.eventType == 'TC' &&
-              _inBayOfBengal(alert.latitude, alert.longitude))) {
-        continue;
-      }
-      // The bounding box alone is not enough to mean "this is Bangladesh"
-      // — Bangladesh is surrounded on three sides by India, so the same
-      // rectangle that covers it also covers West Bengal, Assam, Meghalaya,
-      // Tripura, and part of Myanmar. GDACS titles name the affected
-      // country as a matter of format ("... alert for Bangladesh", "...
-      // in Assam, India"), so require that mention rather than trusting
-      // lat/lon alone. Multi-country alerts ("... for Bangladesh, India")
-      // still pass, correctly, since they do mention Bangladesh.
-      //
-      // The exception is hazard types that cross borders by nature —
-      // cyclones, trans-boundary river floods, earthquakes. Those stay
-      // relevant to a Bangladeshi user whichever country GDACS files them
-      // under, so they're kept and labelled rather than dropped. Wildfire
-      // and drought alerts still require the Bangladesh mention.
-      if (!mentionsBangladesh(alert) &&
-          !crossBorderEventTypes.contains(alert.eventType)) {
-        continue;
-      }
+      if (!_isRelevant(alert)) continue;
       out.add(alert);
     }
     return out;
+  }
+
+  static bool _isRelevant(GdacsAlert alert) {
+    if (!_inBangladeshBox(alert.latitude, alert.longitude) &&
+        !(alert.eventType == 'TC' &&
+            _inBayOfBengal(alert.latitude, alert.longitude))) {
+      return false;
+    }
+    // The bounding box alone is not enough to mean "this is Bangladesh"
+    // — Bangladesh is surrounded on three sides by India, so the same
+    // rectangle that covers it also covers West Bengal, Assam, Meghalaya,
+    // Tripura, and part of Myanmar. GDACS titles name the affected
+    // country as a matter of format ("... alert for Bangladesh", "...
+    // in Assam, India"), so require that mention rather than trusting
+    // lat/lon alone. Multi-country alerts ("... for Bangladesh, India")
+    // still pass, correctly, since they do mention Bangladesh.
+    //
+    // The exception is hazard types that cross borders by nature —
+    // cyclones, trans-boundary river floods, earthquakes. Those stay
+    // relevant to a Bangladeshi user whichever country GDACS files them
+    // under, so they're kept and labelled rather than dropped. Wildfire
+    // and drought alerts still require the Bangladesh mention.
+    return mentionsBangladesh(alert) ||
+        crossBorderEventTypes.contains(alert.eventType);
   }
 
   static bool _inBangladeshBox(double lat, double lon) =>
@@ -192,6 +242,45 @@ class GdacsAlert {
   /// Whether this alert names Bangladesh. False means it is a cross-border
   /// hazard kept for relevance but labelled as being outside the country.
   bool get isBangladesh => GdacsService.mentionsBangladesh(this);
+
+  /// Parse one event of the search API. Null without a title or a position.
+  static GdacsAlert? tryParseFeature(Map<String, dynamic> f) {
+    try {
+      final p = f['properties'] as Map<String, dynamic>;
+      final at = (f['geometry'] as Map<String, dynamic>)['coordinates'] as List;
+      final title = (p['name'] ?? p['description']) as String?;
+      if (title == null || title.isEmpty) return null;
+      // The API gives UTC without saying so.
+      DateTime? utc(Object? raw) =>
+          raw is String ? DateTime.tryParse('${raw}Z') : null;
+      return GdacsAlert(
+        title: title,
+        description: [
+          p['country'],
+          (p['severitydata'] as Map?)?['severitytext'],
+        ].whereType<String>().join('. '),
+        link: (p['url'] as Map?)?['report'] as String?,
+        pubDate: utc(p['fromdate']),
+        latitude: (at[1] as num).toDouble(),
+        longitude: (at[0] as num).toDouble(),
+        severity: switch ('${p['alertlevel']}'.toLowerCase()) {
+          'red' => GdacsSeverity.red,
+          'orange' => GdacsSeverity.orange,
+          'green' => GdacsSeverity.green,
+          _ => GdacsSeverity.unknown,
+        },
+        eventType: '${p['eventtype']}'.toUpperCase(),
+        isCurrent: switch ('${p['iscurrent']}'.toLowerCase()) {
+          'true' => true,
+          'false' => false,
+          _ => null,
+        },
+        toDate: utc(p['todate']),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Parse a single `item` block. Returns null if required
   /// fields are missing (title, georss:point).

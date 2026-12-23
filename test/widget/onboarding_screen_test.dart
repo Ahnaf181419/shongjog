@@ -130,8 +130,8 @@ void main() {
         await settle(tester);
       }
       final allow = find.text('অনুমতি দিন', skipOffstage: false);
-      expect(allow, findsNWidgets(3));
-      for (var i = 0; i < 3; i++) {
+      expect(allow, findsNWidgets(4));
+      for (var i = 0; i < 4; i++) {
         final r = tester.getRect(allow.at(i));
         expect(r.left >= 0 && r.right <= 360, isTrue, reason: '$r');
       }

@@ -8,8 +8,6 @@ import 'core/prompt_cache_warmer.dart';
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter/material.dart';
-import 'package:flutter_gemma/flutter_gemma.dart';
-import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'package:image_picker_android/image_picker_android.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
@@ -19,7 +17,6 @@ import 'core/admin_broadcast_service.dart';
 import 'core/connectivity_provider.dart';
 import 'core/community_report_service.dart';
 import 'core/device_registry_service.dart';
-import 'core/embedder_service.dart';
 import 'core/firebase_auth_service.dart';
 import 'core/local_notification_service.dart';
 import 'core/model_manager.dart';
@@ -40,10 +37,6 @@ Future<void> main() async {
   // Restore the persisted locale before any locale-dependent warm-up so
   // the first frame already renders in the user's chosen language.
   await localeController.ensureLoaded();
-
-  // Prime every locale-dependent asset cache (quick cards, districts,
-  // and the six prompt-string bundles) and listen for language switches.
-  await PromptCacheWarmer(localeController).start();
 
   // Global error handlers — capture uncaught errors in release mode where
   // debugPrint is a no-op. Without this, errors vanish silently on a
@@ -75,27 +68,18 @@ Future<void> main() async {
     }
   }
 
-  // flutter_gemma 1.x is modular and registers NO inference engine on its own,
-  // so this must run before any getActiveModel() call or it throws "add the
-  // engine package". LiteRtLmEngine reads `.litertlm` over FFI — the only
-  // Android path for Gemma 4 (its lone `.task` is a web/WASM build).
-  try {
-    await FlutterGemma.initialize(inferenceEngines: [LiteRtLmEngine()]);
-  } catch (e) {
-    debugPrint('FlutterGemma.initialize failed: $e');
-  }
-  try {
-    await connectivityProvider.initialize();
-  } catch (e) {
-    debugPrint('Connectivity init failed: $e');
-  }
+  // Nothing below may stand in front of the first frame: only the locale is
+  // awaited. Each part tells its own listeners when it is ready.
+  unawaited(PromptCacheWarmer(localeController).start());
+  unawaited(connectivityProvider.initialize().catchError(
+      (Object e) => debugPrint('Connectivity init failed: $e')));
+
   // Network-dependent boot (Firebase, auth, remote key, notifications,
   // broadcasts, device registry, model auto-select) runs BEHIND the first
   // frame, not in front of it. The awaited chain used to hold main()
   // hostage before runApp() — on flaky rural 2G that is seconds to
   // tens-of-seconds of black screen, on precisely the networks this app
-  // targets. The splash (1.6s) covers most of the work; every step is
-  // non-fatal and the offline core never depended on any of them.
+  // targets. Every step is non-fatal and the offline core never depended on any of them.
   unawaited(_initBackendServices());
 
   // Deliberately NOT `dart:io`'s Platform.isAndroid. That compiles fine for
@@ -107,11 +91,8 @@ Future<void> main() async {
   // legitimately be `android` in a mobile browser where this plugin has no
   // implementation.
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-    try {
-      await FlutterDisplayMode.setHighRefreshRate();
-    } catch (e) {
-      debugPrint('FlutterDisplayMode failed: $e');
-    }
+    unawaited(FlutterDisplayMode.setHighRefreshRate().catchError(
+        (Object e) => debugPrint('FlutterDisplayMode failed: $e')));
   }
   runApp(const ShongjogApp());
 }
@@ -211,56 +192,4 @@ Future<void> _initBackendServices() async {
   } catch (e) {
     debugPrint('CommunityReportService init failed: $e');
   }
-  // Warm the engine in the background, so the FIRST AI tap doesn't pay for it.
-  //
-  // `autoSelectBestModel()` only flips state to `ready` when the weights are
-  // on disk — it never loads them, so `isReady` returns true while `_model`
-  // is still null. The full `getActiveModel()` load (2.5 GB mmap + tensor
-  // allocation, documented at 3–10s and guarded by a 60s ceiling) was
-  // therefore paid by whichever AI tool the user happened to open first, on
-  // top of that tool's own generation time — and because the state already
-  // said "ready", the UI had no way to show that a model load was even
-  // happening. It just looked like the tool was slow.
-  //
-  // Deliberately NOT awaited: this must not delay the first frame. Errors
-  // are swallowed because a failed warm-up costs nothing — `generate()` calls
-  // `initialize()` itself and will simply retry the load on demand, exactly
-  // as it did before.
-  unawaited(Future(() async {
-    try {
-      if (await modelManager.isAnyOnDisk()) {
-        final sw = Stopwatch()..start();
-        await modelManager.initialize();
-        debugPrint('[warmup] model ready in ${sw.elapsedMilliseconds}ms');
-      }
-    } catch (e) {
-      debugPrint('[warmup] deferred model load failed (non-fatal): $e');
-    }
-  }));
-  // Same pattern for the semantic-search embedder (EmbeddingGemma 300M):
-  // never delays the first frame, never fatal — when absent or broken the
-  // chat silently uses keyword retrieval.
-  //
-  // For prebuilt APKs (EMBEDDER_SOURCE=asset) the model ships in the
-  // APK assets, but flutter_gemma still needs us to call install() once
-  // to copy it into its docs directory. We do that here, then refresh
-  // the status + create the live Embedder so the first chat message
-  // doesn't pay the install cost.
-  unawaited(Future(() async {
-    try {
-      if (embedderService.source == EmbedderSource.asset) {
-        // Prebuilt APK: install copies the bundled asset into the docs
-        // dir. Idempotent — if it's already there, the plugin no-ops.
-        await embedderService.install();
-      }
-      await embedderService.refreshStatus();
-      if (embedderService.status == EmbedderStatus.ready) {
-        final sw = Stopwatch()..start();
-        await embedderService.createEmbedder();
-        debugPrint('[warmup] embedder ready in ${sw.elapsedMilliseconds}ms');
-      }
-    } catch (e) {
-      debugPrint('[warmup] embedder load failed (non-fatal): $e');
-    }
-  }));
 }

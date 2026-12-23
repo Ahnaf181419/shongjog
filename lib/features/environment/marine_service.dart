@@ -1,6 +1,4 @@
-import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/widgets.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -15,17 +13,9 @@ import '../../l10n/app_localizations.dart';
 /// and coastal shelter managers use wave height to decide whether to
 /// stay ashore. Degrades to null when offline.
 class MarineService {
-  static const _timeout = Duration(seconds: 10);
-
-  /// Fetch a 3-day marine forecast for [lat], [lon] over the Bay of
-  /// Bengal. Returns null on offline / any failure.
-  static Future<MarineSnapshot?> fetch({
-    required double lat,
-    required double lon,
-    bool isOnline = true,
-  }) async {
-    if (!isOnline) return null;
-    final uri = Uri.parse(
+  /// 3-day marine forecast for a point.
+  static Uri uri({required double lat, required double lon}) =>
+      Uri.parse(
       'https://marine-api.open-meteo.com/v1/marine'
       '?latitude=$lat'
       '&longitude=$lon'
@@ -33,29 +23,15 @@ class MarineService {
       '&timezone=Asia/Dhaka'
       '&forecast_days=3',
     );
-    final client = HttpClient();
+
+  /// Null when [body] is not a usable answer.
+  static MarineSnapshot? parse(String body) {
     try {
-      client.connectionTimeout = _timeout;
-      final req = await client.getUrl(uri);
-      final res = await req.close().timeout(_timeout);
-      if (res.statusCode != 200) return null;
-      final body = await res
-          .transform(utf8.decoder)
-          .toList()
-          .then((chunks) => chunks.join());
-      final json = jsonDecode(body);
-      if (json is! Map<String, dynamic>) return null;
-      final daily = json['daily'] as Map<String, dynamic>?;
-      if (daily == null) return null;
-      return MarineSnapshot.fromOpenMeteo(daily);
-    } on TimeoutException {
-      return null;
-    } on SocketException {
-      return null;
+      return MarineSnapshot.fromOpenMeteo(
+          (jsonDecode(body) as Map<String, dynamic>)['daily']
+              as Map<String, dynamic>);
     } catch (_) {
       return null;
-    } finally {
-      client.close();
     }
   }
 }
@@ -79,11 +55,12 @@ class MarineSnapshot {
 
     final List<MarineDay> out = [];
     for (var i = 0; i < times.length && i < 3; i++) {
+      // No height is not a calm sea.
+      if (i >= heights.length || heights[i] is! num) continue;
       out.add(
         MarineDay(
           date: DateTime.tryParse(times[i]) ?? DateTime.now(),
-          waveHeightMaxM:
-              i < heights.length ? (heights[i] as num?)?.toDouble() ?? 0 : 0,
+          waveHeightMaxM: (heights[i] as num).toDouble(),
           waveDirectionDeg:
               i < dirs.length ? (dirs[i] as num?)?.toDouble() ?? 0 : 0,
           windWaveHeightMaxM: i < windHeights.length
