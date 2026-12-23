@@ -3275,4 +3275,402 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get warnMissingDesc =>
       'এটি এখনো চালু থাকতে পারে। ইন্টারনেট চালু করে আবার চেষ্টা করুন।';
+
+  @override
+  String pairDangerProven(String danger, String phone) {
+    return '$danger · $phone\nতার নিজের ফোন থেকে পাঠানো';
+  }
+
+  @override
+  String pairSafeProven(String name) {
+    return '$name নিরাপদ আছেন';
+  }
+
+  @override
+  String pairSafeClaimed(String name) {
+    return '$name বলছেন, তিনি নিরাপদ';
+  }
+
+  @override
+  String get pairVerified => 'যাচাই করা: তার নিজের ফোন থেকে';
+
+  @override
+  String get pairNotVerified => 'যাচাই করা হয়নি';
+
+  @override
+  String get pairOpenMap => 'ম্যাপে দেখুন';
+
+  @override
+  String get pairTitle => 'পরিবারের ফোন যুক্ত করুন';
+
+  @override
+  String get pairWhy =>
+      'ফোন যুক্ত থাকলে “আমি নিরাপদ” বা “আমি বিপদে” বার্তা সত্যিই আপনার পরিবারের ফোন থেকে এসেছে কি না, অ্যাপ তা বলতে পারে। এতে ইন্টারনেট লাগে না।';
+
+  @override
+  String get pairMine => 'আমার কোড';
+
+  @override
+  String get pairHow =>
+      'অন্য ফোনের ক্যামেরা খুলে এই কোডের দিকে ধরতে বলুন। তাতে সংযোগ খুলবে।';
+
+  @override
+  String get pairMyNumber => 'আমার ছয় সংখ্যা';
+
+  @override
+  String get pairCameraFails =>
+      'ক্যামেরায় কিছু না খুললে কোডটি এসএমএসে পাঠান বা কপি করুন। তারা এই পাতায় সেটি পেস্ট করবেন।';
+
+  @override
+  String get pairSendSms => 'এসএমএসে পাঠান';
+
+  @override
+  String pairSmsBody(String link) {
+    return 'সংযোগ অ্যাপে আমাকে যুক্ত করুন। এই লিংক খুলুন, অথবা পুরো বার্তাটি কপি করে অ্যাপের “পরিবারের ফোন যুক্ত করুন” পাতায় পেস্ট করুন:\n$link';
+  }
+
+  @override
+  String get pairCopy => 'কোড কপি করুন';
+
+  @override
+  String get pairCopied => 'কোড কপি হয়েছে';
+
+  @override
+  String get pairNeedsName =>
+      'আগে আপনার নাম লিখুন, যাতে পরিবার চিনতে পারে কে যুক্ত হচ্ছেন।';
+
+  @override
+  String get pairNoKey =>
+      'এই ফোন এখন গোপন কোড রাখতে পারছে না। আপনার বার্তা যাবে, তবে যাচাই করা যাবে না। পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get pairTheirs => 'তাদের কোড';
+
+  @override
+  String get pairTheirsHow =>
+      'তাদের ফোনেও এই পাতা খুলুন, তারপর আপনার ক্যামেরা দিয়ে তাদের কোড দেখুন।';
+
+  @override
+  String get pairPaste => 'পাওয়া কোড পেস্ট করুন';
+
+  @override
+  String get pairPasteField => 'বার্তা বা লিংক এখানে পেস্ট করুন';
+
+  @override
+  String get pairNext => 'পরবর্তী';
+
+  @override
+  String get pairAsks => 'যুক্ত হতে চান';
+
+  @override
+  String get pairNoPhone => 'ফোন নম্বর দেওয়া নেই';
+
+  @override
+  String get pairTheirNumber => 'তাদের ছয় সংখ্যা';
+
+  @override
+  String get pairCompare =>
+      'তাদের জিজ্ঞেস করুন, তাদের ফোনে “আমার ছয় সংখ্যা” কত। না মিললে যুক্ত করবেন না: কোডটি অন্য কারও হতে পারে।';
+
+  @override
+  String get pairWho => 'ইনি কে?';
+
+  @override
+  String get pairNewPerson => 'তালিকায় নেই, নতুন যোগ করুন';
+
+  @override
+  String get pairRelation => 'পরিবার';
+
+  @override
+  String pairReplaceWarning(String name) {
+    return '$name আগে থেকেই অন্য একটি ফোনে যুক্ত আছেন। নতুন ফোন নিলে বা অ্যাপ আবার বসালে এমন হয়। নিশ্চিত না হলে আগে তাকে ফোন করুন। বদলালে তার আগের ফোনের বার্তা আর যাচাই করা দেখাবে না।';
+  }
+
+  @override
+  String get pairAdd => 'সংখ্যা মিলেছে, যুক্ত করুন';
+
+  @override
+  String get pairReplace => 'সংখ্যা মিলেছে, ফোন বদলান';
+
+  @override
+  String get pairDont => 'যুক্ত করবেন না';
+
+  @override
+  String get pairDone => 'যুক্ত হয়েছে। এবার আপনার কোড তাদের দেখান।';
+
+  @override
+  String get pairFailed => 'যুক্ত করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String pairAlready(String name) {
+    return '$name আগেই যুক্ত আছেন।';
+  }
+
+  @override
+  String get pairOwnLink =>
+      'এটি আপনার নিজের কোড। অন্য ফোন দিয়ে এটি খুলতে হবে।';
+
+  @override
+  String get pairBadLink => 'এই কোড ঠিক নেই';
+
+  @override
+  String get pairBadLinkDesc =>
+      'কোডটি কেটে গেছে বা বদলে গেছে। তাদের আবার পাঠাতে বলুন, অথবা তাদের ফোন থেকে সরাসরি দেখুন।';
+
+  @override
+  String get pairLockTitle => 'লক স্ক্রিনে তথ্য কার্ড';
+
+  @override
+  String get pairLockDesc => 'ফোন লক থাকলেও সাহায্যকারী পড়তে পারবেন';
+
+  @override
+  String get pairLockWarning =>
+      'যার হাতেই এই ফোন থাকবে, তিনি লক না খুলেই এই তথ্য পড়তে পারবেন।';
+
+  @override
+  String get pairLockLimits =>
+      'নিজে চালু না করলে এটি বন্ধ থাকে। ফোন বন্ধ করে চালু করলে কার্ডটি মুছে যায়, আর অ্যাপ একবার খুললে ফিরে আসে। চালু করার পর ফোন লক করে দেখে নিন। দেখা না গেলে ফোনের সেটিংসে লক স্ক্রিনে নোটিফিকেশন দেখানো চালু করুন।';
+
+  @override
+  String get pairLockNobody => 'আগে পরিবারে অন্তত একজনকে যোগ করুন।';
+
+  @override
+  String get pairLockPerson => 'কার তথ্য?';
+
+  @override
+  String get pairLockFields => 'কী কী দেখাবে?';
+
+  @override
+  String get pairLockCall => 'কাকে ফোন করতে হবে?';
+
+  @override
+  String get pairLockNoCall => 'কোনো নম্বর দেখাবে না';
+
+  @override
+  String get pairLockPreview => 'লক স্ক্রিনে যা দেখা যাবে';
+
+  @override
+  String get pairLockEmpty => 'দেখানোর মতো কোনো তথ্য নেই';
+
+  @override
+  String get pairLockOn => 'লক স্ক্রিনে দেখান';
+
+  @override
+  String get pairLockUpdate => 'নতুন করে দেখান';
+
+  @override
+  String get pairLockOff => 'লক স্ক্রিন থেকে সরান';
+
+  @override
+  String get pairLockDone => 'কার্ড চালু হয়েছে। ফোন লক করে দেখে নিন।';
+
+  @override
+  String get pairLockRemoved => 'কার্ড সরানো হয়েছে';
+
+  @override
+  String get pairLockFailed =>
+      'কার্ড দেখানো যায়নি। ফোনের সেটিংসে এই অ্যাপের নোটিফিকেশন চালু আছে কি না দেখুন।';
+
+  @override
+  String get myDataTitle => 'আমার তথ্য';
+
+  @override
+  String get myDataTileDesc => 'কপি রাখা, ফিরিয়ে আনা বা মুছে ফেলা';
+
+  @override
+  String get myDataIntro =>
+      'আপনার লেখা তথ্য এই ফোনেই থাকে। ফোন হারালে বা বদলালে তা ফিরে পেতে একটি কপি রাখুন।';
+
+  @override
+  String get myDataBackup => 'কপি রাখুন';
+
+  @override
+  String get myDataBackupDesc =>
+      'পরিবার, জায়গা, পরিচিতি, প্রস্তুতি ও সেটিংস একটি ফাইলে থাকবে। ফাইলটি পাসওয়ার্ড দিয়ে বন্ধ থাকবে।';
+
+  @override
+  String get myDataNotInside =>
+      'ফাইলে থাকবে না: ছবি, কাছের ফোনের সঙ্গে চ্যাট, এই ফোনের গোপন কোড ও এপিআই কী। নতুন ফোনে পরিবারের সঙ্গে আবার যুক্ত হতে হবে।';
+
+  @override
+  String get myDataWithChat => 'সহায়কের সঙ্গে চ্যাটও রাখুন';
+
+  @override
+  String get myDataBackupMake => 'ফাইল তৈরি করুন';
+
+  @override
+  String get myDataRestore => 'কপি ফিরিয়ে আনুন';
+
+  @override
+  String get myDataRestoreDesc =>
+      'ফাইল খুলে আগে দেখাবে ভেতরে কী আছে। আপনি রাজি না হওয়া পর্যন্ত কিছু বদলাবে না।';
+
+  @override
+  String get myDataRestoreOpen => 'ফাইল খুলুন';
+
+  @override
+  String get myDataDelete => 'আমার তথ্য মুছুন';
+
+  @override
+  String get myDataDeleteDesc => 'এই ফোন থেকে সব মুছে নতুন করে শুরু';
+
+  @override
+  String get myDataSaving => 'ফাইল তৈরি হচ্ছে। কিছুক্ষণ লাগতে পারে।';
+
+  @override
+  String get myDataSaved => 'ফাইল রাখা হয়েছে। পাসওয়ার্ডটি মনে রাখুন।';
+
+  @override
+  String get myDataNotSaved => 'ফাইল রাখা হয়নি';
+
+  @override
+  String get myDataSaveFailed =>
+      'ফাইল তৈরি করা যায়নি, তাই কোনো কপি নেই। আবার চেষ্টা করুন।';
+
+  @override
+  String get myDataOpening => 'ফাইল খোলা হচ্ছে। কিছুক্ষণ লাগতে পারে।';
+
+  @override
+  String get myDataNotABackup => 'এটি সংযোগ অ্যাপের ফাইল নয়। কিছু বদলায়নি।';
+
+  @override
+  String get myDataNewer =>
+      'ফাইলটি অ্যাপের নতুন সংস্করণে তৈরি। আগে অ্যাপ হালনাগাদ করুন। কিছু বদলায়নি।';
+
+  @override
+  String get myDataDamaged =>
+      'ফাইলটি নষ্ট হয়ে গেছে, তাই পড়া যাচ্ছে না। কিছু বদলায়নি।';
+
+  @override
+  String get myDataWrongPassword => 'পাসওয়ার্ড মেলেনি। কিছু বদলায়নি।';
+
+  @override
+  String get myDataOpenFailed => 'ফাইল খোলা যায়নি। কিছু বদলায়নি।';
+
+  @override
+  String get myDataPassword => 'পাসওয়ার্ড';
+
+  @override
+  String get myDataPasswordNew => 'একটি পাসওয়ার্ড দিন';
+
+  @override
+  String get myDataPasswordAgain => 'পাসওয়ার্ড আবার লিখুন';
+
+  @override
+  String get myDataPasswordShow => 'পাসওয়ার্ড দেখান';
+
+  @override
+  String get myDataPasswordWarning =>
+      'পাসওয়ার্ড ভুলে গেলে ফাইলটি আর কেউ খুলতে পারবে না, আমরাও না।';
+
+  @override
+  String myDataPasswordShort(String count) {
+    return 'অন্তত $countটি অক্ষর দিন';
+  }
+
+  @override
+  String get myDataPasswordDiffers => 'দুইবার একই পাসওয়ার্ড লেখা হয়নি';
+
+  @override
+  String myDataMade(String date) {
+    return 'কপি রাখার তারিখ: $date';
+  }
+
+  @override
+  String get myDataReplaceWarning =>
+      'টিক দেওয়া অংশে এই ফোনে এখন যা আছে, তা মুছে ফাইলের তথ্য বসবে। যা রাখতে চান, তার টিক তুলে দিন।';
+
+  @override
+  String myDataCount(String there) {
+    return 'ফাইলে $thereটি';
+  }
+
+  @override
+  String myDataCounts(String there, String here) {
+    return 'ফাইলে $thereটি, এই ফোনে এখন $hereটি';
+  }
+
+  @override
+  String get myDataAskAgain =>
+      'স্বাস্থ্যের তথ্য অনলাইনে পাঠানো বা লক স্ক্রিনে দেখানোর অনুমতি ফাইল থেকে আসে না। লাগলে আবার চালু করুন।';
+
+  @override
+  String get myDataReplace => 'টিক দেওয়া অংশ বদলে দিন';
+
+  @override
+  String get myDataRestoring => 'তথ্য ফিরিয়ে আনা হচ্ছে';
+
+  @override
+  String get myDataRestoreFailed =>
+      'ফিরিয়ে আনা যায়নি। আগের তথ্য আবার বসানো হয়েছে, একবার দেখে নিন।';
+
+  @override
+  String get myDataRestored => 'তথ্য ফিরে এসেছে';
+
+  @override
+  String get myDataGroupMe => 'আমার নাম, নম্বর ও জেলা';
+
+  @override
+  String get myDataGroupFamily => 'পরিবারের সদস্য';
+
+  @override
+  String get myDataGroupPlaces => 'জায়গা';
+
+  @override
+  String get myDataGroupContacts => 'জরুরি পরিচিতি';
+
+  @override
+  String get myDataGroupPlans => 'প্রস্তুতি ও পরিকল্পনা';
+
+  @override
+  String get myDataGroupSettings => 'সেটিংস';
+
+  @override
+  String get myDataGroupChat => 'সহায়কের সঙ্গে চ্যাট';
+
+  @override
+  String myDataSmsWaiting(String count) {
+    return '$countটি জরুরি বার্তা এখনো পাঠানো হয়নি। মুছলে সেগুলো আর যাবে না।';
+  }
+
+  @override
+  String get myDataGoes => 'যা মুছে যাবে';
+
+  @override
+  String get myDataGoesList =>
+      '• নাম, নম্বর, ছবি ও জেলা\n• পরিবার ও তাদের স্বাস্থ্যের তথ্য\n• জায়গা, পরিচিতি, প্রস্তুতি ও পরিকল্পনা\n• সব চ্যাট, ভয়েস, ছবি ও ভিডিও\n• পাঠানো বাকি থাকা বার্তা ও রিপোর্ট\n• নোটিফিকেশন ও লক স্ক্রিনের কার্ড\n• সেটিংস, এপিআই কী ও এই ফোনের গোপন কোড';
+
+  @override
+  String get myDataStays => 'যা মুছবে না';
+
+  @override
+  String get myDataStaysList =>
+      '• আগে পাঠানো এসএমএস ও বার্তা\n• অনলাইনে পাঠানো রিপোর্ট এবং অ্যাপের অনলাইন পরিচয় নম্বর\n• গ্যালারিতে রাখা ছবি\n• আপনার রাখা কপির ফাইল';
+
+  @override
+  String get myDataModel => 'ডাউনলোড করা এআই মডেলও মুছুন';
+
+  @override
+  String get myDataModelDesc => 'এটি অনেক বড় ফাইল। এতে আপনার কোনো তথ্য নেই।';
+
+  @override
+  String get myDataUnderstood => 'বুঝেছি, এটি আর ফেরানো যাবে না';
+
+  @override
+  String get myDataHold => 'মুছতে চেপে ধরে রাখুন';
+
+  @override
+  String get myDataHoldHint => 'মুছতে হলে বোতামটি চেপে ধরে রাখুন';
+
+  @override
+  String get myDataDeleting => 'মুছে ফেলা হচ্ছে';
+
+  @override
+  String get myDataDeleteFailed => 'সবকিছু মোছা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get myDataDeleted => 'আপনার তথ্য মুছে ফেলা হয়েছে';
+
+  @override
+  String get myDataReopen => 'অ্যাপ বন্ধ করে আবার খুলুন।';
 }

@@ -6058,6 +6058,708 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'এটি এখনো চালু থাকতে পারে। ইন্টারনেট চালু করে আবার চেষ্টা করুন।'**
   String get warnMissingDesc;
+
+  /// No description provided for @pairDangerProven.
+  ///
+  /// In bn, this message translates to:
+  /// **'{danger} · {phone}\nতার নিজের ফোন থেকে পাঠানো'**
+  String pairDangerProven(String danger, String phone);
+
+  /// No description provided for @pairSafeProven.
+  ///
+  /// In bn, this message translates to:
+  /// **'{name} নিরাপদ আছেন'**
+  String pairSafeProven(String name);
+
+  /// No description provided for @pairSafeClaimed.
+  ///
+  /// In bn, this message translates to:
+  /// **'{name} বলছেন, তিনি নিরাপদ'**
+  String pairSafeClaimed(String name);
+
+  /// No description provided for @pairVerified.
+  ///
+  /// In bn, this message translates to:
+  /// **'যাচাই করা: তার নিজের ফোন থেকে'**
+  String get pairVerified;
+
+  /// No description provided for @pairNotVerified.
+  ///
+  /// In bn, this message translates to:
+  /// **'যাচাই করা হয়নি'**
+  String get pairNotVerified;
+
+  /// No description provided for @pairOpenMap.
+  ///
+  /// In bn, this message translates to:
+  /// **'ম্যাপে দেখুন'**
+  String get pairOpenMap;
+
+  /// No description provided for @pairTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবারের ফোন যুক্ত করুন'**
+  String get pairTitle;
+
+  /// No description provided for @pairWhy.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফোন যুক্ত থাকলে “আমি নিরাপদ” বা “আমি বিপদে” বার্তা সত্যিই আপনার পরিবারের ফোন থেকে এসেছে কি না, অ্যাপ তা বলতে পারে। এতে ইন্টারনেট লাগে না।'**
+  String get pairWhy;
+
+  /// No description provided for @pairMine.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার কোড'**
+  String get pairMine;
+
+  /// No description provided for @pairHow.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্য ফোনের ক্যামেরা খুলে এই কোডের দিকে ধরতে বলুন। তাতে সংযোগ খুলবে।'**
+  String get pairHow;
+
+  /// No description provided for @pairMyNumber.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার ছয় সংখ্যা'**
+  String get pairMyNumber;
+
+  /// No description provided for @pairCameraFails.
+  ///
+  /// In bn, this message translates to:
+  /// **'ক্যামেরায় কিছু না খুললে কোডটি এসএমএসে পাঠান বা কপি করুন। তারা এই পাতায় সেটি পেস্ট করবেন।'**
+  String get pairCameraFails;
+
+  /// No description provided for @pairSendSms.
+  ///
+  /// In bn, this message translates to:
+  /// **'এসএমএসে পাঠান'**
+  String get pairSendSms;
+
+  /// No description provided for @pairSmsBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংযোগ অ্যাপে আমাকে যুক্ত করুন। এই লিংক খুলুন, অথবা পুরো বার্তাটি কপি করে অ্যাপের “পরিবারের ফোন যুক্ত করুন” পাতায় পেস্ট করুন:\n{link}'**
+  String pairSmsBody(String link);
+
+  /// No description provided for @pairCopy.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোড কপি করুন'**
+  String get pairCopy;
+
+  /// No description provided for @pairCopied.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোড কপি হয়েছে'**
+  String get pairCopied;
+
+  /// No description provided for @pairNeedsName.
+  ///
+  /// In bn, this message translates to:
+  /// **'আগে আপনার নাম লিখুন, যাতে পরিবার চিনতে পারে কে যুক্ত হচ্ছেন।'**
+  String get pairNeedsName;
+
+  /// No description provided for @pairNoKey.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ফোন এখন গোপন কোড রাখতে পারছে না। আপনার বার্তা যাবে, তবে যাচাই করা যাবে না। পরে আবার চেষ্টা করুন।'**
+  String get pairNoKey;
+
+  /// No description provided for @pairTheirs.
+  ///
+  /// In bn, this message translates to:
+  /// **'তাদের কোড'**
+  String get pairTheirs;
+
+  /// No description provided for @pairTheirsHow.
+  ///
+  /// In bn, this message translates to:
+  /// **'তাদের ফোনেও এই পাতা খুলুন, তারপর আপনার ক্যামেরা দিয়ে তাদের কোড দেখুন।'**
+  String get pairTheirsHow;
+
+  /// No description provided for @pairPaste.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাওয়া কোড পেস্ট করুন'**
+  String get pairPaste;
+
+  /// No description provided for @pairPasteField.
+  ///
+  /// In bn, this message translates to:
+  /// **'বার্তা বা লিংক এখানে পেস্ট করুন'**
+  String get pairPasteField;
+
+  /// No description provided for @pairNext.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরবর্তী'**
+  String get pairNext;
+
+  /// No description provided for @pairAsks.
+  ///
+  /// In bn, this message translates to:
+  /// **'যুক্ত হতে চান'**
+  String get pairAsks;
+
+  /// No description provided for @pairNoPhone.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফোন নম্বর দেওয়া নেই'**
+  String get pairNoPhone;
+
+  /// No description provided for @pairTheirNumber.
+  ///
+  /// In bn, this message translates to:
+  /// **'তাদের ছয় সংখ্যা'**
+  String get pairTheirNumber;
+
+  /// No description provided for @pairCompare.
+  ///
+  /// In bn, this message translates to:
+  /// **'তাদের জিজ্ঞেস করুন, তাদের ফোনে “আমার ছয় সংখ্যা” কত। না মিললে যুক্ত করবেন না: কোডটি অন্য কারও হতে পারে।'**
+  String get pairCompare;
+
+  /// No description provided for @pairWho.
+  ///
+  /// In bn, this message translates to:
+  /// **'ইনি কে?'**
+  String get pairWho;
+
+  /// No description provided for @pairNewPerson.
+  ///
+  /// In bn, this message translates to:
+  /// **'তালিকায় নেই, নতুন যোগ করুন'**
+  String get pairNewPerson;
+
+  /// No description provided for @pairRelation.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবার'**
+  String get pairRelation;
+
+  /// No description provided for @pairReplaceWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'{name} আগে থেকেই অন্য একটি ফোনে যুক্ত আছেন। নতুন ফোন নিলে বা অ্যাপ আবার বসালে এমন হয়। নিশ্চিত না হলে আগে তাকে ফোন করুন। বদলালে তার আগের ফোনের বার্তা আর যাচাই করা দেখাবে না।'**
+  String pairReplaceWarning(String name);
+
+  /// No description provided for @pairAdd.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংখ্যা মিলেছে, যুক্ত করুন'**
+  String get pairAdd;
+
+  /// No description provided for @pairReplace.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংখ্যা মিলেছে, ফোন বদলান'**
+  String get pairReplace;
+
+  /// No description provided for @pairDont.
+  ///
+  /// In bn, this message translates to:
+  /// **'যুক্ত করবেন না'**
+  String get pairDont;
+
+  /// No description provided for @pairDone.
+  ///
+  /// In bn, this message translates to:
+  /// **'যুক্ত হয়েছে। এবার আপনার কোড তাদের দেখান।'**
+  String get pairDone;
+
+  /// No description provided for @pairFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'যুক্ত করা যায়নি। আবার চেষ্টা করুন।'**
+  String get pairFailed;
+
+  /// No description provided for @pairAlready.
+  ///
+  /// In bn, this message translates to:
+  /// **'{name} আগেই যুক্ত আছেন।'**
+  String pairAlready(String name);
+
+  /// No description provided for @pairOwnLink.
+  ///
+  /// In bn, this message translates to:
+  /// **'এটি আপনার নিজের কোড। অন্য ফোন দিয়ে এটি খুলতে হবে।'**
+  String get pairOwnLink;
+
+  /// No description provided for @pairBadLink.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই কোড ঠিক নেই'**
+  String get pairBadLink;
+
+  /// No description provided for @pairBadLinkDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোডটি কেটে গেছে বা বদলে গেছে। তাদের আবার পাঠাতে বলুন, অথবা তাদের ফোন থেকে সরাসরি দেখুন।'**
+  String get pairBadLinkDesc;
+
+  /// No description provided for @pairLockTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'লক স্ক্রিনে তথ্য কার্ড'**
+  String get pairLockTitle;
+
+  /// No description provided for @pairLockDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফোন লক থাকলেও সাহায্যকারী পড়তে পারবেন'**
+  String get pairLockDesc;
+
+  /// No description provided for @pairLockWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'যার হাতেই এই ফোন থাকবে, তিনি লক না খুলেই এই তথ্য পড়তে পারবেন।'**
+  String get pairLockWarning;
+
+  /// No description provided for @pairLockLimits.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিজে চালু না করলে এটি বন্ধ থাকে। ফোন বন্ধ করে চালু করলে কার্ডটি মুছে যায়, আর অ্যাপ একবার খুললে ফিরে আসে। চালু করার পর ফোন লক করে দেখে নিন। দেখা না গেলে ফোনের সেটিংসে লক স্ক্রিনে নোটিফিকেশন দেখানো চালু করুন।'**
+  String get pairLockLimits;
+
+  /// No description provided for @pairLockNobody.
+  ///
+  /// In bn, this message translates to:
+  /// **'আগে পরিবারে অন্তত একজনকে যোগ করুন।'**
+  String get pairLockNobody;
+
+  /// No description provided for @pairLockPerson.
+  ///
+  /// In bn, this message translates to:
+  /// **'কার তথ্য?'**
+  String get pairLockPerson;
+
+  /// No description provided for @pairLockFields.
+  ///
+  /// In bn, this message translates to:
+  /// **'কী কী দেখাবে?'**
+  String get pairLockFields;
+
+  /// No description provided for @pairLockCall.
+  ///
+  /// In bn, this message translates to:
+  /// **'কাকে ফোন করতে হবে?'**
+  String get pairLockCall;
+
+  /// No description provided for @pairLockNoCall.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো নম্বর দেখাবে না'**
+  String get pairLockNoCall;
+
+  /// No description provided for @pairLockPreview.
+  ///
+  /// In bn, this message translates to:
+  /// **'লক স্ক্রিনে যা দেখা যাবে'**
+  String get pairLockPreview;
+
+  /// No description provided for @pairLockEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'দেখানোর মতো কোনো তথ্য নেই'**
+  String get pairLockEmpty;
+
+  /// No description provided for @pairLockOn.
+  ///
+  /// In bn, this message translates to:
+  /// **'লক স্ক্রিনে দেখান'**
+  String get pairLockOn;
+
+  /// No description provided for @pairLockUpdate.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন করে দেখান'**
+  String get pairLockUpdate;
+
+  /// No description provided for @pairLockOff.
+  ///
+  /// In bn, this message translates to:
+  /// **'লক স্ক্রিন থেকে সরান'**
+  String get pairLockOff;
+
+  /// No description provided for @pairLockDone.
+  ///
+  /// In bn, this message translates to:
+  /// **'কার্ড চালু হয়েছে। ফোন লক করে দেখে নিন।'**
+  String get pairLockDone;
+
+  /// No description provided for @pairLockRemoved.
+  ///
+  /// In bn, this message translates to:
+  /// **'কার্ড সরানো হয়েছে'**
+  String get pairLockRemoved;
+
+  /// No description provided for @pairLockFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'কার্ড দেখানো যায়নি। ফোনের সেটিংসে এই অ্যাপের নোটিফিকেশন চালু আছে কি না দেখুন।'**
+  String get pairLockFailed;
+
+  /// No description provided for @myDataTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার তথ্য'**
+  String get myDataTitle;
+
+  /// No description provided for @myDataTileDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'কপি রাখা, ফিরিয়ে আনা বা মুছে ফেলা'**
+  String get myDataTileDesc;
+
+  /// No description provided for @myDataIntro.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার লেখা তথ্য এই ফোনেই থাকে। ফোন হারালে বা বদলালে তা ফিরে পেতে একটি কপি রাখুন।'**
+  String get myDataIntro;
+
+  /// No description provided for @myDataBackup.
+  ///
+  /// In bn, this message translates to:
+  /// **'কপি রাখুন'**
+  String get myDataBackup;
+
+  /// No description provided for @myDataBackupDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবার, জায়গা, পরিচিতি, প্রস্তুতি ও সেটিংস একটি ফাইলে থাকবে। ফাইলটি পাসওয়ার্ড দিয়ে বন্ধ থাকবে।'**
+  String get myDataBackupDesc;
+
+  /// No description provided for @myDataNotInside.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইলে থাকবে না: ছবি, কাছের ফোনের সঙ্গে চ্যাট, এই ফোনের গোপন কোড ও এপিআই কী। নতুন ফোনে পরিবারের সঙ্গে আবার যুক্ত হতে হবে।'**
+  String get myDataNotInside;
+
+  /// No description provided for @myDataWithChat.
+  ///
+  /// In bn, this message translates to:
+  /// **'সহায়কের সঙ্গে চ্যাটও রাখুন'**
+  String get myDataWithChat;
+
+  /// No description provided for @myDataBackupMake.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইল তৈরি করুন'**
+  String get myDataBackupMake;
+
+  /// No description provided for @myDataRestore.
+  ///
+  /// In bn, this message translates to:
+  /// **'কপি ফিরিয়ে আনুন'**
+  String get myDataRestore;
+
+  /// No description provided for @myDataRestoreDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইল খুলে আগে দেখাবে ভেতরে কী আছে। আপনি রাজি না হওয়া পর্যন্ত কিছু বদলাবে না।'**
+  String get myDataRestoreDesc;
+
+  /// No description provided for @myDataRestoreOpen.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইল খুলুন'**
+  String get myDataRestoreOpen;
+
+  /// No description provided for @myDataDelete.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার তথ্য মুছুন'**
+  String get myDataDelete;
+
+  /// No description provided for @myDataDeleteDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ফোন থেকে সব মুছে নতুন করে শুরু'**
+  String get myDataDeleteDesc;
+
+  /// No description provided for @myDataSaving.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইল তৈরি হচ্ছে। কিছুক্ষণ লাগতে পারে।'**
+  String get myDataSaving;
+
+  /// No description provided for @myDataSaved.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইল রাখা হয়েছে। পাসওয়ার্ডটি মনে রাখুন।'**
+  String get myDataSaved;
+
+  /// No description provided for @myDataNotSaved.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইল রাখা হয়নি'**
+  String get myDataNotSaved;
+
+  /// No description provided for @myDataSaveFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইল তৈরি করা যায়নি, তাই কোনো কপি নেই। আবার চেষ্টা করুন।'**
+  String get myDataSaveFailed;
+
+  /// No description provided for @myDataOpening.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইল খোলা হচ্ছে। কিছুক্ষণ লাগতে পারে।'**
+  String get myDataOpening;
+
+  /// No description provided for @myDataNotABackup.
+  ///
+  /// In bn, this message translates to:
+  /// **'এটি সংযোগ অ্যাপের ফাইল নয়। কিছু বদলায়নি।'**
+  String get myDataNotABackup;
+
+  /// No description provided for @myDataNewer.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইলটি অ্যাপের নতুন সংস্করণে তৈরি। আগে অ্যাপ হালনাগাদ করুন। কিছু বদলায়নি।'**
+  String get myDataNewer;
+
+  /// No description provided for @myDataDamaged.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইলটি নষ্ট হয়ে গেছে, তাই পড়া যাচ্ছে না। কিছু বদলায়নি।'**
+  String get myDataDamaged;
+
+  /// No description provided for @myDataWrongPassword.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাসওয়ার্ড মেলেনি। কিছু বদলায়নি।'**
+  String get myDataWrongPassword;
+
+  /// No description provided for @myDataOpenFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইল খোলা যায়নি। কিছু বদলায়নি।'**
+  String get myDataOpenFailed;
+
+  /// No description provided for @myDataPassword.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাসওয়ার্ড'**
+  String get myDataPassword;
+
+  /// No description provided for @myDataPasswordNew.
+  ///
+  /// In bn, this message translates to:
+  /// **'একটি পাসওয়ার্ড দিন'**
+  String get myDataPasswordNew;
+
+  /// No description provided for @myDataPasswordAgain.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাসওয়ার্ড আবার লিখুন'**
+  String get myDataPasswordAgain;
+
+  /// No description provided for @myDataPasswordShow.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাসওয়ার্ড দেখান'**
+  String get myDataPasswordShow;
+
+  /// No description provided for @myDataPasswordWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাসওয়ার্ড ভুলে গেলে ফাইলটি আর কেউ খুলতে পারবে না, আমরাও না।'**
+  String get myDataPasswordWarning;
+
+  /// No description provided for @myDataPasswordShort.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্তত {count}টি অক্ষর দিন'**
+  String myDataPasswordShort(String count);
+
+  /// No description provided for @myDataPasswordDiffers.
+  ///
+  /// In bn, this message translates to:
+  /// **'দুইবার একই পাসওয়ার্ড লেখা হয়নি'**
+  String get myDataPasswordDiffers;
+
+  /// No description provided for @myDataMade.
+  ///
+  /// In bn, this message translates to:
+  /// **'কপি রাখার তারিখ: {date}'**
+  String myDataMade(String date);
+
+  /// No description provided for @myDataReplaceWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'টিক দেওয়া অংশে এই ফোনে এখন যা আছে, তা মুছে ফাইলের তথ্য বসবে। যা রাখতে চান, তার টিক তুলে দিন।'**
+  String get myDataReplaceWarning;
+
+  /// No description provided for @myDataCount.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইলে {there}টি'**
+  String myDataCount(String there);
+
+  /// No description provided for @myDataCounts.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইলে {there}টি, এই ফোনে এখন {here}টি'**
+  String myDataCounts(String there, String here);
+
+  /// No description provided for @myDataAskAgain.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্বাস্থ্যের তথ্য অনলাইনে পাঠানো বা লক স্ক্রিনে দেখানোর অনুমতি ফাইল থেকে আসে না। লাগলে আবার চালু করুন।'**
+  String get myDataAskAgain;
+
+  /// No description provided for @myDataReplace.
+  ///
+  /// In bn, this message translates to:
+  /// **'টিক দেওয়া অংশ বদলে দিন'**
+  String get myDataReplace;
+
+  /// No description provided for @myDataRestoring.
+  ///
+  /// In bn, this message translates to:
+  /// **'তথ্য ফিরিয়ে আনা হচ্ছে'**
+  String get myDataRestoring;
+
+  /// No description provided for @myDataRestoreFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফিরিয়ে আনা যায়নি। আগের তথ্য আবার বসানো হয়েছে, একবার দেখে নিন।'**
+  String get myDataRestoreFailed;
+
+  /// No description provided for @myDataRestored.
+  ///
+  /// In bn, this message translates to:
+  /// **'তথ্য ফিরে এসেছে'**
+  String get myDataRestored;
+
+  /// No description provided for @myDataGroupMe.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার নাম, নম্বর ও জেলা'**
+  String get myDataGroupMe;
+
+  /// No description provided for @myDataGroupFamily.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবারের সদস্য'**
+  String get myDataGroupFamily;
+
+  /// No description provided for @myDataGroupPlaces.
+  ///
+  /// In bn, this message translates to:
+  /// **'জায়গা'**
+  String get myDataGroupPlaces;
+
+  /// No description provided for @myDataGroupContacts.
+  ///
+  /// In bn, this message translates to:
+  /// **'জরুরি পরিচিতি'**
+  String get myDataGroupContacts;
+
+  /// No description provided for @myDataGroupPlans.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রস্তুতি ও পরিকল্পনা'**
+  String get myDataGroupPlans;
+
+  /// No description provided for @myDataGroupSettings.
+  ///
+  /// In bn, this message translates to:
+  /// **'সেটিংস'**
+  String get myDataGroupSettings;
+
+  /// No description provided for @myDataGroupChat.
+  ///
+  /// In bn, this message translates to:
+  /// **'সহায়কের সঙ্গে চ্যাট'**
+  String get myDataGroupChat;
+
+  /// No description provided for @myDataSmsWaiting.
+  ///
+  /// In bn, this message translates to:
+  /// **'{count}টি জরুরি বার্তা এখনো পাঠানো হয়নি। মুছলে সেগুলো আর যাবে না।'**
+  String myDataSmsWaiting(String count);
+
+  /// No description provided for @myDataGoes.
+  ///
+  /// In bn, this message translates to:
+  /// **'যা মুছে যাবে'**
+  String get myDataGoes;
+
+  /// No description provided for @myDataGoesList.
+  ///
+  /// In bn, this message translates to:
+  /// **'• নাম, নম্বর, ছবি ও জেলা\n• পরিবার ও তাদের স্বাস্থ্যের তথ্য\n• জায়গা, পরিচিতি, প্রস্তুতি ও পরিকল্পনা\n• সব চ্যাট, ভয়েস, ছবি ও ভিডিও\n• পাঠানো বাকি থাকা বার্তা ও রিপোর্ট\n• নোটিফিকেশন ও লক স্ক্রিনের কার্ড\n• সেটিংস, এপিআই কী ও এই ফোনের গোপন কোড'**
+  String get myDataGoesList;
+
+  /// No description provided for @myDataStays.
+  ///
+  /// In bn, this message translates to:
+  /// **'যা মুছবে না'**
+  String get myDataStays;
+
+  /// No description provided for @myDataStaysList.
+  ///
+  /// In bn, this message translates to:
+  /// **'• আগে পাঠানো এসএমএস ও বার্তা\n• অনলাইনে পাঠানো রিপোর্ট এবং অ্যাপের অনলাইন পরিচয় নম্বর\n• গ্যালারিতে রাখা ছবি\n• আপনার রাখা কপির ফাইল'**
+  String get myDataStaysList;
+
+  /// No description provided for @myDataModel.
+  ///
+  /// In bn, this message translates to:
+  /// **'ডাউনলোড করা এআই মডেলও মুছুন'**
+  String get myDataModel;
+
+  /// No description provided for @myDataModelDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'এটি অনেক বড় ফাইল। এতে আপনার কোনো তথ্য নেই।'**
+  String get myDataModelDesc;
+
+  /// No description provided for @myDataUnderstood.
+  ///
+  /// In bn, this message translates to:
+  /// **'বুঝেছি, এটি আর ফেরানো যাবে না'**
+  String get myDataUnderstood;
+
+  /// No description provided for @myDataHold.
+  ///
+  /// In bn, this message translates to:
+  /// **'মুছতে চেপে ধরে রাখুন'**
+  String get myDataHold;
+
+  /// No description provided for @myDataHoldHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'মুছতে হলে বোতামটি চেপে ধরে রাখুন'**
+  String get myDataHoldHint;
+
+  /// No description provided for @myDataDeleting.
+  ///
+  /// In bn, this message translates to:
+  /// **'মুছে ফেলা হচ্ছে'**
+  String get myDataDeleting;
+
+  /// No description provided for @myDataDeleteFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'সবকিছু মোছা যায়নি। আবার চেষ্টা করুন।'**
+  String get myDataDeleteFailed;
+
+  /// No description provided for @myDataDeleted.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার তথ্য মুছে ফেলা হয়েছে'**
+  String get myDataDeleted;
+
+  /// No description provided for @myDataReopen.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপ বন্ধ করে আবার খুলুন।'**
+  String get myDataReopen;
 }
 
 class _AppLocalizationsDelegate

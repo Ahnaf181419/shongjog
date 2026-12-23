@@ -1,16 +1,20 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 // Resolved transitively via path_provider; pubspec is frozen for this phase.
 // ignore: depend_on_referenced_packages
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/core/local_notification_service.dart';
+import 'package:shongjog/features/household/household_models.dart';
+import 'package:shongjog/features/household/household_store.dart';
 import 'package:shongjog/features/mesh_comm/mesh_chat_store.dart';
 import 'package:shongjog/features/mesh_comm/mesh_inbox.dart';
 import 'package:shongjog/features/mesh_comm/mesh_models.dart';
 import 'package:shongjog/features/mesh_comm/mesh_service.dart';
+import 'package:shongjog/features/pairing/identity.dart';
 
 class _FakePaths extends PathProviderPlatform {
   _FakePaths(this.path);
@@ -99,5 +103,31 @@ void main() {
     await meshInbox.handle(incoming('DANGER: {not json'));
     expect(shown, isEmpty);
     expect(await stored('Alice'), hasLength(2));
+  });
+
+  test('a DANGER from a phone with a fast clock still raises an alarm',
+      () async {
+    await meshInbox
+        .handle(incoming(danger(DateTime.now().add(const Duration(hours: 5)))));
+    expect(shown.single, contains('Rahim'));
+  });
+
+  test('says when a DANGER really comes from a paired phone', () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    Identity.debugForget();
+    final key = await Identity.publicKey();
+    await HouseholdStore.addMember(HouseholdMember(
+        name: 'Father', relation: 'father', publicKey: key));
+    final signed = await signReport(danger(DateTime.now()));
+
+    await meshInbox.handle(incoming(signed));
+    // The name this phone saved, not the one in the message.
+    expect(shown.last, contains('Father'));
+    expect(shown.last, contains('Sent from their own phone'));
+
+    await meshInbox.handle(incoming(signed.replaceFirst('flood', 'fire')));
+    expect(shown, hasLength(2), reason: 'never hidden');
+    expect(shown.last, contains('Rahim'));
+    expect(shown.last, isNot(contains('Sent from their own phone')));
   });
 }

@@ -1,5 +1,9 @@
 import 'dart:convert';
 
+import 'package:cryptography/dart.dart';
+
+import '../pairing/identity.dart';
+
 /// SOS message format broadcast over the mesh.
 ///
 /// `id` is a UUID generated on the origin device. Receivers
@@ -57,6 +61,27 @@ class SosPayload {
     return true;
   }
 
+  /// Tells messages apart by everything in them but the path they took. By
+  /// [id] alone, a forged message with a real one's id would make every phone
+  /// drop the real one as already seen.
+  late final String contentKey = () {
+    Object? content = [
+      originName, originPhone, message, lat, lon, //
+      timestamp.toIso8601String(),
+    ];
+    if (isReport(message)) {
+      try {
+        final m = jsonDecode(message.substring(message.indexOf(':') + 1))
+            as Map<String, dynamic>;
+        content = [reportContent(m), m['pk'], m['sig']];
+      } catch (_) {
+        // Hand-typed words after "DANGER:".
+      }
+    }
+    return base64.encode(
+        const DartSha256().hashSync(utf8.encode(jsonEncode([id, content]))).bytes);
+  }();
+
   bool get canRelay => hopCount < maxHops;
 
   SosPayload relayFrom(String fromDevice) {
@@ -103,7 +128,9 @@ class SosPayload {
   static SosPayload fromReport(String text) {
     final m = jsonDecode(text.substring(text.indexOf(':') + 1))
         as Map<String, dynamic>;
-    final hops = (m['hops'] as List? ?? const []).cast<String>();
+    // Anybody on the way can spoil the path. That must not lose the report.
+    final path = m['hops'];
+    final hops = [if (path is List) ...path.whereType<String>()];
     return SosPayload(
       id: m['id'] as String,
       originName: m['userName'] as String? ?? '',
@@ -137,7 +164,7 @@ class SosPayload {
       lon: (m['lon'] as num?)?.toDouble(),
       timestamp: DateTime.parse(m['timestamp'] as String),
       hopCount: m['hopCount'] as int,
-      hops: (m['hops'] as List).cast<String>(),
+      hops: List<String>.from(m['hops'] as List),
     );
   }
 }
