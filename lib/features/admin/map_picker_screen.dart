@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
 
+import '../shelter/map_credit.dart';
 import '../shelter/cached_tile_provider.dart';
 import '../../app/theme.dart';
 import '../../core/locale_controller.dart';
@@ -212,7 +213,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
             children: [
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.shongjog.app',
+                userAgentPackageName: 'dev.hackathon.shongjog',
                 tileProvider: tileCacheProvider,
               ),
               if (_selectedPoint != null)
@@ -256,6 +257,8 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                 ),
             ],
           ),
+
+          const MapCredit(alignment: Alignment.centerLeft),
 
           // ── GPS loading indicator ──
           if (_loadingGps)

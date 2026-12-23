@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import '../../app/ui.dart';
 import '../../core/bangla_numerals.dart';
 import '../../core/haptics.dart';
 import '../../l10n/app_localizations.dart';
@@ -140,7 +141,10 @@ class _ReadinessCardState extends State<ReadinessCard> {
   /// hold back for a disk write.
   Future<void> _toggle(String id) async {
     setState(() => _state = _state.toggle(id));
-    unawaited(HapticService.mediumTap());
+    final (:done, :total) = readyCount(_content.items, _state, _plan);
+    unawaited(done == total
+        ? HapticService.checkInSent()
+        : HapticService.mediumTap());
     await ReadinessStore.toggle(id);
   }
 
@@ -159,6 +163,7 @@ class _ReadinessCardState extends State<ReadinessCard> {
     // it is a calm "do this while there is time" (info tone).
     final tone = inSeason ? SemanticTone.warning : SemanticTone.info;
     final (:done, :total) = readyCount(_content.items, _state, _plan);
+    final ready = total > 0 && done == total;
     final due = _plan.due(DateTime.now()).length;
 
     return Container(
@@ -183,7 +188,16 @@ class _ReadinessCardState extends State<ReadinessCard> {
           // tapping the ring expands the checklist inline.
           title: Row(
             children: [
-              _ring(context, done, total, tone, lang),
+              if (ready)
+                SizedBox.square(
+                  dimension: 56,
+                  child: DoneTick(
+                    size: 44,
+                    color: ShongjogTheme.toneInk(context, SemanticTone.success),
+                  ),
+                )
+              else
+                _ring(context, done, total, tone, lang),
               const SizedBox(width: ShongjogTheme.space3),
               Expanded(
                 child: Column(
@@ -201,13 +215,17 @@ class _ReadinessCardState extends State<ReadinessCard> {
                     ),
                     const SizedBox(height: ShongjogTheme.space1),
                     Text(
-                      inSeason
-                          ? _content.seasonActive
-                          : _content.seasonAhead,
+                      ready
+                          ? AppLocalizations.of(context)
+                              .readyAll(numberForLocale(total, lang))
+                          : inSeason
+                              ? _content.seasonActive
+                              : _content.seasonAhead,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        color: ShongjogTheme.toneInk(context, tone),
+                        color: ShongjogTheme.toneInk(
+                            context, ready ? SemanticTone.success : tone),
                         height: 1.3,
                       ),
                     ),

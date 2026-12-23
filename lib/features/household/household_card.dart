@@ -89,8 +89,16 @@ Future<void> checkInFamily(BuildContext context,
     final sent = sms.sent > 0;
     if (sent) unawaited(HapticService.checkInSent());
     messenger.showSnackBar(SnackBar(
-      content: Text(smsFeedback(l10n, sms),
-          style: sent ? TextStyle(color: onSent) : null),
+      content: Row(
+        spacing: ShongjogTheme.space3,
+        children: [
+          if (sent) DoneTick(color: onSent),
+          Expanded(
+            child: Text(smsFeedback(l10n, sms),
+                style: sent ? TextStyle(color: onSent) : null),
+          ),
+        ],
+      ),
       backgroundColor: sent ? sentColor : null,
     ));
   } finally {

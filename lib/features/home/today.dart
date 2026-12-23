@@ -83,6 +83,9 @@ class TodayCard extends StatelessWidget {
                                 style: Theme.of(context).textTheme.bodySmall),
                           ..._hazardLines(context, limit: 2),
                           ..._seaAndAir(context),
+                          if (weather != null)
+                            Text(l10n.weatherCredit,
+                                style: Theme.of(context).textTheme.bodySmall),
                         ],
                       ),
                     ),
@@ -464,6 +467,9 @@ class TodayScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                if (weather != null)
+                  _Fact(Icons.cloud_rounded, l10n.weatherCredit,
+                      onTap: webLink('https://open-meteo.com/')),
                 SectionLabel(l10n.warnInternational),
                 AppCard(
                   child: Column(

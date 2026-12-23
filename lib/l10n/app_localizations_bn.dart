@@ -414,7 +414,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'শঙ্গ্যোগ-এর সমস্ত নির্দেশিকা নিচের প্রতিষ্ঠিত উৎস থেকে সংগৃহীত ও যাচাইকৃত। অ্যাপ কখনো রোগ নির্ণয় করে না বা ওষুধ দেয় না — শুধু সাধারণ সহায়তা দেয়।';
+      'সংযোগ-এর নির্দেশিকা নিচের উৎস থেকে নেওয়া। কোনো স্বাস্থ্য পেশাদার এখনো এটি যাচাই করেননি। অ্যাপ রোগ নির্ণয় করে না, ওষুধও দেয় না। শুধু সাধারণ সহায়তা দেয়।';
 
   @override
   String get aboutEmergencyNote =>
@@ -2542,7 +2542,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get insightOfflineBody =>
-      'ইন্টারনেট ছাড়াই শঙ্গ্যোগ আপনার প্রশ্নের উত্তর দিতে পারে।';
+      'ইন্টারনেট ছাড়াই সংযোগ আপনার প্রশ্নের উত্তর দিতে পারে।';
 
   @override
   String proximityAlertTitle(String type) {
@@ -4037,4 +4037,12 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get pairMyPhoneMissing =>
       'কোডে আপনার ফোন নম্বর নেই, তাই তারা এখান থেকে কল করতে পারবেন না। আগে নম্বর যোগ করুন।';
+
+  @override
+  String get weatherCredit => 'আবহাওয়ার তথ্য: Open-Meteo.com';
+
+  @override
+  String readyAll(String total) {
+    return '$totalটি কাজের সবই শেষ।';
+  }
 }

@@ -188,7 +188,7 @@
   "aboutTitle": "তথ্যসূত্র",
   "aboutBrand": "সংযোগ",
   "aboutTagline": "অফলাইন জরুরি সহায়তা — বাংলায়",
-  "aboutDescription": "শঙ্গ্যোগ-এর সমস্ত নির্দেশিকা নিচের প্রতিষ্ঠিত উৎস থেকে সংগৃহীত ও যাচাইকৃত। অ্যাপ কখনো রোগ নির্ণয় করে না বা ওষুধ দেয় না — শুধু সাধারণ সহায়তা দেয়।",
+  "aboutDescription": "সংযোগ-এর নির্দেশিকা নিচের উৎস থেকে নেওয়া। কোনো স্বাস্থ্য পেশাদার এখনো এটি যাচাই করেননি। অ্যাপ রোগ নির্ণয় করে না, ওষুধও দেয় না। শুধু সাধারণ সহায়তা দেয়।",
   "aboutEmergencyNote": "জরুরি হলে সর্বদা ৯৯৯ নম্বরে কল করুন বা নিকটস্থ হাসপাতালে যান।",
   "contactsTitle": "জরুরি পরিচিতি",
   "panicHeroTitle": "জরুরি কল করুন (৯৯৯)",
@@ -1116,7 +1116,7 @@
   "insightMedicalTitle": "চিকিৎসা সহায়তা",
   "insightMedicalBody": "ORS তৈরির নিয়ম এবং জরুরি যোগাযোগ প্রস্তুত রাখুন।",
   "insightOfflineTitle": "অফলাইন AI প্রস্তুত",
-  "insightOfflineBody": "ইন্টারনেট ছাড়াই শঙ্গ্যোগ আপনার প্রশ্নের উত্তর দিতে পারে।",
+  "insightOfflineBody": "ইন্টারনেট ছাড়াই সংযোগ আপনার প্রশ্নের উত্তর দিতে পারে।",
   "@insightMedicalTitle": {
     "description": "Proactive notification when medical interest detected"
   },
@@ -1989,5 +1989,14 @@
       }
     }
   },
-  "pairMyPhoneMissing": "কোডে আপনার ফোন নম্বর নেই, তাই তারা এখান থেকে কল করতে পারবেন না। আগে নম্বর যোগ করুন।"
+  "pairMyPhoneMissing": "কোডে আপনার ফোন নম্বর নেই, তাই তারা এখান থেকে কল করতে পারবেন না। আগে নম্বর যোগ করুন।",
+  "weatherCredit": "আবহাওয়ার তথ্য: Open-Meteo.com",
+  "readyAll": "{total}টি কাজের সবই শেষ।",
+  "@readyAll": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  }
 }

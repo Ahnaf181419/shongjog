@@ -143,4 +143,16 @@ void main() {
     expect(find.text('০/১২'), findsOneWidget);
     expect((await ReadinessStore.load()).checked, isEmpty);
   });
+
+  testWidgets('says so when everything is done', (tester) async {
+    final all = await tester.runAsync(() => loadReadinessContent('bn'));
+    SharedPreferences.setMockInitialValues({
+      'pref_readiness_state': ReadinessState.encode(
+        ReadinessState(checked: {for (final i in all!.items) i.id}),
+      ),
+    });
+    await _boot(tester);
+    expect(find.text('১২টি কাজের সবই শেষ।'), findsOneWidget);
+    expect(find.text('১২/১২'), findsNothing);
+  });
 }

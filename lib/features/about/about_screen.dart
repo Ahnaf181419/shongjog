@@ -30,6 +30,8 @@ class AboutScreen extends StatelessWidget {
     _Source(
         name: 'geoBoundaries / BBS / OCHA (CC BY 3.0 IGO)',
         bn: 'জেলার মানচিত্র'),
+    _Source(name: 'Open-Meteo.com (CC BY 4.0)', bn: 'আবহাওয়ার তথ্য'),
+    _Source(name: '© OpenStreetMap contributors (ODbL)', bn: 'মানচিত্র'),
   ];
 
   @override
@@ -100,7 +102,7 @@ class AboutScreen extends StatelessWidget {
                           color: cs.primary.withValues(alpha: 0.10),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Icon(Icons.verified_outlined,
+                        child: Icon(Icons.menu_book_rounded,
                             color: cs.primary, size: 20),
                       ),
                       const SizedBox(width: 12),

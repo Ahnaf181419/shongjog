@@ -452,7 +452,7 @@ class _ResultView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(l10n.damageTypeLabel,
-                          style: const TextStyle(fontSize: 14, color: Colors.grey)),
+                          style: Theme.of(context).textTheme.bodySmall),
                       const SizedBox(height: 4),
                       Text(result.damageType.label(l10n),
                           style: const TextStyle(

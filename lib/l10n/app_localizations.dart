@@ -848,7 +848,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutDescription.
   ///
   /// In bn, this message translates to:
-  /// **'শঙ্গ্যোগ-এর সমস্ত নির্দেশিকা নিচের প্রতিষ্ঠিত উৎস থেকে সংগৃহীত ও যাচাইকৃত। অ্যাপ কখনো রোগ নির্ণয় করে না বা ওষুধ দেয় না — শুধু সাধারণ সহায়তা দেয়।'**
+  /// **'সংযোগ-এর নির্দেশিকা নিচের উৎস থেকে নেওয়া। কোনো স্বাস্থ্য পেশাদার এখনো এটি যাচাই করেননি। অ্যাপ রোগ নির্ণয় করে না, ওষুধও দেয় না। শুধু সাধারণ সহায়তা দেয়।'**
   String get aboutDescription;
 
   /// No description provided for @aboutEmergencyNote.
@@ -4820,7 +4820,7 @@ abstract class AppLocalizations {
   /// Default insight body for offline AI
   ///
   /// In bn, this message translates to:
-  /// **'ইন্টারনেট ছাড়াই শঙ্গ্যোগ আপনার প্রশ্নের উত্তর দিতে পারে।'**
+  /// **'ইন্টারনেট ছাড়াই সংযোগ আপনার প্রশ্নের উত্তর দিতে পারে।'**
   String get insightOfflineBody;
 
   /// No description provided for @proximityAlertTitle.
@@ -7372,6 +7372,18 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'কোডে আপনার ফোন নম্বর নেই, তাই তারা এখান থেকে কল করতে পারবেন না। আগে নম্বর যোগ করুন।'**
   String get pairMyPhoneMissing;
+
+  /// No description provided for @weatherCredit.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবহাওয়ার তথ্য: Open-Meteo.com'**
+  String get weatherCredit;
+
+  /// No description provided for @readyAll.
+  ///
+  /// In bn, this message translates to:
+  /// **'{total}টি কাজের সবই শেষ।'**
+  String readyAll(String total);
 }
 
 class _AppLocalizationsDelegate

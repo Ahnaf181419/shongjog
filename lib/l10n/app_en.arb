@@ -188,7 +188,7 @@
   "aboutTitle": "Sources",
   "aboutBrand": "Shongjog",
   "aboutTagline": "Offline Emergency Help — in Bangla",
-  "aboutDescription": "All guidance in Shongjog is collected and verified from the trusted sources below. The app never diagnoses or prescribes — it only provides general assistance.",
+  "aboutDescription": "The guidance in Shongjog is taken from the sources below. A health professional has not checked it yet. The app never diagnoses or prescribes. It only gives general help.",
   "aboutEmergencyNote": "In emergencies, always call 999 or go to the nearest hospital.",
   "contactsTitle": "Emergency Contacts",
   "panicHeroTitle": "Emergency Call (999)",
@@ -1935,5 +1935,14 @@
       }
     }
   },
-  "pairMyPhoneMissing": "Your phone number is not in the code, so they cannot call you from it. Add it first."
+  "pairMyPhoneMissing": "Your phone number is not in the code, so they cannot call you from it. Add it first.",
+  "weatherCredit": "Weather data by Open-Meteo.com",
+  "readyAll": "All {total} things are done.",
+  "@readyAll": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  }
 }

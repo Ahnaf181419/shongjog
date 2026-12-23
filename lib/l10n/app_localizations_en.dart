@@ -417,7 +417,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'All guidance in Shongjog is collected and verified from the trusted sources below. The app never diagnoses or prescribes — it only provides general assistance.';
+      'The guidance in Shongjog is taken from the sources below. A health professional has not checked it yet. The app never diagnoses or prescribes. It only gives general help.';
 
   @override
   String get aboutEmergencyNote =>
@@ -4037,4 +4037,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pairMyPhoneMissing =>
       'Your phone number is not in the code, so they cannot call you from it. Add it first.';
+
+  @override
+  String get weatherCredit => 'Weather data by Open-Meteo.com';
+
+  @override
+  String readyAll(String total) {
+    return 'All $total things are done.';
+  }
 }
