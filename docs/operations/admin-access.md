@@ -28,8 +28,17 @@ between.
    ```
 
 5. Install the new app version on the admin's phone.
-6. Deploy the rules: `firebase deploy --only firestore:rules`, or paste
-   `firestore.rules` into the console under Firestore Database → Rules.
+6. Test the rules, then put them live. The test runs in a local emulator and
+   cannot reach the real project (needs Node 20+ and Java 21+):
+
+   ```bash
+   (cd test/rules && npm install && npm test)
+   firebase deploy --only firestore:rules
+   ```
+
+   Or paste `firestore.rules` into the console under Firestore Database →
+   Rules. Keep a copy of the rules that were there: pasting them back undoes
+   this step.
 7. Move names and phone numbers out of campaign documents made by older
    versions. Until this is done, already approved ones still show them to every
    signed-in device:
@@ -41,6 +50,25 @@ between.
 
 8. In the app: Settings → long-press **Knowledge Base Version** → sign in with
    the email and password.
+
+## What the rules and the app version need from each other
+
+| | Rules from before | These rules |
+| --- | --- | --- |
+| **This app version** | Reports and warnings work. Admins cannot broadcast, decide or export; photos, AI answer reports and the counts are refused. | Everything works. |
+| **Older app versions** | As before. | Reports and warnings work, but a broadcast for some districts is shown to everyone. Admins can read but not broadcast or decide. |
+
+So do steps 5 and 6 right after each other, at a quiet moment: in between, that
+admin cannot send a broadcast.
+
+## The admin log
+
+Every broadcast, decision and export is written to `audit_log`, with the
+admin's email address and the time. The rules refuse a broadcast or a decision
+without its entry, and nobody can change an entry from an app. Granting and
+removing admin rights is logged by `tools/admin_access.py`. Someone with the
+service-account key or access to the Firebase console can still change
+anything, so keep that group small.
 
 ## Remove an admin
 
