@@ -208,6 +208,9 @@ test('broadcasts: admin only, logged, never changed', async () => {
   await no(send(admin, { ...broadcast(), text: 'x'.repeat(2001) }));
   await no(send(admin, { ...broadcast(), areas: [] }));
   await no(send(admin, { ...broadcast(), areas: 'Khulna' }));
+  await no(send(admin, { ...broadcast(), oneIn: 'all' }));
+  await no(send(admin, { ...broadcast(), oneIn: 0 }));
+  await yes(send(admin, { ...broadcast('b9'), oneIn: 5 }, entry('broadcast', 'b9')));
   await no(send(admin, { ...broadcast(), areas: Array(65).fill('x') }));
   await yes(send(admin, broadcast()));
   await yes(send(admin, { ...broadcast('b2'), areas: ['Khulna', 'Satkhira'] }));

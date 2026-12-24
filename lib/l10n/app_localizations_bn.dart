@@ -4143,12 +4143,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String consoleReach(String delivered, String seen) {
-    return '$deliveredটি ফোনে পৌঁছেছে, $seenটিতে পড়া হয়েছে';
+    return 'প্রায় $deliveredটি ফোনে পৌঁছেছে, প্রায় $seenটিতে পড়া হয়েছে';
   }
 
   @override
   String get consoleReachNote =>
-      'যেসব ফোনে ইন্টারনেট নেই বা অ্যাপের পুরোনো সংস্করণ আছে, সেগুলো এই হিসাবে নেই। অ্যাপ মুছে আবার বসালে এক ফোন দুবার গোনা হতে পারে।';
+      'যেসব ফোনে ইন্টারনেট নেই বা অ্যাপের পুরোনো সংস্করণ আছে, সেগুলো এই হিসাবে নেই। অ্যাপ মুছে আবার বসালে এক ফোন দুবার গোনা হতে পারে। খুব বেশি মানুষের কাছে অ্যাপ থাকলে কিছু ফোন উত্তর দেয়, বাকিটা অ্যাপ হিসাব করে নেয়।';
 
   @override
   String get consoleReachUnknown => 'কত ফোনে পৌঁছেছে, এখন জানা যাচ্ছে না';

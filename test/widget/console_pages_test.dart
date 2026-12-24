@@ -18,7 +18,7 @@ class _Broadcasts extends AdminBroadcastService {
 
   @override
   Future<BroadcastResult> addMessage(String text,
-      {List<String> areas = const []}) async {
+      {List<String> areas = const [], int phones = 0}) async {
     sentTo = areas;
     return BroadcastResult.sent;
   }

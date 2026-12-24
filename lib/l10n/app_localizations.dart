@@ -7556,13 +7556,13 @@ abstract class AppLocalizations {
   /// No description provided for @consoleReach.
   ///
   /// In bn, this message translates to:
-  /// **'{delivered}টি ফোনে পৌঁছেছে, {seen}টিতে পড়া হয়েছে'**
+  /// **'প্রায় {delivered}টি ফোনে পৌঁছেছে, প্রায় {seen}টিতে পড়া হয়েছে'**
   String consoleReach(String delivered, String seen);
 
   /// No description provided for @consoleReachNote.
   ///
   /// In bn, this message translates to:
-  /// **'যেসব ফোনে ইন্টারনেট নেই বা অ্যাপের পুরোনো সংস্করণ আছে, সেগুলো এই হিসাবে নেই। অ্যাপ মুছে আবার বসালে এক ফোন দুবার গোনা হতে পারে।'**
+  /// **'যেসব ফোনে ইন্টারনেট নেই বা অ্যাপের পুরোনো সংস্করণ আছে, সেগুলো এই হিসাবে নেই। অ্যাপ মুছে আবার বসালে এক ফোন দুবার গোনা হতে পারে। খুব বেশি মানুষের কাছে অ্যাপ থাকলে কিছু ফোন উত্তর দেয়, বাকিটা অ্যাপ হিসাব করে নেয়।'**
   String get consoleReachNote;
 
   /// No description provided for @consoleReachUnknown.

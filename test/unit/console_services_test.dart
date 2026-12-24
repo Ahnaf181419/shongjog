@@ -187,6 +187,28 @@ void main() {
       expect(await receipts('b1'), isEmpty);
     });
 
+    test('of many phones only a few answer, and the count allows for it',
+        () async {
+      final console =
+          AdminBroadcastService(firestore: cloud, auth: await admin());
+      await console.addMessage('Flood', phones: 1000);
+      final sent = (await cloud.collection('broadcasts').get()).docs.single;
+      expect(sent.data()['oneIn'], 5);
+      final receipts = sent.reference.collection('receipts');
+      await receipts.doc('a').set({'seen': true});
+      await receipts.doc('b').set({'seen': false});
+      expect(await console.reach(sent.id), (delivered: 10, seen: 5));
+
+      // A phone that is not one in a million stays silent.
+      await broadcast('b1');
+      await cloud.doc('broadcasts/b1').update({'oneIn': 1 << 27});
+      final phone = AdminBroadcastService(firestore: cloud, auth: citizen);
+      await phone.initialize();
+      await settle();
+      expect(await cloud.collection('broadcasts/b1/receipts').get()
+          .then((s) => s.docs), isEmpty);
+    });
+
     test('unknown is not zero', () async {
       expect(await AdminBroadcastService(auth: citizen).reach('b1'), isNull);
     });

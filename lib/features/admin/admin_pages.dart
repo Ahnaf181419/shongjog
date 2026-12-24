@@ -562,7 +562,8 @@ class _AdminBroadcastPageState extends State<AdminBroadcastPage> {
     if (confirmed != true || !mounted) return;
 
     setState(() => _sending = true);
-    final result = await _service.addMessage(text, areas: _areas);
+    final result = await _service.addMessage(text,
+        areas: _areas, phones: deviceRegistryService.totalDevices);
     if (!mounted) return;
     // A failed broadcast keeps the draft so the admin can try again.
     if (result != BroadcastResult.failed) _controller.clear();

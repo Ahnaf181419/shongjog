@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' show max;
 import 'dart:ui' show Locale;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -37,6 +38,10 @@ class AdminMessage {
   /// English district names. Empty means the whole country.
   final List<String> areas;
 
+  /// One phone in this many answers, so that the count of a big broadcast
+  /// cannot use up the day's writes and shut out calls for help.
+  final int oneIn;
+
   /// What this phone has told the sender: 0 nothing, 1 it arrived, 2 it was
   /// read. Kept on the phone only.
   int receipt;
@@ -47,6 +52,7 @@ class AdminMessage {
     required this.timestamp,
     this.isRead = false,
     this.areas = const [],
+    this.oneIn = 1,
     this.receipt = 0,
   });
 
@@ -65,6 +71,7 @@ class AdminMessage {
         // The key is left out for the whole country: rules from before areas
         // would refuse it.
         if (areas.isNotEmpty) 'areas': areas,
+        if (oneIn > 1) 'oneIn': oneIn,
       };
 
   factory AdminMessage.fromJson(Map<String, dynamic> json) => AdminMessage(
@@ -76,6 +83,9 @@ class AdminMessage {
         areas: json['areas'] is List
             ? (json['areas'] as List).whereType<String>().toList()
             : const [],
+        oneIn: json['oneIn'] is int && json['oneIn'] as int > 1
+            ? json['oneIn'] as int
+            : 1,
         receipt: json['receipt'] is int ? json['receipt'] as int : 0,
       );
 }
@@ -105,6 +115,9 @@ class AdminBroadcastService extends ChangeNotifier {
   /// Older broadcasts are not counted any more: a new install would otherwise
   /// answer every one there ever was.
   static const _countedFor = Duration(days: 7);
+
+  /// About how many of the known phones are asked to answer.
+  static const _answers = 200;
 
   /// Tray-notification title for an incoming broadcast. Bangla, matching
   /// the rest of the notification surface — this string is rendered by
@@ -286,7 +299,10 @@ class AdminBroadcastService extends ChangeNotifier {
       var changed = false;
       for (final m in messages) {
         final stage = m.isRead ? 2 : 1;
+        final id = receiptId(m.id, uid);
         if (m.receipt >= stage ||
+            // The id is a hash, so this picks phones evenly.
+            int.parse(id.substring(0, 7), radix: 16) % m.oneIn != 0 ||
             DateTime.now().difference(m.timestamp) > _countedFor) {
           continue;
         }
@@ -296,7 +312,7 @@ class AdminBroadcastService extends ChangeNotifier {
             .collection(_collection)
             .doc(m.id)
             .collection(_receipts)
-            .doc(receiptId(m.id, uid))
+            .doc(id)
             .set({'seen': m.isRead}).catchError((Object e) =>
                 debugPrint('AdminBroadcastService: receipt refused: $e')));
       }
@@ -307,7 +323,7 @@ class AdminBroadcastService extends ChangeNotifier {
     }
   }
 
-  /// On how many phones a broadcast arrived and was read, or null when that
+  /// On about how many phones a broadcast arrived and was read, or null when that
   /// cannot be asked now. Admins only.
   Future<({int delivered, int seen})?> reach(String id) async {
     try {
@@ -317,7 +333,12 @@ class AdminBroadcastService extends ChangeNotifier {
         all.count().get(),
         all.where('seen', isEqualTo: true).count().get(),
       ]).timeout(sendTimeout);
-      return (delivered: delivered.count ?? 0, seen: seen.count ?? 0);
+      final oneIn =
+          _messages.where((m) => m.id == id).firstOrNull?.oneIn ?? 1;
+      return (
+        delivered: (delivered.count ?? 0) * oneIn,
+        seen: (seen.count ?? 0) * oneIn,
+      );
     } catch (e) {
       debugPrint('AdminBroadcastService: reach not read: $e');
       return null;
@@ -338,8 +359,11 @@ class AdminBroadcastService extends ChangeNotifier {
   /// it. A message the server refuses is taken back out of [messages], so the
   /// sent log never lists it — also when the refusal only arrives after
   /// [sendTimeout].
+  ///
+  /// [phones] is how many are known. Many more may have the app, since only
+  /// people who agreed are listed, so few of the known ones are asked.
   Future<BroadcastResult> addMessage(String text,
-      {List<String> areas = const []}) async {
+      {List<String> areas = const [], int phones = 0}) async {
     await initialize();
     final msg = AdminMessage(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
@@ -347,6 +371,7 @@ class AdminBroadcastService extends ChangeNotifier {
       timestamp: DateTime.now(),
       isRead: false,
       areas: areas,
+      oneIn: max(1, (phones / _answers).ceil()),
     );
     _messages.insert(0, msg);
     await _save();

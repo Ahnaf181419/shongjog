@@ -2010,7 +2010,7 @@
     }
   },
   "consoleNoRecall": "A sent message cannot be recalled.",
-  "consoleReach": "Reached {delivered} phones, read on {seen}",
+  "consoleReach": "Reached about {delivered} phones, read on about {seen}",
   "@consoleReach": {
     "placeholders": {
       "delivered": {
@@ -2021,7 +2021,7 @@
       }
     }
   },
-  "consoleReachNote": "Phones without internet and phones with an old version of the app are not counted. A phone can count twice if the app was installed again.",
+  "consoleReachNote": "Phones without internet and phones with an old version of the app are not counted. A phone can count twice if the app was installed again. When very many people have the app, only some phones answer and the app works out the total.",
   "consoleReachUnknown": "Cannot tell now how many phones it reached",
   "consoleReachRefresh": "Count again",
   "consoleExport": "Save to a file (CSV)",

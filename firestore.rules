@@ -232,7 +232,8 @@ service cloud.firestore {
     match /broadcasts/{id} {
       allow read: if isSignedIn();
       allow create: if isAdmin()
-                    && onlyKeys(['id', 'text', 'ts', 'isRead', 'areas'])
+                    && onlyKeys(['id', 'text', 'ts', 'isRead', 'areas',
+                                 'oneIn'])
                     && request.resource.data.id == id
                     && text('text', 2000)
                     && request.resource.data.text.size() > 0
@@ -242,6 +243,8 @@ service cloud.firestore {
                         (request.resource.data.areas is list &&
                          request.resource.data.areas.size() > 0 &&
                          request.resource.data.areas.size() <= 64))
+                    && (!('oneIn' in request.resource.data) ||
+                        inRange('oneIn', 2, 1000000))
                     && logged(id, ['broadcast'], id);
       allow update, delete: if false;
 

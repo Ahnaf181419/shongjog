@@ -4141,12 +4141,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String consoleReach(String delivered, String seen) {
-    return 'Reached $delivered phones, read on $seen';
+    return 'Reached about $delivered phones, read on about $seen';
   }
 
   @override
   String get consoleReachNote =>
-      'Phones without internet and phones with an old version of the app are not counted. A phone can count twice if the app was installed again.';
+      'Phones without internet and phones with an old version of the app are not counted. A phone can count twice if the app was installed again. When very many people have the app, only some phones answer and the app works out the total.';
 
   @override
   String get consoleReachUnknown =>
