@@ -74,7 +74,7 @@ void main(List<String> args) {
       orElse: () => 'eval/dev_set.json');
   final all = evaluate(realSearch(), path);
   stdout
-    ..writeln('$path')
+    ..writeln(path)
     ..writeln('passages and cards: $all')
     ..writeln('passages only:      ${evaluate(realSearch(cards: false), path)}');
   if (args.contains('--misses')) all.misses.forEach(stdout.writeln);
