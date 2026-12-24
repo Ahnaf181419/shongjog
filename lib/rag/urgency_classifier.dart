@@ -11,6 +11,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
 
+import 'search_words.dart' show nfcBangla;
+
 /// Three urgency tiers.
 enum UrgencyLevel {
   /// Life-threatening, seconds matter (choking, cardiac, severe bleeding).
@@ -79,18 +81,19 @@ class UrgencyClassifier {
 
   /// Classify a query and return the urgency + thinking-mode recommendation.
   static UrgencyResult classify(String query) {
-    final q = query.toLowerCase();
+    // Keyboards type some letters as one code point, others as two.
+    final q = nfcBangla(query.toLowerCase());
 
     // Check critical first — these override urgent.
     for (final kw in _criticalKeywords) {
-      if (q.contains(kw.toLowerCase())) {
+      if (q.contains(nfcBangla(kw.toLowerCase()))) {
         return UrgencyResult.critical;
       }
     }
 
     // Then check urgent.
     for (final kw in _urgentKeywords) {
-      if (q.contains(kw.toLowerCase())) {
+      if (q.contains(nfcBangla(kw.toLowerCase()))) {
         return UrgencyResult.urgent;
       }
     }

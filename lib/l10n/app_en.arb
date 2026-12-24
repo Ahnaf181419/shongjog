@@ -1255,6 +1255,8 @@
       }
     }
   },
+  "answerNotFound": "This is not in the app's verified information. If it is urgent, call 999, or look at the first-aid cards.",
+  "answerCardLabel": "First-aid card",
   "answerShare": "Share",
   "onboardingSpeak": "Speak",
   "onboardingAreaSaved": "Your area is saved",

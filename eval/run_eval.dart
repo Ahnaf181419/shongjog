@@ -43,7 +43,8 @@ class EvalResult {
   final misses = <String>[];
 
   @override
-  String toString() => 'right first $first/$asked, '
+  String toString() =>
+      'right first $first/$asked, '
       'in top three $topThree/$asked, off-topic refused $refused/$offTopic';
 }
 
@@ -54,9 +55,11 @@ EvalResult evaluate(KeywordRetriever search, String setPath) {
     final expected = q['expected_topic'] as String?;
     final hits = search.topK(q['query'] as String);
     final topics = [for (final h in hits) topicOf(h.chunk)];
-    void miss() => r.misses.add('${q['id']} want ${expected ?? 'nothing'}, got '
-        '${[for (final h in hits) '${h.chunk.id} ${h.score.toStringAsFixed(1)}']}'
-        ' | ${q['query']}');
+    void miss() => r.misses.add(
+      '${q['id']} want ${expected ?? 'nothing'}, got '
+      '${[for (final h in hits) '${h.chunk.id} ${h.score.toStringAsFixed(1)}']}'
+      ' | ${q['query']}',
+    );
     if (expected == null) {
       r.offTopic++;
       hits.isEmpty ? r.refused++ : miss();
@@ -70,12 +73,16 @@ EvalResult evaluate(KeywordRetriever search, String setPath) {
 }
 
 void main(List<String> args) {
-  final path = args.firstWhere((a) => !a.startsWith('--'),
-      orElse: () => 'eval/dev_set.json');
+  final path = args.firstWhere(
+    (a) => !a.startsWith('--'),
+    orElse: () => 'eval/dev_set.json',
+  );
   final all = evaluate(realSearch(), path);
   stdout
     ..writeln(path)
     ..writeln('passages and cards: $all')
-    ..writeln('passages only:      ${evaluate(realSearch(cards: false), path)}');
+    ..writeln(
+      'passages only:      ${evaluate(realSearch(cards: false), path)}',
+    );
   if (args.contains('--misses')) all.misses.forEach(stdout.writeln);
 }

@@ -2728,6 +2728,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get answerNotFound =>
+      'This is not in the app\'s verified information. If it is urgent, call 999, or look at the first-aid cards.';
+
+  @override
+  String get answerCardLabel => 'First-aid card';
+
+  @override
   String get answerShare => 'Share';
 
   @override

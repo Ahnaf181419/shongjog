@@ -55,7 +55,7 @@ String buildRumourCheckPrompt({
     buf
       ..writeln(strings.verifiedContextHeader)
       ..writeln(hits
-          .map((h) => '[${h.chunk.source}] ${h.chunk.displayText(localeCode)}')
+          .map((h) => '[${h.chunk.citation}] ${h.chunk.displayText(localeCode)}')
           .join('\n\n'))
       ..writeln();
   }

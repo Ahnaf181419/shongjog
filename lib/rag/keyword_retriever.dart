@@ -90,7 +90,8 @@ class _Index {
     average = max(1, lengths.fold(0.0, (a, b) => a + b) / chunks.length);
   }
 
-  /// Without word lists every word may prove a match.
+  /// Without word lists there are no meanings to judge by: any shared word
+  /// is a match. Only happens if the word list asset cannot be read.
   late final _plain = identical(words, SearchWords.empty);
 
   bool _isMeaning(String t) => t.startsWith('#');
@@ -105,11 +106,13 @@ class _Index {
   /// word nobody wrote about (a name) says little; a listed meaning that no
   /// passage covers (cancer) says the answer is not here.
   Map<String, double> _weights(Set<String> query) {
-    final hasNeed =
-        query.any((t) => _isMeaning(t) && !words.setting.contains(t));
+    final hasNeed = query.any(
+      (t) => _isMeaning(t) && !words.setting.contains(t),
+    );
     return {
       for (final t in query)
-        t: _rarity(t) *
+        t:
+            _rarity(t) *
             switch ((_isMeaning(t), spread.containsKey(t))) {
               (true, false) => _missingMeaning,
               (true, true) =>
@@ -131,22 +134,27 @@ class _Index {
         final f = docs[i][t];
         if (f == null) continue;
         covered += w;
-        score += w *
+        score +=
+            w *
             f *
             (_k1 + 1) /
             (f + _k1 * (1 - _b + _b * lengths[i] / average));
-        if (!_plain && !_isMeaning(t)) continue;
+        if (!_isMeaning(t)) continue;
         final isSubject = subjects[i].contains(t);
         related |= isSubject;
         // The passage is about this, it does not just mention it.
-        proven |=
-            (isSubject || spread[t]! <= 3) && !words.weak.contains(t);
+        proven |= (isSubject || spread[t]! <= 3) && !words.weak.contains(t);
       }
-      if (!proven && !related) continue;
-      if (covered / asked < (proven ? _minCover : _minCoverWeak)) continue;
-      if (score < _minScore && !_plain) continue;
-      hits.add(RetrievalHit(
-          chunks[i], chunks[i].isCard ? score * _cardFactor : score));
+      if (_plain) {
+        if (covered == 0) continue;
+      } else {
+        if (!proven && !related) continue;
+        if (covered / asked < (proven ? _minCover : _minCoverWeak)) continue;
+        if (score < _minScore) continue;
+      }
+      hits.add(
+        RetrievalHit(chunks[i], chunks[i].isCard ? score * _cardFactor : score),
+      );
     }
     hits.sort((a, b) => b.score.compareTo(a.score));
     return hits.take(k).toList();

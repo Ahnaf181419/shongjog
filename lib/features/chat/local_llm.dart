@@ -33,6 +33,10 @@ abstract class LocalLlm {
   /// the failure to the UI rather than silently masking it).
   Future<String> generate(String prompt);
 
+  /// Cancel the running [generate] call for [prompt], which then throws.
+  /// Named by prompt so that stopping the chat never stops the map or SOS.
+  void stop(String prompt) {}
+
   /// Run inference with function-calling and return the raw SDK JSON
   /// containing the tool call arguments. Used by SOS composer for
   /// structured extraction. Returns null if the model doesn't support

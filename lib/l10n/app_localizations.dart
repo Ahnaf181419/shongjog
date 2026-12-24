@@ -5141,6 +5141,18 @@ abstract class AppLocalizations {
   /// **'সূত্র: {source}'**
   String answerSourceWith(String source);
 
+  /// No description provided for @answerNotFound.
+  ///
+  /// In bn, this message translates to:
+  /// **'এটি অ্যাপের যাচাই করা তথ্যে নেই। জরুরি হলে ৯৯৯ এ কল করুন, অথবা প্রাথমিক চিকিৎসার কার্ড দেখুন।'**
+  String get answerNotFound;
+
+  /// No description provided for @answerCardLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রাথমিক চিকিৎসার কার্ড'**
+  String get answerCardLabel;
+
   /// No description provided for @answerShare.
   ///
   /// In bn, this message translates to:

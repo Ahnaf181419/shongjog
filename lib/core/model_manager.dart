@@ -95,9 +95,9 @@ class ModelManager extends ChangeNotifier implements LocalLlm {
   /// Hard ceiling on a single on-device generation.
   ///
   /// [initialize] was already capped at 60s, but generation itself was not,
-  /// so a stalled native engine left the chat spinner turning forever — and
-  /// there is no cancel button, so "the model wedged" and "the model is
-  /// thinking" looked identical and neither ever resolved. In an emergency
+  /// so a stalled native engine left the chat spinner turning forever: "the
+  /// model wedged" and "the model is thinking" looked identical and neither
+  /// ever resolved. In an emergency
   /// app that is the worst failure mode available: the user waits on an
   /// answer that is never coming instead of falling through to the corpus
   /// (which is instant) or calling 999.
@@ -105,8 +105,8 @@ class ModelManager extends ChangeNotifier implements LocalLlm {
   /// 90s is deliberately generous — a healthy E4B run on a low-end phone
   /// can take 30–40s at [kMaxOutputTokens], and timing out a working answer
   /// would be its own bug. This bounds the pathological case, it does not
-  /// tune the normal one. On expiry [ChatRepository] catches the
-  /// [TimeoutException] and degrades to cloud, then corpus.
+  /// tune the normal one. On expiry [ChatRepository] ends the AI
+  /// part; the verified text is already on the screen.
   static const Duration kGenerationTimeout = Duration(seconds: 90);
 
   /// Files written by the pre-1.x MediaPipe build. They are `.task`/`.bin`
@@ -522,11 +522,37 @@ class ModelManager extends ChangeNotifier implements LocalLlm {
   }
 
   @override
-  Future<String> generate(String prompt) =>
-      _whileGenerating(() => _generate(prompt));
+  Future<String> generate(String prompt) async {
+    _running[prompt] = null;
+    try {
+      return await _whileGenerating(() => _generate(prompt));
+    } finally {
+      _running.remove(prompt);
+      _stopped.remove(prompt);
+    }
+  }
+
+  /// Prompts being answered, with their session once it exists.
+  final _running = <String, InferenceModelSession?>{};
+  final _stopped = <String>{};
+
+  @override
+  void stop(String prompt) {
+    if (!_running.containsKey(prompt)) return;
+    // Remembered, because the weights may still be loading.
+    _stopped.add(prompt);
+    _running[prompt]?.stopGeneration().catchError((Object e) {
+      debugPrint('[ModelManager] stop failed: $e');
+    });
+  }
+
+  void _throwIfStopped(String prompt) {
+    if (_stopped.contains(prompt)) throw StateError('stopped by the person');
+  }
 
   Future<String> _generate(String prompt) async {
     final model = await initialize();
+    _throwIfStopped(prompt);
     // A fresh session per query: each ask() is single-shot RAG (the prompt
     // already carries its context), so leftover KV-cache history would only
     // bias the next answer. Sessions are cheap — the weights stay loaded.
@@ -563,7 +589,9 @@ class ModelManager extends ChangeNotifier implements LocalLlm {
       enableThinking: _effectiveThinking,
     );
     try {
+      _running[prompt] = session;
       await session.addQueryChunk(Message.text(text: prompt, isUser: true));
+      _throwIfStopped(prompt);
       // Blocking getResponse() — the streaming + early-stop approach
       // (commit 016daf2) caused blank replies on real hardware because
       // stopGeneration() was killing the session before meaningful
@@ -576,6 +604,7 @@ class ModelManager extends ChangeNotifier implements LocalLlm {
             onTimeout: () => throw TimeoutException(
                 'on-device generation exceeded ${kGenerationTimeout.inSeconds}s'),
           );
+      _throwIfStopped(prompt); // [raw] is only what came before the stop
       return _safeTrimRepetition(raw);
     } on TimeoutException {
       // The native engine is still mid-inference and cannot be trusted to
