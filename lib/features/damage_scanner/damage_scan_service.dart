@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 
+import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'damage_scan_strings_loader.dart';
 
@@ -49,12 +49,11 @@ enum Severity {
         Severity.unknown => l10n.damageSeverityUnknown,
       };
 
-  Color get color => switch (this) {
-        Severity.low => const Color(0xFF4CAF50),
-        Severity.medium => const Color(0xFFFFA726),
-        Severity.high => const Color(0xFFEF5350),
-        Severity.critical => const Color(0xFFB71C1C),
-        Severity.unknown => const Color(0xFF9E9E9E),
+  SemanticTone get tone => switch (this) {
+        Severity.low => SemanticTone.success,
+        Severity.medium => SemanticTone.warning,
+        Severity.high || Severity.critical => SemanticTone.danger,
+        Severity.unknown => SemanticTone.info,
       };
 }
 

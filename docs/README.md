@@ -12,7 +12,7 @@ Welcome to the central, authoritative documentation suite for **Shongjog**, an o
 ### 1. Architecture & Core Pipelines
 - **[System Architecture Overview](architecture/overview.md)**: High-level system design, module boundaries, pure-Dart decoupling rules, state management, and navigation deduplication (`pushNamedSafe`).
 - **[AI & RAG Pipeline](architecture/ai-and-rag.md)**: Gemma 4 on-device execution (LiteRT-LM), 4-tier generation hierarchy, BM25 search, optional EmbeddingGemma vectors made on the phone, safety guardrails, and dynamic Firestore API key distribution.
-- **[Bilingual Localization Architecture](architecture/localization.md)**: `LocaleController`, ARB template pipelines (888 BN / 834 EN strings), dynamic feature loaders, and bilingual AI prompt persona rules.
+- **[Bilingual Localization Architecture](architecture/localization.md)**: `LocaleController`, ARB template pipelines, dynamic feature loaders, and bilingual AI prompt persona rules.
 - **[Historical Architecture Spec](architecture.md)**: Complete foundational technical architecture and module specifications.
 
 ### 2. Specialized Features & Subsystems
@@ -20,15 +20,15 @@ Welcome to the central, authoritative documentation suite for **Shongjog**, an o
 - **[Voice & Audio Architecture](features/voice-and-audio.md)**: Voice-first assistant, Vosk offline STT model integration status, speech-to-text fallback with Bangla locale resolution, crisis-tuned TTS, and P2P mesh voice calling.
 - **[Off-Grid Mesh Networking](features/mesh-networking.md)**: Google Nearby Connections (`P2P_CLUSTER`), Wi-Fi Direct fallback, full-duplex 8 kHz voice calls, and the 5-hop SOS epidemic relay engine with 256-entry LRU deduplication.
 - **[Emergency & Life-Safety Systems](features/emergency-and-safety.md)**: Deterministic triage wizard (8 terminal routes), slide-to-confirm 999 emergency dialer, GPS-encoded SOS SMS composer, offline shelter map (no shelter list yet), and quick cards.
-- **[Tools, User Profile & Emergency Contacts](features/tools-profile-contacts.md)**: Tools tab 2-column grid, personal and family profile schemas, behavioral intelligence engine, and 22-entry emergency directory.
-- **[Live Telemetry Feeds & Coordinator Portal](features/live-feeds-and-coordinator.md)**: 13 fail-soft live telemetry endpoints (GDACS, NASA EONET, USGS, Open-Meteo), coordinator dashboard, distress pings, and authentic Firestore security rules.
+- **[Tools, User Profile & Emergency Contacts](features/tools-profile-contacts.md)**: Where the tools are, personal and family profile schemas, behavioral intelligence engine, and 22-entry emergency directory.
+- **[Live Telemetry Feeds & Coordinator Portal](features/live-feeds-and-coordinator.md)**: Fail-soft live feeds (Bangladesh Meteorological Department, GDACS, NASA EONET, USGS, Open-Meteo), coordinator dashboard, distress pings, and authentic Firestore security rules.
 
 ### 3. Design System & Accessibility
 - **[Design System & Accessibility (WCAG AAA)](design/design-system-and-accessibility.md)**: Ocean Blue identity, strict "Alert Red" invariant, Semantic Fills vs Inks (WCAG AAA contrast), Anek Bangla typography, and 1.5× accessibility scaling.
 - **[Design Tokens & Visual Reference](design.md)**: 65 KB exhaustive visual dictionary, component radii, tactile feedback, and palette specification.
 
 ### 4. Operations, Training & Quality Assurance
-- **[Build, Release & Verification Gates](operations/build-and-release.md)**: Hardware prerequisites (`arm64-v8a`), Firebase configuration, the 10 automated APK verification inspection gates, and the testing suite.
+- **[Build, Release & Verification Gates](operations/build-and-release.md)**: Hardware prerequisites (`arm64-v8a`), Firebase configuration, the 11 APK checks plus the bundle and signature checks, and the testing suite.
 - **[Model Fine-Tuning & Evaluation Benchmark](operations/fine-tuning-and-eval.md)**: 179-example SFT dataset, LoRA fine-tuning pipeline on Gemma 4 E2B, automated LLM-as-a-judge benchmark harness, and the 5-criterion evaluation rubric.
 - **[Project Status & Health Snapshot](PROJECT-STATUS.md)**: What works, what is not proven, and what is open before release.
 - **[Product Requirements Document (PRD)](prd.md)**: Feature requirements, offline constraints, non-functional criteria, and disaster user journeys.
@@ -53,7 +53,7 @@ Welcome to the central, authoritative documentation suite for **Shongjog**, an o
 - **[Application Screenshots](screenshots/)**: 28 full-resolution screenshots documenting every screen in the application.
 
 ### 7. Educational Companion Curriculum
-- **[Educational Companion Platform (`site/`)](educational/companion-site.md)**: Zero-build static architecture, 48-lesson interactive masterclass curriculum mapping 1-to-1 with Flutter subsystems, and automated lesson validation.
+- **[Educational Companion Platform](educational/companion-site.md)** (a separate website, not in this repository): Zero-build static architecture, 48-lesson interactive masterclass curriculum mapping 1-to-1 with Flutter subsystems, and automated lesson validation.
 
 ---
 
@@ -86,4 +86,4 @@ Welcome to the central, authoritative documentation suite for **Shongjog**, an o
 - **Primary Target Architecture:** Android `arm64-v8a` (minSdk 26).
 - **On-Device LLM:** Google Gemma 4 E2B (~2.47 GB download) via LiteRT-LM (`.litertlm`).
 - **Knowledge Base:** 48 Bangla passages in 22 topics, each with a named source, not yet reviewed by a clinician.
-- **Curriculum:** 48 interactive lessons across 8 phases in `site/`.
+- **Curriculum:** 48 interactive lessons across 8 phases, on the companion website.

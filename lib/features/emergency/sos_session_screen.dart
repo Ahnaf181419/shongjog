@@ -388,7 +388,7 @@ class _SosSessionScreenState extends State<SosSessionScreen> {
             children: [
               Text(l10n.sosWasStoppedDesc(clockTime(context, r.at)),
                   style: text.bodyLarge),
-              if (!r.handedOff && r.told.length <= r.family.length)
+              if (!r.handedOff && sosSession.lateWaiting)
                 Text(l10n.sosLateMessages, style: text.bodyLarge),
               FilledButton.icon(
                 onPressed: sosSession.resume,
@@ -452,7 +452,9 @@ class _SosSessionScreenState extends State<SosSessionScreen> {
                 : (
                     Icons.error_rounded,
                     SemanticTone.danger,
-                    l10n.sosPersonWaiting,
+                    sosSession.interrupted && !sosSession.lateWaiting
+                        ? l10n.sosPersonNotSent
+                        : l10n.sosPersonWaiting,
                   );
     return MergeSemantics(
       child: AppCard(

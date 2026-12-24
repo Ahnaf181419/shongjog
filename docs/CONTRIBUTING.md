@@ -151,7 +151,6 @@ To build **with** the key (for online development / testing only):
 cp .env.example .env          # one-time; .env is gitignored
 # edit .env → replace YOUR_GOOGLE_AI_STUDIO_KEY_HERE with a real key
 bash scripts/build_release.sh # macOS / Linux
-# .\scripts\build_release.ps1 # Windows
 ```
 
 The script reads `.env` (or a `GEMINI_API_KEY` env var), and falls through to a

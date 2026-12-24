@@ -9,11 +9,13 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 
+import '../../core/bangla_numerals.dart';
 import '../../core/local_notification_service.dart';
 import '../../core/locale_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../places/place.dart';
 import '../places/places_store.dart';
+import '../planner/our_plan.dart';
 import '../voice/tts_service.dart';
 import 'bmd_service.dart';
 import 'cap_alert.dart';
@@ -27,6 +29,7 @@ const lastAnswerKey = 'feed_bmd_at';
 const _answerKey = 'feed_bmd';
 const _recordKey = 'warning_record';
 const _failsKey = 'warning_check_fails';
+const _remindedKey = 'pref_plan_reminded';
 const _task = 'shongjog_warning_check';
 
 bool get _android =>
@@ -101,6 +104,7 @@ Future<bool> runWarningCheck({
 
   if (background) {
     await prefs.reload();
+    await remindPlan(prefs, now);
     final body = await BmdService.fetch(
       client: client,
       now: now,
@@ -136,23 +140,25 @@ Future<(String, bool)?> _tell(
     SharedPreferences prefs, DateTime now, Place? here) async {
   final body = prefs.getString(_answerKey);
   final at = prefs.getInt(lastAnswerKey);
-  final all = body == null || at == null ? null : BmdService.parse(body);
+  final all = body == null ? null : BmdService.parse(body);
   final places = [...await PlacesStore.load(), ?here];
   final outdoors = await PlacesStore.worksOutdoors();
   await localeController.ensureLoaded();
   final locale = localeController.languageCode;
 
   final status = widgetStatus(
-      all: all, places: places, outdoors: outdoors, now: now, locale: locale);
-  // Part of an answer cannot say "no warning". What is there stays, and turns
-  // into "check again" by its own age.
-  if (all == null || all.complete || status.level != 'none') {
-    await _writeWidget(prefs, status, all == null ? 0 : at!);
+      all: at == null ? null : all,
+      places: places,
+      outdoors: outdoors,
+      now: now,
+      locale: locale);
+  if (all == null || at == null) {
+    await _writeWidget(prefs, status, 0);
+    return null;
   }
-  if (all == null) return null;
 
   final before = DeliveryRecord.decode(prefs.getString(_recordKey));
-  final age = now.difference(DateTime.fromMillisecondsSinceEpoch(at!));
+  final age = now.difference(DateTime.fromMillisecondsSinceEpoch(at));
   final (notices, next) = decide(
     all: all,
     places: places,
@@ -161,6 +167,17 @@ Future<(String, bool)?> _tell(
     now: now,
     fresh: all.complete && age.abs() < const Duration(minutes: 20),
   );
+
+  // Not every "no warning" may be shown. Part of an answer cannot say it. Nor
+  // can a closed app, when there was one for where the phone was: nobody knows
+  // where it is now. What is there stays, and turns into "check again" by its
+  // own age.
+  final elsewhere = here == null &&
+      next.announced.values.any((w) =>
+          w.places.contains(Place.hereId) && now.isBefore(w.expires));
+  if (status.level != 'none' || (all.complete && !elsewhere)) {
+    await _writeWidget(prefs, status, at);
+  }
 
   final l10n = lookupAppLocalizations(Locale(locale));
   final failed = <Notice>[];
@@ -183,6 +200,36 @@ Future<(String, bool)?> _tell(
     await prefs.setString(_recordKey, record);
   }
   return (speech.join('\n'), all.complete);
+}
+
+/// Say once that things in the emergency bag have to be looked at again. In
+/// the daytime, and again only when another date has come.
+@visibleForTesting
+Future<void> remindPlan(SharedPreferences prefs, DateTime now) async {
+  if (now.hour < 9 || now.hour >= 20) return;
+  try {
+    final plan = await PlanStore.load();
+    final due = [
+      for (final id in plan.due(now)) '$id ${plan.checkAgain[id]}',
+    ]..sort();
+    final before = prefs.getStringList(_remindedKey) ?? const [];
+    if (due.any((d) => !before.contains(d))) {
+      await localeController.ensureLoaded();
+      final locale = localeController.languageCode;
+      final l10n = lookupAppLocalizations(Locale(locale));
+      final shown = await _notify(
+        l10n,
+        WarningLoudness.info,
+        id: LocalNotificationService.warningNotificationId('plan'),
+        title: l10n.planCheckNow,
+        body: l10n.planCheckDue(numberForLocale(due.length, locale)),
+      );
+      if (!shown) return;
+    }
+    await prefs.setStringList(_remindedKey, due);
+  } catch (e) {
+    debugPrint('[Warnings] no reminder: ${e.runtimeType}');
+  }
 }
 
 Future<bool> _show(Notice n, Words words, AppLocalizations l10n) {

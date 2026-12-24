@@ -135,6 +135,19 @@ void main() {
       });
     }
 
+    test('cleared messages do not ring again with the next one', () async {
+      final phone = AdminBroadcastService(firestore: cloud, auth: citizen);
+      await phone.initialize();
+      await settle();
+      await broadcast('old');
+      await settle();
+      await phone.clear();
+      shown.clear();
+      await broadcast('new');
+      await settle();
+      expect(shown, hasLength(1));
+    });
+
     test('one that was refused while the app was closed is not listed',
         () async {
       final auth = await admin();

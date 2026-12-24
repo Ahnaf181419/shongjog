@@ -31,7 +31,7 @@ Shongjog is engineered as a **voice-first** emergency companion, recognizing tha
 
 ## 1. Speech-to-Text Architecture (`SttService`)
 
-The voice input pipeline is managed through an abstract provider pattern ([`lib/features/voice/stt_service.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/voice/stt_service.dart)):
+The voice input pipeline is managed through an abstract provider pattern ([`lib/features/voice/stt_service.dart`](../../lib/features/voice/stt_service.dart)):
 
 ### Engine Providers & Fallback Hierarchy
 
@@ -60,7 +60,7 @@ The service classifies platform error strings into actionable UI states:
 
 ## 2. Text-to-Speech Engine (`TtsService`)
 
-The TTS service ([`lib/features/voice/tts_service.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/voice/tts_service.dart)) renders spoken responses:
+The TTS service ([`lib/features/voice/tts_service.dart`](../../lib/features/voice/tts_service.dart)) renders spoken responses:
 
 - **Crisis-Tuned Audio Parameters**:
   - **Speech Rate**: Set to `0.45` (~0.9x speed) to maximize comprehension for distressed or elderly listeners.
@@ -75,7 +75,7 @@ The TTS service ([`lib/features/voice/tts_service.dart`](file:///home/frostflux/
 
 ## 3. Off-Grid P2P Mesh Voice Calling
 
-Distinct from voice assistant STT/TTS, Shongjog includes a real-time voice calling service ([`lib/features/mesh_comm/mesh_call_service.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/mesh_comm/mesh_call_service.dart)) operating over Nearby Connections:
+Distinct from voice assistant STT/TTS, Shongjog includes a real-time voice calling service ([`lib/features/mesh_comm/mesh_call_service.dart`](../../lib/features/mesh_comm/mesh_call_service.dart)) operating over Nearby Connections:
 
 - **Audio Pipeline**: Records and streams uncompressed **8,000 Hz, 16-bit Mono PCM**.
 - **Bandwidth Profile**: ~16 KB/sec, well within the throughput constraints of Bluetooth Classic and Wi-Fi Direct peer-to-peer links.

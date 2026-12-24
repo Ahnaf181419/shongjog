@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -80,5 +83,22 @@ void main() {
     });
     expect(await EmergencyActions.familyPhones(),
         ['01711111111', '01822222222']);
+  });
+
+  test('the message is kept before Android asks for permission', () async {
+    const channel = MethodChannel('flutter.baseflow.com/permissions/methods');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final answer = Completer<Object?>();
+    messenger.setMockMethodCallHandler(channel, (_) => answer.future);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final store = MemorySmsQueueStore();
+    final s = PendingSmsService(store: store, sendSms: (_, _) async => true);
+    final sending = s.sendNow('help', ['017'], reportId: 'sos-1');
+    await pumpEventQueue();
+    // Android may kill the app here.
+    expect(await store.load(), hasLength(1));
+    answer.complete({13: 1});
+    expect((await sending).sent, 1);
   });
 }

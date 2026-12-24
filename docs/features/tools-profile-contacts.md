@@ -1,28 +1,18 @@
 # Tools, User Profile & Emergency Contacts
 
-## 1. Tools Tab Navigation Grid
+## 1. Where the Tools Are
 
-The **Tools** tab ([`lib/features/tools/tools_screen.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/tools/tools_screen.dart)) provides direct, prominent access to the five primary AI-assisted disaster management tools:
+There is no separate tools tab. Each tool sits where it is needed:
 
-```
-+-------------------------------------------------------------+
-|                         TOOLS TAB                           |
-+------------------------------+------------------------------+
-| [ Icons.assignment ]         | [ Icons.luggage ]            |
-| Family Disaster Planner      | AI Emergency Kit Generator   |
-| Route: /planner              | Route: /kit                  |
-+------------------------------+------------------------------+
-| [ Icons.shield ]             | [ Icons.camera_alt ]         |
-| AI Risk Assessment           | AI Damage Scanner            |
-| Route: /risk                 | Route: /damage_scanner       |
-+------------------------------+------------------------------+
-| [ Icons.summarize ]          |                              |
-| Situation Summary            |                              |
-| Route: /situation_summary    |                              |
-+------------------------------+------------------------------+
-```
+| Tool | Route | Opened from |
+|---|---|---|
+| Family disaster planner | `/planner` | Family tab, end of onboarding |
+| Emergency kit | `/kit` | Family tab |
+| Risk assessment | `/risk` | Family tab |
+| Damage scanner | `/damage_scanner` | Help tab |
+| Situation summary | `/situation_summary` | Coordinator console |
 
-Every tile navigates using `pushNamedSafe`, ensuring that tapping multiple cards rapidly during an emergency does not corrupt the navigation stack.
+Every button navigates using `pushNamedSafe`, ensuring that tapping multiple cards rapidly during an emergency does not corrupt the navigation stack.
 
 ---
 
@@ -31,9 +21,9 @@ Every tile navigates using `pushNamedSafe`, ensuring that tapping multiple cards
 User profile state is managed across three specialized layers:
 
 ### A. Personal Identity Profile (`UserProfileData`)
-- **File Location**: [`lib/features/profile/profile_screen.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/profile/profile_screen.dart)
+- **File Location**: [`lib/features/profile/profile_screen.dart`](../../lib/features/profile/profile_screen.dart)
 - **Fields**: Name, phone number, photo path, blood group, and home district.
-- **District Taxonomy**: Mapped against all 64 districts across the 8 administrative divisions of Bangladesh using [`assets/geo/districts.json`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/assets/geo/districts.json).
+- **District Taxonomy**: Mapped against all 64 districts across the 8 administrative divisions of Bangladesh using [`assets/data/districts.json`](../../assets/data/districts.json).
 - **Emergency Injection**: The user's name, phone, and district are automatically injected into the SOS SMS message template and live safety reports.
 
 ### B. Household (`HouseholdProfile`)
@@ -42,7 +32,7 @@ User profile state is managed across three specialized layers:
 - **Consumption**: The only source for the planner, kit, risk check, warning steps, medical card and the assistant's household block. The planner's old `family_*` preferences are folded in on the first read and deleted once the household reads back with them.
 
 ### C. Behavioral Intelligence Engine (`UserProfile`)
-- **File Location**: [`lib/features/intelligence/user_profile.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/intelligence/user_profile.dart)
+- **File Location**: [`lib/features/intelligence/user_profile.dart`](../../lib/features/intelligence/user_profile.dart)
 - **Role**: Lightweight in-memory behavioral tracker.
 - **Mechanics**: Tracks search query frequencies and detected topics (`showsCycloneInterest`, `showsFloodInterest`, `showsMedicalInterest`).
 - **Proactive Advisories**: Triggers proximity notifications and contextual home suggestions when a user's geographic area or recent query pattern matches an incoming GDACS/NASA hazard alert.
@@ -51,7 +41,7 @@ User profile state is managed across three specialized layers:
 
 ## 3. Emergency Contacts System
 
-The Contacts feature ([`lib/features/contacts/`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/contacts)) gives immediate access to national crisis lifelines and trusted personal contacts.
+The Contacts feature ([`lib/features/contacts/`](../../lib/features/contacts)) gives immediate access to national crisis lifelines and trusted personal contacts.
 
 ### Directory Merging
 The `ContactsRepository` merges two sources of numbers:

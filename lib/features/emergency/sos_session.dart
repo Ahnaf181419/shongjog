@@ -7,11 +7,15 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart'
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/local_notification_service.dart';
+import '../../core/firebase_auth_service.dart' show stableUserId;
 import '../../core/locale_controller.dart';
 import '../../core/pending_sms_service.dart';
 import '../../core/quick_location.dart';
 import '../../l10n/app_localizations.dart';
 import '../household/household_check_in.dart' show phoneKey;
+import '../mesh_comm/mesh_service.dart';
+import '../safe_beacon/safety_status_service.dart';
+import '../safe_beacon/sms_queue.dart' show SmsQueue;
 import '../shelter/nearest_shelter.dart' show haversineKm;
 import 'emergency_actions.dart';
 import 'sos_sms_template.dart';
@@ -148,6 +152,10 @@ class SosSession extends ChangeNotifier {
   /// Found from an earlier run of the app. Sends nothing until [resume].
   bool interrupted = false;
 
+  /// Messages of an [interrupted] session wait in the queue and go by
+  /// themselves. Otherwise [resume] sends them.
+  bool lateWaiting = false;
+
   /// The first message is on its way to the radio.
   bool sending = false;
 
@@ -249,12 +257,17 @@ class SosSession extends ChangeNotifier {
         await prefs.remove(prefKey);
         return false;
       }
-      if (_now().difference(r.at) >= maxAge) {
+      if (!SmsQueue.clockWasUnset(r.at) && _now().difference(r.at) >= maxAge) {
         await prefs.remove(prefKey);
         return false;
       }
+      final waiting = await pendingSmsService
+          .waitingFor(r.id)
+          .timeout(const Duration(seconds: 2), onTimeout: () => {});
+      if (_record != null) return interrupted;
       _record = r;
       interrupted = true;
+      lateWaiting = waiting.isNotEmpty;
       _listen();
       _sync();
       notifyListeners();
@@ -267,11 +280,68 @@ class SosSession extends ChangeNotifier {
 
   /// The person chose to go on with an interrupted session.
   void resume() {
-    if (_record == null || !interrupted) return;
+    final r = _record;
+    if (r == null || !interrupted) return;
     interrupted = false;
+    unawaited(_sendMissing(r));
     _lastCheck = _now();
     notifyListeners();
     unawaited(check());
+  }
+
+  /// Android may have killed the app before the first message was in the queue.
+  Future<void> _sendMissing(SosRecord r) async {
+    if (r.handedOff) return;
+    try {
+      final waiting = await pendingSmsService.waitingFor(r.id);
+      final missing = [
+        for (final phone in {
+          EmergencyActions.police,
+          for (final p in r.family) p.phone,
+        })
+          if (!r.told.contains(phone) && !waiting.contains(phone)) phone,
+      ];
+      if (missing.isEmpty || _record != r) return;
+      final report = await pendingSmsService.sendNow(
+        sosSmsBody(
+            name: r.name,
+            phone: '',
+            lat: r.where?.lat,
+            lon: r.where?.lon,
+            at: r.at),
+        missing,
+        reportId: r.id,
+      );
+      if (_record != r) return;
+      r.handedOff = report.handedOff;
+      _sync();
+      unawaited(_save());
+      notifyListeners();
+    } catch (e) {
+      debugPrint('SosSession: not sent again: ${e.runtimeType}');
+    }
+  }
+
+  /// Coordinators and nearby phones may still hold an "in danger" from before
+  /// the SOS, and would search in vain.
+  Future<void> _reportSafe(String name) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final report = SafetyReport(
+        id: 'safe-${DateTime.now().microsecondsSinceEpoch}',
+        userId: await stableUserId(prefs),
+        userName: name.isEmpty ? null : name,
+        userPhone: prefs.getString('user_phone') ?? '',
+        status: SafetyReport.safeStatus,
+        timestamp: DateTime.now(),
+      );
+      safetyStatusService.setMyReport(report);
+      meshService.ensureRelayEngine();
+      meshService.sendMessage('SAFE:${jsonEncode(report.toJson())}',
+          echoSelf: false);
+    } catch (e) {
+      debugPrint('SosSession: safe not reported: ${e.runtimeType}');
+    }
   }
 
   /// End it. With [safe] the family gets one closing message; whatever of the
@@ -288,6 +358,7 @@ class SosSession extends ChangeNotifier {
     _life = null;
     unawaited(_dropNote());
     notifyListeners();
+    if (safe) unawaited(_reportSafe(r.name));
     SmsReport? report;
     try {
       await _forget(r);

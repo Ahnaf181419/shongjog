@@ -2,7 +2,7 @@
 
 ## 1. Deterministic Triage Wizard
 
-The Triage Wizard ([`lib/features/triage/triage_wizard_screen.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/triage/triage_wizard_screen.dart)) is an offline medical first-aid decision tree built entirely in pure Dart (`lib/features/triage/decision_tree.dart`):
+The Triage Wizard ([`lib/features/triage/triage_wizard_screen.dart`](../../lib/features/triage/triage_wizard_screen.dart)) is an offline medical first-aid decision tree built entirely in pure Dart (`lib/features/triage/decision_tree.dart`):
 
 - **Zero LLM Risk**: Does not rely on on-device or cloud language models. It cannot hallucinate dosages, reverse triage priorities, or invent non-standard medical procedures.
 - **8 Terminal Action Routes (`TriageRoute`)**:
@@ -22,7 +22,7 @@ The Triage Wizard ([`lib/features/triage/triage_wizard_screen.dart`](file:///hom
 
 To prevent accidental emergency pocket dials during panic while ensuring immediate access in critical moments:
 
-- **Implementation**: Embedded within the Emergency Sheet ([`lib/features/emergency/emergency_sheet.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/emergency/emergency_sheet.dart)).
+- **Implementation**: Embedded within the Emergency Sheet ([`lib/features/emergency/emergency_sheet.dart`](../../lib/features/emergency/emergency_sheet.dart)).
 - **Single GestureDetector Mechanism**: A smooth, drag-constrained slider that requires intentional rightward translation.
 - **Multi-Stage Haptic Feedback**:
   - `50%`: Subtle tick haptic indicating movement.
@@ -36,7 +36,7 @@ To prevent accidental emergency pocket dials during panic while ensuring immedia
 When cellular voice channels are congested or signal strength is too weak for voice calls, SMS text messages often succeed due to lower bandwidth signaling channel delivery.
 
 - **Automated GPS Fix**: Queries high-accuracy coordinates from `Geolocator`.
-- **Location Encoding**: Automatically generates a standardized distress text ([`lib/features/emergency/sos_composer_screen.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/emergency/sos_composer_screen.dart)):
+- **Location Encoding**: Automatically generates a standardized distress text ([`lib/features/emergency/sos_composer_screen.dart`](../../lib/features/emergency/sos_composer_screen.dart)):
   ```
   [জরুরি সংকেত - Shongjog SOS]
   নাম: {UserName}
@@ -45,7 +45,7 @@ When cellular voice channels are congested or signal strength is too weak for vo
   ম্যাপ: https://maps.google.com/?q=22.3568,91.7832
   বার্তা: আমি বিপদে আছি, জরুরি সাহায্য প্রয়োজন!
   ```
-- **SMS Queue**: If outbound network service is temporarily unavailable, messages are stored in [`lib/features/safe_beacon/sms_queue.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/safe_beacon/sms_queue.dart) for retry upon link recovery.
+- **SMS Queue**: If outbound network service is temporarily unavailable, messages are stored in [`lib/features/safe_beacon/sms_queue.dart`](../../lib/features/safe_beacon/sms_queue.dart) for retry upon link recovery.
 
 ---
 
@@ -61,5 +61,5 @@ When cellular voice channels are congested or signal strength is too weak for vo
 
 ## 5. Offline Quick Cards & Emergency Directory
 
-- **25 Quick Cards** ([`lib/features/quick_cards/`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/quick_cards)): Instant, expandable medical and survival cards covering ORS preparation, water purification, CPR, snakebites, burn treatment, fractures, heat stroke, and flood precautions.
-- **22-Entry Offline Directory** ([`assets/emergency/directory.json`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/assets/emergency/directory.json)): Pre-packaged national numbers including National Emergency (999), Fire Service, Coast Guard, Disaster Management Control Room, Red Crescent, and Women & Child Support lines.
+- **25 Quick Cards** ([`lib/features/quick_cards/`](../../lib/features/quick_cards)): Instant, expandable medical and survival cards covering ORS preparation, water purification, CPR, snakebites, burn treatment, fractures, heat stroke, and flood precautions.
+- **22-Entry Offline Directory** ([`assets/data/emergency_directory.json`](../../assets/data/emergency_directory.json)): Pre-packaged national numbers including National Emergency (999), Fire Service, Coast Guard, Disaster Management Control Room, Red Crescent, and Women & Child Support lines.

@@ -38,9 +38,14 @@ class PendingSmsService extends ChangeNotifier {
   /// implementation is a JNI call that never returns under `flutter test`.
   void useStore(SmsQueueStore store) => _queue.replaceStore(store);
 
-  /// Entries dropped on [initialize] because they had aged past
-  /// [SmsQueue.maxAge]: promised to the user, never sent.
-  int expiredOnRestore = 0;
+  /// Messages given up because they had aged past [SmsQueue.maxAge]: promised
+  /// to the user, never sent. MainShell says so once.
+  int get expired => _queue.expired;
+  int takeExpired() {
+    final n = _queue.expired;
+    _queue.expired = 0;
+    return n;
+  }
 
   bool _initialized = false;
   bool get isInitialized => _initialized;
@@ -50,6 +55,10 @@ class PendingSmsService extends ChangeNotifier {
   /// Whether the radio confirmed the message [reportId] to [phone].
   bool wasSent(String reportId, String phone) =>
       _queue.wasSent(reportId, phone);
+
+  /// See [SmsQueue.waitingFor].
+  Future<Set<String>> waitingFor(String reportId) =>
+      _queue.waitingFor(reportId);
 
   /// Give up on what is still unsent. See [SmsQueue.forget].
   Future<void> forget(String reportId, [String? phone]) =>
@@ -90,11 +99,16 @@ class PendingSmsService extends ChangeNotifier {
   }) async {
     await _dropOpposite(reportId);
     if (phones.isEmpty) return (sent: 0, pending: 0, handedOff: false);
-    if (!await _permitted(ask: true) && await _openSmsApp(body, phones)) {
-      return (sent: 0, pending: 0, handedOff: true);
-    }
+    // Before the permission dialog: Android may kill the app while it is open,
+    // and the message must be there at the next start.
     for (final phone in phones) {
       _queue.enqueue(body, phone, reportId: reportId);
+    }
+    if (!await _permitted(ask: true) && await _openSmsApp(body, phones)) {
+      for (final phone in phones) {
+        unawaited(_queue.forget(reportId, phone));
+      }
+      return (sent: 0, pending: 0, handedOff: true);
     }
     _attempts = 0;
     await drain().timeout(_uiWait, onTimeout: () => 0);
@@ -155,8 +169,7 @@ class PendingSmsService extends ChangeNotifier {
     connectivityProvider.addListener(_tryAgain);
     AppLifecycleListener(onResume: _tryAgain);
     try {
-      expiredOnRestore = await _queue.restore();
-      if (expiredOnRestore > 0) notifyListeners();
+      if (await _queue.restore() > 0) notifyListeners();
       await drain();
     } catch (e) {
       debugPrint('PendingSmsService: restore failed: $e');
@@ -171,7 +184,9 @@ class PendingSmsService extends ChangeNotifier {
   /// Attempt delivery now. Returns how many were sent.
   Future<int> drain() async {
     if (_queue.pending == 0) return 0;
+    final before = _queue.expired;
     final sent = await _queue.drain();
+    if (_queue.expired != before) notifyListeners();
     _scheduleRetry();
     return sent;
   }

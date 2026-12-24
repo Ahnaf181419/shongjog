@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../core/firebase_auth_service.dart';
 import '../household/household_store.dart';
@@ -290,6 +291,7 @@ class SafetyStatusService extends ChangeNotifier {
     if (_initialized) return;
     _initialized = true;
     _subscribeFirestore();
+    unawaited(_retellFromLastRun());
   }
 
   /// Subscribe to the aggregate feed — **admins only**.
@@ -372,15 +374,42 @@ class SafetyStatusService extends ChangeNotifier {
       final json = await OnlineChoice.forCoordinators(r.toJson());
       if (json == null) return;
       _untold = json;
+      await _keepUntold();
       await _retell();
     } catch (e) {
       debugPrint('SafetyStatusService: Firestore submit failed: $e');
     }
   }
 
+  /// Closing the app must not lose a call for help.
+  Future<void> _keepUntold() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final json = _untold;
+      json == null
+          ? await prefs.remove(untoldKey)
+          : await prefs.setString(untoldKey, jsonEncode(json));
+    } catch (e) {
+      debugPrint('SafetyStatusService: not kept: ${e.runtimeType}');
+    }
+  }
+
+  Future<void> _retellFromLastRun() async {
+    try {
+      final raw =
+          (await SharedPreferences.getInstance()).getString(untoldKey);
+      if (raw == null || _untold != null) return;
+      _untold = jsonDecode(raw) as Map<String, dynamic>;
+      await _retell();
+    } catch (e) {
+      debugPrint('SafetyStatusService: not read: ${e.runtimeType}');
+    }
+  }
+
   /// The last word for the coordinators while this phone has no account yet:
   /// it never had internet. Afterwards Firestore itself keeps what waits.
   Map<String, dynamic>? _untold;
+  static const untoldKey = 'pref_untold_report';
 
   Future<void> _retell() async {
     final json = _untold;
@@ -390,14 +419,34 @@ class SafetyStatusService extends ChangeNotifier {
       return;
     }
     if (!identical(json, _untold)) return; // a newer one goes on its own
-    _untold = null;
     try {
-      await _firestore
-          .collection(_collection)
-          .doc(json['id'] as String)
-          .set(withOwnerUid(json, auth: _auth));
+      // The person may have said no while this waited.
+      final allowed = await OnlineChoice.stillAllowed(json);
+      if (!identical(json, _untold)) return;
+      final write = allowed == null
+          ? null
+          : _firestore
+              .collection(_collection)
+              .doc(json['id'] as String)
+              // Made before there was an account, it carries this phone's own
+              // id, which the rules do not accept.
+              .set(withOwnerUid({
+                ...allowed,
+                if (_uidOrNull case final uid?) 'userId': uid,
+              }, auth: _auth));
+      _untold = null;
+      await _keepUntold();
+      await write;
     } catch (e) {
       debugPrint('SafetyStatusService: Firestore submit failed: $e');
+    }
+  }
+
+  String? get _uidOrNull {
+    try {
+      return _auth.uid;
+    } catch (_) {
+      return null; // no Firebase app
     }
   }
 

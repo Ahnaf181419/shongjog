@@ -20,7 +20,7 @@ Shongjog runs **Google Gemma 4** locally on-device using the `flutter_gemma` (v1
 
 ## 2. 4-Tier Generation Hierarchy
 
-Shongjog does not treat AI as a brittle single point of failure. It employs a strict 4-tier fallback chain implemented in [`lib/features/chat/chat_repository.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/chat/chat_repository.dart):
+Shongjog does not treat AI as a brittle single point of failure. It employs a strict 4-tier fallback chain implemented in [`lib/features/chat/chat_repository.dart`](../../lib/features/chat/chat_repository.dart):
 
 ```
                             [ User Query Received ]
@@ -85,7 +85,7 @@ Shongjog does not treat AI as a brittle single point of failure. It employs a st
 
 ## 4. Prompt Engineering & Safety Guardrails
 
-The Prompt Builder ([`lib/rag/prompt_builder.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/rag/prompt_builder.dart)) enforces strict life-safety guardrails:
+The Prompt Builder ([`lib/rag/prompt_builder.dart`](../../lib/rag/prompt_builder.dart)) enforces strict life-safety guardrails:
 
 ```
 +-----------------------------------------------------------------------+

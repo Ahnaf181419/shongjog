@@ -152,6 +152,49 @@ void main() {
     final sent = (await store.collection('safety_reports').get()).docs.single;
     expect(sent['status'], 'danger');
     expect(sent['ownerUid'], isNotEmpty);
+    // The rules accept a report only under the account's own id.
+    expect(sent['userId'], sent['ownerUid']);
+  });
+
+  group('danger that waits for an account', () {
+    late FakeAdminAuth account;
+    SafetyStatusService start() => SafetyStatusService(
+        firestore: store,
+        auth: FirebaseAuthService(auth: account),
+        retry: const Duration(milliseconds: 20));
+    Future<int> sent() async =>
+        (await store.collection('safety_reports').get()).docs.length;
+
+    setUp(() async {
+      choose(null);
+      account = FakeAdminAuth(hasClaim: false)..offline = true;
+      await account.signOut();
+      service = SafetyStatusService(
+          firestore: store,
+          auth: FirebaseAuthService(auth: account),
+          retry: const Duration(days: 1));
+      expect(await press('danger'), isNull);
+    });
+
+    test('goes at the next start', () async {
+      account.offline = false;
+      start().initialize();
+      await pumpEventQueue();
+      expect(await sent(), 1);
+      start().initialize();
+      await pumpEventQueue();
+      expect(await sent(), 1);
+      expect((await SharedPreferences.getInstance())
+          .getString(SafetyStatusService.untoldKey), isNull);
+    });
+
+    test('does not go after a no', () async {
+      await OnlineChoice.save(coordinators: false);
+      account.offline = false;
+      start().initialize();
+      await pumpEventQueue();
+      expect(await sent(), 0);
+    });
   });
 
   test('no question leaves the phone before a yes', () async {

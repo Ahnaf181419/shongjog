@@ -200,6 +200,7 @@ class AdminBroadcastService extends ChangeNotifier {
   /// cache (loaded above) paints instantly on cold start; this stream
   /// keeps it live. Best-effort — offline devices just stay on local data.
   void _subscribeFirestore() {
+    _firestoreSub?.cancel();
     try {
       _firestoreSub = _firestore
           .collection(_collection)
@@ -212,19 +213,30 @@ class AdminBroadcastService extends ChangeNotifier {
     }
   }
 
+  /// The server cuts off a phone without an account. Call when it has one.
+  void resubscribe() {
+    if (_initialized) _subscribeFirestore();
+  }
+
   void _mergeFirestoreSnapshot(QuerySnapshot<Map<String, dynamic>> snap) {
     if (!snap.metadata.isFromCache && !snap.metadata.hasPendingWrites) {
       // Refused after the app was closed, so nobody took it back out.
       final sent = {for (final d in snap.docs) d.id};
       _messages.removeWhere((m) => !sent.contains(m.id));
     }
+    // Not every message this phone does not hold is new: the person may have
+    // cleared the list, and an old "leave now" must not ring again.
+    final added = {
+      for (final c in snap.docChanges)
+        if (c.type == DocumentChangeType.added) c.doc.id,
+    };
     final fresh = <AdminMessage>[];
     for (final doc in snap.docs) {
       final incoming = AdminMessage.fromJson(doc.data());
       final index = _messages.indexWhere((m) => m.id == incoming.id);
       if (index == -1) {
         _messages.add(incoming);
-        fresh.add(incoming);
+        if (added.contains(doc.id)) fresh.add(incoming);
       } else {
         // Preserve local read state — Firestore doesn't track per-device
         // read/unread, that's purely a local concern.

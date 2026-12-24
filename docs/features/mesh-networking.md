@@ -6,7 +6,7 @@ In major disasters (e.g. Cyclone Remal, severe coastal storm surges), terrestria
 
 - **Primary Transport**: Google Nearby Connections API configured with the `P2P_CLUSTER` strategy (enabling N-to-N dynamic ad-hoc mesh topologies over Bluetooth Low Energy, Bluetooth classic, and Wi-Fi Direct).
 - **Fallback Transport**: GMS-free Wi-Fi Direct socket implementation for devices lacking Google Play Services.
-- **Service Implementation**: [`lib/features/mesh_comm/`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/mesh_comm).
+- **Service Implementation**: [`lib/features/mesh_comm/`](../../lib/features/mesh_comm).
 
 ---
 
@@ -23,7 +23,7 @@ In major disasters (e.g. Cyclone Remal, severe coastal storm surges), terrestria
 
 ## 3. Full-Duplex Mesh Voice Calling
 
-Shongjog implements real-time voice calling using a custom audio streaming pipeline ([`lib/features/mesh_comm/mesh_call_service.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/mesh_comm/mesh_call_service.dart)):
+Shongjog implements real-time voice calling using a custom audio streaming pipeline ([`lib/features/mesh_comm/mesh_call_service.dart`](../../lib/features/mesh_comm/mesh_call_service.dart)):
 
 1. **Audio Sampling**: Audio input is captured at **8,000 Hz, 16-bit Mono PCM** (optimized for human voice intelligibility while keeping bandwidth under 16 KB/sec).
 2. **Packetization**: Audio frames are chunked into 20ms–40ms buffers with sequence headers to detect packet loss.

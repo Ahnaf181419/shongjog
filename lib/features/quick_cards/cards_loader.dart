@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import '../../app/theme.dart';
 import '../../core/text_loader.dart';
 
 const _kAssetPath = 'assets/data/cards.json';
@@ -77,4 +78,36 @@ Future<List<QuickCardEntry>> loadQuickCards(String? locale) {
     },
     locale: locale,
   );
+}
+
+/// The card's picture, in the list and on its own page. Opening the card moves
+/// the same picture there, so it is clear which card opened.
+class CardPicture extends StatelessWidget {
+  const CardPicture(this.card, {super.key});
+
+  final QuickCardEntry card;
+
+  /// The picture of a card that is already loaded, for the page's first frame.
+  static Widget ifLoaded(String cardId, String? locale, {Key? key}) {
+    for (final card
+        in TextLoader.cached<List<QuickCardEntry>>(_kAssetPath, locale) ??
+            const <QuickCardEntry>[]) {
+      if (card.id == cardId) return CardPicture(card, key: key);
+    }
+    return const SizedBox.shrink();
+  }
+
+  @override
+  Widget build(BuildContext context) => Hero(
+        tag: 'card-${card.id}',
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: card.color.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(ShongjogTheme.radiusSm),
+          ),
+          child: Icon(card.icon, color: card.color, size: 24),
+        ),
+      );
 }

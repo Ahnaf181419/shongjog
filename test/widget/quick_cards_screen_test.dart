@@ -1,6 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shongjog/app/router.dart';
 import 'package:shongjog/features/quick_cards/cards_data.dart';
+import 'package:shongjog/features/quick_cards/cards_loader.dart';
+import 'package:shongjog/features/quick_cards/quick_card_detail_screen.dart';
 import 'package:shongjog/features/quick_cards/quick_cards_screen.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
 
@@ -72,5 +78,32 @@ void main() {
         reason: 'prompt should be "<title>। <first step>"');
     expect(capturedPrompt!.contains('কাটবেন না'), isTrue,
         reason: 'prompt should include the snakebite card first step');
+  });
+
+  testWidgets('the picture of the card moves to its own page and back',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final first = (await loadQuickCards('bn')).first;
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('bn'),
+      home: Material(child: CardPicture(first)),
+      onGenerateRoute: (_) => AppPageRoute<void>(
+          builder: (_) => QuickCardDetailScreen(cardId: first.id)),
+    ));
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    final start = tester.getTopLeft(find.byIcon(first.icon));
+    unawaited(navigator.pushNamed('card'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    // In flight there is one picture, between its two places.
+    expect(find.byIcon(first.icon), findsOneWidget);
+    expect(tester.getTopLeft(find.byIcon(first.icon)), isNot(start));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(first.icon), findsOneWidget);
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byIcon(first.icon)), start);
   });
 }

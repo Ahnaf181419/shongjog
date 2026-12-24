@@ -43,6 +43,10 @@ abstract final class TextLoader {
     return parsed;
   }
 
+  /// What [loadJson] already has, without waiting; null before the first load.
+  static T? cached<T>(String assetPath, String? locale) =>
+      _parsedCache[_cacheKey(assetPath, locale)] as T?;
+
   static Future<String> _loadRaw(String assetPath) async {
     final cached = _rawCache[assetPath];
     if (cached != null) return cached;

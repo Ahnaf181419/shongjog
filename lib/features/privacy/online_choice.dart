@@ -73,17 +73,28 @@ abstract final class OnlineChoice {
       final open = prefs.getBool(_openDangerKey) ?? false;
       if (open) await prefs.remove(_openDangerKey);
       if (choice ?? false) return report;
-      if (!open) return null;
-      return {
+      return open ? _nameless(report) : null;
+    } catch (e) {
+      debugPrint('[OnlineChoice] not read: ${e.runtimeType}');
+      return danger ? report : null;
+    }
+  }
+
+  static Map<String, dynamic> _nameless(Map<String, dynamic> report) => {
         for (final key in ['id', 'userId', 'status', 'timestamp', 'hopCount'])
           key: report[key],
         'userName': null,
         'userPhone': '',
       };
-    } catch (e) {
-      debugPrint('[OnlineChoice] not read: ${e.runtimeType}');
-      return danger ? report : null;
-    }
+
+  /// What is left of a [report] from [forCoordinators] that had to wait, if
+  /// the answer has become no since.
+  static Future<Map<String, dynamic>?> stillAllowed(
+      Map<String, dynamic> report) async {
+    if ((await read()).coordinators ?? true) return report;
+    if (report['status'] != 'danger') return _nameless(report);
+    await dangerDeleted(); // they never heard of it
+    return null;
   }
 
   static Future<void> setCoordinators(bool? choice) async {

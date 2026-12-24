@@ -24,27 +24,24 @@ A fresh repository clone will fail to compile without `google-services.json`:
 2. Download `google-services.json` and place it in `android/app/google-services.json` (this file is gitignored).
 3. Enable **Anonymous Authentication** in Firebase Console (`Authentication ➔ Sign-in method ➔ Anonymous`).
 4. Provision a Cloud Firestore database in production mode.
-5. Deploy or copy-paste [`firestore.rules`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/firestore.rules) into the Firestore Console.
+5. Deploy or copy-paste [`firestore.rules`](../../firestore.rules) into the Firestore Console.
 
 ---
 
 ## 3. Building Verified Release APKs
 
-Do not build production binaries via raw `flutter build apk`. Use the verified release scripts:
+Do not build production binaries via raw `flutter build apk`. Use the verified release script:
 
 ```bash
-# macOS / Linux:
+# macOS / Linux; on Windows use Git Bash or WSL
 bash scripts/build_release.sh
-
-# Windows (PowerShell):
-pwsh scripts/build_release.ps1
 ```
 
 ---
 
-## 4. The 10 Automated Release Verification Gates
+## 4. The Automated Release Verification Gates
 
-The release script compiles the APK and executes **10 automated inspection gates** against the generated APK binary. Each gate guards against a bug that previously broke releases in production:
+The release script compiles the APK and executes **11 automated inspection gates** against the generated APK binary. Each gate guards against a bug that previously broke releases in production:
 
 ```
 [ Build Release APK ]

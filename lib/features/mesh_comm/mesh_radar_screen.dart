@@ -38,8 +38,16 @@ class _MeshRadarScreenState extends State<MeshRadarScreen>
     _radarAnim = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 3),
-    )..repeat();
+    );
     _startMesh();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    MediaQuery.disableAnimationsOf(context)
+        ? _radarAnim.stop()
+        : _radarAnim.repeat();
   }
 
   Future<void> _loadSavedContacts() async {

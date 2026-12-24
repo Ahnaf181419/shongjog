@@ -181,15 +181,7 @@ class _CardTileState extends State<_CardTile> {
           shape: const Border(),
           collapsedShape: const Border(),
           onExpansionChanged: (v) => setState(() => _expanded = v),
-          leading: Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: card.color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(ShongjogTheme.radiusSm),
-            ),
-            child: Icon(card.icon, color: card.color, size: 24),
-          ),
+          leading: CardPicture(card),
           // The title doubles as the tile's accessible name: the visible
           // title plus (while collapsed) the first step — what the card
           // covers. Once the card is open the steps are announced one by

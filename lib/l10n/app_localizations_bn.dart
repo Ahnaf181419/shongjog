@@ -503,7 +503,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String willNotifyOnReconnect(Object count) {
-    return '$count জনকে এখনো জানানো যায়নি। সিগন্যাল পেলে আবার চেষ্টা হবে।';
+    return '$count জনকে এখনো জানানো যায়নি। অ্যাপ খোলা রাখুন, সিগন্যাল পেলে আবার চেষ্টা হবে।';
   }
 
   @override
@@ -1634,7 +1634,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String dangerSmsSummary(Object pending, Object sent) {
-    return '$sent জনকে জানানো হয়েছে, $pending জনকে এখনো যায়নি। আবার চেষ্টা হবে।';
+    return '$sent জনকে জানানো হয়েছে, $pending জনকে এখনো যায়নি। অ্যাপ খোলা রাখুন, আবার চেষ্টা হবে।';
   }
 
   @override
@@ -3794,7 +3794,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get sosPersonSent => 'এই ফোন থেকে মেসেজ গেছে';
 
   @override
-  String get sosPersonWaiting => 'এখনো যায়নি। আবার চেষ্টা হবে।';
+  String get sosPersonWaiting =>
+      'এখনো যায়নি। অ্যাপ খোলা থাকলে আবার চেষ্টা হবে।';
 
   @override
   String get sosPersonSending => 'পাঠানো হচ্ছে...';
@@ -4189,7 +4190,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get trustAlwaysList =>
-      '• আবহাওয়া জানতে আপনার এলাকা, প্রায় ১ কিমি পর্যন্ত। নাম যায় না।\n• মানচিত্রের যে অংশ খোলেন, যে জায়গা খোঁজেন, আর পথ জানতে চাইলে আপনি কোথায় আছেন\n• এই অ্যাপের একটি এলোমেলো নম্বর, যাতে ঘোষণা আপনার কাছে পৌঁছায়\n• ক্ষয়ক্ষতির রিপোর্ট বা ত্রাণের অনুরোধ, যখন আপনি নিজে পাঠান\n• AI উত্তর নিয়ে অভিযোগ ও আপনার প্রশ্ন, যখন আপনি নিজে পাঠান\n• কোনো কোনো ঘোষণা ফোনে এসেছে বা পড়া হয়েছে, সেই খবর। নাম যায় না।';
+      '• আবহাওয়া জানতে আপনার এলাকা, প্রায় ১ কিমি পর্যন্ত। নাম যায় না।\n• মানচিত্রের যে অংশ খোলেন, যে জায়গা খোঁজেন, আর পথ জানতে চাইলে আপনি কোথায় আছেন\n• এই অ্যাপের একটি এলোমেলো নম্বর, যাতে ঘোষণা আপনার কাছে পৌঁছায়\n• ক্ষয়ক্ষতির রিপোর্ট বা ত্রাণের অনুরোধ, যখন আপনি নিজে পাঠান\n• AI উত্তর নিয়ে অভিযোগ ও আপনার প্রশ্ন, যখন আপনি নিজে পাঠান\n• কোনো কোনো ঘোষণা ফোনে এসেছে বা পড়া হয়েছে, সেই খবর। নাম যায় না।\n• মাইকে যা বলেন, যেসব ফোনে কথা বোঝার সেবা অনলাইনে চলে';
 
   @override
   String get trustSave => 'আমার পছন্দ সেভ করুন';
@@ -4549,4 +4550,15 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get trustDangerOff =>
       'ত্রাণের সমন্বয়কারীরা খবর পাবে না, কারণ আপনি তা বন্ধ রেখেছেন। বদলাতে চাপুন।';
+
+  @override
+  String get sosPersonNotSent => 'মেসেজ যায়নি। পাঠাতে SOS আবার চালু করুন।';
+
+  @override
+  String get smsTooOldTitle => 'মেসেজ যায়নি';
+
+  @override
+  String smsTooOldBody(Object count) {
+    return '$countটি মেসেজ এক দিনেও সিগন্যাল পায়নি, তাই যায়নি। পরিবারকে কল করুন, বা আবার পাঠান।';
+  }
 }

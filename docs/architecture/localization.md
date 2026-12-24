@@ -8,7 +8,7 @@ Shongjog is designed **Bangla-first** with full, comprehensive **English** local
 
 Localization is managed dynamically without requiring an app restart:
 
-- **LocaleController** ([`lib/core/locale_controller.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/core/locale_controller.dart)):
+- **LocaleController** ([`lib/core/locale_controller.dart`](../../lib/core/locale_controller.dart)):
   - Manages the active `Locale` (`Locale('bn', 'BD')` vs `Locale('en', 'US')`).
   - Persists preference in `SharedPreferences` under key `language_code`.
   - Notifies listeners to trigger an instant reactive rebuild of the `MaterialApp` widget tree.
@@ -27,7 +27,7 @@ Localization is managed dynamically without requiring an app restart:
 
 ## 2. Bilingual AI & Prompt Invariants
 
-When the user switches language, the RAG and LLM pipeline automatically adapts its system prompt, context chunks, and generation rules ([`lib/rag/prompt_builder.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/rag/prompt_builder.dart) & [`assets/prompts/persona.json`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/assets/prompts/persona.json)):
+When the user switches language, the RAG and LLM pipeline automatically adapts its system prompt, context chunks, and generation rules ([`lib/rag/prompt_builder.dart`](../../lib/rag/prompt_builder.dart) & [`assets/prompts/persona.json`](../../assets/prompts/persona.json)):
 
 ```
                                   [ User Query ]
