@@ -16,6 +16,7 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    - test/rules/node_modules/**
 include: package:flutter_lints/flutter.yaml
 
 linter:

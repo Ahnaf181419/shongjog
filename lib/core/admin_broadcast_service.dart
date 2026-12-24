@@ -1,12 +1,33 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' show max;
+import 'dart:ui' show Locale;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cryptography/dart.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../features/places/place.dart';
+import '../features/places/places_store.dart';
+import '../features/profile/districts_loader.dart';
+import '../l10n/app_localizations.dart';
+import 'audit_log.dart';
+import 'bangla_numerals.dart';
+import 'cloud_write.dart';
+import 'firebase_auth_service.dart';
 import 'local_notification_service.dart';
+
+/// Up to three of [areas] in the reader's language, and how many more.
+String areaLabel(
+    AppLocalizations l10n, Map<String, String> names, List<String> areas) {
+  final shown = areas.take(3).map((a) => names[a] ?? a).join(', ');
+  return areas.length <= 3
+      ? shown
+      : l10n.consoleAreasMore(
+          shown, numberForLocale(areas.length - 3, l10n.localeName));
+}
 
 class AdminMessage {
   final String id;
@@ -14,18 +35,43 @@ class AdminMessage {
   final DateTime timestamp;
   bool isRead;
 
+  /// English district names. Empty means the whole country.
+  final List<String> areas;
+
+  /// One phone in this many answers, so that the count of a big broadcast
+  /// cannot use up the day's writes and shut out calls for help.
+  final int oneIn;
+
+  /// What this phone has told the sender: 0 nothing, 1 it arrived, 2 it was
+  /// read. Kept on the phone only.
+  int receipt;
+
   AdminMessage({
     required this.id,
     required this.text,
     required this.timestamp,
     this.isRead = false,
+    this.areas = const [],
+    this.oneIn = 1,
+    this.receipt = 0,
   });
+
+  /// Whether this phone should show it. When in doubt, yes: a warning too
+  /// many is better than a missing one.
+  bool covers(List<Place> places) =>
+      areas.isEmpty ||
+      places.isEmpty ||
+      places.any((p) => p.district == null || areas.contains(p.district));
 
   Map<String, dynamic> toJson() => {
         'id': id,
         'text': text,
         'ts': timestamp.toIso8601String(),
         'isRead': isRead,
+        // The key is left out for the whole country: rules from before areas
+        // would refuse it.
+        if (areas.isNotEmpty) 'areas': areas,
+        if (oneIn > 1) 'oneIn': oneIn,
       };
 
   factory AdminMessage.fromJson(Map<String, dynamic> json) => AdminMessage(
@@ -33,33 +79,45 @@ class AdminMessage {
         text: json['text'] as String? ?? '',
         timestamp: DateTime.tryParse(json['ts'] as String? ?? '') ?? DateTime.now(),
         isRead: json['isRead'] as bool? ?? false,
+        // Anything unreadable counts as the whole country.
+        areas: json['areas'] is List
+            ? (json['areas'] as List).whereType<String>().toList()
+            : const [],
+        oneIn: json['oneIn'] is int && json['oneIn'] as int > 1
+            ? json['oneIn'] as int
+            : 1,
+        receipt: json['receipt'] is int ? json['receipt'] as int : 0,
       );
 }
 
 /// What happened to a broadcast the admin sent.
-enum BroadcastResult {
-  /// The server accepted it.
-  sent,
-
-  /// No answer yet (usually offline). Firestore keeps it and sends it later.
-  queued,
-
-  /// It was not sent and will not be.
-  failed,
-}
+typedef BroadcastResult = WriteResult;
 
 class AdminBroadcastService extends ChangeNotifier {
   AdminBroadcastService({
     FirebaseFirestore? firestore,
+    FirebaseAuthService? auth,
     this.sendTimeout = const Duration(seconds: 8),
-  }) : _injectedFirestore = firestore;
+  })  : _injectedFirestore = firestore,
+        _auth = auth ?? firebaseAuthService,
+        _log = AuditLog(firestore: firestore, auth: auth);
+
+  final FirebaseAuthService _auth;
+  final AuditLog _log;
 
   /// How long [addMessage] waits for the server before reporting `queued`.
-  /// Offline, a Firestore write never completes, so it cannot just be awaited.
   final Duration sendTimeout;
 
   static const _fileName = 'admin_broadcasts.json';
   static const _collection = 'broadcasts';
+  static const _receipts = 'receipts';
+
+  /// Older broadcasts are not counted any more: a new install would otherwise
+  /// answer every one there ever was.
+  static const _countedFor = Duration(days: 7);
+
+  /// About how many of the known phones are asked to answer.
+  static const _answers = 200;
 
   /// Tray-notification title for an incoming broadcast. Bangla, matching
   /// the rest of the notification surface — this string is rendered by
@@ -82,9 +140,18 @@ class AdminBroadcastService extends ChangeNotifier {
   bool _seenFirstSnapshot = false;
 
   List<AdminMessage> _messages = [];
-  List<AdminMessage> get messages => _messages;
+  List<Place> _places = const [];
 
-  int get unreadCount => _messages.where((m) => !m.isRead).length;
+  /// What this phone shows: the broadcasts for its saved places. An admin sees
+  /// every one.
+  List<AdminMessage> get messages => _auth.isAdminDevice
+      ? _messages
+      : [
+          for (final m in _messages)
+            if (m.covers(_places)) m,
+        ];
+
+  int get unreadCount => messages.where((m) => !m.isRead).length;
 
   bool _initialized = false;
   bool get isInitialized => _initialized;
@@ -95,8 +162,10 @@ class AdminBroadcastService extends ChangeNotifier {
     return File('$dir/$_fileName');
   }
 
-  Future<void> initialize() async {
-    if (_initialized) return;
+  Future<void>? _starting;
+  Future<void> initialize() => _starting ??= _start();
+
+  Future<void> _start() async {
     try {
       final f = await _file();
       if (await f.exists()) {
@@ -110,9 +179,19 @@ class AdminBroadcastService extends ChangeNotifier {
     } catch (e) {
       debugPrint('AdminBroadcastService init failed: $e');
     }
+    _places = await PlacesStore.load();
+    PlacesStore.changes.addListener(refreshPlaces);
     _initialized = true;
     notifyListeners();
     _subscribeFirestore();
+  }
+
+  /// Read the saved places again. The district in the profile, which stands in
+  /// for them, can change without telling anybody.
+  Future<void> refreshPlaces() async {
+    _places = await PlacesStore.load();
+    notifyListeners();
+    _acknowledge();
   }
 
   /// Listen for broadcasts sent from any admin device. The local JSON
@@ -143,6 +222,7 @@ class AdminBroadcastService extends ChangeNotifier {
         // Preserve local read state — Firestore doesn't track per-device
         // read/unread, that's purely a local concern.
         incoming.isRead = _messages[index].isRead;
+        incoming.receipt = _messages[index].receipt;
         _messages[index] = incoming;
       }
     }
@@ -163,13 +243,105 @@ class AdminBroadcastService extends ChangeNotifier {
     //    re-delivers the collection stays silent.
     final isFirstSnapshot = _seenFirstSnapshot == false;
     _seenFirstSnapshot = true;
-    if (isFirstSnapshot || snap.metadata.hasPendingWrites) return;
-    for (final msg in fresh) {
+    final arrived = isFirstSnapshot || snap.metadata.hasPendingWrites
+        ? const <AdminMessage>[]
+        : fresh;
+    // Nothing to look up first, so nothing may delay these.
+    for (final msg in arrived.where((m) => m.areas.isEmpty)) {
+      _show(msg, msg.text);
+    }
+    unawaited(_checkAreas([
+      for (final m in arrived)
+        if (m.areas.isNotEmpty) m,
+    ], delivered: !snap.metadata.isFromCache));
+  }
+
+  void _show(AdminMessage msg, String body) =>
       unawaited(localNotificationService.show(
         id: _notificationId(msg.id),
         title: notificationTitle,
-        body: msg.text,
+        body: body,
       ));
+
+  Future<void> _checkAreas(List<AdminMessage> arrived,
+      {required bool delivered}) async {
+    _places = await PlacesStore.load();
+    notifyListeners();
+    for (final msg in arrived.where((m) => m.covers(_places))) {
+      // The names matter: a phone with no place chosen gets it too. In Bangla,
+      // like the title.
+      var body = msg.text;
+      try {
+        body = '${areaLabel(lookupAppLocalizations(const Locale('bn')), await districtNames('bn'), msg.areas)}: $body';
+      } catch (e) {
+        debugPrint('AdminBroadcastService: area names not read: $e');
+      }
+      _show(msg, body);
+    }
+    if (delivered) _acknowledge();
+  }
+
+  /// The one receipt this account may have for [broadcast]. A hash, so that
+  /// the sender can count receipts without learning whose they are.
+  @visibleForTesting
+  static String receiptId(String broadcast, String uid) => [
+        for (final b in const DartSha256()
+            .hashSync(utf8.encode('$broadcast:$uid'))
+            .bytes)
+          b.toRadixString(16).padLeft(2, '0'),
+      ].join();
+
+  /// Tell the sender's count what arrived here and what was read.
+  void _acknowledge() {
+    try {
+      final uid = _auth.uid;
+      if (uid == null || _auth.isAdminDevice) return;
+      var changed = false;
+      for (final m in messages) {
+        final stage = m.isRead ? 2 : 1;
+        final id = receiptId(m.id, uid);
+        if (m.receipt >= stage ||
+            // The id is a hash, so this picks phones evenly.
+            int.parse(id.substring(0, 7), radix: 16) % m.oneIn != 0 ||
+            DateTime.now().difference(m.timestamp) > _countedFor) {
+          continue;
+        }
+        m.receipt = stage;
+        changed = true;
+        unawaited(_firestore
+            .collection(_collection)
+            .doc(m.id)
+            .collection(_receipts)
+            .doc(id)
+            .set({'seen': m.isRead}).catchError((Object e) =>
+                debugPrint('AdminBroadcastService: receipt refused: $e')));
+      }
+      if (changed) unawaited(_save());
+    } catch (e) {
+      // No Firebase app: nobody to tell.
+      debugPrint('AdminBroadcastService: no receipt: $e');
+    }
+  }
+
+  /// On about how many phones a broadcast arrived and was read, or null when that
+  /// cannot be asked now. Admins only.
+  Future<({int delivered, int seen})?> reach(String id) async {
+    try {
+      final all =
+          _firestore.collection(_collection).doc(id).collection(_receipts);
+      final [delivered, seen] = await Future.wait([
+        all.count().get(),
+        all.where('seen', isEqualTo: true).count().get(),
+      ]).timeout(sendTimeout);
+      final oneIn =
+          _messages.where((m) => m.id == id).firstOrNull?.oneIn ?? 1;
+      return (
+        delivered: (delivered.count ?? 0) * oneIn,
+        seen: (seen.count ?? 0) * oneIn,
+      );
+    } catch (e) {
+      debugPrint('AdminBroadcastService: reach not read: $e');
+      return null;
     }
   }
 
@@ -183,43 +355,45 @@ class AdminBroadcastService extends ChangeNotifier {
   static int _notificationId(String messageId) =>
       messageId.hashCode & 0x7fffffff;
 
-  /// Send a broadcast and say what became of it. A message the server refuses
-  /// is taken back out of [messages], so the sent log never lists it — also
-  /// when the refusal only arrives after [sendTimeout].
-  Future<BroadcastResult> addMessage(String text) async {
+  /// Send a broadcast, to [areas] or the whole country, and say what became of
+  /// it. A message the server refuses is taken back out of [messages], so the
+  /// sent log never lists it — also when the refusal only arrives after
+  /// [sendTimeout].
+  ///
+  /// [phones] is how many are known. Many more may have the app, since only
+  /// people who agreed are listed, so few of the known ones are asked.
+  Future<BroadcastResult> addMessage(String text,
+      {List<String> areas = const [], int phones = 0}) async {
     await initialize();
     final msg = AdminMessage(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       text: text,
       timestamp: DateTime.now(),
       isRead: false,
+      areas: areas,
+      oneIn: max(1, (phones / _answers).ceil()),
     );
     _messages.insert(0, msg);
     await _save();
     notifyListeners();
-    try {
-      return await _firestore
-          .collection(_collection)
-          .doc(msg.id)
-          .set(msg.toJson())
-          .then((_) => BroadcastResult.sent, onError: (Object e) async {
-        debugPrint('AdminBroadcastService: broadcast rejected: $e');
-        _messages.removeWhere((m) => m.id == msg.id);
-        await _save();
-        notifyListeners();
-        return BroadcastResult.failed;
-      }).timeout(sendTimeout, onTimeout: () => BroadcastResult.queued);
-    } catch (e) {
-      // No Firebase app at all: nothing was queued.
-      debugPrint('AdminBroadcastService: Firestore submit failed: $e');
-      return BroadcastResult.failed;
-    }
+    return cloudWrite(() {
+      final batch = _firestore.batch();
+      // The rules accept a broadcast only together with its log entry.
+      _log.add(batch, msg.id, AuditAction.broadcast, msg.id,
+          detail: String.fromCharCodes(text.runes.take(100)));
+      batch.set(_firestore.collection(_collection).doc(msg.id), msg.toJson());
+      return batch.commit();
+    }, wait: sendTimeout, onRefused: () async {
+      _messages.removeWhere((m) => m.id == msg.id);
+      await _save();
+      notifyListeners();
+    });
   }
 
   Future<void> markAllAsRead() async {
     await initialize();
     var changed = false;
-    for (final m in _messages) {
+    for (final m in messages) {
       if (!m.isRead) {
         m.isRead = true;
         changed = true;
@@ -228,6 +402,7 @@ class AdminBroadcastService extends ChangeNotifier {
     if (changed) {
       await _save();
       notifyListeners();
+      _acknowledge();
     }
   }
 
@@ -241,12 +416,20 @@ class AdminBroadcastService extends ChangeNotifier {
     _messages[i].isRead = true;
     await _save();
     notifyListeners();
+    _acknowledge();
   }
 
-  Future<void> _save() async {
+  Future<void> _saving = Future.value();
+
+  /// One at a time: two writes at once can leave half a file.
+  Future<void> _save() => _saving = _saving.then((_) => _saveNow());
+
+  Future<void> _saveNow() async {
     try {
       final f = await _file();
-      final raw = jsonEncode(_messages.map((m) => m.toJson()).toList());
+      final raw = jsonEncode([
+        for (final m in _messages) {...m.toJson(), 'receipt': m.receipt},
+      ]);
       await f.writeAsString(raw);
     } catch (e) {
       debugPrint('AdminBroadcastService save failed: $e');
@@ -255,6 +438,7 @@ class AdminBroadcastService extends ChangeNotifier {
 
   Future<void> clear() async {
     _messages.clear();
+    await _saving; // or it would bring the file back
     try {
       final f = await _file();
       if (await f.exists()) {
@@ -266,6 +450,7 @@ class AdminBroadcastService extends ChangeNotifier {
 
   @override
   void dispose() {
+    PlacesStore.changes.removeListener(refreshPlaces);
     _firestoreSub?.cancel();
     super.dispose();
   }

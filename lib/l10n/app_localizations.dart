@@ -7906,6 +7906,324 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'আপনি যেসব AI উত্তর নিয়ে অভিযোগ করেছেন'**
   String get trustCloudPartAnswers;
+
+  /// No description provided for @consoleAreasMore.
+  ///
+  /// In bn, this message translates to:
+  /// **'{names} ও আরও {count}টি'**
+  String consoleAreasMore(String names, String count);
+
+  /// No description provided for @consoleAreasTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'কারা পাবে'**
+  String get consoleAreasTitle;
+
+  /// No description provided for @consoleAreasAll.
+  ///
+  /// In bn, this message translates to:
+  /// **'সারা দেশ'**
+  String get consoleAreasAll;
+
+  /// No description provided for @consoleAreasPick.
+  ///
+  /// In bn, this message translates to:
+  /// **'জেলা বাছুন'**
+  String get consoleAreasPick;
+
+  /// No description provided for @consoleAreasNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'যাঁরা এই জেলার কোনো জায়গা সেভ করেছেন আর যাঁরা কোনো জায়গা বাছেননি, তাঁরা এটি দেখবেন। অ্যাপের পুরোনো সংস্করণে সবাই দেখবেন।'**
+  String get consoleAreasNote;
+
+  /// No description provided for @consoleAreasSendTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই জেলাগুলোতে পাঠাবেন?'**
+  String get consoleAreasSendTitle;
+
+  /// No description provided for @consoleAreasFor.
+  ///
+  /// In bn, this message translates to:
+  /// **'এলাকা: {areas}'**
+  String consoleAreasFor(String areas);
+
+  /// No description provided for @consoleNoRecall.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাঠানো বার্তা আর ফেরানো যাবে না।'**
+  String get consoleNoRecall;
+
+  /// No description provided for @consoleReach.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রায় {delivered}টি ফোনে পৌঁছেছে, প্রায় {seen}টিতে পড়া হয়েছে'**
+  String consoleReach(String delivered, String seen);
+
+  /// No description provided for @consoleReachNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'যেসব ফোনে ইন্টারনেট নেই বা অ্যাপের পুরোনো সংস্করণ আছে, সেগুলো এই হিসাবে নেই। অ্যাপ মুছে আবার বসালে এক ফোন দুবার গোনা হতে পারে। খুব বেশি মানুষের কাছে অ্যাপ থাকলে কিছু ফোন উত্তর দেয়, বাকিটা অ্যাপ হিসাব করে নেয়।'**
+  String get consoleReachNote;
+
+  /// No description provided for @consoleReachUnknown.
+  ///
+  /// In bn, this message translates to:
+  /// **'কত ফোনে পৌঁছেছে, এখন জানা যাচ্ছে না'**
+  String get consoleReachUnknown;
+
+  /// No description provided for @consoleReachRefresh.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবার গুনুন'**
+  String get consoleReachRefresh;
+
+  /// No description provided for @consoleExport.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইলে সেভ করুন (CSV)'**
+  String get consoleExport;
+
+  /// No description provided for @consoleExportTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যক্তিগত তথ্য ফাইলে সেভ করবেন?'**
+  String get consoleExportTitle;
+
+  /// No description provided for @consoleExportBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইলে {count}টি রিপোর্ট থাকবে। এতে মানুষের নাম, ফোন নম্বর বা ঠিকানা থাকতে পারে। ফাইলটি যে পাবে, সে সব পড়তে পারবে। সাবধানে রাখুন, কাজ শেষে মুছে ফেলুন। এই সেভ করার কথা অ্যাডমিন লগে লেখা থাকবে।'**
+  String consoleExportBody(String count);
+
+  /// No description provided for @consoleExportSave.
+  ///
+  /// In bn, this message translates to:
+  /// **'সেভ করুন'**
+  String get consoleExportSave;
+
+  /// No description provided for @consoleExportSaved.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইল সেভ হয়েছে। এতে ব্যক্তিগত তথ্য আছে, সাবধানে রাখুন।'**
+  String get consoleExportSaved;
+
+  /// No description provided for @consoleExportNot.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইল সেভ হয়নি'**
+  String get consoleExportNot;
+
+  /// No description provided for @consoleExportRefused.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইল সেভ হয়নি, কারণ অ্যাডমিন লগে লেখা যায়নি।'**
+  String get consoleExportRefused;
+
+  /// No description provided for @consoleLogTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাডমিন লগ'**
+  String get consoleLogTitle;
+
+  /// No description provided for @consoleLogEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো কিছু লেখা হয়নি'**
+  String get consoleLogEmpty;
+
+  /// No description provided for @consoleLoadFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখন দেখানো যাচ্ছে না। ইন্টারনেট ও অ্যাডমিন লগইন দেখে নিন।'**
+  String get consoleLoadFailed;
+
+  /// No description provided for @consoleLogUnknown.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্য কাজ'**
+  String get consoleLogUnknown;
+
+  /// No description provided for @consoleDidBroadcast.
+  ///
+  /// In bn, this message translates to:
+  /// **'বার্তা পাঠিয়েছেন'**
+  String get consoleDidBroadcast;
+
+  /// No description provided for @consoleDidCampaignApprove.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযান অনুমোদন করেছেন'**
+  String get consoleDidCampaignApprove;
+
+  /// No description provided for @consoleDidCampaignReject.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযান বাতিল করেছেন'**
+  String get consoleDidCampaignReject;
+
+  /// No description provided for @consoleDidReportApprove.
+  ///
+  /// In bn, this message translates to:
+  /// **'ক্ষতির রিপোর্ট অনুমোদন করেছেন'**
+  String get consoleDidReportApprove;
+
+  /// No description provided for @consoleDidReportReject.
+  ///
+  /// In bn, this message translates to:
+  /// **'ক্ষতির রিপোর্ট বাতিল করেছেন'**
+  String get consoleDidReportReject;
+
+  /// No description provided for @consoleDidAnswer.
+  ///
+  /// In bn, this message translates to:
+  /// **'এআই উত্তরের রিপোর্ট দেখেছেন'**
+  String get consoleDidAnswer;
+
+  /// No description provided for @consoleDidExport.
+  ///
+  /// In bn, this message translates to:
+  /// **'তথ্য ফাইলে সেভ করেছেন'**
+  String get consoleDidExport;
+
+  /// No description provided for @consoleDidRoleGrant.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাডমিন অধিকার দিয়েছেন'**
+  String get consoleDidRoleGrant;
+
+  /// No description provided for @consoleDidRoleRevoke.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাডমিন অধিকার সরিয়েছেন'**
+  String get consoleDidRoleRevoke;
+
+  /// No description provided for @consoleReviewedBy.
+  ///
+  /// In bn, this message translates to:
+  /// **'{who} দেখেছেন, {when}'**
+  String consoleReviewedBy(String who, String when);
+
+  /// No description provided for @consoleReviewedWhen.
+  ///
+  /// In bn, this message translates to:
+  /// **'দেখা হয়েছে {when}'**
+  String consoleReviewedWhen(String when);
+
+  /// No description provided for @consoleDecisionFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'সেভ হয়নি। সার্ভার এটি নেয়নি।'**
+  String get consoleDecisionFailed;
+
+  /// No description provided for @consoleDecisionQueued.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো সার্ভারে পৌঁছায়নি। ইন্টারনেট ফিরলে সেভ হবে।'**
+  String get consoleDecisionQueued;
+
+  /// No description provided for @consoleReportQueued.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো পৌঁছায়নি। ইন্টারনেট ফিরলে রিপোর্টটি নিজে থেকেই যাবে।'**
+  String get consoleReportQueued;
+
+  /// No description provided for @consolePhotoAdd.
+  ///
+  /// In bn, this message translates to:
+  /// **'একটি ছবি যোগ করুন'**
+  String get consolePhotoAdd;
+
+  /// No description provided for @consolePhotoNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি না দিলেও চলবে। আপনি আর অ্যাডমিনরা ছাড়া কেউ এটি দেখতে পাবে না। ছবির ভেতরে থাকা অবস্থানের তথ্য মুছে দেওয়া হয়।'**
+  String get consolePhotoNote;
+
+  /// No description provided for @consolePhotoBad.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ছবিটি নেওয়া যাচ্ছে না। নতুন ছবি তুলুন বা অন্যটি বাছুন।'**
+  String get consolePhotoBad;
+
+  /// No description provided for @consolePhotoNotSent.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিপোর্ট পাঠানো হয়েছে, কিন্তু ছবিটি যায়নি।'**
+  String get consolePhotoNotSent;
+
+  /// No description provided for @consolePhotoLater.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিপোর্ট পাঠানো হয়েছে। ছবিটি পরে নিজে থেকেই যাবে।'**
+  String get consolePhotoLater;
+
+  /// No description provided for @consolePhotoLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিপোর্টের ছবি'**
+  String get consolePhotoLabel;
+
+  /// No description provided for @consolePhotoError.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবিটি দেখানো যাচ্ছে না'**
+  String get consolePhotoError;
+
+  /// No description provided for @consoleAnswersTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'এআই উত্তর নিয়ে রিপোর্ট'**
+  String get consoleAnswersTitle;
+
+  /// No description provided for @consoleAnswersEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো রিপোর্ট নেই'**
+  String get consoleAnswersEmpty;
+
+  /// No description provided for @consoleAnswerQuestion.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রশ্ন: {text}'**
+  String consoleAnswerQuestion(String text);
+
+  /// No description provided for @consoleAnswerText.
+  ///
+  /// In bn, this message translates to:
+  /// **'এআই উত্তর: {text}'**
+  String consoleAnswerText(String text);
+
+  /// No description provided for @consoleAnswerReviewed.
+  ///
+  /// In bn, this message translates to:
+  /// **'দেখা হয়েছে'**
+  String get consoleAnswerReviewed;
+
+  /// No description provided for @consoleReasonWrong.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভুল'**
+  String get consoleReasonWrong;
+
+  /// No description provided for @consoleReasonDangerous.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিপজ্জনক'**
+  String get consoleReasonDangerous;
+
+  /// No description provided for @consoleReasonOffensive.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপত্তিকর'**
+  String get consoleReasonOffensive;
+
+  /// No description provided for @consoleReasonOther.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্য কারণ'**
+  String get consoleReasonOther;
 }
 
 class _AppLocalizationsDelegate

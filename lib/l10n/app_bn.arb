@@ -2126,5 +2126,123 @@
   "trustCrashDelete": "মুছুন",
   "trustCrashDeleteFailed": "মোছা যায়নি। আবার চেষ্টা করুন।",
   "trustCloudPartPhotos": "ক্ষয়ক্ষতির রিপোর্টের সাথে পাঠানো ছবি",
-  "trustCloudPartAnswers": "আপনি যেসব AI উত্তর নিয়ে অভিযোগ করেছেন"
+  "trustCloudPartAnswers": "আপনি যেসব AI উত্তর নিয়ে অভিযোগ করেছেন",
+  "consoleAreasMore": "{names} ও আরও {count}টি",
+  "@consoleAreasMore": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleAreasTitle": "কারা পাবে",
+  "consoleAreasAll": "সারা দেশ",
+  "consoleAreasPick": "জেলা বাছুন",
+  "consoleAreasNote": "যাঁরা এই জেলার কোনো জায়গা সেভ করেছেন আর যাঁরা কোনো জায়গা বাছেননি, তাঁরা এটি দেখবেন। অ্যাপের পুরোনো সংস্করণে সবাই দেখবেন।",
+  "consoleAreasSendTitle": "এই জেলাগুলোতে পাঠাবেন?",
+  "consoleAreasFor": "এলাকা: {areas}",
+  "@consoleAreasFor": {
+    "placeholders": {
+      "areas": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleNoRecall": "পাঠানো বার্তা আর ফেরানো যাবে না।",
+  "consoleReach": "প্রায় {delivered}টি ফোনে পৌঁছেছে, প্রায় {seen}টিতে পড়া হয়েছে",
+  "@consoleReach": {
+    "placeholders": {
+      "delivered": {
+        "type": "String"
+      },
+      "seen": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleReachNote": "যেসব ফোনে ইন্টারনেট নেই বা অ্যাপের পুরোনো সংস্করণ আছে, সেগুলো এই হিসাবে নেই। অ্যাপ মুছে আবার বসালে এক ফোন দুবার গোনা হতে পারে। খুব বেশি মানুষের কাছে অ্যাপ থাকলে কিছু ফোন উত্তর দেয়, বাকিটা অ্যাপ হিসাব করে নেয়।",
+  "consoleReachUnknown": "কত ফোনে পৌঁছেছে, এখন জানা যাচ্ছে না",
+  "consoleReachRefresh": "আবার গুনুন",
+  "consoleExport": "ফাইলে সেভ করুন (CSV)",
+  "consoleExportTitle": "ব্যক্তিগত তথ্য ফাইলে সেভ করবেন?",
+  "consoleExportBody": "ফাইলে {count}টি রিপোর্ট থাকবে। এতে মানুষের নাম, ফোন নম্বর বা ঠিকানা থাকতে পারে। ফাইলটি যে পাবে, সে সব পড়তে পারবে। সাবধানে রাখুন, কাজ শেষে মুছে ফেলুন। এই সেভ করার কথা অ্যাডমিন লগে লেখা থাকবে।",
+  "@consoleExportBody": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleExportSave": "সেভ করুন",
+  "consoleExportSaved": "ফাইল সেভ হয়েছে। এতে ব্যক্তিগত তথ্য আছে, সাবধানে রাখুন।",
+  "consoleExportNot": "ফাইল সেভ হয়নি",
+  "consoleExportRefused": "ফাইল সেভ হয়নি, কারণ অ্যাডমিন লগে লেখা যায়নি।",
+  "consoleLogTitle": "অ্যাডমিন লগ",
+  "consoleLogEmpty": "এখনো কিছু লেখা হয়নি",
+  "consoleLoadFailed": "এখন দেখানো যাচ্ছে না। ইন্টারনেট ও অ্যাডমিন লগইন দেখে নিন।",
+  "consoleLogUnknown": "অন্য কাজ",
+  "consoleDidBroadcast": "বার্তা পাঠিয়েছেন",
+  "consoleDidCampaignApprove": "অভিযান অনুমোদন করেছেন",
+  "consoleDidCampaignReject": "অভিযান বাতিল করেছেন",
+  "consoleDidReportApprove": "ক্ষতির রিপোর্ট অনুমোদন করেছেন",
+  "consoleDidReportReject": "ক্ষতির রিপোর্ট বাতিল করেছেন",
+  "consoleDidAnswer": "এআই উত্তরের রিপোর্ট দেখেছেন",
+  "consoleDidExport": "তথ্য ফাইলে সেভ করেছেন",
+  "consoleDidRoleGrant": "অ্যাডমিন অধিকার দিয়েছেন",
+  "consoleDidRoleRevoke": "অ্যাডমিন অধিকার সরিয়েছেন",
+  "consoleReviewedBy": "{who} দেখেছেন, {when}",
+  "@consoleReviewedBy": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleReviewedWhen": "দেখা হয়েছে {when}",
+  "@consoleReviewedWhen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleDecisionFailed": "সেভ হয়নি। সার্ভার এটি নেয়নি।",
+  "consoleDecisionQueued": "এখনো সার্ভারে পৌঁছায়নি। ইন্টারনেট ফিরলে সেভ হবে।",
+  "consoleReportQueued": "এখনো পৌঁছায়নি। ইন্টারনেট ফিরলে রিপোর্টটি নিজে থেকেই যাবে।",
+  "consolePhotoAdd": "একটি ছবি যোগ করুন",
+  "consolePhotoNote": "ছবি না দিলেও চলবে। আপনি আর অ্যাডমিনরা ছাড়া কেউ এটি দেখতে পাবে না। ছবির ভেতরে থাকা অবস্থানের তথ্য মুছে দেওয়া হয়।",
+  "consolePhotoBad": "এই ছবিটি নেওয়া যাচ্ছে না। নতুন ছবি তুলুন বা অন্যটি বাছুন।",
+  "consolePhotoNotSent": "রিপোর্ট পাঠানো হয়েছে, কিন্তু ছবিটি যায়নি।",
+  "consolePhotoLater": "রিপোর্ট পাঠানো হয়েছে। ছবিটি পরে নিজে থেকেই যাবে।",
+  "consolePhotoLabel": "রিপোর্টের ছবি",
+  "consolePhotoError": "ছবিটি দেখানো যাচ্ছে না",
+  "consoleAnswersTitle": "এআই উত্তর নিয়ে রিপোর্ট",
+  "consoleAnswersEmpty": "কোনো রিপোর্ট নেই",
+  "consoleAnswerQuestion": "প্রশ্ন: {text}",
+  "@consoleAnswerQuestion": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleAnswerText": "এআই উত্তর: {text}",
+  "@consoleAnswerText": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleAnswerReviewed": "দেখা হয়েছে",
+  "consoleReasonWrong": "ভুল",
+  "consoleReasonDangerous": "বিপজ্জনক",
+  "consoleReasonOffensive": "আপত্তিকর",
+  "consoleReasonOther": "অন্য কারণ"
 }

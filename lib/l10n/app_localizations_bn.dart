@@ -4342,4 +4342,190 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get trustCloudPartAnswers => 'আপনি যেসব AI উত্তর নিয়ে অভিযোগ করেছেন';
+
+  @override
+  String consoleAreasMore(String names, String count) {
+    return '$names ও আরও $countটি';
+  }
+
+  @override
+  String get consoleAreasTitle => 'কারা পাবে';
+
+  @override
+  String get consoleAreasAll => 'সারা দেশ';
+
+  @override
+  String get consoleAreasPick => 'জেলা বাছুন';
+
+  @override
+  String get consoleAreasNote =>
+      'যাঁরা এই জেলার কোনো জায়গা সেভ করেছেন আর যাঁরা কোনো জায়গা বাছেননি, তাঁরা এটি দেখবেন। অ্যাপের পুরোনো সংস্করণে সবাই দেখবেন।';
+
+  @override
+  String get consoleAreasSendTitle => 'এই জেলাগুলোতে পাঠাবেন?';
+
+  @override
+  String consoleAreasFor(String areas) {
+    return 'এলাকা: $areas';
+  }
+
+  @override
+  String get consoleNoRecall => 'পাঠানো বার্তা আর ফেরানো যাবে না।';
+
+  @override
+  String consoleReach(String delivered, String seen) {
+    return 'প্রায় $deliveredটি ফোনে পৌঁছেছে, প্রায় $seenটিতে পড়া হয়েছে';
+  }
+
+  @override
+  String get consoleReachNote =>
+      'যেসব ফোনে ইন্টারনেট নেই বা অ্যাপের পুরোনো সংস্করণ আছে, সেগুলো এই হিসাবে নেই। অ্যাপ মুছে আবার বসালে এক ফোন দুবার গোনা হতে পারে। খুব বেশি মানুষের কাছে অ্যাপ থাকলে কিছু ফোন উত্তর দেয়, বাকিটা অ্যাপ হিসাব করে নেয়।';
+
+  @override
+  String get consoleReachUnknown => 'কত ফোনে পৌঁছেছে, এখন জানা যাচ্ছে না';
+
+  @override
+  String get consoleReachRefresh => 'আবার গুনুন';
+
+  @override
+  String get consoleExport => 'ফাইলে সেভ করুন (CSV)';
+
+  @override
+  String get consoleExportTitle => 'ব্যক্তিগত তথ্য ফাইলে সেভ করবেন?';
+
+  @override
+  String consoleExportBody(String count) {
+    return 'ফাইলে $countটি রিপোর্ট থাকবে। এতে মানুষের নাম, ফোন নম্বর বা ঠিকানা থাকতে পারে। ফাইলটি যে পাবে, সে সব পড়তে পারবে। সাবধানে রাখুন, কাজ শেষে মুছে ফেলুন। এই সেভ করার কথা অ্যাডমিন লগে লেখা থাকবে।';
+  }
+
+  @override
+  String get consoleExportSave => 'সেভ করুন';
+
+  @override
+  String get consoleExportSaved =>
+      'ফাইল সেভ হয়েছে। এতে ব্যক্তিগত তথ্য আছে, সাবধানে রাখুন।';
+
+  @override
+  String get consoleExportNot => 'ফাইল সেভ হয়নি';
+
+  @override
+  String get consoleExportRefused =>
+      'ফাইল সেভ হয়নি, কারণ অ্যাডমিন লগে লেখা যায়নি।';
+
+  @override
+  String get consoleLogTitle => 'অ্যাডমিন লগ';
+
+  @override
+  String get consoleLogEmpty => 'এখনো কিছু লেখা হয়নি';
+
+  @override
+  String get consoleLoadFailed =>
+      'এখন দেখানো যাচ্ছে না। ইন্টারনেট ও অ্যাডমিন লগইন দেখে নিন।';
+
+  @override
+  String get consoleLogUnknown => 'অন্য কাজ';
+
+  @override
+  String get consoleDidBroadcast => 'বার্তা পাঠিয়েছেন';
+
+  @override
+  String get consoleDidCampaignApprove => 'অভিযান অনুমোদন করেছেন';
+
+  @override
+  String get consoleDidCampaignReject => 'অভিযান বাতিল করেছেন';
+
+  @override
+  String get consoleDidReportApprove => 'ক্ষতির রিপোর্ট অনুমোদন করেছেন';
+
+  @override
+  String get consoleDidReportReject => 'ক্ষতির রিপোর্ট বাতিল করেছেন';
+
+  @override
+  String get consoleDidAnswer => 'এআই উত্তরের রিপোর্ট দেখেছেন';
+
+  @override
+  String get consoleDidExport => 'তথ্য ফাইলে সেভ করেছেন';
+
+  @override
+  String get consoleDidRoleGrant => 'অ্যাডমিন অধিকার দিয়েছেন';
+
+  @override
+  String get consoleDidRoleRevoke => 'অ্যাডমিন অধিকার সরিয়েছেন';
+
+  @override
+  String consoleReviewedBy(String who, String when) {
+    return '$who দেখেছেন, $when';
+  }
+
+  @override
+  String consoleReviewedWhen(String when) {
+    return 'দেখা হয়েছে $when';
+  }
+
+  @override
+  String get consoleDecisionFailed => 'সেভ হয়নি। সার্ভার এটি নেয়নি।';
+
+  @override
+  String get consoleDecisionQueued =>
+      'এখনো সার্ভারে পৌঁছায়নি। ইন্টারনেট ফিরলে সেভ হবে।';
+
+  @override
+  String get consoleReportQueued =>
+      'এখনো পৌঁছায়নি। ইন্টারনেট ফিরলে রিপোর্টটি নিজে থেকেই যাবে।';
+
+  @override
+  String get consolePhotoAdd => 'একটি ছবি যোগ করুন';
+
+  @override
+  String get consolePhotoNote =>
+      'ছবি না দিলেও চলবে। আপনি আর অ্যাডমিনরা ছাড়া কেউ এটি দেখতে পাবে না। ছবির ভেতরে থাকা অবস্থানের তথ্য মুছে দেওয়া হয়।';
+
+  @override
+  String get consolePhotoBad =>
+      'এই ছবিটি নেওয়া যাচ্ছে না। নতুন ছবি তুলুন বা অন্যটি বাছুন।';
+
+  @override
+  String get consolePhotoNotSent =>
+      'রিপোর্ট পাঠানো হয়েছে, কিন্তু ছবিটি যায়নি।';
+
+  @override
+  String get consolePhotoLater =>
+      'রিপোর্ট পাঠানো হয়েছে। ছবিটি পরে নিজে থেকেই যাবে।';
+
+  @override
+  String get consolePhotoLabel => 'রিপোর্টের ছবি';
+
+  @override
+  String get consolePhotoError => 'ছবিটি দেখানো যাচ্ছে না';
+
+  @override
+  String get consoleAnswersTitle => 'এআই উত্তর নিয়ে রিপোর্ট';
+
+  @override
+  String get consoleAnswersEmpty => 'কোনো রিপোর্ট নেই';
+
+  @override
+  String consoleAnswerQuestion(String text) {
+    return 'প্রশ্ন: $text';
+  }
+
+  @override
+  String consoleAnswerText(String text) {
+    return 'এআই উত্তর: $text';
+  }
+
+  @override
+  String get consoleAnswerReviewed => 'দেখা হয়েছে';
+
+  @override
+  String get consoleReasonWrong => 'ভুল';
+
+  @override
+  String get consoleReasonDangerous => 'বিপজ্জনক';
+
+  @override
+  String get consoleReasonOffensive => 'আপত্তিকর';
+
+  @override
+  String get consoleReasonOther => 'অন্য কারণ';
 }

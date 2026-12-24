@@ -32,6 +32,9 @@ class FirebaseAuthService {
 
   String? get uid => _auth.currentUser?.uid;
 
+  /// Only an admin account has one.
+  String? get email => _auth.currentUser?.email;
+
   /// SharedPreferences key mirroring whether this device holds the admin role.
   static const prefIsAdminDevice = 'pref_is_admin_device';
 

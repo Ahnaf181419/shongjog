@@ -6,6 +6,7 @@ import 'package:shongjog/app/router.dart';
 import 'package:shongjog/app/theme.dart';
 import 'package:shongjog/features/admin/admin_login_screen.dart';
 import 'package:shongjog/features/admin/admin_pages.dart';
+import 'package:shongjog/features/admin/console_pages.dart';
 import 'package:shongjog/features/admin/admin_panel_screen.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
 
@@ -87,6 +88,9 @@ void main() {
     'AdminCampaignsPage': () => const AdminCampaignsPage(),
     'AdminBroadcastPage': () => const AdminBroadcastPage(),
     'AdminDangerListPage': () => const AdminDangerListPage(),
+    'AdminDamageReportsPage': () => const AdminDamageReportsPage(),
+    'AdminAuditPage': () => const AdminAuditPage(),
+    'AdminAnswerReportsPage': () => const AdminAnswerReportsPage(),
     'AdminLoginScreen': () => const AdminLoginScreen(),
   };
 

@@ -15,6 +15,10 @@ import 'admin_widgets.dart';
 import 'campaign_request.dart';
 import '../community/community_report_models.dart';
 import '../community/community_report_strings_loader.dart';
+import '../community/report_photo.dart';
+import '../profile/districts_loader.dart';
+import 'console_pages.dart';
+import 'csv_export.dart';
 import '../../core/bangla_numerals.dart';
 
 /// "3 hours ago", in the caller's language and numeral system.
@@ -367,7 +371,8 @@ class _AdminCampaignsPageState extends State<AdminCampaignsPage> {
     return ListView.builder(
       padding: const EdgeInsets.symmetric(vertical: 8),
       itemCount: all.length,
-      itemBuilder: (context, i) => _CampaignRequestTile(req: all[i]),
+      itemBuilder: (context, i) => _CampaignRequestTile(
+          key: ValueKey('${all[i].id} ${all[i].status}'), req: all[i]),
     );
   }
 }
@@ -431,15 +436,24 @@ class _AdminDamageReportsPageState extends State<AdminDamageReportsPage> {
   Widget build(BuildContext context) {
     return AdminScaffold(
       title: AppLocalizations.of(context).communityReportTitle,
+      actions: [
+        if (communityReportService.reports.isNotEmpty)
+          ExportButton(
+              name: 'damage-reports',
+              rows: () => damageRows(communityReportService.reports)),
+      ],
       body: _buildBody(context),
     );
   }
 
   Widget _buildBody(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final pending = communityReportService.pendingReports();
+    final reports = [
+      ...communityReportService.pendingReports(),
+      ...communityReportService.reviewedReports(),
+    ];
 
-    if (pending.isEmpty) {
+    if (reports.isEmpty) {
       return AdminEmptyState(
         icon: Icons.report_problem_rounded,
         message: l10n.communityNoReports,
@@ -447,9 +461,11 @@ class _AdminDamageReportsPageState extends State<AdminDamageReportsPage> {
     }
     return ListView.builder(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      itemCount: pending.length,
-      itemBuilder: (context, i) =>
-          _CommunityReportTile(report: pending[i], strings: _strings),
+      itemCount: reports.length,
+      itemBuilder: (context, i) => _CommunityReportTile(
+          key: ValueKey('${reports[i].id} ${reports[i].status}'),
+          report: reports[i],
+          strings: _strings),
     );
   }
 }
@@ -486,6 +502,31 @@ class _AdminBroadcastPageState extends State<AdminBroadcastPage> {
       widget.service ?? adminBroadcastService;
   bool _sending = false;
 
+  /// English district names. Empty: the whole country.
+  List<String> _areas = const [];
+  Map<String, String> _districts = const {};
+
+  /// Goes up when the phones are to be counted again.
+  int _countRound = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    unawaited(_loadDistricts(AppLocalizations.of(context).localeName));
+  }
+
+  Future<void> _loadDistricts(String locale) async {
+    final names = await districtNames(locale);
+    if (mounted) setState(() => _districts = names);
+  }
+
+  Future<void> _pickAreas() async {
+    final areas = await Navigator.push(
+        context,
+        AppPageRoute<List<String>>(builder: (_) => AreaPickerPage(_areas)));
+    if (areas != null && mounted) setState(() => _areas = areas);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -515,12 +556,14 @@ class _AdminBroadcastPageState extends State<AdminBroadcastPage> {
       builder: (ctx) => _BroadcastConfirmDialog(
         message: text,
         recipients: deviceRegistryService.totalDevices,
+        areas: _areas.map((a) => _districts[a] ?? a).join(', '),
       ),
     );
     if (confirmed != true || !mounted) return;
 
     setState(() => _sending = true);
-    final result = await _service.addMessage(text);
+    final result = await _service.addMessage(text,
+        areas: _areas, phones: deviceRegistryService.totalDevices);
     if (!mounted) return;
     // A failed broadcast keeps the draft so the admin can try again.
     if (result != BroadcastResult.failed) _controller.clear();
@@ -593,6 +636,34 @@ class _AdminBroadcastPageState extends State<AdminBroadcastPage> {
           ),
         ),
         const SizedBox(height: 16),
+        Text(l10n.consoleAreasTitle, style: tt.titleMedium),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            ChoiceChip(
+              label: Text(l10n.consoleAreasAll),
+              selected: _areas.isEmpty,
+              onSelected:
+                  _sending ? null : (_) => setState(() => _areas = const []),
+            ),
+            ChoiceChip(
+              label: Text(l10n.consoleAreasPick),
+              selected: _areas.isNotEmpty,
+              onSelected: _sending ? null : (_) => _pickAreas(),
+            ),
+          ],
+        ),
+        if (_areas.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(_areas.map((a) => _districts[a] ?? a).join(', '),
+              style: tt.bodyMedium),
+          const SizedBox(height: 4),
+          Text(l10n.consoleAreasNote,
+              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+        ],
+        const SizedBox(height: 16),
         FilledButton.icon(
           onPressed: _sending || used == 0 ? null : _send,
           icon: _sending
@@ -610,6 +681,18 @@ class _AdminBroadcastPageState extends State<AdminBroadcastPage> {
         const SizedBox(height: 32),
         Text(l10n.adminBroadcastRecent, style: tt.labelMedium),
         const SizedBox(height: 12),
+        if (sent.isNotEmpty) ...[
+          Text(l10n.consoleReachNote,
+              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => setState(() => _countRound++),
+              icon: const Icon(Icons.refresh_rounded),
+              label: Text(l10n.consoleReachRefresh),
+            ),
+          ),
+        ],
         if (sent.isEmpty)
           Text(
             l10n.adminBroadcastNoneSent,
@@ -627,6 +710,16 @@ class _AdminBroadcastPageState extends State<AdminBroadcastPage> {
                   children: [
                     Text(m.text, style: tt.bodyMedium),
                     const SizedBox(height: 4),
+                    if (m.areas.isNotEmpty)
+                      Text(
+                        l10n.consoleAreasFor(
+                            areaLabel(l10n, _districts, m.areas)),
+                        style: tt.bodySmall,
+                      ),
+                    ReachLine(m.id,
+                        key: ValueKey(m.id),
+                        service: _service,
+                        round: _countRound),
                     Text(
                       _relativeTime(l10n, lang,
                           DateTime.now().difference(m.timestamp)),
@@ -652,9 +745,13 @@ class _BroadcastConfirmDialog extends StatelessWidget {
   final String message;
   final int recipients;
 
+  /// Names of the districts, or empty for the whole country.
+  final String areas;
+
   const _BroadcastConfirmDialog({
     required this.message,
     required this.recipients,
+    required this.areas,
   });
 
   @override
@@ -664,7 +761,10 @@ class _BroadcastConfirmDialog extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     return AlertDialog(
-      title: Text(l10n.adminBroadcastConfirmTitle),
+      scrollable: true,
+      title: Text(areas.isEmpty
+          ? l10n.adminBroadcastConfirmTitle
+          : l10n.consoleAreasSendTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -714,8 +814,12 @@ class _BroadcastConfirmDialog extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  l10n.adminBroadcastConfirmBody(
-                      numberForLocale(recipients, lang)),
+                  // How many phones are in some districts, nobody knows.
+                  areas.isEmpty
+                      ? l10n.adminBroadcastConfirmBody(
+                          numberForLocale(recipients, lang))
+                      : '${l10n.consoleAreasFor(areas)}\n'
+                          '${l10n.consoleAreasNote}\n${l10n.consoleNoRecall}',
                   style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                 ),
               ),
@@ -854,6 +958,24 @@ class _QuickActions extends StatelessWidget {
               route: AppRoutes.adminDangerList,
               badgeCount: safetyStatusService.dangerCount,
             ),
+            _QuickChip(
+              icon: Icons.rate_review_rounded,
+              label: l10n.consoleAnswersTitle,
+              onTap: () => Navigator.push(
+                context,
+                AppPageRoute<void>(
+                  builder: (_) => const AdminAnswerReportsPage(),
+                ),
+              ),
+            ),
+            _QuickChip(
+              icon: Icons.history_rounded,
+              label: l10n.consoleLogTitle,
+              onTap: () => Navigator.push(
+                context,
+                AppPageRoute<void>(builder: (_) => const AdminAuditPage()),
+              ),
+            ),
           ],
         ),
       ],
@@ -959,7 +1081,7 @@ class _QuickChip extends StatelessWidget {
 
 class _CampaignRequestTile extends StatelessWidget {
   final CampaignRequest req;
-  const _CampaignRequestTile({required this.req});
+  const _CampaignRequestTile({super.key, required this.req});
 
   /// Both decisions are other people's map, so both ask first.
   ///
@@ -985,15 +1107,15 @@ class _CampaignRequestTile extends StatelessWidget {
       tone: approving ? SemanticTone.success : SemanticTone.danger,
     );
     if (!ok) return;
-    await campaignRequestService.updateRequestStatus(req.id, status);
+    final result =
+        await campaignRequestService.updateRequestStatus(req.id, status);
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          approving
-              ? l10n.adminRequestApproved(req.type.label(context))
-              : l10n.adminRequestRejected(req.type.label(context)),
-        ),
+        content: Text(decisionProblem(l10n, result) ??
+            (approving
+                ? l10n.adminRequestApproved(req.type.label(context))
+                : l10n.adminRequestRejected(req.type.label(context)))),
       ),
     );
   }
@@ -1048,6 +1170,7 @@ class _CampaignRequestTile extends StatelessWidget {
                 ),
               ],
             ),
+            if (req.reviewedAt case final at?) ReviewedLine(id: req.id, at: at),
             // Actions sit on their own row rather than in a ListTile
             // trailing slot: two buttons could not fit there, and a Bangla
             // label in a cramped trailing widget was already ellipsising.
@@ -1083,7 +1206,8 @@ class _CommunityReportTile extends StatelessWidget {
   final CommunityReport report;
   final CommunityReportStrings strings;
 
-  const _CommunityReportTile({required this.report, required this.strings});
+  const _CommunityReportTile(
+      {super.key, required this.report, required this.strings});
 
   /// Both decisions are other people's map, so both ask first — the same
   /// shared confirm dialog the campaign approval uses.
@@ -1103,15 +1227,14 @@ class _CommunityReportTile extends StatelessWidget {
       tone: approving ? SemanticTone.success : SemanticTone.danger,
     );
     if (!ok) return;
-    if (approving) {
-      await communityReportService.approve(report.id);
-    } else {
-      await communityReportService.reject(report.id);
-    }
+    final result = approving
+        ? await communityReportService.approve(report.id)
+        : await communityReportService.reject(report.id);
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(approving ? l10n.adminApproved : l10n.adminRejected),
+        content: Text(decisionProblem(l10n, result) ??
+            (approving ? l10n.adminApproved : l10n.adminRejected)),
       ),
     );
   }
@@ -1206,26 +1329,31 @@ class _CommunityReportTile extends StatelessWidget {
                 ],
               ),
             ],
+            ReportPhotoView(report.id, service: communityReportService),
+            if (report.reviewedAt case final at?)
+              ReviewedLine(id: report.id, at: at),
             // Actions sit on their own row rather than in a ListTile
             // trailing slot — two buttons could not fit there, and a Bangla
             // label in a cramped trailing widget was already ellipsising.
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: () =>
-                      _decide(context, CommunityReportStatus.rejected),
-                  child: Text(l10n.adminReject),
-                ),
-                const SizedBox(width: 8),
-                FilledButton.tonal(
-                  onPressed: () =>
-                      _decide(context, CommunityReportStatus.approved),
-                  child: Text(l10n.adminApprove),
-                ),
-              ],
-            ),
+            if (report.status == CommunityReportStatus.pending) ...[
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () =>
+                        _decide(context, CommunityReportStatus.rejected),
+                    child: Text(l10n.adminReject),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton.tonal(
+                    onPressed: () =>
+                        _decide(context, CommunityReportStatus.approved),
+                    child: Text(l10n.adminApprove),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
@@ -1246,6 +1374,16 @@ class AdminDangerListPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return AdminScaffold(
       title: l10n.adminDangerListTitle,
+      actions: [
+        ListenableBuilder(
+          listenable: safetyStatusService,
+          builder: (context, _) => safetyStatusService.everyReport.isEmpty
+              ? const SizedBox.shrink()
+              : ExportButton(
+                  name: 'safety-reports',
+                  rows: () => safetyRows(safetyStatusService.everyReport)),
+        ),
+      ],
       body: ListenableBuilder(
         listenable: safetyStatusService,
         builder: (context, _) {
