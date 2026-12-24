@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../emergency/emergency_sheet.dart';
+import '../quick_cards/quick_card_detail_screen.dart';
 import 'chat_repository.dart';
 import 'typewriter_text.dart';
 
@@ -39,8 +41,23 @@ class MessageBubble extends StatelessWidget {
   /// Shows the 999 row above the answer, for a question about a life in danger.
   final bool urgent;
 
+  /// The part above already offers 999.
+  final bool below;
+
+  /// Set when [text] is a first-aid card, word for word.
+  final String? cardId;
+
+  /// The earlier question [text] was found for, if it was not this one.
+  final String? about;
+
+  /// Other verified texts that match, folded in under this one.
+  final List<VerifiedAnswer> others;
+
   /// Offered when the app has no answer: the way to the first-aid cards.
   final VoidCallback? onCards;
+
+  /// Offered with shelters: the way to the map.
+  final VoidCallback? onMap;
 
   const MessageBubble({
     super.key,
@@ -52,7 +69,12 @@ class MessageBubble extends StatelessWidget {
     this.source,
     this.onAnimateComplete,
     this.urgent = false,
+    this.below = false,
+    this.cardId,
+    this.about,
+    this.others = const [],
     this.onCards,
+    this.onMap,
   });
 
   bool get _byAi =>
@@ -92,7 +114,7 @@ class MessageBubble extends StatelessWidget {
       runSpacing: 6,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        if (verified) _PathChip(path: path!),
+        if (verified) _PathChip(path: path!, card: cardId != null),
         if (source != null) _SourceChip(source: source!),
         if (path != null && !verified) _PathChip(path: path!),
       ],
@@ -123,6 +145,11 @@ class MessageBubble extends StatelessWidget {
           children: [
             if (!isUser && urgent) ...[
               _callRow(context, l10n),
+              const SizedBox(height: 10),
+            ],
+            if (about case final String question) ...[
+              Text(l10n.answerAbout(question),
+                  style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 10),
             ],
             if (!isUser && verified) ...[
@@ -165,6 +192,7 @@ class MessageBubble extends StatelessWidget {
               Wrap(
                 spacing: 8,
                 children: [
+                  if (cardId case final String id) _guide(context, id),
                   TextButton.icon(
                     onPressed: () => _share(context),
                     icon: const Icon(Icons.share_rounded, size: 18),
@@ -176,6 +204,12 @@ class MessageBubble extends StatelessWidget {
                       icon: const Icon(Icons.volume_up_rounded, size: 18),
                       label: Text(l10n.chatReadAloud),
                     ),
+                  if (onMap != null)
+                    TextButton.icon(
+                      onPressed: onMap,
+                      icon: const Icon(Icons.map_rounded, size: 18),
+                      label: Text(l10n.answerOpenMap),
+                    ),
                   if (onCards != null)
                     TextButton.icon(
                       onPressed: onCards,
@@ -184,13 +218,46 @@ class MessageBubble extends StatelessWidget {
                     ),
                 ],
               ),
-              if (!urgent) _callRow(context, l10n),
+              if (!urgent && !below) _callRow(context, l10n),
+              if (others.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(l10n.answerOthers,
+                    style: Theme.of(context).textTheme.bodyMedium),
+                for (final other in others) _other(context, other),
+              ],
             ],
           ],
         ),
       ),
     );
   }
+
+  Widget _guide(BuildContext context, String id) => FilledButton.icon(
+        onPressed: () => Navigator.push(
+            context,
+            AppPageRoute<void>(
+                builder: (_) => QuickCardDetailScreen(cardId: id))),
+        icon: const Icon(Icons.play_arrow_rounded),
+        label: Text(AppLocalizations.of(context).guideStart),
+      );
+
+  Widget _other(BuildContext context, VerifiedAnswer other) => ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        shape: const Border(),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        childrenPadding: const EdgeInsets.only(bottom: 8),
+        title: Text(other.heading,
+            style: Theme.of(context).textTheme.titleSmall),
+        children: [
+          if (other.source case final String source)
+            _SourceChip(source: source)
+          else
+            const _PathChip(path: GenerationPath.corpus, card: true),
+          const SizedBox(height: 8),
+          Text(other.text, style: Theme.of(context).textTheme.bodyMedium),
+          if (other.cardId case final String id) _guide(context, id),
+        ],
+      );
 
   /// The emergency sheet, one tap away from every answer.
   Widget _callRow(BuildContext context, AppLocalizations l10n) => InkWell(
@@ -262,7 +329,10 @@ class _SourceChip extends StatelessWidget {
 
 class _PathChip extends StatelessWidget {
   final GenerationPath path;
-  const _PathChip({required this.path});
+
+  /// Cards have no source on record, so they are called what they are.
+  final bool card;
+  const _PathChip({required this.path, this.card = false});
 
   @override
   Widget build(BuildContext context) {
@@ -290,7 +360,9 @@ class _PathChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
-        path.label(context),
+        card
+            ? AppLocalizations.of(context).answerCardLabel
+            : path.label(context),
         style: TextStyle(
           fontFamily: ShongjogTheme.fontFamily,
           fontFamilyFallback: ShongjogTheme.fontFallback,

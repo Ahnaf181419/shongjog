@@ -10,12 +10,16 @@ class ChatMessage {
   final bool isUser;
   final DateTime timestamp;
   final String? path;
+  final String? source;
+  final String? cardId;
 
   ChatMessage({
     required this.text,
     required this.isUser,
     DateTime? timestamp,
     this.path,
+    this.source,
+    this.cardId,
   }) : timestamp = timestamp ?? DateTime.now();
 
   Map<String, dynamic> toJson() => {
@@ -23,6 +27,8 @@ class ChatMessage {
         'isUser': isUser,
         'ts': timestamp.toIso8601String(),
         if (path != null) 'path': path,
+        if (source != null) 'source': source,
+        if (cardId != null) 'cardId': cardId,
       };
 
   factory ChatMessage.fromJson(Map<String, dynamic> j) => ChatMessage(
@@ -30,6 +36,8 @@ class ChatMessage {
         isUser: j['isUser'] as bool,
         timestamp: DateTime.tryParse(j['ts'] as String? ?? '') ?? DateTime.now(),
         path: j['path'] as String?,
+        source: j['source'] as String?,
+        cardId: j['cardId'] as String?,
       );
 }
 
@@ -91,7 +99,15 @@ class ChatStore {
   /// a temp file first and is renamed over the target, so a crash mid-write
   /// leaves either the old complete history or the new one — never a
   /// truncated file that load() would treat as empty.
-  Future<void> save(List<ChatMessage> messages) async {
+  Future<void> save(List<ChatMessage> messages) =>
+      _inTurn(() => _save(messages));
+
+  /// One at a time, for every ChatStore: they all write the same file.
+  static Future<void> _last = Future.value();
+  static Future<void> _inTurn(Future<void> Function() work) =>
+      _last = _last.then((_) => work());
+
+  Future<void> _save(List<ChatMessage> messages) async {
     try {
       final f = await _file();
       // Oldest-first list: the newest messages are at the end.
@@ -114,7 +130,9 @@ class ChatStore {
   }
 
   /// Delete all stored messages.
-  Future<void> clear() async {
+  Future<void> clear() => _inTurn(_clear);
+
+  Future<void> _clear() async {
     try {
       final f = await _file();
       if (await f.exists()) await f.delete();

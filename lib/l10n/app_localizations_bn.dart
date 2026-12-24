@@ -4114,8 +4114,32 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get answerNotFound =>
-      'এটি অ্যাপের যাচাই করা তথ্যে নেই। জরুরি হলে ৯৯৯ এ কল করুন, অথবা প্রাথমিক চিকিৎসার কার্ড দেখুন।';
+      'এ বিষয়ে অ্যাপে উৎস থেকে নেওয়া কোনো তথ্য নেই। জরুরি হলে ৯৯৯ এ কল করুন, অথবা প্রাথমিক চিকিৎসার কার্ড দেখুন।';
 
   @override
   String get answerCardLabel => 'প্রাথমিক চিকিৎসার কার্ড';
+
+  @override
+  String get answerCut => 'উত্তরের বাকি অংশ আসেনি।';
+
+  @override
+  String get answerOthers => 'এটা চাননি? এগুলোও কাছাকাছি:';
+
+  @override
+  String answerAbout(String question) {
+    return 'আপনার আগের প্রশ্ন নিয়ে: $question';
+  }
+
+  @override
+  String get answerNoPosition =>
+      'ফোন জানে না আপনি কোথায় আছেন, তাই কোন আশ্রয়কেন্দ্র সবচেয়ে কাছে তা বলা যাচ্ছে না। লোকেশন চালু করুন, অথবা মানচিত্রে দেখুন।';
+
+  @override
+  String get answerOpenMap => 'মানচিত্র খুলুন';
+
+  @override
+  String get answerLooking => 'আপনি কোথায় আছেন দেখছি';
+
+  @override
+  String get chatHint => 'প্রশ্ন লিখুন';
 }

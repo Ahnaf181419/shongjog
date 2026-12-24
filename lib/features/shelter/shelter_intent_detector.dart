@@ -14,11 +14,14 @@ class ShelterIntentDetector {
   static const _places = [
     'শেল্টার', 'আশ্রয়', 'নিরাপদ জায়গা', 'নিরাপদ স্থান',
     'shelter', 'safe place',
+    // Bangla in English letters.
+    'ashroy', 'asroy', 'ashray', 'asray', 'ashroi', 'nirapod jayga',
   ];
   static const _where = [
     'কোথায়', 'কোনটা', 'কোনটি', 'কোন শেল্টার', 'কোন আশ্রয়', 'নিকটস্থ',
     'নিকটতম', 'কাছে', 'কাছাকাছি', 'আশেপাশে', 'আশপাশে', 'খুঁজ',
     'where', 'which', 'near', 'closest', 'find',
+    'kothay', 'kothai', 'kotay', 'kache', 'kase', 'nikot', 'konta', 'khuj',
   ];
 
   /// Returns true if [query] asks where a shelter is.

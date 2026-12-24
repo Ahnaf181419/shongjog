@@ -523,36 +523,39 @@ class ModelManager extends ChangeNotifier implements LocalLlm {
 
   @override
   Future<String> generate(String prompt) async {
-    _running[prompt] = null;
+    final call = _Call();
+    _running[prompt] = call;
     try {
-      return await _whileGenerating(() => _generate(prompt));
+      // A stopped answer closes its session first; two at once would fight
+      // over the engine.
+      await _ending;
+      return await _whileGenerating(() => _generate(prompt, call));
     } finally {
-      _running.remove(prompt);
-      _stopped.remove(prompt);
+      if (identical(_running[prompt], call)) _running.remove(prompt);
+      call.ended.complete();
     }
   }
 
-  /// Prompts being answered, with their session once it exists.
-  final _running = <String, InferenceModelSession?>{};
-  final _stopped = <String>{};
+  /// The newest call for each prompt. Trying again sends the same prompt
+  /// while the stopped call may still be ending.
+  final _running = <String, _Call>{};
+  Future<void>? _ending;
 
   @override
   void stop(String prompt) {
-    if (!_running.containsKey(prompt)) return;
+    final call = _running[prompt];
+    if (call == null) return;
     // Remembered, because the weights may still be loading.
-    _stopped.add(prompt);
-    _running[prompt]?.stopGeneration().catchError((Object e) {
+    call.stopped = true;
+    _ending = call.ended.future;
+    call.session?.stopGeneration().catchError((Object e) {
       debugPrint('[ModelManager] stop failed: $e');
     });
   }
 
-  void _throwIfStopped(String prompt) {
-    if (_stopped.contains(prompt)) throw StateError('stopped by the person');
-  }
-
-  Future<String> _generate(String prompt) async {
+  Future<String> _generate(String prompt, _Call call) async {
     final model = await initialize();
-    _throwIfStopped(prompt);
+    call.throwIfStopped();
     // A fresh session per query: each ask() is single-shot RAG (the prompt
     // already carries its context), so leftover KV-cache history would only
     // bias the next answer. Sessions are cheap — the weights stay loaded.
@@ -589,9 +592,9 @@ class ModelManager extends ChangeNotifier implements LocalLlm {
       enableThinking: _effectiveThinking,
     );
     try {
-      _running[prompt] = session;
+      call.session = session;
       await session.addQueryChunk(Message.text(text: prompt, isUser: true));
-      _throwIfStopped(prompt);
+      call.throwIfStopped();
       // Blocking getResponse() — the streaming + early-stop approach
       // (commit 016daf2) caused blank replies on real hardware because
       // stopGeneration() was killing the session before meaningful
@@ -604,7 +607,7 @@ class ModelManager extends ChangeNotifier implements LocalLlm {
             onTimeout: () => throw TimeoutException(
                 'on-device generation exceeded ${kGenerationTimeout.inSeconds}s'),
           );
-      _throwIfStopped(prompt); // [raw] is only what came before the stop
+      call.throwIfStopped(); // [raw] is only what came before the stop
       return _safeTrimRepetition(raw);
     } on TimeoutException {
       // The native engine is still mid-inference and cannot be trusted to
@@ -977,3 +980,14 @@ Future<void> ensureGemma() => _gemma ??=
       _gemma = null;
       debugPrint('FlutterGemma.initialize failed: $e');
     });
+
+/// One [ModelManager.generate] in progress.
+class _Call {
+  InferenceModelSession? session;
+  bool stopped = false;
+  final ended = Completer<void>();
+
+  void throwIfStopped() {
+    if (stopped) throw StateError('stopped by the person');
+  }
+}

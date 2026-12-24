@@ -87,7 +87,7 @@ class SearchWords {
   final _skip = <String>{};
   final _exact = <String, String>{}; // words as listed -> meaning
   final _phrases = <String, String>{}; // stemmed words -> meaning
-  final _emergencyPhrases = <String>{};
+  final _emergencyPhrases = <List<String>>[];
   final _medicalPhrases = <String>{};
   Map<String, List<String>> _implies = const {};
   List<List<String>> _emergency = const [];
@@ -126,7 +126,7 @@ class SearchWords {
           ..add(w)
           ..add(words._stem(w));
       }
-      words._emergencyPhrases.addAll(list(s, 'emergency').map(key));
+      words._emergencyPhrases.addAll(list(s, 'emergency').map(words._stems));
       words._medicalPhrases.addAll(list(s, 'medical').map(key));
       (s['concepts'] as Map<String, dynamic>).forEach((meaning, variants) {
         for (final v in (variants as List).cast<String>()) {
@@ -238,11 +238,24 @@ class SearchWords {
     return phrases.any((p) => padded.contains(' $p '));
   }
 
-  /// Words that mean seconds count: the 999 button comes first.
+  /// [phrase] in this order, with at most two other words between each: the
+  /// bleeding "does not stop", "still does not stop", "of the hand does not".
+  static bool _inOrder(List<String> text, List<String> phrase) {
+    bool from(int at, int next) =>
+        next == phrase.length ||
+        [for (var i = at; i < min(at + 3, text.length); i++) i]
+            .any((i) => text[i] == phrase[next] && from(i + 1, next + 1));
+    return [for (var i = 0; i < text.length; i++) i]
+        .any((i) => text[i] == phrase.first && from(i + 1, 1));
+  }
+
+  /// Words that mean seconds count: the 999 button comes first. A false alarm
+  /// only moves a button, so doubt counts as yes.
   bool isEmergency(String text) {
     final found = terms(text).toSet();
-    return _emergency.any(found.containsAll) ||
-        _hasPhrase(text, _emergencyPhrases);
+    if (_emergency.any(found.containsAll)) return true;
+    final stems = _stems(text);
+    return _emergencyPhrases.any((p) => _inOrder(stems, p));
   }
 
   /// Any sign that the question is about health or safety.

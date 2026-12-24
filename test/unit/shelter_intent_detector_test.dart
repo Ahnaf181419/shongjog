@@ -4,6 +4,17 @@ import 'package:shongjog/features/shelter/shelter_intent_detector.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   group('ShelterIntentDetector.isShelterQuery', () {
+    test('knows Bangla typed in English letters', () {
+      for (final q in [
+        'ashroykendro kothay',
+        'amar kache ashroy kendro ase?',
+        'nikotostho asroykendro',
+      ]) {
+        expect(ShelterIntentDetector.isShelterQuery(q), isTrue, reason: q);
+      }
+      expect(ShelterIntentDetector.isShelterQuery('daktar kothay'), isFalse);
+    });
+
     test('true for a direct Bangla shelter request', () {
       expect(
         ShelterIntentDetector.isShelterQuery(

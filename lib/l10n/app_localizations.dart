@@ -7508,7 +7508,7 @@ abstract class AppLocalizations {
   /// No description provided for @answerNotFound.
   ///
   /// In bn, this message translates to:
-  /// **'এটি অ্যাপের যাচাই করা তথ্যে নেই। জরুরি হলে ৯৯৯ এ কল করুন, অথবা প্রাথমিক চিকিৎসার কার্ড দেখুন।'**
+  /// **'এ বিষয়ে অ্যাপে উৎস থেকে নেওয়া কোনো তথ্য নেই। জরুরি হলে ৯৯৯ এ কল করুন, অথবা প্রাথমিক চিকিৎসার কার্ড দেখুন।'**
   String get answerNotFound;
 
   /// No description provided for @answerCardLabel.
@@ -7516,6 +7516,48 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'প্রাথমিক চিকিৎসার কার্ড'**
   String get answerCardLabel;
+
+  /// No description provided for @answerCut.
+  ///
+  /// In bn, this message translates to:
+  /// **'উত্তরের বাকি অংশ আসেনি।'**
+  String get answerCut;
+
+  /// No description provided for @answerOthers.
+  ///
+  /// In bn, this message translates to:
+  /// **'এটা চাননি? এগুলোও কাছাকাছি:'**
+  String get answerOthers;
+
+  /// No description provided for @answerAbout.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার আগের প্রশ্ন নিয়ে: {question}'**
+  String answerAbout(String question);
+
+  /// No description provided for @answerNoPosition.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফোন জানে না আপনি কোথায় আছেন, তাই কোন আশ্রয়কেন্দ্র সবচেয়ে কাছে তা বলা যাচ্ছে না। লোকেশন চালু করুন, অথবা মানচিত্রে দেখুন।'**
+  String get answerNoPosition;
+
+  /// No description provided for @answerOpenMap.
+  ///
+  /// In bn, this message translates to:
+  /// **'মানচিত্র খুলুন'**
+  String get answerOpenMap;
+
+  /// No description provided for @answerLooking.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনি কোথায় আছেন দেখছি'**
+  String get answerLooking;
+
+  /// No description provided for @chatHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রশ্ন লিখুন'**
+  String get chatHint;
 }
 
 class _AppLocalizationsDelegate

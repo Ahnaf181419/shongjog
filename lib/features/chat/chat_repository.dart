@@ -56,7 +56,8 @@ enum AiState {
   done,
 
   /// The connection or the length limit cut it short; [ChatAnswer.ai] holds
-  /// the complete sentences received until then.
+  /// the complete sentences received until then. Say so: what is missing may
+  /// be the warning.
   cut,
 }
 
@@ -68,6 +69,9 @@ class ChatAnswer {
     this.emergency = false,
     this.verified,
     this.others = const [],
+    this.about,
+    this.looking = false,
+    this.noPosition = false,
     this.shelters,
     this.ai = '',
     this.aiPath,
@@ -81,6 +85,17 @@ class ChatAnswer {
   /// search does not always put the right one first.
   final List<VerifiedAnswer> others;
 
+  /// The earlier question [verified] belongs to, when this one says nothing by
+  /// itself ("how much for a child?"). Show it, so that the person sees when
+  /// it is not what they meant.
+  final String? about;
+
+  /// Waiting for the phone's position, to rank the shelters.
+  final bool looking;
+
+  /// Shelters were asked for but the phone does not know where it is.
+  final bool noPosition;
+
   /// The nearest shelters, computed on the phone. Null unless asked for.
   final String? shelters;
 
@@ -90,9 +105,12 @@ class ChatAnswer {
   final AiState aiState;
 
   /// Show `answerNotFound`, the 999 button and the way to the cards.
-  bool get notFound => verified == null && shelters == null;
+  bool get notFound =>
+      verified == null && shelters == null && !looking && !noPosition;
 
   ChatAnswer _with({
+    bool looking = false,
+    bool noPosition = false,
     String? shelters,
     String? ai,
     GenerationPath? aiPath,
@@ -102,6 +120,9 @@ class ChatAnswer {
         emergency: emergency,
         verified: verified,
         others: others,
+        about: about,
+        looking: looking,
+        noPosition: noPosition,
         shelters: shelters ?? this.shelters,
         ai: ai ?? this.ai,
         aiPath: aiPath ?? this.aiPath,
@@ -200,7 +221,8 @@ class ChatRepository {
     Completer<void> stop,
   ) async {
     final localeCode = locale?.languageCode ?? 'bn';
-    final hits = _search(query, history);
+    final (:hits, :about) = _search(query, history);
+    final forShelter = ShelterIntentDetector.isShelterQuery(query);
     final found = [for (final h in hits) VerifiedAnswer.of(h.chunk, localeCode)];
     var answer = ChatAnswer(
       emergency:
@@ -208,6 +230,10 @@ class ChatRepository {
               kb.keywordRetriever.isEmergency(query),
       verified: found.firstOrNull,
       others: found.skip(1).toList(),
+      about: about,
+      looking: forShelter &&
+          shelterProvider != null &&
+          userLocationProvider != null,
     );
     void show(ChatAnswer next) {
       answer = next;
@@ -217,9 +243,10 @@ class ChatRepository {
     show(answer);
 
     // Never AI for this one: it would make shelters up.
-    if (ShelterIntentDetector.isShelterQuery(query)) {
+    if (forShelter) {
+      if (!answer.looking) return;
       final shelters = await _nearestShelters(query, localeCode);
-      if (shelters != null) show(answer._with(shelters: shelters));
+      show(answer._with(shelters: shelters, noPosition: shelters == null));
       return;
     }
     if (hits.isEmpty && !kb.keywordRetriever.isSmallTalk(query)) return;
@@ -231,6 +258,7 @@ class ChatRepository {
 
     if (cloudAi != null && !stop.isCompleted && await cloudAi!.isOnline) {
       show(answer._with(aiPath: GenerationPath.cloud, aiState: AiState.writing));
+      var cut = false;
       try {
         final message = buildUserMessage(
           query: query,
@@ -244,9 +272,16 @@ class ChatRepository {
           history: history,
           locale: locale?.languageCode,
           abort: stop.future,
-          onText: (soFar) => show(answer._with(ai: completeSentences(soFar))),
+          onCut: () => cut = true,
+          onText: (soFar) {
+            // A second model starts again from nothing. What can be read
+            // stays until there is more.
+            final text = completeSentences(soFar);
+            if (text.length > answer.ai.length) show(answer._with(ai: text));
+          },
         );
-        show(answer._with(ai: text, aiState: AiState.done));
+        show(answer._with(
+            ai: text, aiState: cut ? AiState.cut : AiState.done));
         return;
       } catch (e) {
         debugPrint('[ChatRepo] cloud failed: ${e.runtimeType}');
@@ -285,9 +320,11 @@ class ChatRepository {
         // The engine does not say whether it ran into its length limit, so an
         // unfinished last sentence is dropped. Empty means only control
         // tokens came out.
-        final text = withoutCutOff(truncateAtTurnMarker(raw));
+        final all = truncateAtTurnMarker(raw);
+        final text = withoutCutOff(all);
         if (text.trim().isNotEmpty) {
-          show(answer._with(ai: text, aiState: AiState.done));
+          show(answer._with(
+              ai: text, aiState: text == all ? AiState.done : AiState.cut));
           return;
         }
       } catch (e) {
@@ -298,7 +335,8 @@ class ChatRepository {
       show(ChatAnswer(
           emergency: answer.emergency,
           verified: answer.verified,
-          others: answer.others));
+          others: answer.others,
+          about: answer.about));
     }
   }
 
@@ -335,13 +373,21 @@ class ChatRepository {
 
   /// The passages and cards that answer [query]. "How much for a child?" says
   /// nothing by itself, so a question made only of words the passages know is
-  /// tried again together with the one before it.
-  List<RetrievalHit> _search(String query, List<ChatTurn> history) {
+  /// tried again together with the one before it. Never when it names a health
+  /// problem or a danger of its own: that is a new question.
+  ({List<RetrievalHit> hits, String? about}) _search(
+      String query, List<ChatTurn> history) {
     final search = kb.keywordRetriever;
     final hits = search.topK(query);
-    if (hits.isNotEmpty || !search.knowsAllWords(query)) return hits;
-    final before = history.where((t) => t.isUser).lastOrNull;
-    return before == null ? hits : search.topK('${before.text} $query');
+    final before = history.where((t) => t.isUser).lastOrNull?.text;
+    if (hits.isNotEmpty ||
+        before == null ||
+        search.isMedical(query) ||
+        !search.knowsAllWords(query)) {
+      return (hits: hits, about: null);
+    }
+    final joined = search.topK('$before $query');
+    return (hits: joined, about: joined.isEmpty ? null : before);
   }
 
   /// Names, ages and illnesses leave the phone only if the user switched it
@@ -394,7 +440,6 @@ class ChatRepository {
   /// The nearest shelters as text, ranked in plain Dart. Null when there is
   /// no position or no shelter list to rank.
   Future<String?> _nearestShelters(String query, String localeCode) async {
-    if (shelterProvider == null || userLocationProvider == null) return null;
     try {
       final shelters = await shelterProvider!();
       if (shelters.isEmpty) {

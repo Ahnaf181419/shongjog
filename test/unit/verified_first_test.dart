@@ -160,6 +160,17 @@ void main() {
           .first;
       expect(alone.notFound, isTrue);
       expect(after.verified, isNotNull);
+      expect(after.about, _snake);
+    });
+
+    test('a new problem never gets the text of the question before it',
+        () async {
+      final repo = ChatRepository(kb: kb);
+      const before = ChatTurn(text: _snake, isUser: true);
+      for (final q in ['পেট ব্যথা', 'pani te pore geche', 'সাহায্য', 'help']) {
+        final a = await repo.answer(null, q, history: [before]).first;
+        expect(a.verified, isNull, reason: q);
+      }
     });
   });
 
@@ -191,7 +202,7 @@ void main() {
 
     test('says so and offers 999', () async {
       final text = await ChatRepository(kb: kb).ask(null, 'kidney stone');
-      expect(text, contains('যাচাই করা তথ্যে নেই'));
+      expect(text, contains('উৎস থেকে নেওয়া কোনো তথ্য নেই'));
       expect(text, contains('৯৯৯'));
     });
   });
@@ -209,6 +220,29 @@ void main() {
       'snake bite',
       'panite dube geche',
       'shape kamor diyeche',
+      'রক্ত পড়া বন্ধ হচ্ছে না',
+      'রক্ত ঝরছে থামে না',
+      'হাত কেটে রক্ত বের হচ্ছে অনেক',
+      'rokto bondho hoy na',
+      'rokto porche onek',
+      'losing blood',
+      'ঘরে আগুন',
+      'আগুন লাগছে',
+      'agun lagche',
+      'fire in my house',
+      'আগুনে পুড়ে গেছে সারা শরীর',
+      'fell in the pond',
+      'pani te pore geche',
+      'dubey geche',
+      'ogyan hoye geche',
+      'no pulse',
+      'baby is blue',
+      'বাচ্চা নীল হয়ে গেছে',
+      'বুকে ব্যাথা',
+      'গলায় কিছু আটকেছে',
+      'দেয়াল চাপা পড়েছে',
+      'বজ্রপাতে পড়ে গেছে',
+      'sap e katse',
     ]) {
       expect((await repo.answer(null, q).first).emergency, isTrue, reason: q);
     }

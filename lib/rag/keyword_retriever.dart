@@ -22,6 +22,7 @@ class KeywordRetriever {
   SearchWords get _words => words ?? SearchWords.empty;
 
   bool isEmergency(String query) => _words.isEmergency(query);
+  bool isMedical(String query) => _words.isMedical(query);
   bool isSmallTalk(String query) => _words.isSmallTalk(query);
 
   /// True when every subject word of [query] also occurs in the passages.

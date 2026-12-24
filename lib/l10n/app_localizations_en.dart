@@ -4112,8 +4112,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get answerNotFound =>
-      'This is not in the app\'s verified information. If it is urgent, call 999, or look at the first-aid cards.';
+      'This app has no sourced information on that. If it is urgent, call 999, or look at the first-aid cards.';
 
   @override
   String get answerCardLabel => 'First-aid card';
+
+  @override
+  String get answerCut => 'The rest of this answer is missing.';
+
+  @override
+  String get answerOthers => 'Not what you meant? These are close too:';
+
+  @override
+  String answerAbout(String question) {
+    return 'About your earlier question: $question';
+  }
+
+  @override
+  String get answerNoPosition =>
+      'The phone does not know where you are, so it cannot say which shelter is nearest. Turn on location, or look at the map.';
+
+  @override
+  String get answerOpenMap => 'Open the map';
+
+  @override
+  String get answerLooking => 'Finding where you are';
+
+  @override
+  String get chatHint => 'Type your question';
 }

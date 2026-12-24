@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -22,7 +23,6 @@ import '../../knowledge/kb_loader.dart';
 import '../../rag/embedding_retriever.dart';
 import '../../rag/keyword_retriever.dart';
 import '../../rag/types.dart';
-import '../../rag/urgency_classifier.dart';
 import '../audio/sound_service.dart';
 import '../cloud_ai/api_key_ring.dart';
 import '../cloud_ai/cloud_ai_service.dart';
@@ -90,24 +90,52 @@ class _Msg {
   bool animate;
   final GenerationPath? path;
 
-  /// Provenance of the answer (top retrieval hit's source, e.g. "WHO") —
-  /// rendered as the source badge on the answer card. Ephemeral: never
-  /// persisted (ChatStore stays text-only), so restored messages are null.
+  /// Who published [text]. Only ever set on text the app took from there.
   final String? source;
+
+  /// [text] is this first-aid card, which can be opened step by step.
+  final String? cardId;
+
+  /// The earlier question this belongs to. Not saved.
+  final String? about;
+
+  /// Offers the shelter map. Not saved.
+  final bool toMap;
+
+  /// Other verified texts that also match. Not saved.
+  final List<VerifiedAnswer> others;
 
   /// The question was about a life in danger: 999 comes before the answer.
   final bool urgent;
 
-  /// The person stopped it. Like an error it can be tried again.
+  /// Another part of the same answer stands above and already offers 999.
+  final bool below;
+
+  /// The person stopped it, or the connection did. Like an error it can be
+  /// tried again.
   final bool isStopped;
+
+  /// Stays the same while an answer grows, so that nothing the person opened
+  /// closes under their finger.
+  final Key key;
   _Msg(this.text, this.isUser,
       {this.isThinking = false,
       this.isError = false,
       this.isStopped = false,
       this.urgent = false,
+      this.below = false,
       this.animate = false,
       this.path,
-      this.source});
+      this.source,
+      this.cardId,
+      this.about,
+      this.toMap = false,
+      this.others = const [],
+      Key? key})
+      : key = key ?? UniqueKey();
+
+  /// Part of the conversation, not a note about how it went.
+  bool get isSaid => !isThinking && !isError && !isStopped;
 }
 
 class _ChatScreenState extends State<ChatScreen> {
@@ -120,8 +148,16 @@ class _ChatScreenState extends State<ChatScreen> {
   ChatRepository? _repo;
   bool _busy = false;
 
-  /// Counts the questions. An answer to a stopped one is thrown away.
+  /// The answer being given: its question's number, what came of it so far,
+  /// and how many of the newest messages show it.
   int _run = 0;
+  ChatAnswer? _answer;
+  int _parts = 0;
+  StreamSubscription<ChatAnswer>? _sub;
+  final _scroll = ScrollController();
+
+  /// Asked before the search was ready.
+  String? _early;
 
   /// What to do with the text the microphone gave, or why it gave none.
   String? _voiceNote;
@@ -169,6 +205,8 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   void dispose() {
+    unawaited(_sub?.cancel());
+    _scroll.dispose();
     modelManager.removeListener(_onModelManagerChanged);
     embedderService.removeListener(_onEmbedderServiceChanged);
     _pendingPromptNotifier?.removeListener(_onPendingPromptChanged);
@@ -209,7 +247,8 @@ class _ChatScreenState extends State<ChatScreen> {
   /// or the next user-submit) will pick it up.
   void _drainPendingPrompt() {
     if (_repo == null || _busy) return;
-    final pending = PendingChatPrompt.consume(context);
+    final pending = _early ?? PendingChatPrompt.consume(context);
+    _early = null;
     if (pending != null) _onSubmit(pending);
   }
 
@@ -278,7 +317,8 @@ class _ChatScreenState extends State<ChatScreen> {
               );
             } catch (_) {}
           }
-          return _Msg(m.text, m.isUser, path: genPath);
+          return _Msg(m.text, m.isUser,
+              path: genPath, source: m.source, cardId: m.cardId);
         })
         .toList();
 
@@ -424,121 +464,186 @@ class _ChatScreenState extends State<ChatScreen> {
   Future<({double lat, double lon})?> _resolveUserLocation() =>
       quickLocation();
 
-  Future<void> _onSubmit(String q) async {
-    if (_repo == null || _busy) return;
+  void _onSubmit(String q) {
+    if (_repo == null) {
+      setState(() => _early = q);
+      return;
+    }
+    if (_busy) return;
     _lastQuery = q;
-    setState(() {
-      _busy = true;
-      _voiceNote = null;
-      _messages.insert(0, _Msg(q, true));
-      _messages.insert(0, _Msg(AppLocalizations.of(context).chatThinking, false,
-          isThinking: true, urgent: _isUrgent));
-    });
-    await _tryGenerate();
+    _parts = 0;
+    // "Try again" always means the newest question.
+    _messages.removeWhere((m) => !m.isSaid);
+    _messages.insert(0, _Msg(q, true));
+    _ask();
+    if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
-  Future<void> _retry() async {
+  void _retry() {
     if (_lastQuery == null || _busy) return;
-    setState(() {
-      _busy = true;
-      _messages.removeWhere((m) => m.isError || m.isStopped);
-      _messages.insert(0, _Msg(AppLocalizations.of(context).chatThinking, false,
-          isThinking: true, urgent: _isUrgent));
-    });
-    await _tryGenerate();
+    _ask();
   }
 
-  bool get _isUrgent =>
-      UrgencyClassifier.classify(_lastQuery ?? '').level ==
-      UrgencyLevel.critical;
-
-  /// The one place that talks to the repository. When it can hand over the
-  /// verified passage before the AI text, insert that here as a message of its
-  /// own, with path [GenerationPath.corpus], under the "thinking" one: it is
-  /// then drawn first, badged, saved, and left alone by [_stop].
-  Future<void> _tryGenerate() async {
-    final run = ++_run;
-    GenerationPath? path;
-    String? source;
-    try {
-      // Build conversation history for cloud AI (prior turns only, oldest first).
-      final history = <ChatTurn>[];
-      for (var i = _messages.length - 1; i >= 2; i--) {
-        final m = _messages[i];
-        if (!m.isThinking && !m.isError && !m.isStopped) {
-          history.add(ChatTurn(text: m.text, isUser: m.isUser));
-        }
-      }
-
-      final answer = await _repo!.ask(
-        Localizations.localeOf(context),
-        _lastQuery!,
-        history: history,
-        onPath: (p) => path = p,
-        onSource: (s) => source = s,
-      );
-      if (!mounted || run != _run) return;
-      setState(() => _messages[0] = _Msg(answer, false,
-          // Verified text is there at once; only AI text is "written".
-          animate: path != GenerationPath.corpus,
-          path: path,
-          source: source,
-          urgent: _isUrgent));
-      HapticService.success();
-      _sound.chime();
-      if (_autoRead) _tts.speak(answer);
-      _persist();
-    } catch (e) {
-      debugPrint('ChatScreen _tryGenerate error: ${e.runtimeType}');
-      if (!mounted || run != _run) return;
-      setState(() {
-        _messages[0] = _Msg(
-          AppLocalizations.of(context).chatError,
-          false,
-          isError: true,
-        );
+  /// Puts the parts of the running answer, newest first, in place of the
+  /// parts shown before.
+  void _replace(List<_Msg> parts) => setState(() {
+        _messages.replaceRange(0, _parts, parts);
+        _parts = parts.length;
       });
-    } finally {
-      if (mounted && run == _run) {
-        setState(() => _busy = false);
-        // Drain any prompt that arrived while we were generating.
-        // _drainPendingPrompt is a no-op when _repo is null.
-        _drainPendingPrompt();
+
+  _Msg _thinking(AppLocalizations l10n) => _Msg(l10n.chatThinking, false,
+      isThinking: true, key: ValueKey((_run, 'thinking')));
+
+  void _ask() {
+    final run = ++_run;
+    _busy = true;
+    _voiceNote = null;
+    _answer = null;
+    _replace([_thinking(AppLocalizations.of(context))]);
+    // The turns before this question, oldest first. An answer in several
+    // parts is one turn: the AI expects question and answer to alternate.
+    final history = <ChatTurn>[];
+    for (final m in _messages.skip(2).toList().reversed) {
+      // What the phone's own model wrote may repeat the family's health notes,
+      // and the history goes to the online AI.
+      if (!m.isSaid ||
+          m.path == GenerationPath.canned ||
+          m.path == GenerationPath.device) {
+        continue;
       }
+      final last = history.lastOrNull;
+      if (last != null && last.isUser == m.isUser) history.removeLast();
+      history.add(ChatTurn(
+          text: last != null && last.isUser == m.isUser
+              ? '${last.text}\n${m.text}'
+              : m.text,
+          isUser: m.isUser));
+    }
+    _sub = _repo!
+        .answer(Localizations.localeOf(context), _lastQuery!, history: history)
+        .listen(
+          (a) => _show(a, run),
+          onError: (Object e) =>
+              debugPrint('ChatScreen: answer failed: ${e.runtimeType}'),
+          onDone: () => _finish(run),
+        );
+  }
+
+  /// From the bottom of the screen up: AI, verified text, shelters. Who asks
+  /// where the shelter is reads that first and the advice after it.
+  List<_Msg> _partsOf(ChatAnswer a, AppLocalizations l10n) {
+    final v = a.verified;
+    final shelters = a.shelters ?? (a.noPosition ? l10n.answerNoPosition : null);
+    return [
+      if (a.aiState == AiState.writing) _thinking(l10n),
+      if (a.aiState == AiState.cut)
+        _Msg(l10n.answerCut, false, isStopped: true),
+      if (a.ai.isNotEmpty)
+        _Msg(a.ai, false,
+            path: a.aiPath,
+            below: true,
+            // The phone's own model hands over everything at once.
+            animate: a.aiPath == GenerationPath.device &&
+                a.aiState == AiState.done,
+            key: ValueKey((_run, 'ai'))),
+      if (v != null)
+        _Msg(v.isCard ? '${v.title}\n${v.text}' : v.text, false,
+            path: GenerationPath.corpus,
+            source: v.source,
+            cardId: v.cardId,
+            about: a.about,
+            others: a.others,
+            below: shelters != null,
+            urgent: shelters == null && a.emergency,
+            key: ValueKey((_run, 'verified')))
+      else if (a.notFound)
+        _Msg(l10n.answerNotFound, false,
+            path: GenerationPath.canned,
+            urgent: a.emergency,
+            key: ValueKey((_run, 'verified'))),
+      if (a.looking)
+        _Msg(l10n.answerLooking, false,
+            isThinking: true, key: ValueKey((_run, 'thinking')))
+      else if (shelters != null)
+        _Msg(shelters, false,
+            toMap: true,
+            urgent: a.emergency,
+            key: ValueKey((_run, 'shelters'))),
+    ];
+  }
+
+  void _show(ChatAnswer a, int run) {
+    if (!mounted || run != _run) return;
+    final first = _answer == null;
+    _answer = a;
+    _replace(_partsOf(a, AppLocalizations.of(context)));
+    if (first && a.verified != null) {
+      if (!a.looking) _arrived();
+      // Loading a model next is when Android likes to close the app.
+      _persist();
     }
   }
 
-  /// Gives the screen back at once. The repository cannot be cancelled yet, so
-  /// the work itself runs on unseen; when it can, cancel it here.
+  /// Something to read is on the screen.
+  void _arrived() {
+    unawaited(HapticService.success());
+    _sound.chime();
+    if (!_autoRead) return;
+    final said = _messages.take(_parts).where((m) => m.isSaid).toList();
+    _tts.speak(said.reversed.map(_spoken).join('\n'));
+  }
+
+  /// Who cannot read must also hear that a text was written by AI.
+  String _spoken(_Msg m) {
+    final byAi =
+        m.path == GenerationPath.cloud || m.path == GenerationPath.device;
+    return byAi
+        ? '${AppLocalizations.of(context).guideAiWrote}\n${m.text}'
+        : m.text;
+  }
+
+  void _finish(int run) {
+    if (!mounted || run != _run) return;
+    final a = _answer;
+    if (a == null) {
+      _replace([
+        _Msg(AppLocalizations.of(context).chatError, false, isError: true),
+      ]);
+    } else {
+      if (a.verified == null || a.shelters != null || a.noPosition) _arrived();
+      _persist();
+    }
+    setState(() => _busy = false);
+    // Drain any prompt that arrived while we were generating.
+    _drainPendingPrompt();
+  }
+
+  /// Ends the work and gives the screen back. What has arrived stays.
   void _stop() {
     _run++;
+    unawaited(_sub?.cancel());
     unawaited(HapticService.lightTap());
-    setState(() {
-      _busy = false;
-      _messages[0] = _Msg(AppLocalizations.of(context).guideStopped, false,
-          isStopped: true);
-    });
+    _busy = false;
+    _replace([
+      _Msg(AppLocalizations.of(context).guideStopped, false, isStopped: true),
+      ..._messages.take(_parts).where((m) => m.isSaid),
+    ]);
+    if (_answer != null) _persist();
     _drainPendingPrompt();
   }
 
   void _persist() {
     final storeMsgs = _messages.reversed
-        .where((m) => !m.isThinking && !m.isError && !m.isStopped)
+        .where((m) => m.isSaid)
         .map((m) => ChatMessage(
               text: m.text,
               isUser: m.isUser,
               path: m.path?.name,
+              source: m.source,
+              cardId: m.cardId,
             ))
         .toList();
     _store.save(storeMsgs);
-  }
-
-  /// Called when TypewriterText finishes its animation for message at [index].
-  /// Sets animate=false so subsequent setState calls don't re-trigger it.
-  void _markAnimated(int index) {
-    if (index >= 0 && index < _messages.length && mounted) {
-      setState(() => _messages[index].animate = false);
-    }
   }
 
   /// True when a model file is on disk but `modelManager.isReady` has
@@ -650,6 +755,10 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        // Two lines, which the usual height cuts off at large text.
+        // Android enlarges small text more, so measure with the small line.
+        toolbarHeight: kToolbarHeight *
+            max(1, MediaQuery.textScalerOf(context).scale(14) / 14),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -696,7 +805,7 @@ class _ChatScreenState extends State<ChatScreen> {
       ),
       body: Column(
         children: [
-          if (_repo == null && _messages.isEmpty) _loadingState(),
+          if (_repo == null && _messages.isEmpty) _waiting(AppLocalizations.of(context).chatLoading),
           Expanded(
             child: _messages.isEmpty && _repo != null
                 ? _emptyState()
@@ -726,8 +835,9 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  Widget _loadingState() {
+  Widget _waiting(String what, {Key? key}) {
     return Padding(
+      key: key,
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
       child: Row(
         children: [
@@ -737,11 +847,10 @@ class _ChatScreenState extends State<ChatScreen> {
             child: CircularProgressIndicator(strokeWidth: 2),
           ),
           const SizedBox(width: 12),
-          Text(
-            AppLocalizations.of(context).chatLoading,
-            style: TextStyle(
-              fontSize: 14,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+          Expanded(
+            child: Semantics(
+              liveRegion: true,
+              child: Text(what, style: Theme.of(context).textTheme.bodyMedium),
             ),
           ),
         ],
@@ -750,30 +859,61 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Widget _messageList() {
-    return ListView.builder(
-      reverse: true,
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      itemCount: _messages.length,
-      itemBuilder: (_, i) {
-        final m = _messages[i];
-        if (m.isError || m.isStopped) {
-          return _failedBubble(m);
-        }
-        return MessageBubble(
-          key: ValueKey('${m.text.hashCode}_${m.isUser}_$i'),
-          text: m.text,
-          isUser: m.isUser,
-          animate: m.animate,
-          path: m.path,
-          source: m.source,
-          urgent: m.urgent,
-          onCards: m.path == GenerationPath.canned ? _openCards : null,
-          onSpeak: m.isUser || m.isThinking ? null : () => _tts.speak(m.text),
-          onAnimateComplete: m.animate && !m.isUser
-              ? () => _markAnimated(i)
-              : null,
-        );
-      },
+    // The newest question and what comes after it: read from the top.
+    final now = _run == 0 ? 0 : _parts + 1;
+    const nowKey = ValueKey('now');
+    return CustomScrollView(
+      controller: _scroll,
+      // Everything before it grows upwards from here, so an answer that gets
+      // longer never moves what is being read. Before the first question the
+      // earlier conversation stands at the bottom.
+      center: nowKey,
+      anchor: now == 0 ? 1 : 0,
+      slivers: [
+        _bubbles(_messages.length - now, (i) => now + i),
+        KeyedSubtree(key: nowKey, child: _bubbles(now, (i) => now - 1 - i)),
+      ],
+    );
+  }
+
+  /// [count] messages, where position i shows message [at] (i).
+  Widget _bubbles(int count, int Function(int) at) => SliverPadding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        sliver: SliverList.builder(
+          itemCount: count,
+          findChildIndexCallback: (key) {
+            for (var i = 0; i < count; i++) {
+              if (_messages[at(i)].key == key) return i;
+            }
+            return null;
+          },
+          itemBuilder: (_, i) => _bubble(_messages[at(i)]),
+        ),
+      );
+
+  Widget _bubble(_Msg m) {
+    if (m.isThinking) return _waiting(m.text, key: m.key);
+    if (!m.isSaid) return _failedBubble(m);
+    return MessageBubble(
+      key: m.key,
+      text: m.text,
+      isUser: m.isUser,
+      animate: m.animate,
+      path: m.path,
+      source: m.source,
+      cardId: m.cardId,
+      about: m.about,
+      others: m.others,
+      urgent: m.urgent,
+      below: m.below,
+      onCards: m.path == GenerationPath.canned ? _openCards : null,
+      onMap: m.toMap ? () => MainShell.goToTab(context, AppTab.shelter) : null,
+      onSpeak: m.isUser ? null : () => _tts.speak(_spoken(m)),
+      onAnimateComplete: m.animate && !m.isUser
+          ? () {
+              if (mounted) setState(() => m.animate = false);
+            }
+          : null,
     );
   }
 
@@ -782,6 +922,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
     return Padding(
+      key: m.key,
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
       child: AppCard(
         color: m.isError ? cs.errorContainer : null,

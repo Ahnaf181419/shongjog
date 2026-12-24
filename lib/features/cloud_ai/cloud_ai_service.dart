@@ -86,12 +86,15 @@ class CloudAiService {
   /// again from the beginning when the next model takes over. The last-resort
   /// model never reports here, because its notes come before its answer.
   ///
+  /// [onCut] is called when the returned text is missing its end.
+  ///
   /// Completing [abort] closes the connection and starts no other attempt.
   Future<String> generateWithHistory({
     required String userMessage,
     required List<ChatTurn> history,
     String? locale,
     void Function(String soFar)? onText,
+    void Function()? onCut,
     Future<void>? abort,
   }) async {
     var aborted = false;
@@ -100,7 +103,9 @@ class CloudAiService {
         String systemInstruction) async {
       if (aborted) throw CloudAiUnavailableException('Stopped');
       return _generate(modelId, contents, systemInstruction,
-          onText: _isGemma(modelId) ? null : onText, abort: abort);
+          onText: _isGemma(modelId) ? null : onText,
+          onCut: onCut,
+          abort: abort);
     }
 
     // Defense in depth: ChatRepository already gates on connectivity, but a
@@ -331,6 +336,7 @@ class CloudAiService {
     List<Map<String, Object?>> contents,
     String systemInstruction, {
     void Function(String soFar)? onText,
+    void Function()? onCut,
     Future<void>? abort,
   }) async {
     final uri = Uri.parse('$_baseUrl/models/$modelId:'
@@ -406,6 +412,7 @@ class CloudAiService {
     final whole = finish == 'STOP' || (finish == null && !streamed);
     final answer = whole ? text.toString() : completeSentences('$text');
     if (answer.trim().isEmpty) return null;
+    if (!whole) onCut?.call();
 
     // Models without thinkingConfig support leak their planning notes into
     // the answer, so recover the answer alone. A null here means the

@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   const limits = <String, int>{
     r'Color\(0x': 18,
-    r'fontSize:\s*\d': 161,
+    r'fontSize:\s*\d': 160,
     r'BoxDecoration\(': 87,
   };
 

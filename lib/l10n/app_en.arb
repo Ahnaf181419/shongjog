@@ -1985,6 +1985,20 @@
   "guideStop": "Stop",
   "guideStopped": "Stopped.",
   "guideAiWrote": "Written by AI. It can be wrong.",
-  "answerNotFound": "This is not in the app's verified information. If it is urgent, call 999, or look at the first-aid cards.",
-  "answerCardLabel": "First-aid card"
+  "answerNotFound": "This app has no sourced information on that. If it is urgent, call 999, or look at the first-aid cards.",
+  "answerCardLabel": "First-aid card",
+  "answerCut": "The rest of this answer is missing.",
+  "answerOthers": "Not what you meant? These are close too:",
+  "answerAbout": "About your earlier question: {question}",
+  "answerNoPosition": "The phone does not know where you are, so it cannot say which shelter is nearest. Turn on location, or look at the map.",
+  "answerOpenMap": "Open the map",
+  "answerLooking": "Finding where you are",
+  "@answerAbout": {
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "chatHint": "Type your question"
 }

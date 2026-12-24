@@ -205,7 +205,7 @@ class ChatInputState extends State<ChatInput>
                       height: 1.4,
                     ),
                     decoration: InputDecoration(
-                      hintText: l10n.chatEmptyPrompt,
+                      hintText: l10n.chatHint,
                       contentPadding:
                           EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     ),
