@@ -90,6 +90,10 @@ const dataKeys = <String, DataKey>{
   'pref_speak_danger': DataKey(DataGroup.settings, bool),
   'pref_mesh_autosave_media': DataKey(DataGroup.settings, bool),
   'pref_cloud_household': _askAgain,
+  'pref_online_coordinators': DataKey.stays('consent, so ask again'),
+  'pref_online_ai': DataKey.stays('consent, so ask again'),
+  'pref_online_open_danger':
+      DataKey.stays('a danger report sent from this phone'),
   'pref_lock_card': _askAgain,
   'pref_has_onboarded': _phone,
   'pref_is_admin_device': _phone,
@@ -130,6 +134,7 @@ const dataFiles = <String, String>{
   'pending_sms.json': 'emergency messages still waiting for a signal',
   'admin_broadcasts.json': 'announcements received',
   'campaign_requests.json': 'relief requests filed',
+  'crash_log.json': 'last errors, without their message text',
 };
 
 /// Whether a file belongs to the AI model or the search index built from the

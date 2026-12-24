@@ -6500,7 +6500,7 @@ abstract class AppLocalizations {
   /// No description provided for @myDataIntro.
   ///
   /// In bn, this message translates to:
-  /// **'আপনার লেখা তথ্য এই ফোনে থাকে। কিছু তথ্য ইন্টারনেটেও যায়: নিরাপদ বা বিপদে আছেন জানালে আপনার নাম, নম্বর ও অবস্থান, আর অনলাইন সহায়ককে করা প্রশ্ন। ফোন হারালে বা বদলালে তথ্য ফিরে পেতে একটি কপি রাখুন।'**
+  /// **'আপনার লেখা তথ্য এই ফোনে থাকে। কিছু তথ্য ইন্টারনেটেও যেতে পারে: কী যাবে তা সেটিংসের গোপনীয়তা পাতায় আপনি ঠিক করেন। ফোন হারালে বা বদলালে তথ্য ফিরে পেতে একটি কপি রাখুন।'**
   String get myDataIntro;
 
   /// No description provided for @myDataBackup.
@@ -7558,6 +7558,354 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'প্রশ্ন লিখুন'**
   String get chatHint;
+
+  /// No description provided for @trustTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'গোপনীয়তা'**
+  String get trustTitle;
+
+  /// No description provided for @trustTileDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনলাইনে কী যায়, তা মুছুন, গোপনীয়তা নীতি'**
+  String get trustTileDesc;
+
+  /// No description provided for @trustOnlineTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনলাইনে কী যাবে'**
+  String get trustOnlineTitle;
+
+  /// No description provided for @trustOnlineTileDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'কে কী দেখবে, আপনি ঠিক করুন'**
+  String get trustOnlineTileDesc;
+
+  /// No description provided for @trustOnlineIntro.
+  ///
+  /// In bn, this message translates to:
+  /// **'এগুলো ছাড়াও অ্যাপ চলে। পরিবারকে SMS, কাছের ফোনে মেসেজ আর সতর্কতা সব সময় কাজ করে।'**
+  String get trustOnlineIntro;
+
+  /// No description provided for @trustCoordTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপের সমন্বয়কারীরা আমাকে দেখুক'**
+  String get trustCoordTitle;
+
+  /// No description provided for @trustCoordDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'“আমি নিরাপদ” বা “আমি বিপদে আছি” চাপলে আপনার নাম, ফোন নম্বর ও জায়গা ইন্টারনেটে তাদের কাছে যায়, যাতে তারা জানে কার সাহায্য দরকার। আপনার নাম আর শেষ কবে অ্যাপ খুলেছেন, তা-ও তারা দেখে।'**
+  String get trustCoordDesc;
+
+  /// No description provided for @trustCoordOff.
+  ///
+  /// In bn, this message translates to:
+  /// **'বন্ধ রাখলে তারা আপনাকে দেখবে না, “আমি বিপদে আছি” চাপলেও না। পরিবার তবু SMS পাবে।'**
+  String get trustCoordOff;
+
+  /// No description provided for @trustCoordUnasked.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখানে কিছু ঠিক না করা পর্যন্ত শুধু “আমি বিপদে আছি” তাদের কাছে যায়, যাতে সাহায্য আটকে না থাকে।'**
+  String get trustCoordUnasked;
+
+  /// No description provided for @trustAiTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনলাইন AI উত্তর দিক'**
+  String get trustAiTitle;
+
+  /// No description provided for @trustAiDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার প্রশ্ন, তার আগের কথাবার্তা আর ক্ষয়ক্ষতির ছবি Google-এর কাছে যায়। Google সেগুলো রেখে দিতে পারে, সেখানকার মানুষ পড়তেও পারে। নাম বা নম্বর লিখবেন না।'**
+  String get trustAiDesc;
+
+  /// No description provided for @trustAiOff.
+  ///
+  /// In bn, this message translates to:
+  /// **'বন্ধ রাখলে ফোন নিজেই উত্তর দেয়। তখন ক্ষয়ক্ষতির ছবি দেখা যায় না।'**
+  String get trustAiOff;
+
+  /// No description provided for @trustAlways.
+  ///
+  /// In bn, this message translates to:
+  /// **'যা সব সময় যায়'**
+  String get trustAlways;
+
+  /// No description provided for @trustAlwaysList.
+  ///
+  /// In bn, this message translates to:
+  /// **'• আবহাওয়া জানতে আপনার এলাকা, প্রায় ১ কিমি পর্যন্ত। নাম যায় না।\n• মানচিত্রের যে অংশ খোলেন, যে জায়গা খোঁজেন, আর পথ জানতে চাইলে আপনি কোথায় আছেন\n• এই অ্যাপের একটি এলোমেলো নম্বর, যাতে ঘোষণা আপনার কাছে পৌঁছায়\n• ক্ষয়ক্ষতির রিপোর্ট বা ত্রাণের অনুরোধ, যখন আপনি নিজে পাঠান'**
+  String get trustAlwaysList;
+
+  /// No description provided for @trustSave.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার পছন্দ সেভ করুন'**
+  String get trustSave;
+
+  /// No description provided for @trustSaved.
+  ///
+  /// In bn, this message translates to:
+  /// **'সেভ হয়েছে'**
+  String get trustSaved;
+
+  /// No description provided for @trustSaveFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'সেভ করা যায়নি। আবার চেষ্টা করুন।'**
+  String get trustSaveFailed;
+
+  /// No description provided for @trustAskTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনলাইনে কী যাবে, ঠিক করুন'**
+  String get trustAskTitle;
+
+  /// No description provided for @trustAskDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'তার আগে আপনার নাম ও প্রশ্ন এই ফোনেই থাকে। শুধু “আমি বিপদে আছি” বাইরে যায়।'**
+  String get trustAskDesc;
+
+  /// No description provided for @trustReportNotice.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপের সমন্বয়কারীরা এই রিপোর্ট অনলাইনে পড়বে। এতে আপনার নাম থাকে না।'**
+  String get trustReportNotice;
+
+  /// No description provided for @trustCampaignNotice.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদনের পর অ্যাপের সবাই মানচিত্রে এই জায়গা ও লেখা দেখতে পাবে। এখানে ফোন নম্বর লিখবেন না।'**
+  String get trustCampaignNotice;
+
+  /// No description provided for @trustPolicyTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'গোপনীয়তা নীতি'**
+  String get trustPolicyTitle;
+
+  /// No description provided for @trustPolicyTileDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপ কোন তথ্য নেয়, কী কাজে লাগায়'**
+  String get trustPolicyTileDesc;
+
+  /// No description provided for @trustPolicyMissing.
+  ///
+  /// In bn, this message translates to:
+  /// **'লেখাটি খোলা যায়নি।'**
+  String get trustPolicyMissing;
+
+  /// No description provided for @trustCloudTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার অনলাইন তথ্য মুছুন'**
+  String get trustCloudTitle;
+
+  /// No description provided for @trustCloudTileDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'সার্ভারে থাকা রিপোর্ট, নাম ও অ্যাকাউন্ট'**
+  String get trustCloudTileDesc;
+
+  /// No description provided for @trustCloudIntro.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ফোন থেকে অ্যাপের নিজের সার্ভারে যা গেছে, তা মুছে যায়। ইন্টারনেট লাগবে। ফোনে যা আছে, তা থাকবে।'**
+  String get trustCloudIntro;
+
+  /// No description provided for @trustCloudGoesList.
+  ///
+  /// In bn, this message translates to:
+  /// **'• “আমি নিরাপদ” ও “আমি বিপদে আছি” মেসেজ\n• ক্ষয়ক্ষতির রিপোর্ট\n• ত্রাণের অনুরোধ\n• ব্যবহারকারীর তালিকায় আপনার নাম\n• অ্যাপের অনলাইন অ্যাকাউন্ট'**
+  String get trustCloudGoesList;
+
+  /// No description provided for @trustCloudStaysList.
+  ///
+  /// In bn, this message translates to:
+  /// **'• Google-এর কাছে যাওয়া প্রশ্ন ও ছবি\n• SMS, আর অন্যের ফোনে থাকা মেসেজ\n• কোনো সমন্বয়কারী অন্য কোথাও যা লিখে রেখেছে'**
+  String get trustCloudStaysList;
+
+  /// No description provided for @trustCloudDanger.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখন বিপদে থাকলে মুছবেন না। সমন্বয়কারীরা আপনার সাহায্যের ডাক আর দেখতে পাবে না।'**
+  String get trustCloudDanger;
+
+  /// No description provided for @trustCloudReportsOff.
+  ///
+  /// In bn, this message translates to:
+  /// **'এরপর সমন্বয়কারীরা আপনাকে আর দেখবে না। চাইলে আবার চালু করতে পারবেন।'**
+  String get trustCloudReportsOff;
+
+  /// No description provided for @trustCloudWorking.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনলাইন তথ্য মোছা হচ্ছে'**
+  String get trustCloudWorking;
+
+  /// No description provided for @trustCloudInterrupted.
+  ///
+  /// In bn, this message translates to:
+  /// **'শেষ হয়নি: সার্ভার থেকে উত্তর আসেনি। ইন্টারনেট দেখে আবার চাপুন। যা মুছে গেছে, তা আর ফিরবে না।'**
+  String get trustCloudInterrupted;
+
+  /// No description provided for @trustCloudCount.
+  ///
+  /// In bn, this message translates to:
+  /// **'মুছে গেছে: {count}টি'**
+  String trustCloudCount(String count);
+
+  /// No description provided for @trustCloudEmptied.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোছার অনুমতি নেই বলে লেখা খালি করা হয়েছে: {count}টি'**
+  String trustCloudEmptied(String count);
+
+  /// No description provided for @trustCloudAllGone.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপের সার্ভারে আপনার আর কিছু পাওয়া যায়নি।'**
+  String get trustCloudAllGone;
+
+  /// No description provided for @trustCloudRefused.
+  ///
+  /// In bn, this message translates to:
+  /// **'যা মোছা যায়নি'**
+  String get trustCloudRefused;
+
+  /// No description provided for @trustCloudRefusedWhy.
+  ///
+  /// In bn, this message translates to:
+  /// **'সার্ভার অ্যাপকে এগুলো মুছতে দেয় না, বা আছে কি না তা দেখায় না। যারা অ্যাপটি চালায়, তাদের মুছতে বলুন। কীভাবে যোগাযোগ করবেন, তা গোপনীয়তা নীতিতে আছে। তাদের এই নম্বরটি দিন:'**
+  String get trustCloudRefusedWhy;
+
+  /// No description provided for @trustCloudPartStatuses.
+  ///
+  /// In bn, this message translates to:
+  /// **'“আমি নিরাপদ” ও “আমি বিপদে আছি” মেসেজ'**
+  String get trustCloudPartStatuses;
+
+  /// No description provided for @trustCloudPartDamage.
+  ///
+  /// In bn, this message translates to:
+  /// **'ক্ষয়ক্ষতির রিপোর্ট'**
+  String get trustCloudPartDamage;
+
+  /// No description provided for @trustCloudPartContacts.
+  ///
+  /// In bn, this message translates to:
+  /// **'ত্রাণের অনুরোধে দেওয়া আপনার যোগাযোগের তথ্য'**
+  String get trustCloudPartContacts;
+
+  /// No description provided for @trustCloudPartCampaigns.
+  ///
+  /// In bn, this message translates to:
+  /// **'ত্রাণের অনুরোধ'**
+  String get trustCloudPartCampaigns;
+
+  /// No description provided for @trustCloudPartListing.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যবহারকারীর তালিকায় আপনার লাইন: এলোমেলো নম্বর আর শেষ কবে অ্যাপ খুলেছেন'**
+  String get trustCloudPartListing;
+
+  /// No description provided for @trustCloudPartAccount.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপের অনলাইন অ্যাকাউন্ট'**
+  String get trustCloudPartAccount;
+
+  /// No description provided for @trustCloudAccountKept.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাকাউন্টটি রাখা হয়েছে, কারণ এটি ছাড়া অ্যাপ পরে বাকিগুলো মুছতে পারবে না।'**
+  String get trustCloudAccountKept;
+
+  /// No description provided for @trustCloudAccountAnyway.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাকাউন্টও মুছুন'**
+  String get trustCloudAccountAnyway;
+
+  /// No description provided for @trustCloudCopy.
+  ///
+  /// In bn, this message translates to:
+  /// **'নম্বরটি কপি করুন'**
+  String get trustCloudCopy;
+
+  /// No description provided for @trustCloudCopied.
+  ///
+  /// In bn, this message translates to:
+  /// **'কপি হয়েছে'**
+  String get trustCloudCopied;
+
+  /// No description provided for @trustCloudRestart.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপ আবার খুলুন'**
+  String get trustCloudRestart;
+
+  /// No description provided for @trustCrashTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপের ত্রুটি'**
+  String get trustCrashTitle;
+
+  /// No description provided for @trustCrashTileDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ফোনেই থাকে। কপি করতে বা মুছতে পারবেন।'**
+  String get trustCrashTileDesc;
+
+  /// No description provided for @trustCrashIntro.
+  ///
+  /// In bn, this message translates to:
+  /// **'কিছু ভুল হলে অ্যাপ সময়, নিজের সংস্করণ আর কোডের জায়গাটি লিখে রাখে। আপনার লেখা কিছু এতে থাকে না, অ্যাপ নিজে কোথাও পাঠায় না। সাহায্য চাইলে কপি করে নিজেই কাউকে পাঠান।'**
+  String get trustCrashIntro;
+
+  /// No description provided for @trustCrashNone.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো ত্রুটি লেখা নেই।'**
+  String get trustCrashNone;
+
+  /// No description provided for @trustCrashCopy.
+  ///
+  /// In bn, this message translates to:
+  /// **'কপি করুন'**
+  String get trustCrashCopy;
+
+  /// No description provided for @trustCrashDelete.
+  ///
+  /// In bn, this message translates to:
+  /// **'মুছুন'**
+  String get trustCrashDelete;
+
+  /// No description provided for @trustCrashDeleteFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোছা যায়নি। আবার চেষ্টা করুন।'**
+  String get trustCrashDeleteFailed;
+
+  /// No description provided for @trustCloudPartPhotos.
+  ///
+  /// In bn, this message translates to:
+  /// **'ক্ষয়ক্ষতির রিপোর্টের সাথে পাঠানো ছবি'**
+  String get trustCloudPartPhotos;
+
+  /// No description provided for @trustCloudPartAnswers.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনি যেসব AI উত্তর নিয়ে অভিযোগ করেছেন'**
+  String get trustCloudPartAnswers;
 }
 
 class _AppLocalizationsDelegate

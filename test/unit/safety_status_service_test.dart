@@ -298,8 +298,9 @@ void main() {
         dangerType: DangerType.fire,
         timestamp: DateTime.now(),
       );
+      SharedPreferences.setMockInitialValues({});
       fsSvc.setMyReport(r);
-      await Future<void>.delayed(Duration.zero);
+      await pumpEventQueue();
 
       final snap = await fakeFs.collection('safety_reports').doc('my-1').get();
       expect(snap.exists, isTrue);

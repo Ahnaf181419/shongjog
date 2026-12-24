@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../core/firebase_auth_service.dart';
 import '../household/household_store.dart';
 import '../pairing/identity.dart';
+import '../privacy/online_choice.dart';
 
 /// The type of danger a user is reporting.
 enum DangerType {
@@ -341,18 +342,15 @@ class SafetyStatusService extends ChangeNotifier {
   void setMyReport(SafetyReport r) {
     _myReport = r;
     ingest(r);
-    // Wrapped in try/catch, not just .catchError: accessing [_firestore]
-    // itself throws SYNCHRONOUSLY (not as a Future rejection) when no
-    // Firebase app has been initialized yet, so a bare .catchError chained
-    // onto .set(...) would never even run — the throw happens before
-    // .set() is reached.
+    unawaited(_tellCoordinators(r));
+  }
+
+  /// Never awaited by the caller: SMS and nearby phones do not wait for this.
+  Future<void> _tellCoordinators(SafetyReport r) async {
     try {
-      _firestore
-          .collection(_collection)
-          .doc(r.id)
-          .set(withOwnerUid(r.toJson()))
-          .catchError((e) =>
-              debugPrint('SafetyStatusService: Firestore submit failed: $e'));
+      final json = await OnlineChoice.forCoordinators(r.toJson());
+      if (json == null) return;
+      await _firestore.collection(_collection).doc(r.id).set(withOwnerUid(json));
     } catch (e) {
       debugPrint('SafetyStatusService: Firestore submit failed: $e');
     }

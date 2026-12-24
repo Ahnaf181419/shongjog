@@ -11,11 +11,12 @@ import 'package:shongjog/l10n/app_localizations.dart';
 ///
 /// Docs: https://open-meteo.com/en/docs
 class WeatherService {
-  /// Current weather + 4-day forecast (today + next 3) for a point.
+  /// Current weather + 4-day forecast (today + next 3) for a point, rounded to
+  /// about 1 km: the forecast is no finer, and an address is nobody's business.
   static Uri uri({required double lat, required double lon}) => Uri.parse(
         'https://api.open-meteo.com/v1/forecast'
-        '?latitude=$lat'
-        '&longitude=$lon'
+        '?latitude=${lat.toStringAsFixed(2)}'
+        '&longitude=${lon.toStringAsFixed(2)}'
         '&current=temperature_2m,relative_humidity_2m,precipitation,'
         'weather_code,wind_speed_10m'
         '&daily=temperature_2m_max,temperature_2m_min,'
