@@ -9,8 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   const limits = <String, int>{
     r'Color\(0x': 18,
-    r'fontSize:\s*\d': 164,
-    r'BoxDecoration\(': 90,
+    r'fontSize:\s*\d': 162,
+    r'BoxDecoration\(': 87,
   };
 
   test('hand-set styling only ever goes down', () {
