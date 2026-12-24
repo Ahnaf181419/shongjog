@@ -291,7 +291,7 @@ class ChatRepository {
       }
     }
     final keywordHits =
-        kb.keywordRetriever.topK(query, k: 5, localeCode: localeCode);
+        kb.keywordRetriever.topK(query, k: 5);
     return keywordHits.take(3).toList();
   }
 
