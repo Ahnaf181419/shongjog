@@ -466,7 +466,9 @@
     "আঁচড়ে"
    ],
    "venom": [
-    "বিষ"
+    "বিষ",
+    "বিষ নামানো",
+    "বিষ নামানোর"
    ],
    "healer": [
     "ওঝা",
@@ -616,7 +618,10 @@
     "খাওয়ার উপযোগী",
     "পানযোগ্য",
     "নিরাপদ খাবার পানি",
-    "পানি নিরাপদ"
+    "পানি নিরাপদ",
+    "পানি ছেঁকে",
+    "ছেঁকে নিলে",
+    "টিউবওয়েলের পানি"
    ],
    "boil": [
     "ফুটানো",
@@ -733,7 +738,9 @@
     "ছ্যাঁকা লেগেছে",
     "গায়ে গরম",
     "পুড়াইছি",
-    "পুইড়া"
+    "পুইড়া",
+    "অ্যাসিডে পোড়া",
+    "এসিডে পুড়ে"
    ],
    "fire": [
     "আগুন",
@@ -810,7 +817,12 @@
     "বাড়ি ডুবে",
     "রাস্তা ডুবে",
     "টিউবওয়েল ডুবে",
-    "নলকূপ ডুবে"
+    "নলকূপ ডুবে",
+    "বাঁধ ভেঙে",
+    "বাঁধ ভাঙা",
+    "পানি আসছে",
+    "পানি উঠছে",
+    "বেড়িবাঁধ ভেঙে"
    ],
    "drown": [
     "ডুব",
@@ -848,7 +860,11 @@
     "পেট চেপে পানি",
     "পেটে চাপ দিয়ে পানি",
     "উল্টো করে ঝুলিয়ে",
-    "সাঁতার জানে না"
+    "সাঁতার জানে না",
+    "ভেসে যাচ্ছে",
+    "ভেসে গেছে",
+    "ভেসে যাচ্ছি",
+    "স্রোতে ভেসে"
    ],
    "fever": [
     "জ্বর",
@@ -867,7 +883,10 @@
     "তাপমাত্রা ১০৪",
     "কাঁপুনি দিয়ে জ্বর",
     "জ্বরের ওষুধ",
-    "জ্বর হলে"
+    "জ্বর হলে",
+    "থার্মোমিটার",
+    "শরীর খুব গরম",
+    "শরীরের তাপমাত্রা"
    ],
    "dengue": [
     "ডেঙ্গু",
@@ -925,7 +944,11 @@
     "বাচ্চার দুধ",
     "শিশুকে কী খাওয়াব",
     "নবজাতককে কী খাওয়াব",
-    "নবজাতককে খাওয়ানো"
+    "নবজাতককে খাওয়ানো",
+    "মাসের বাচ্চা",
+    "মাসের শিশু",
+    "বাচ্চা কী খাবে",
+    "বাচ্চাকে কী খাওয়াব"
    ],
    "feed": [
     "খাওয়ানো",
@@ -958,7 +981,11 @@
     "শান্ত হতে পারছি না",
     "মাথা ঠাণ্ডা রাখতে",
     "প্যানিক এটাক",
-    "মানসিক চাপ"
+    "মানসিক চাপ",
+    "চিৎকার করে জেগে",
+    "দুঃস্বপ্ন",
+    "ঘুমাতে পারি না",
+    "ঘুমাতে পারে না"
    ],
    "calm": [
     "শান্ত"
@@ -1116,10 +1143,6 @@
     "সুইচ",
     "মেইন সুইচ",
     "লাইন",
-    "ছেঁড়া তার",
-    "তার ছিঁড়ে",
-    "তার পড়ে",
-    "তার ঝুলে",
     "ইলেকট্রিসিটি",
     "বৈদ্যুতিক তার",
     "বৈদ্যুতিক খুঁটি",
@@ -1880,7 +1903,26 @@
     "বাইক",
     "জুতা কিনব",
     "শেয়ার বাজার",
-    "টিকা কার্ড"
+    "টিকা কার্ড",
+    "পাসপোর্ট করতে",
+    "পাসপোর্ট বানাতে",
+    "এনআইডি সংশোধন"
+   ],
+   "wiredown": [
+    "ছেঁড়া তার",
+    "তার ছিঁড়ে",
+    "তার ছিঁড়ে পড়ে",
+    "তার ভেঙে",
+    "তার ভেঙে পড়ে",
+    "তার ভেঙে পড়লে",
+    "তার পড়ে",
+    "তার পড়েছে",
+    "বিদ্যুতের তার পড়ে",
+    "বিদ্যুতের তার পড়েছে",
+    "তার ঝুলে",
+    "পানিতে তার",
+    "খুঁটি ভেঙে",
+    "খুঁটি পড়ে"
    ]
   },
   "emergency": [
@@ -2419,7 +2461,10 @@
     "python",
     "sapp",
     "shaap",
-    "gokhra"
+    "gokhra",
+    "saper",
+    "shaper",
+    "sapher"
    ],
    "snakebite": [
     "snake bite",
@@ -2665,7 +2710,13 @@
     "halogen tablet",
     "purification tablet",
     "alum",
-    "germs in water"
+    "germs in water",
+    "pani chekhe",
+    "chekhe",
+    "strain the water",
+    "tubewell er pani",
+    "tube well water",
+    "tubewell water"
    ],
    "boil": [
     "boil",
@@ -2788,7 +2839,9 @@
     "pura",
     "gorom tel",
     "gorom pani pore",
-    "foska"
+    "foska",
+    "acid burn",
+    "burned by acid"
    ],
    "fire": [
     "fire",
@@ -2879,7 +2932,10 @@
     "pani bondi",
     "dam broke",
     "embankment",
-    "plabon"
+    "plabon",
+    "dam broke",
+    "embankment broke",
+    "bandh venge"
    ],
    "drown": [
     "drown",
@@ -2926,7 +2982,10 @@
     "dubeche",
     "dube jaowa",
     "cant swim",
-    "water from lungs"
+    "water from lungs",
+    "carried away by the current",
+    "being swept away",
+    "washed away"
    ],
    "fever": [
     "fever",
@@ -2949,7 +3008,9 @@
     "body hot",
     "jore",
     "jorr",
-    "running a temperature"
+    "running a temperature",
+    "thermometer",
+    "very hot body"
    ],
    "dengue": [
     "dengue",
@@ -3039,7 +3100,10 @@
     "gura dudh",
     "dudh khawano",
     "dudh kom",
-    "feeder"
+    "feeder",
+    "months old",
+    "what can a baby eat",
+    "bacca ki khabe"
    ],
    "feed": [
     "feed",
@@ -3081,7 +3145,12 @@
     "atonko",
     "matha thanda",
     "dushchinta",
-    "shaking with fear"
+    "shaking with fear",
+    "nightmare",
+    "nightmares",
+    "wakes up screaming",
+    "cannot sleep",
+    "can t sleep"
    ],
    "calm": [
     "calm",
@@ -3290,19 +3359,15 @@
     "bidyut",
     "biddut",
     "electric wire",
-    "live wire",
     "power line",
     "power",
     "power cut",
     "wires",
     "cable",
-    "live wires",
     "electric pole",
     "electric poles",
     "power pole",
     "power lines",
-    "fallen wire",
-    "broken wire",
     "switch",
     "main switch",
     "breaker",
@@ -3311,8 +3376,6 @@
     "biddut er tar",
     "currenter tar",
     "current er tar",
-    "tar chire",
-    "tar pore",
     "main switch"
    ],
    "electricshock": [
@@ -4311,7 +4374,29 @@
     "world cup",
     "tap",
     "name starting",
-    "baby name"
+    "baby name",
+    "passport apply",
+    "apply for passport",
+    "renew passport"
+   ],
+   "wiredown": [
+    "fallen wire",
+    "fallen wires",
+    "broken wire",
+    "wire fell",
+    "wire is down",
+    "wires down",
+    "power line down",
+    "power line fell",
+    "downed power line",
+    "pole fell",
+    "pole down",
+    "knocked down electric pole",
+    "live wire",
+    "live wires",
+    "tar chire",
+    "tar pore",
+    "tar chire geche"
    ]
   },
   "emergency": [
@@ -4479,6 +4564,9 @@
   ],
   "breastmilk": [
    "child"
+  ],
+  "wiredown": [
+   "electricity"
   ]
  },
  "emergency": [
