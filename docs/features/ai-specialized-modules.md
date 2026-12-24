@@ -1,6 +1,6 @@
 # Specialized AI Domain Modules
 
-Beyond the central conversational assistant ([AI Chat](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/chat)), Shongjog provides **7 specialized AI modules** purpose-built for disaster preparedness, damage triage, and emergency response.
+Beyond the central conversational assistant ([AI Chat](../../lib/features/chat)), Shongjog provides **7 specialized AI modules** purpose-built for disaster preparedness, damage triage, and emergency response.
 
 ---
 
@@ -8,19 +8,19 @@ Beyond the central conversational assistant ([AI Chat](file:///home/frostflux/Ah
 
 | # | Module | Implementation | Mode | Primary Engine | Deterministic Fallback |
 |---|---|---|---|---|---|
-| 1 | **Family Disaster Planner** | [`planner_service.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/planner/planner_service.dart) | Offline | Gemma 4 on-device | `PlannerPromptBuilder.fallbackPlan` |
-| 2 | **Emergency Kit Generator** | [`kit_prompt_builder.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/planner/kit_prompt_builder.dart) | Offline | Gemma 4 on-device | `KitPromptBuilder.fallbackKit` |
-| 3 | **AI Risk Assessment** | [`risk_service.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/planner/risk_service.dart) | Offline | Gemma 4 on-device | `RiskPromptBuilder.fallbackScore` |
-| 4 | **AI Damage Scanner** | [`damage_scan_service.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/damage_scanner/damage_scan_service.dart) | Cloud | Gemini 1.5/3.1 Multimodal | `DamageScanResult.unanalysable` |
-| 5 | **AI Situation Summary** | [`situation_summary_service.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/intelligence/situation_summary_service.dart) | Offline | Gemma 4 on-device | `SituationSummaryService.fallbackSituationSummary` |
-| 6 | **AI Shelter Brief** | [`shelter_brief_builder.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/shelter/shelter_brief_builder.dart) | Offline | Gemma 4 on-device | `ShelterBriefBuilder.fallbackBrief` |
-| 7 | **AI Safety Re-Ranking** | [`shelter_safety_ranker.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/shelter/shelter_safety_ranker.dart) | Offline | Gemma 4 on-device | Haversine Spherical Distance Sorting |
+| 1 | **Family Disaster Planner** | [`planner_service.dart`](../../lib/features/planner/planner_service.dart) | Offline | Gemma 4 on-device | `PlannerPromptBuilder.fallbackPlan` |
+| 2 | **Emergency Kit Generator** | [`kit_prompt_builder.dart`](../../lib/features/planner/kit_prompt_builder.dart) | Offline | Gemma 4 on-device | `KitPromptBuilder.fallbackKit` |
+| 3 | **AI Risk Assessment** | [`risk_service.dart`](../../lib/features/planner/risk_service.dart) | Offline | Gemma 4 on-device | `RiskPromptBuilder.fallbackScore` |
+| 4 | **AI Damage Scanner** | [`damage_scan_service.dart`](../../lib/features/damage_scanner/damage_scan_service.dart) | Cloud | Gemini 1.5/3.1 Multimodal | `DamageScanResult.unanalysable` |
+| 5 | **AI Situation Summary** | [`situation_summary_service.dart`](../../lib/features/intelligence/situation_summary_service.dart) | Offline | Gemma 4 on-device | `SituationSummaryService.fallbackSituationSummary` |
+| 6 | **AI Shelter Brief** | [`shelter_brief_builder.dart`](../../lib/features/shelter/shelter_brief_builder.dart) | Offline | Gemma 4 on-device | `ShelterBriefBuilder.fallbackBrief` |
+| 7 | **AI Safety Re-Ranking** | [`shelter_safety_ranker.dart`](../../lib/features/shelter/shelter_safety_ranker.dart) | Offline | Gemma 4 on-device | Haversine Spherical Distance Sorting |
 
 ---
 
 ## 1. Family Disaster Planner
 
-- **File Location**: [`lib/features/planner/planner_service.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/planner/planner_service.dart)
+- **File Location**: [`lib/features/planner/planner_service.dart`](../../lib/features/planner/planner_service.dart)
 - **Input Context**: `FamilyProfile` (`family_profile.dart`), a value worked out from the household (`HouseholdProfile`). It has no storage of its own; what is answered in the planner, kit or risk form is written back to the household.
 - **Saved plan**: one plan and kit (`our_plan.dart`), kept in the encrypted store with its ticks and "check again" dates. The built-in lines show at once and offline; model text is added below them, labelled, and is not part of the shared SMS.
 - **Inference & Execution**: Feeds structured parameters into `PlannerPromptBuilder.buildPrompt()`, invoking local Gemma 4 to formulate an actionable 4-phase plan:
@@ -34,7 +34,7 @@ Beyond the central conversational assistant ([AI Chat](file:///home/frostflux/Ah
 
 ## 2. AI Emergency Kit Generator
 
-- **File Location**: [`lib/features/planner/kit_prompt_builder.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/planner/kit_prompt_builder.dart)
+- **File Location**: [`lib/features/planner/kit_prompt_builder.dart`](../../lib/features/planner/kit_prompt_builder.dart)
 - **Input Context**: Family member headcount, presence of infants/elderly, and targeted preparedness duration (e.g. 3 days vs 7 days).
 - **Inference & Output**: Gemma 4 outputs an itemized, quantified emergency supply checklist in Bengali:
   - *Clean Drinking Water*: Exact liters calculated per person/day.
@@ -47,7 +47,7 @@ Beyond the central conversational assistant ([AI Chat](file:///home/frostflux/Ah
 
 ## 3. AI Risk Assessment
 
-- **File Location**: [`lib/features/planner/risk_service.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/planner/risk_service.dart)
+- **File Location**: [`lib/features/planner/risk_service.dart`](../../lib/features/planner/risk_service.dart)
 - **Input Context**: User's home district, dwelling type (kacha / semi-pucca / pucca), floor level, distance to rivers or coastal embankments, and emergency reserve status.
 - **Inference & Scoring (`RiskResult`)**:
   - Computes a holistic vulnerability score from **১ to ১০** (1–10).
@@ -59,7 +59,7 @@ Beyond the central conversational assistant ([AI Chat](file:///home/frostflux/Ah
 
 ## 4. AI Damage Scanner (Multimodal Cloud Vision)
 
-- **File Location**: [`lib/features/damage_scanner/damage_scan_service.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/damage_scanner/damage_scan_service.dart)
+- **File Location**: [`lib/features/damage_scanner/damage_scan_service.dart`](../../lib/features/damage_scanner/damage_scan_service.dart)
 - **Input Context**: Image bytes (`Uint8List`) captured via camera or selected from device gallery.
 - **Inference Pipeline**:
   - Dispatches image bytes as base64 `inline_data` to Gemini Vision API via `CloudAiService`.
@@ -75,7 +75,7 @@ Beyond the central conversational assistant ([AI Chat](file:///home/frostflux/Ah
 
 ## 5. AI Situation Summary
 
-- **File Location**: [`lib/features/intelligence/situation_summary_service.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/intelligence/situation_summary_service.dart)
+- **File Location**: [`lib/features/intelligence/situation_summary_service.dart`](../../lib/features/intelligence/situation_summary_service.dart)
 - **Input Context**: Aggregates recent local interactions, safety beacon statuses, recorded hazard reports, and distress pings.
 - **Output**: Generates a unified, executive situational briefing:
   - Total local SOS pings within radius.
@@ -87,7 +87,7 @@ Beyond the central conversational assistant ([AI Chat](file:///home/frostflux/Ah
 
 ## 6. AI Shelter Brief
 
-- **File Location**: [`lib/features/shelter/shelter_brief_builder.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/shelter/shelter_brief_builder.dart)
+- **File Location**: [`lib/features/shelter/shelter_brief_builder.dart`](../../lib/features/shelter/shelter_brief_builder.dart)
 - **Input Context**: Tapped shelter metadata (name, capacity, current distance) combined with active GDACS alerts and nearby NASA EONET storm/flood hazards.
 - **Inference & Output**: Uses local Gemma 4 to formulate a rapid 1–2 sentence contextual briefing when a user selects a shelter pin:
   - *Example*: *"এই আশ্রয়কেন্দ্রটি ৩.২ কিমি দূরে অবস্থিত। আশেপাশের রাস্তাটি জলমগ্ন হতে পারে, তাই অবিলম্বে রওয়ানা হওয়া নিরাপদ।"* (This shelter is 3.2 km away. Approaching roads may be submerged, recommend moving immediately).
@@ -97,7 +97,7 @@ Beyond the central conversational assistant ([AI Chat](file:///home/frostflux/Ah
 
 ## 7. AI Safety Re-Ranking
 
-- **File Location**: [`lib/features/shelter/shelter_safety_ranker.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/shelter/shelter_safety_ranker.dart)
+- **File Location**: [`lib/features/shelter/shelter_safety_ranker.dart`](../../lib/features/shelter/shelter_safety_ranker.dart)
 - **Problem Solved**: The nearest shelter by straight-line distance is not always the safest if an active storm surge, swollen river, or mudslide lies directly along the path.
 - **Inference**: Gemma 4 is supplied with candidate shelters and active hazard bounding boxes. It outputs a reordered JSON array of shelter indices ranked by true path safety.
 - **Fail-Soft Guarantee**: If inference fails, times out, or returns malformed JSON, the ranker immediately falls back to pure-Dart Haversine distance ranking without interrupting navigation.

@@ -18,7 +18,7 @@
 
 ## Checked automatically
 
-- `flutter analyze` without errors or warnings, and the full test suite. CI runs both on every push.
+- `flutter analyze` without errors or warnings, and the full test suite. CI runs both on every push except to `main`.
 - The database rules against a local emulator (`test/rules`), as a citizen, another citizen and an admin.
 - `scripts/build_release.sh` inspects every release build. Size: about 33 MB for one phone.
 - The offline search against 50 questions kept apart for testing. The right text comes first for 22 of the 40 questions it should answer and is among the first three for 30 of them. All 10 off-topic questions are refused. The aim is 32 and 38.

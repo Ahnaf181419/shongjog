@@ -313,7 +313,7 @@ grep -cE '^com\.google\.(mediapipe|protobuf|odml)[^:]*$' \
 ## 8. Building the release APK
 
 Shongjog wraps all of this — arm64-only build + pre/post-build verification —
-in `scripts/build_release.sh` (and `.ps1` for Windows). It fails the build if:
+in `scripts/build_release.sh`. It fails the build if:
 
 - the engine is not registered in `main.dart`,
 - any variant points at a `.task` download URL (runs `device_capability_test`),
@@ -433,5 +433,5 @@ help without changing the model:
 | `lib/features/chat/chat_repository.dart` | 3-tier fallback (cloud → device → corpus → canned) |
 | `android/app/build.gradle.kts` | arm64 ABI enforcement |
 | `android/app/proguard-rules.pro` | R8 keeps (dormant unless MediaPipe is added) |
-| `scripts/build_release.sh` / `.ps1` | Verified release build |
+| `scripts/build_release.sh` | Verified release build |
 | `test/unit/device_capability_test.dart` | Enforces `.litertlm` URLs + exact sizes |

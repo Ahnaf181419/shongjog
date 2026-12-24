@@ -88,7 +88,7 @@ Shongjog avoids bloated state-management frameworks in favor of lightweight, pre
 
 ## 5. UI Shell & Navigation Pattern
 
-The primary user experience is structured around the `MainShell` ([`lib/app/main_shell.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/app/main_shell.dart)):
+The primary user experience is structured around the `MainShell` ([`lib/app/main_shell.dart`](../../lib/app/main_shell.dart)):
 1. **5 Bottom Navigation Tabs**:
    - **হোম (Home)**: status, three big actions (999, "I'm OK", "What do I do?"), the family, and one Today card for weather, alerts, sea and air.
    - **সাহায্য (Help)**: guided first-aid questions, first-aid cards, hotlines, and damage reports. Works offline.
@@ -97,4 +97,4 @@ The primary user experience is structured around the `MainShell` ([`lib/app/main
    - **সহায়ক (Assistant)**: conversational assistant backed by RAG and dual cloud/local inference.
    - Tab numbers live in `AppTab` in `router.dart`. The situation summary moved to the admin console.
 2. **Navigation Deduplication (`pushNamedSafe`)**:
-   - All critical navigation calls route through `pushNamedSafe` in [`lib/app/router.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/app/router.dart), preventing rapid multi-tap screen stacking and race conditions.
+   - All critical navigation calls route through `pushNamedSafe` in [`lib/app/router.dart`](../../lib/app/router.dart), preventing rapid multi-tap screen stacking and race conditions.

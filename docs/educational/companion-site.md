@@ -1,6 +1,6 @@
-# Educational Companion Platform (`site/`)
+# Educational Companion Platform
 
-In addition to the mobile client, the Shongjog project contains a full-scale educational curriculum and interactive companion website located in [`site/`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/site) and deployed at [shongjog-lesson-guide.netlify.app](https://shongjog-lesson-guide.netlify.app/).
+In addition to the mobile client, the Shongjog project contains a full-scale educational curriculum and interactive companion website (kept outside this repository) at [shongjog-lesson-guide.netlify.app](https://shongjog-lesson-guide.netlify.app/).
 
 ---
 

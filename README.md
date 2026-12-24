@@ -6,7 +6,7 @@
 
 [![Download APK](https://img.shields.io/badge/Download-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Ahnaf181419/shongjog/releases/latest)
 
-Shongjog is an offline-first Bangla emergency companion for Bangladesh, covering **12 hazard types** and **13 first-aid topics**. **Gemma 4 runs entirely on-device** via LiteRT-LM over Bangla passages that each name their source, so guidance is available in airplane mode. Voice input uses the phone's own speech recogniser, which on many phones needs internet for Bangla. Online it enriches that core with 13 live endpoints; with no internet at all it forms a Bluetooth / Wi-Fi Direct mesh carrying text, media and full-duplex voice calls between nearby phones.
+Shongjog is an offline-first Bangla emergency companion for Bangladesh, covering **12 hazard types** and **13 first-aid topics**. **Gemma 4 runs entirely on-device** via LiteRT-LM over Bangla passages that each name their source, so guidance is available in airplane mode. Voice input uses the phone's own speech recogniser, which on many phones needs internet for Bangla. Online it adds the official warnings of the Bangladesh Meteorological Department, live weather and world disaster feeds; with no internet at all it forms a Bluetooth / Wi-Fi Direct mesh carrying text, media and full-duplex voice calls between nearby phones.
 
 Targets Android `arm64-v8a` only — local model inference requires it.
 
@@ -93,7 +93,7 @@ flutter run -d <arm64-device-id> --release
 
 1. Create a Firebase project, add an Android app with applicationId **`dev.hackathon.shongjog`**.
 2. Download `google-services.json` into `android/app/`.
-3. Enable **Anonymous** sign-in (Authentication → Sign-in method).
+3. Enable **Anonymous** sign-in (Authentication → Sign-in method), and **Email/Password** for coordinators ([how to make one](docs/operations/admin-access.md)).
 4. Create a **Firestore** database.
 5. Paste [`firestore.rules`](firestore.rules) into Firestore → Rules and publish.
 
@@ -107,11 +107,10 @@ Firebase powers the coordinator panel and cloud-key delivery only. All init is w
 
 ```bash
 # Verified release build — this is the supported path
-bash scripts/build_release.sh          # macOS/Linux
-pwsh scripts/build_release.ps1         # Windows
+bash scripts/build_release.sh          # macOS/Linux; on Windows use Git Bash or WSL
 ```
 
-The script builds, then **inspects the resulting APK** through 10 gates: LiteRT-LM libs present for arm64, arm64-only ABI, R8 stripped no MediaPipe/protobuf classes, Firebase wired, notification plugin packaged, **no API key compiled into `libapp.so`**, POST_NOTIFICATIONS declared, `<queries>` present for the speech recogniser, TTS, camera and file pickers, and the notification icon surviving resource shrinking.
+The script builds, then **inspects the resulting APK** through 11 gates, and after them the Play bundle and the signature: LiteRT-LM libs present for arm64, arm64-only ABI, R8 stripped no MediaPipe/protobuf classes, Firebase wired, notification plugin packaged, **no API key compiled into `libapp.so`**, POST_NOTIFICATIONS declared, `<queries>` present for the speech recogniser, TTS, camera and file pickers, and the notification icon surviving resource shrinking.
 
 Those gates exist because each one is a bug that shipped once. A missing `<queries>` block silently broke four features at once — Android 11 package visibility hides those services without raising an error.
 
@@ -121,7 +120,7 @@ flutter run -d <device> --release      # inference on real hardware
 flutter build appbundle --release      # Play Store bundle
 ```
 
-> The release build is currently **debug-signed** — it sideloads fine but is not Play-uploadable. Add `android/key.properties` and a release signing config before publishing.
+> The script stops when `android/key.properties` (your signing key) is missing. `ALLOW_DEBUG_SIGNING=1` builds a debug-signed APK for your own tests; never publish that one.
 
 ---
 
@@ -145,13 +144,13 @@ Coverage includes WCAG contrast ratios, 1.5× text scaling, Bangla numeral conve
 lib/
 ├── app/         MaterialApp, routing, theme, MainShell, startup gate
 ├── core/        singletons — modelManager, connectivity, auth, notifications
-├── rag/         PURE DART — retrievers, prompt builder, rumour checker
+├── rag/         retrievers, prompt builder, rumour checker
 ├── knowledge/   KB loader (passages, cards, search words)
 └── features/    chat · voice · mesh_comm · shelter · triage · safe_beacon
                  planner · damage_scanner · admin · hazards · weather …
 ```
 
-**Dependency rule:** `core/`, `rag/` and `knowledge/` are pure Dart with zero Flutter or plugin imports — fully unit-testable without a device. Adapters wrap plugins and hand plain types inward.
+**Dependency rule:** `core/`, `rag/` and `knowledge/` do not depend on screens in `features/`, and can be unit-tested without a device. Code that needs a plugin sits behind an adapter that hands plain types inward.
 
 ### Load-bearing rules
 
@@ -160,20 +159,21 @@ lib/
 3. **Singleton access** — go through `modelManager` (implements `LocalLlm`). Never call `FlutterGemma.getActiveModel()` from UI code.
 4. **Context window** — `maxTokens` is exactly `1024`; `.litertlm` refuses to allocate tensors below it. Reply cap is `maxOutputTokens: 256`.
 5. **Session lifecycle** — one session per query, closed in a `finally`. Native sessions hold a KV cache; leaking them exhausts memory in a handful of questions.
-6. **Tier order** — cloud first when online, then on-device Gemma, then the corpus. Household facts go to the cloud only if the user turns that on in Settings.
+6. **Answer order** — the text from a named source first and at once, then AI below it: cloud when online and allowed, otherwise on-device Gemma. Nothing goes to the cloud before the user says yes. Household facts go to the cloud only if the user turns that on in Settings.
 
 ### Generation tiers
 
 ```
 shelter-shaped query → pure-Dart haversine ranker (microseconds, no model)
         ↓
-TIER 1  gemini-3.1-flash-lite → -preview → gemma-4-26b-a4b-it   (online only)
-TIER 2  Gemma 4 E2B on-device          (90s ceiling, falls through on failure)
-TIER 3  corpus chunk, verbatim
-TIER 4  "call 999"
+FIRST   verified passage or first-aid card, word for word, with its source
+        nothing found → says so, and offers 999
+        ↓ below it, marked as AI
+CLOUD   gemini-3.1-flash-lite → -preview → gemma-4-26b-a4b-it   (online, with consent)
+PHONE   Gemma 4 E2B on-device          (90s ceiling)
 ```
 
-Tiers 2, 3 and 4 need no network.
+The verified text and the phone's own AI need no network.
 
 ---
 

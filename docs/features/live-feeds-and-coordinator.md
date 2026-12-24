@@ -33,7 +33,7 @@ When internet connectivity is available, Shongjog continuously polls and enriche
 
 ## 2. Coordinator Dashboard & Admin Panel
 
-The Admin & Coordinator Module ([`lib/features/admin/`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/features/admin)) provides emergency operations centers (EOC) and Red Crescent field coordinators with situational awareness.
+The Admin & Coordinator Module ([`lib/features/admin/`](../../lib/features/admin)) provides emergency operations centers (EOC) and Red Crescent field coordinators with situational awareness.
 
 ### Key Capabilities
 - **Live Safe / Danger Status Counter**: Aggregate real-time counter of community members who have activated their status beacon.
@@ -45,7 +45,7 @@ The Admin & Coordinator Module ([`lib/features/admin/`](file:///home/frostflux/A
 
 ## 3. Firestore Security Model (`firestore.rules`)
 
-Citizen safety reports carry sensitive personal data (names, mobile numbers, precise live GPS coordinates). Shongjog enforces strict access control rules defined in [`firestore.rules`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/firestore.rules):
+Citizen safety reports carry sensitive personal data (names, mobile numbers, precise live GPS coordinates). Shongjog enforces strict access control rules defined in [`firestore.rules`](../../firestore.rules):
 
 ### Scope & Structure
 The backend explicitly scopes rules across **4 collections**:

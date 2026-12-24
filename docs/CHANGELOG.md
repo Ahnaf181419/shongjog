@@ -25,6 +25,7 @@ work completed during a build phase or significant milestone.
 
 ### Removed
 - 263 invented shelters, the bundled vectors, and the Python tools that made them.
+- `build_release.ps1`: it could no longer succeed. Windows uses `build_release.sh` in Git Bash or WSL.
 
 ## [Unreleased] - 2026-09-09
 

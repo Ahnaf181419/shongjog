@@ -1,6 +1,6 @@
 # Design System & Accessibility (WCAG AAA)
 
-In disaster response applications, user interface clarity is a direct determinant of life-safety. Shongjog's design system ([`lib/app/theme.dart`](file:///home/frostflux/Ahnaf_Shafin/Hackathon/shongjog/lib/app/theme.dart)) is engineered to ensure optimal legibility under glaring tropical sunlight, in pitch-black storm conditions, and on low-end mobile displays.
+In disaster response applications, user interface clarity is a direct determinant of life-safety. Shongjog's design system ([`lib/app/theme.dart`](../../lib/app/theme.dart)) is engineered to ensure optimal legibility under glaring tropical sunlight, in pitch-black storm conditions, and on low-end mobile displays.
 
 ---
 
