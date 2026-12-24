@@ -77,7 +77,7 @@ class _OnlineChoiceScreenState extends State<OnlineChoiceScreen> {
       // Not awaited: offline these answer only when the internet is back.
       unawaited(_coordinators
           ? deviceRegistryService.registerSelf()
-          : deviceRegistryService.removeName());
+          : deviceRegistryService.unlist());
     }
     messenger.showSnackBar(SnackBar(content: Text(l10n.trustSaved)));
     navigator.pop();

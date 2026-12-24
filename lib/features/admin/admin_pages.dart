@@ -555,7 +555,6 @@ class _AdminBroadcastPageState extends State<AdminBroadcastPage> {
       context: context,
       builder: (ctx) => _BroadcastConfirmDialog(
         message: text,
-        recipients: deviceRegistryService.totalDevices,
         areas: _areas.map((a) => _districts[a] ?? a).join(', '),
       ),
     );
@@ -743,14 +742,12 @@ class _AdminBroadcastPageState extends State<AdminBroadcastPage> {
 /// cannot ask a follow-up question.
 class _BroadcastConfirmDialog extends StatelessWidget {
   final String message;
-  final int recipients;
 
   /// Names of the districts, or empty for the whole country.
   final String areas;
 
   const _BroadcastConfirmDialog({
     required this.message,
-    required this.recipients,
     required this.areas,
   });
 
@@ -759,7 +756,6 @@ class _BroadcastConfirmDialog extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
-    final lang = Localizations.localeOf(context).languageCode;
     return AlertDialog(
       scrollable: true,
       title: Text(areas.isEmpty
@@ -816,8 +812,7 @@ class _BroadcastConfirmDialog extends StatelessWidget {
                 child: Text(
                   // How many phones are in some districts, nobody knows.
                   areas.isEmpty
-                      ? l10n.adminBroadcastConfirmBody(
-                          numberForLocale(recipients, lang))
+                      ? l10n.adminBroadcastConfirmBody
                       : '${l10n.consoleAreasFor(areas)}\n'
                           '${l10n.consoleAreasNote}\n${l10n.consoleNoRecall}',
                   style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),

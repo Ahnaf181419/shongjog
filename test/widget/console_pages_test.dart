@@ -27,14 +27,22 @@ class _Broadcasts extends AdminBroadcastService {
 void main() {
   final l10n = AppLocalizationsEn();
 
-  Future<void> show(WidgetTester tester, Widget page) async {
-    tester.view.physicalSize = const Size(400, 1600);
+  Future<void> show(WidgetTester tester, Widget page,
+      {Size size = const Size(400, 1600),
+      double scale = 1,
+      String language = 'en'}) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     // Real file reads do not finish in a test's fake time.
     await tester.runAsync(() async {
       await tester.pumpWidget(MaterialApp(
-        locale: const Locale('en'),
+        locale: Locale(language),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
+          child: child!,
+        ),
         theme: ShongjogTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -92,6 +100,38 @@ void main() {
     expect(find.textContaining('a@example.org'), findsOneWidget);
     expect(find.text(l10n.consoleLogUnknown), findsOneWidget);
   });
+
+  // An overflow fails the test by itself.
+  for (final language in ['en', 'bn']) {
+    testWidgets('long entries fit a small phone at large text ($language)',
+        (tester) async {
+      final long = 'দীর্ঘ লেখা ' * 60;
+      final cloud = FakeFirebaseFirestore();
+      await cloud.doc('audit_log/1').set({
+        'actor': 'a.very.long.coordinator.address@example.org',
+        'action': 'broadcast', 'target': '1767225600000000', 'detail': long,
+        'at': Timestamp.now(), //
+      });
+      await cloud.doc('answer_reports/1').set({
+        'ownerUid': 'u', 'question': long, 'answer': long,
+        'reason': 'dangerous', 'createdAt': Timestamp.now(), //
+      });
+      for (final (page, content) in [
+        (AdminAuditPage(log: AuditLog(firestore: cloud)),
+            find.textContaining('দীর্ঘ লেখা')),
+        (AdminAnswerReportsPage(service: AnswerReportService(firestore: cloud)),
+            find.textContaining('দীর্ঘ লেখা')),
+        (const AreaPickerPage([]), find.byType(ExpansionTile)),
+      ]) {
+        await show(tester, page,
+            size: const Size(360, 640), scale: 1.5, language: language);
+        expect(content, findsWidgets);
+      }
+      await tester.tap(find.byType(ExpansionTile).first);
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckboxListTile), findsWidgets);
+    });
+  }
 
   testWidgets('no server is not an empty log', (tester) async {
     await show(tester, const AdminAuditPage());

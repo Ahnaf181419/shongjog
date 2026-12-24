@@ -352,6 +352,7 @@ class CampaignRequestService extends ChangeNotifier {
 
   Future<WriteResult> submitRequest(CampaignRequest request) async {
     await initialize();
+    if (!await firebaseAuthService.signedIn()) return WriteResult.failed;
     _requests.insert(0, request);
     await _save();
     notifyListeners();
@@ -429,7 +430,8 @@ class CampaignRequestService extends ChangeNotifier {
     try {
       final f = await _file();
       final raw = jsonEncode(_requests.map((r) => r.toJson()).toList());
-      await f.writeAsString(raw);
+      // In one go: two writes at once can leave half a file.
+      f.writeAsStringSync(raw);
     } catch (e) {
       debugPrint('CampaignRequestService save failed: $e');
     }

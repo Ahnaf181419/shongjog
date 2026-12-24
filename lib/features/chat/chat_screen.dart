@@ -907,6 +907,14 @@ class _ChatScreenState extends State<ChatScreen> {
       cardId: m.cardId,
       about: m.about,
       others: m.others,
+      question: m.isUser
+          ? ''
+          : _messages
+                  .skip(_messages.indexOf(m) + 1)
+                  .where((q) => q.isUser)
+                  .firstOrNull
+                  ?.text ??
+              '',
       urgent: m.urgent,
       below: m.below,
       onCards: m.path == GenerationPath.canned ? _openCards : null,

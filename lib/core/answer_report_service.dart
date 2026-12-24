@@ -42,6 +42,7 @@ class AnswerReportService {
     // The rules count code points.
     String cut(String s, int max) => String.fromCharCodes(s.runes.take(max));
     if (answer.isEmpty || !reasons.contains(reason)) return false;
+    if (!await _auth.signedIn()) return false;
     final result = await cloudWrite(() {
       final uid = _auth.uid;
       if (uid == null) throw StateError('not signed in');

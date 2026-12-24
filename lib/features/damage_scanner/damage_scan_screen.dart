@@ -9,6 +9,7 @@ import '../../app/theme.dart';
 import '../../core/api_key_store.dart';
 import '../../core/connectivity_provider.dart';
 import '../cloud_ai/cloud_ai_service.dart';
+import '../chat/report_answer.dart';
 import '../privacy/online_choice_screen.dart';
 import '../../l10n/app_localizations.dart';
 import 'damage_scan_service.dart';
@@ -511,7 +512,10 @@ class _ResultView extends StatelessWidget {
             child: Text(result.recommendation,
                 style: const TextStyle(fontSize: 14, height: 1.5)),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 8),
+          ReportAnswerButton('${result.description}\n${result.recommendation}',
+              question: l10n.damageTitle),
+          const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(

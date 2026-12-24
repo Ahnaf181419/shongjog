@@ -9,6 +9,7 @@ import 'package:shongjog/features/chat/chat_repository.dart';
 import 'package:shongjog/features/chat/local_llm.dart';
 import 'package:shongjog/features/cloud_ai/api_key_ring.dart';
 import 'package:shongjog/features/cloud_ai/cloud_ai_service.dart';
+import 'package:shongjog/features/privacy/online_choice.dart';
 import 'package:shongjog/features/shelter/shelter_model.dart';
 import 'package:shongjog/knowledge/kb_loader.dart';
 import 'package:shongjog/rag/types.dart';
@@ -88,7 +89,8 @@ void main() {
 
   setUpAll(() async => kb = await KnowledgeBase.load());
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    // Asked for: without a yes no question leaves the phone.
+    SharedPreferences.setMockInitialValues({OnlineChoice.aiKey: true});
     connectivityProvider.debugSetOnline(true);
   });
   tearDown(() => connectivityProvider.debugSetOnline(false));

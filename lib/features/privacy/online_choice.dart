@@ -86,6 +86,30 @@ abstract final class OnlineChoice {
     }
   }
 
+  static Future<void> setCoordinators(bool? choice) async {
+    final prefs = await SharedPreferences.getInstance();
+    choice == null
+        ? await prefs.remove(coordinatorsKey)
+        : await prefs.setBool(coordinatorsKey, choice);
+  }
+
+  static const _knownKey = 'pref_online_known';
+
+  /// True once: at the first start after an update from a version that never
+  /// asked. That version listed the name, which has to come off until there is
+  /// a yes, and may have reported a danger, which "safe" must still call off.
+  static Future<bool> takeOver() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_knownKey) ?? false) return false;
+    await prefs.setBool(_knownKey, true);
+    if (!(prefs.getBool('pref_has_onboarded') ?? false) ||
+        prefs.containsKey(coordinatorsKey)) {
+      return false;
+    }
+    await prefs.setBool(_openDangerKey, true);
+    return true;
+  }
+
   /// The danger report itself was deleted, so there is nothing to call off.
   static Future<void> dangerDeleted() async =>
       (await SharedPreferences.getInstance()).remove(_openDangerKey);

@@ -22,6 +22,7 @@ import 'kit_strings_loader.dart';
 import 'our_plan.dart';
 import 'planner_prompt_builder.dart';
 import 'planner_service.dart';
+import '../chat/report_answer.dart';
 import 'planner_strings_loader.dart';
 
 /// Our plan: what the family does and what is in the bag.
@@ -397,6 +398,8 @@ class _PlannerScreenState extends State<PlannerScreen> {
                     : ListTile(title: Text(l.text, style: text.titleSmall)),
             ]),
             Text(l10n.planAiNotCounted, style: text.bodySmall),
+            ReportAnswerButton(ai.map((l) => l.text).join('\n'),
+                question: title),
           ],
         ];
     final steps = section(l10n.planSteps, _steps, _plan.aiSteps, false);

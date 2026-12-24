@@ -93,6 +93,8 @@ class _CloudDeleteScreenState extends State<CloudDeleteScreen> {
                 ),
               )
             : AppList(
+                // A new answer is read from its top.
+                key: ValueKey(result),
                 children: result == null || result.interrupted
                     ? _before(l10n, stopped: result != null)
                     : _after(l10n, result)),
@@ -153,6 +155,7 @@ class _CloudDeleteScreenState extends State<CloudDeleteScreen> {
       Text(l10n.trustCloudCount(n(result.deleted)), style: text.titleLarge),
       if (result.emptied > 0)
         Text(l10n.trustCloudEmptied(n(result.emptied)), style: text.bodyMedium),
+      Text(l10n.trustCloudReportsOff, style: text.bodyMedium),
       if (result.refused.isEmpty)
         Text(l10n.trustCloudAllGone, style: text.bodyMedium)
       else ...[

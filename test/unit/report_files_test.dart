@@ -75,6 +75,14 @@ void main() {
       }
     });
 
+    test('a phone number keeps its first 0 in Excel', () {
+      expect(
+          utf8.decode(csvBytes([
+            ['01712345678', '0', '2026']
+          ]).sublist(3)),
+          '"01712-345678","0","2026"\r\n');
+    });
+
     test('an unproven "safe" is not exported as safe', () {
       SafetyReport r(String status, {required bool viaMesh}) => SafetyReport(
           id: 'x', userId: 'u', userPhone: '', status: status,

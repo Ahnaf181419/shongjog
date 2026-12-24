@@ -1,5 +1,7 @@
 # Shongjog — Product Requirements Document
 
+> **Hackathon-time document.** It describes the first plan. What the app does today is in [PROJECT-STATUS.md](PROJECT-STATUS.md).
+
 > **Internal team-facing document.** Scope, success criteria, and constraints for the
 > *Build with Gemma 4: ML, AI, Deep Learning & NLP Community Hackathon* (Bangladesh).
 >

@@ -9,6 +9,8 @@ import '../emergency/emergency_actions.dart';
 import '../emergency/sms_feedback.dart';
 import '../emergency/sos_sms_template.dart';
 import '../mesh_comm/mesh_service.dart';
+import '../privacy/online_choice.dart';
+import '../privacy/online_choice_screen.dart';
 import 'safety_status_service.dart';
 import '../../core/pending_sms_service.dart';
 import '../../core/quick_location.dart';
@@ -187,9 +189,13 @@ class _SafetyStatusScreenState extends State<SafetyStatusScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.safetyStatusTitle)),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
+        // Scrolls when it does not fit: large text or a small phone.
+        child: CustomScrollView(slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.all(24),
+            sliver: SliverFillRemaining(
+              hasScrollBody: false,
+              child: Column(
             children: [
               const SizedBox(height: 8),
               Icon(Icons.shield_rounded, size: 64, color: cs.primary),
@@ -309,7 +315,8 @@ class _SafetyStatusScreenState extends State<SafetyStatusScreen> {
                               my.isDanger ? SemanticTone.danger : SemanticTone.success),
                         ),
                         const SizedBox(width: 6),
-                        Text(
+                        Flexible(
+                          child: Text(
                           my.isDanger
                               ? '${l10n.safetyCurrentDanger}: ${my.dangerType?.label(l10n) ?? ''}'
                               : l10n.safetyCurrentSafe,
@@ -319,18 +326,51 @@ class _SafetyStatusScreenState extends State<SafetyStatusScreen> {
                               fontSize: 14,
                               fontWeight: FontWeight.w500),
                         ),
+                        ),
                       ],
                     ),
                   );
                 },
               ),
+              const _CoordinatorsOff(),
               const SizedBox(height: 24),
             ],
+              ),
+            ),
           ),
-        ),
+        ]),
       ),
     );
   }
+}
+
+/// Says that relief coordinators are not told, when that was switched off.
+class _CoordinatorsOff extends StatefulWidget {
+  const _CoordinatorsOff();
+
+  @override
+  State<_CoordinatorsOff> createState() => _CoordinatorsOffState();
+}
+
+class _CoordinatorsOffState extends State<_CoordinatorsOff> {
+  late Future<({bool? coordinators, bool? ai})> _choice = OnlineChoice.read();
+
+  Future<void> _change() async {
+    await openOnlineChoice(context);
+    if (mounted) setState(() => _choice = OnlineChoice.read());
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+        future: _choice,
+        builder: (context, snapshot) => snapshot.data?.coordinators != false
+            ? const SizedBox.shrink()
+            : TextButton(
+                onPressed: _change,
+                child: Text(AppLocalizations.of(context).trustDangerOff,
+                    textAlign: TextAlign.center),
+              ),
+      );
 }
 
 // ── Danger-type bottom-sheet picker ─────────────────────────────

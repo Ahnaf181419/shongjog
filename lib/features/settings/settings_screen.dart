@@ -9,6 +9,7 @@ import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../core/locale_controller.dart';
 import '../../core/model_manager.dart';
+import '../../core/cloud_write.dart';
 import '../../core/device_capability.dart';
 import '../../core/theme_controller.dart';
 import '../../l10n/app_localizations.dart';
@@ -519,10 +520,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   timestamp: DateTime.now(),
                 );
 
-                await campaignRequestService.submitRequest(request);
+                final result =
+                    await campaignRequestService.submitRequest(request);
                 if (mounted) {
+                  final l10n = AppLocalizations.of(context);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(AppLocalizations.of(context).campaignSubmitted)),
+                    SnackBar(content: Text(switch (result) {
+                      WriteResult.sent => l10n.campaignSubmitted,
+                      WriteResult.queued => l10n.consoleReportQueued,
+                      WriteResult.failed => l10n.consoleDecisionFailed,
+                    })),
                   );
                 }
               },

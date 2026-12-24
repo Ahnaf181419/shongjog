@@ -6,7 +6,7 @@
 
 [![Download APK](https://img.shields.io/badge/Download-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Ahnaf181419/shongjog/releases/latest)
 
-Shongjog is an offline-first Bangla emergency companion for Bangladesh, covering **12 hazard types** and **13 first-aid topics**. **Gemma 4 runs entirely on-device** via LiteRT-LM over a verified Bangla RAG corpus, so guidance is available in airplane mode. Voice input uses the phone's own speech recogniser, which on many phones needs internet for Bangla. Online it enriches that core with 13 live endpoints; with no internet at all it forms a Bluetooth / Wi-Fi Direct mesh carrying text, media and full-duplex voice calls between nearby phones.
+Shongjog is an offline-first Bangla emergency companion for Bangladesh, covering **12 hazard types** and **13 first-aid topics**. **Gemma 4 runs entirely on-device** via LiteRT-LM over Bangla passages that each name their source, so guidance is available in airplane mode. Voice input uses the phone's own speech recogniser, which on many phones needs internet for Bangla. Online it enriches that core with 13 live endpoints; with no internet at all it forms a Bluetooth / Wi-Fi Direct mesh carrying text, media and full-duplex voice calls between nearby phones.
 
 Targets Android `arm64-v8a` only — local model inference requires it.
 
@@ -50,15 +50,17 @@ Every on-device module falls back to a deterministic result rather than an error
 
 ### Core
 
-- **Offline RAG** — 48 Bangla chunks across 22 topics, each tagged to a named source (WHO, BDRCS, CDC, MoDMR, IFRC, UNICEF, BMD). **Not yet reviewed by a clinician.** Keyword retrieval primary; brute-force cosine over bundled 768-dim L2-normalized fp32 vectors as a second path.
+- **Offline RAG** — 48 Bangla chunks across 22 topics, each tagged to a named source (WHO, BDRCS, CDC, MoDMR, IFRC, UNICEF, BMD). **Not yet reviewed by a clinician.** Keyword search finds the passage and shows it word for word before any AI text.
 - **Voice** — Bangla STT through the phone's recogniser, with locale resolution and failure classification; Bangla TTS (bn-BD, bn-IN fallback), opt-in auto-read.
 - **Bilingual** — Bangla-first with a complete English locale behind a toggle.
 - **Shelter map** — GPS ranking of shelters, cached tiles, OSRM turn-by-turn routing, Nominatim/Overpass search. No Google Maps dependency. **The app ships no shelter list yet:** earlier builds carried invented locations, which were removed. A verified list is needed before shelters show offline.
 - **Mesh comms** — text, images, video, voice notes and **full-duplex 8 kHz voice calls** over `nearby_connections` (P2P_CLUSTER) with a GMS-free Wi-Fi Direct fallback. Multi-hop SOS relay (dedup, 5-hop cap, 1-hour TTL) is unit-tested, but has not been proven across three real phones.
-- **Triage wizard** — pure-Dart decision tree to 8 terminal first-aid routes. No model involved.
+- **Triage wizard and guided first aid** — pure-Dart decision tree to 8 first-aid routes, then one spoken step at a time. No model involved.
+- **Official warnings** — the Bangladesh Meteorological Department's own warnings for up to five places, checked in the background, with an all-clear.
 - **Live hazard feeds** — GDACS, NASA EONET, USGS, Open-Meteo weather / marine surge / air quality. All key-less, all fail soft.
 - **Safety net** — 25 quick cards, slide-to-confirm 999 dialer, 22-entry offline directory. SOS, danger and "I'm safe" messages go by SMS to family and saved contacts, with GPS when available, and need a cell signal but no internet. SOS also goes to 999, but we found no confirmation that 999 reads SMS, so **always call**.
-- **Coordinator panel** — Firestore-backed live safe/danger counts, danger list, campaign approval, broadcasts.
+- **Your choice** — names and questions go online only after a yes. Export, restore and delete your data, on the phone and online.
+- **Coordinator console** — Firestore-backed live safe/danger counts, danger list, approvals with an unchangeable log, warnings to chosen districts, CSV export.
 
 ---
 
@@ -126,8 +128,9 @@ flutter build appbundle --release      # Play Store bundle
 ## Testing
 
 ```bash
-flutter analyze                        # must report "No issues found!"
+flutter analyze --no-fatal-infos       # no errors, no warnings
 flutter test
+(cd test/rules && npm ci && npm test)  # database rules, needs Node and Java
 flutter test test/unit/                # unit only
 flutter test test/widget/              # widget only
 ```

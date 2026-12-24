@@ -61,7 +61,7 @@ class AdminMessage {
   bool covers(List<Place> places) =>
       areas.isEmpty ||
       places.isEmpty ||
-      places.any((p) => p.district == null || areas.contains(p.district));
+      places.any((p) => p.mayBeIn(areas));
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -116,8 +116,10 @@ class AdminBroadcastService extends ChangeNotifier {
   /// answer every one there ever was.
   static const _countedFor = Duration(days: 7);
 
-  /// About how many of the known phones are asked to answer.
-  static const _answers = 200;
+  /// About how many of the listed phones are asked to answer. Only people who
+  /// agreed are listed. Even if that is one in a hundred, all phones together
+  /// write about 5,000 times, a quarter of the free plan's day.
+  static const _answers = 25;
 
   /// Tray-notification title for an incoming broadcast. Bangla, matching
   /// the rest of the notification surface — this string is rendered by
@@ -211,6 +213,11 @@ class AdminBroadcastService extends ChangeNotifier {
   }
 
   void _mergeFirestoreSnapshot(QuerySnapshot<Map<String, dynamic>> snap) {
+    if (!snap.metadata.isFromCache && !snap.metadata.hasPendingWrites) {
+      // Refused after the app was closed, so nobody took it back out.
+      final sent = {for (final d in snap.docs) d.id};
+      _messages.removeWhere((m) => !sent.contains(m.id));
+    }
     final fresh = <AdminMessage>[];
     for (final doc in snap.docs) {
       final incoming = AdminMessage.fromJson(doc.data());
@@ -360,8 +367,7 @@ class AdminBroadcastService extends ChangeNotifier {
   /// sent log never lists it — also when the refusal only arrives after
   /// [sendTimeout].
   ///
-  /// [phones] is how many are known. Many more may have the app, since only
-  /// people who agreed are listed, so few of the known ones are asked.
+  /// [phones] is how many are listed, see [_answers].
   Future<BroadcastResult> addMessage(String text,
       {List<String> areas = const [], int phones = 0}) async {
     await initialize();
@@ -419,18 +425,14 @@ class AdminBroadcastService extends ChangeNotifier {
     _acknowledge();
   }
 
-  Future<void> _saving = Future.value();
-
-  /// One at a time: two writes at once can leave half a file.
-  Future<void> _save() => _saving = _saving.then((_) => _saveNow());
-
-  Future<void> _saveNow() async {
+  Future<void> _save() async {
     try {
       final f = await _file();
       final raw = jsonEncode([
         for (final m in _messages) {...m.toJson(), 'receipt': m.receipt},
       ]);
-      await f.writeAsString(raw);
+      // In one go: two writes at once can leave half a file.
+      f.writeAsStringSync(raw);
     } catch (e) {
       debugPrint('AdminBroadcastService save failed: $e');
     }
@@ -438,7 +440,6 @@ class AdminBroadcastService extends ChangeNotifier {
 
   Future<void> clear() async {
     _messages.clear();
-    await _saving; // or it would bring the file back
     try {
       final f = await _file();
       if (await f.exists()) {

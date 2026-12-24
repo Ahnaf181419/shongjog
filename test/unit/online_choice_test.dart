@@ -1,12 +1,26 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/core/connectivity_provider.dart';
 import 'package:shongjog/core/device_registry_service.dart';
+import 'package:shongjog/core/firebase_auth_service.dart';
 import 'package:shongjog/features/cloud_ai/cloud_ai_service.dart';
 import 'package:shongjog/features/privacy/online_choice.dart';
 import 'package:shongjog/features/safe_beacon/safety_status_service.dart';
 import 'package:shongjog/features/weather/weather_service.dart';
+
+import '../fake_admin_auth.dart';
+
+/// As the rules were before: nobody deletes a row.
+class _NoDelete extends FakeFirebaseFirestore {
+  @override
+  Future<void> maybeThrowSecurityException(String path, Object method) async {
+    if ('$method' == 'Method.delete') {
+      throw FirebaseException(plugin: 'x', code: 'permission-denied');
+    }
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -79,13 +93,65 @@ void main() {
     SharedPreferences.setMockInitialValues({'user_name': 'করিম'});
     await registry.registerSelf();
     expect((await row.get()).exists, isFalse);
-    await registry.removeName();
+    await registry.unlist();
     expect((await row.get()).exists, isFalse, reason: 'a no lists nobody');
     await OnlineChoice.save(coordinators: true);
     await registry.registerSelf();
     expect((await row.get())['name'], 'করিম');
-    await registry.removeName();
+    await registry.unlist();
+    expect((await row.get()).exists, isFalse);
+  });
+
+  test('where nothing can be deleted yet, at least the name goes', () async {
+    SharedPreferences.setMockInitialValues({});
+    final old = _NoDelete();
+    final row = old.collection('users').doc('u1');
+    await row.set({'uid': 'u1', 'name': 'করিম'});
+    await DeviceRegistryService(firestore: old, uidProvider: () => 'u1')
+        .unlist();
     expect((await row.get())['name'], '');
+  });
+
+  test('after an update: off the list, and "safe" calls off an old danger',
+      () async {
+    choose(null);
+    SharedPreferences.setMockInitialValues(
+        {'pref_has_onboarded': true, 'user_name': 'করিম'});
+    final row = store.collection('users').doc('u1');
+    await row.set({'uid': 'u1', 'name': 'করিম'});
+    final registry =
+        DeviceRegistryService(firestore: store, uidProvider: () => 'u1');
+    addTearDown(registry.dispose);
+    await registry.initialize();
+    await pumpEventQueue();
+    expect((await row.get()).exists, isFalse);
+    expect((await press('safe'))?['userPhone'], '');
+    expect(await press('safe'), isNull);
+    expect(await OnlineChoice.takeOver(), isFalse, reason: 'only once');
+  });
+
+  test('a new install starts with nothing to call off', () async {
+    SharedPreferences.setMockInitialValues({});
+    expect(await OnlineChoice.takeOver(), isFalse);
+    choose(null);
+    expect(await press('safe'), isNull);
+  });
+
+  test('danger pressed before there ever was internet arrives later',
+      () async {
+    choose(null);
+    final cloudAuth = FakeAdminAuth(hasClaim: false)..offline = true;
+    await cloudAuth.signOut();
+    service = SafetyStatusService(
+        firestore: store,
+        auth: FirebaseAuthService(auth: cloudAuth),
+        retry: const Duration(milliseconds: 20));
+    expect(await press('danger'), isNull);
+    cloudAuth.offline = false;
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    final sent = (await store.collection('safety_reports').get()).docs.single;
+    expect(sent['status'], 'danger');
+    expect(sent['ownerUid'], isNotEmpty);
   });
 
   test('no question leaves the phone before a yes', () async {

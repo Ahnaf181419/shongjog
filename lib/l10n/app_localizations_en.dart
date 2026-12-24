@@ -2412,9 +2412,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminBroadcastConfirmTitle => 'Send to everyone?';
 
   @override
-  String adminBroadcastConfirmBody(String count) {
-    return '$count registered devices receive this as a notification. A sent message cannot be recalled.';
-  }
+  String get adminBroadcastConfirmBody =>
+      'Every phone with this app gets this as a notification when it has internet. A sent message cannot be recalled.';
 
   @override
   String get adminBroadcastConfirmAction => 'Send now';
@@ -3052,7 +3051,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get imOkAskBody =>
-      'This texts your family and saved contacts, with your location if the phone knows it. Nearby phones with this app get it too, and so do relief coordinators when there is internet.';
+      'This texts your family and saved contacts, with your location if the phone knows it. Nearby phones with this app get it too. Relief coordinators get it only if you allowed that and there is internet.';
 
   @override
   String get imOkAskSend => 'Send';
@@ -4188,7 +4187,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trustAlwaysList =>
-      '• Your area, to about 1 km, to get the weather. No name.\n• The part of the map you open, places you search for, and where you are when you ask for a route\n• A random number for this app, so that announcements reach you\n• A damage report or relief request, when you send one yourself';
+      '• Your area, to about 1 km, to get the weather. No name.\n• The part of the map you open, places you search for, and where you are when you ask for a route\n• A random number for this app, so that announcements reach you\n• A damage report or relief request, when you send one yourself\n• A complaint about an AI answer, with your question, when you send one yourself\n• For some announcements, that they arrived on a phone or were read. No name.';
 
   @override
   String get trustSave => 'Save my choice';
@@ -4235,11 +4234,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trustCloudGoesList =>
-      '• “I’m Safe” and “I’m in danger” messages\n• Damage reports\n• Relief requests\n• Your name in the list of users\n• The app’s online account';
+      '• “I’m Safe” and “I’m in danger” messages\n• Damage reports\n• Relief requests\n• Your name in the list of users\n• The app’s online account\n• Photos sent with damage reports\n• AI answers you reported';
 
   @override
   String get trustCloudStaysList =>
-      '• Questions and photos that went to Google\n• SMS, and messages on other people’s phones\n• What a coordinator wrote down elsewhere';
+      '• Questions and photos that went to Google\n• SMS, and messages on other people’s phones\n• What a coordinator wrote down elsewhere\n• The note that an announcement arrived on a phone or was read, without a name';
 
   @override
   String get trustCloudDanger =>
@@ -4247,7 +4246,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trustCloudReportsOff =>
-      'After this the coordinators do not see you any more. You can turn that on again.';
+      'After deleting, the coordinators do not see you any more, not even when you press “I’m in danger”. You can turn that on again under What goes online.';
 
   @override
   String get trustCloudWorking => 'Deleting your online data';
@@ -4359,7 +4358,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get consoleAreasNote =>
-      'People with a saved place in these districts see it, and people who have not chosen any place. Old versions of the app show it to everyone.';
+      'People with a saved place in or near these districts see it, and people who have not chosen any place. Old versions of the app show it to everyone.';
 
   @override
   String get consoleAreasSendTitle => 'Send to these districts?';
@@ -4529,4 +4528,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get consoleReasonOther => 'Other reason';
+
+  @override
+  String get reportAnswer => 'Report this answer';
+
+  @override
+  String get reportAnswerTitle => 'What is wrong with this answer?';
+
+  @override
+  String get reportAnswerNote =>
+      'Your question and this answer go to the people who run the app. Your name is not added.';
+
+  @override
+  String get reportAnswerDone =>
+      'Thank you. It is sent, or goes by itself when there is internet.';
+
+  @override
+  String get reportAnswerFailed =>
+      'Could not be reported. Try again when there is internet.';
+
+  @override
+  String get trustDangerOff =>
+      'Relief coordinators are not told, because you turned that off. Tap to change it.';
 }

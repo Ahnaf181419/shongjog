@@ -4586,8 +4586,8 @@ abstract class AppLocalizations {
   /// No description provided for @adminBroadcastConfirmBody.
   ///
   /// In bn, this message translates to:
-  /// **'{count}টি নিবন্ধিত ডিভাইসে এটি নোটিফিকেশন হিসেবে পৌঁছাবে। পাঠানো বার্তা আর ফেরানো যাবে না।'**
-  String adminBroadcastConfirmBody(String count);
+  /// **'ইন্টারনেট পেলে এই অ্যাপ থাকা সব ফোনে এটি নোটিফিকেশন হিসেবে পৌঁছাবে। পাঠানো বার্তা আর ফেরানো যাবে না।'**
+  String get adminBroadcastConfirmBody;
 
   /// No description provided for @adminBroadcastConfirmAction.
   ///
@@ -5684,7 +5684,7 @@ abstract class AppLocalizations {
   /// No description provided for @imOkAskBody.
   ///
   /// In bn, this message translates to:
-  /// **'পরিবার ও জমা রাখা নম্বরে এসএমএস যাবে। ফোন আপনার জায়গা জানলে সেটাও যাবে। কাছের যেসব ফোনে এই অ্যাপ আছে তারাও পাবে, আর ইন্টারনেট থাকলে ত্রাণকর্মীরাও।'**
+  /// **'পরিবার ও জমা রাখা নম্বরে এসএমএস যাবে। ফোন আপনার জায়গা জানলে সেটাও যাবে। কাছের যেসব ফোনে এই অ্যাপ আছে তারাও পাবে। ত্রাণের সমন্বয়কারীরা পাবে শুধু আপনি অনুমতি দিয়ে থাকলে, আর ইন্টারনেট থাকলে।'**
   String get imOkAskBody;
 
   /// No description provided for @imOkAskSend.
@@ -7640,7 +7640,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustAlwaysList.
   ///
   /// In bn, this message translates to:
-  /// **'• আবহাওয়া জানতে আপনার এলাকা, প্রায় ১ কিমি পর্যন্ত। নাম যায় না।\n• মানচিত্রের যে অংশ খোলেন, যে জায়গা খোঁজেন, আর পথ জানতে চাইলে আপনি কোথায় আছেন\n• এই অ্যাপের একটি এলোমেলো নম্বর, যাতে ঘোষণা আপনার কাছে পৌঁছায়\n• ক্ষয়ক্ষতির রিপোর্ট বা ত্রাণের অনুরোধ, যখন আপনি নিজে পাঠান'**
+  /// **'• আবহাওয়া জানতে আপনার এলাকা, প্রায় ১ কিমি পর্যন্ত। নাম যায় না।\n• মানচিত্রের যে অংশ খোলেন, যে জায়গা খোঁজেন, আর পথ জানতে চাইলে আপনি কোথায় আছেন\n• এই অ্যাপের একটি এলোমেলো নম্বর, যাতে ঘোষণা আপনার কাছে পৌঁছায়\n• ক্ষয়ক্ষতির রিপোর্ট বা ত্রাণের অনুরোধ, যখন আপনি নিজে পাঠান\n• AI উত্তর নিয়ে অভিযোগ ও আপনার প্রশ্ন, যখন আপনি নিজে পাঠান\n• কোনো কোনো ঘোষণা ফোনে এসেছে বা পড়া হয়েছে, সেই খবর। নাম যায় না।'**
   String get trustAlwaysList;
 
   /// No description provided for @trustSave.
@@ -7724,13 +7724,13 @@ abstract class AppLocalizations {
   /// No description provided for @trustCloudGoesList.
   ///
   /// In bn, this message translates to:
-  /// **'• “আমি নিরাপদ” ও “আমি বিপদে আছি” মেসেজ\n• ক্ষয়ক্ষতির রিপোর্ট\n• ত্রাণের অনুরোধ\n• ব্যবহারকারীর তালিকায় আপনার নাম\n• অ্যাপের অনলাইন অ্যাকাউন্ট'**
+  /// **'• “আমি নিরাপদ” ও “আমি বিপদে আছি” মেসেজ\n• ক্ষয়ক্ষতির রিপোর্ট\n• ত্রাণের অনুরোধ\n• ব্যবহারকারীর তালিকায় আপনার নাম\n• অ্যাপের অনলাইন অ্যাকাউন্ট\n• ক্ষয়ক্ষতির রিপোর্টের সাথে পাঠানো ছবি\n• আপনি যেসব AI উত্তর নিয়ে অভিযোগ করেছেন'**
   String get trustCloudGoesList;
 
   /// No description provided for @trustCloudStaysList.
   ///
   /// In bn, this message translates to:
-  /// **'• Google-এর কাছে যাওয়া প্রশ্ন ও ছবি\n• SMS, আর অন্যের ফোনে থাকা মেসেজ\n• কোনো সমন্বয়কারী অন্য কোথাও যা লিখে রেখেছে'**
+  /// **'• Google-এর কাছে যাওয়া প্রশ্ন ও ছবি\n• SMS, আর অন্যের ফোনে থাকা মেসেজ\n• কোনো সমন্বয়কারী অন্য কোথাও যা লিখে রেখেছে\n• কোনো ঘোষণা একটি ফোনে এসেছে বা পড়া হয়েছে, নাম ছাড়া সেই খবর'**
   String get trustCloudStaysList;
 
   /// No description provided for @trustCloudDanger.
@@ -7742,7 +7742,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustCloudReportsOff.
   ///
   /// In bn, this message translates to:
-  /// **'এরপর সমন্বয়কারীরা আপনাকে আর দেখবে না। চাইলে আবার চালু করতে পারবেন।'**
+  /// **'মোছার পর সমন্বয়কারীরা আপনাকে আর দেখবে না, “আমি বিপদে আছি” চাপলেও না। “অনলাইনে কী যাবে” থেকে আবার চালু করতে পারবেন।'**
   String get trustCloudReportsOff;
 
   /// No description provided for @trustCloudWorking.
@@ -7934,7 +7934,7 @@ abstract class AppLocalizations {
   /// No description provided for @consoleAreasNote.
   ///
   /// In bn, this message translates to:
-  /// **'যাঁরা এই জেলার কোনো জায়গা সেভ করেছেন আর যাঁরা কোনো জায়গা বাছেননি, তাঁরা এটি দেখবেন। অ্যাপের পুরোনো সংস্করণে সবাই দেখবেন।'**
+  /// **'যাঁরা এই জেলার ভেতরের বা কাছের কোনো জায়গা সেভ করেছেন আর যাঁরা কোনো জায়গা বাছেননি, তাঁরা এটি দেখবেন। অ্যাপের পুরোনো সংস্করণে সবাই দেখবেন।'**
   String get consoleAreasNote;
 
   /// No description provided for @consoleAreasSendTitle.
@@ -8224,6 +8224,42 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'অন্য কারণ'**
   String get consoleReasonOther;
+
+  /// No description provided for @reportAnswer.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই উত্তর নিয়ে অভিযোগ করুন'**
+  String get reportAnswer;
+
+  /// No description provided for @reportAnswerTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই উত্তরে সমস্যা কী?'**
+  String get reportAnswerTitle;
+
+  /// No description provided for @reportAnswerNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার প্রশ্ন আর এই উত্তর অ্যাপের দায়িত্বে থাকা মানুষদের কাছে যাবে। আপনার নাম যোগ করা হয় না।'**
+  String get reportAnswerNote;
+
+  /// No description provided for @reportAnswerDone.
+  ///
+  /// In bn, this message translates to:
+  /// **'ধন্যবাদ। অভিযোগ পাঠানো হয়েছে, বা ইন্টারনেট এলে নিজে থেকেই যাবে।'**
+  String get reportAnswerDone;
+
+  /// No description provided for @reportAnswerFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযোগ পাঠানো যায়নি। ইন্টারনেট এলে আবার চেষ্টা করুন।'**
+  String get reportAnswerFailed;
+
+  /// No description provided for @trustDangerOff.
+  ///
+  /// In bn, this message translates to:
+  /// **'ত্রাণের সমন্বয়কারীরা খবর পাবে না, কারণ আপনি তা বন্ধ রেখেছেন। বদলাতে চাপুন।'**
+  String get trustDangerOff;
 }
 
 class _AppLocalizationsDelegate

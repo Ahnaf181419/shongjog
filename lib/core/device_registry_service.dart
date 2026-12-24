@@ -123,7 +123,9 @@ class DeviceRegistryService extends ChangeNotifier {
     _initialized = true;
     // Not awaited: offline, a Firestore write completes only when the server
     // answers, which would stall everything that boots after this.
-    unawaited(registerSelf());
+    unawaited(OnlineChoice.takeOver()
+        .catchError((_) => false)
+        .then((updated) => updated ? unlist() : registerSelf()));
     // NOTE: the roster stream is deliberately NOT started here. Every install
     // calls initialize() at boot, and this collection carries every user's
     // real name — subscribing unconditionally meant
@@ -192,15 +194,23 @@ class DeviceRegistryService extends ChangeNotifier {
     }
   }
 
-  /// Take the name out of the row again. An `update`, so that a device which
-  /// was never listed does not get a row by saying no.
-  Future<void> removeName() async {
+  /// Take this device off the list. The name first, by an `update`, which
+  /// also works where the rules do not let anybody delete yet, and which gives
+  /// no row to a device that was never listed.
+  Future<void> unlist() async {
     try {
       final uid = _uid;
       if (uid == null) return;
-      await _firestore.collection(_collection).doc(uid).update({'name': ''});
+      final row = _firestore.collection(_collection).doc(uid);
+      // Not awaited one after the other: offline neither answers, and both
+      // have to be waiting for the internet.
+      await Future.wait([
+        for (final write in [row.update({'name': ''}), row.delete()])
+          write.catchError((Object e) => debugPrint(
+              'DeviceRegistryService: unlist refused: ${e.runtimeType}')),
+      ]);
     } catch (e) {
-      debugPrint('DeviceRegistryService: removeName failed: ${e.runtimeType}');
+      debugPrint('DeviceRegistryService: unlist failed: ${e.runtimeType}');
     }
   }
 

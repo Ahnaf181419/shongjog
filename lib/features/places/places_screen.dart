@@ -18,18 +18,24 @@ import 'places_store.dart';
 Future<void> openPlaces(BuildContext context) => Navigator.push(
     context, AppPageRoute<void>(builder: (_) => const PlacesScreen()));
 
+/// How far from a district's middle its farthest corner can be. St Martin's
+/// Island is 136 km from the middle of Cox's Bazar.
+const _districtReachKm = 150;
+
 /// A place for where this phone is, to about 1 km: enough for any warning,
-/// and it does not record which house. It carries the closest district, so
-/// that a warning that only names districts can reach it.
+/// and it does not record which house. It carries the closest district for
+/// its name, and every district it may be in, so that a warning that only
+/// names districts reaches it.
 ///
-/// ponytail: closest by the district's middle, which near a border can be the
-/// neighbour. Needs district outlines to be exact. Drawn warnings, which all
+/// ponytail: by the districts' middles, so it also gets warnings for the
+/// neighbours. Needs district outlines to be exact. Drawn warnings, which all
 /// of BMD's are so far, use the position and are not affected.
 Future<Place> placeAt(double lat, double lon, {String name = ''}) async {
   double round(double v) => (v * 100).roundToDouble() / 100;
   final en = await loadDistricts('en');
   Place? near;
   double? nearKm;
+  final around = <String>[];
   for (final e in en.entries) {
     for (final d in e.value) {
       final p = await PlacesStore.placeForDistrict(
@@ -37,6 +43,7 @@ Future<Place> placeAt(double lat, double lon, {String name = ''}) async {
       if (p == null) continue;
       final km = haversineKm(lat, lon, p.lat, p.lon);
       if (nearKm == null || km < nearKm) (near, nearKm) = (p, km);
+      if (km <= _districtReachKm) around.add(p.district!);
     }
   }
   return Place(
@@ -46,6 +53,7 @@ Future<Place> placeAt(double lat, double lon, {String name = ''}) async {
     lon: round(lon),
     district: near?.district,
     division: near?.division,
+    near: around,
   );
 }
 

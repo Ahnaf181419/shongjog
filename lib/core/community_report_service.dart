@@ -172,6 +172,9 @@ class CommunityReportService extends ChangeNotifier {
     Uint8List? photo,
   }) async {
     await initialize();
+    if (!await _auth.signedIn()) {
+      return (report: WriteResult.failed, photo: null);
+    }
     final uid = _currentUid();
     final stamped = report.copyWith(reporterUid: uid ?? report.reporterUid);
     _reports.removeWhere((r) => r.id == stamped.id);

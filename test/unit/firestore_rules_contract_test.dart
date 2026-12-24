@@ -39,7 +39,7 @@ void main() {
         description: '',
         timestamp: now,
       ).toPublicJson(),
-      'broadcasts': AdminMessage(id: '1', text: 't', timestamp: now, areas: ['Khulna'])
+      'broadcasts': AdminMessage(id: '1', text: 't', timestamp: now, areas: ['Khulna'], oneIn: 2)
               .toJson(),
       'safety_reports': SafetyReport(
         id: '1',

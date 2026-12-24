@@ -175,8 +175,18 @@ class SafetyReport {
 /// counts (total / safe / danger). The admin dashboard listens to
 /// this via [ChangeNotifier].
 class SafetyStatusService extends ChangeNotifier {
-  SafetyStatusService({FirebaseFirestore? firestore})
-      : _injectedFirestore = firestore;
+  SafetyStatusService({
+    FirebaseFirestore? firestore,
+    FirebaseAuthService? auth,
+    this.retry = const Duration(seconds: 30),
+  })  : _injectedFirestore = firestore,
+        _auth = auth ?? firebaseAuthService;
+
+  final FirebaseAuthService _auth;
+
+  /// How often a phone without an account tries again to get one, while
+  /// something waits for it.
+  final Duration retry;
 
   static const _collection = 'safety_reports';
 
@@ -296,7 +306,7 @@ class SafetyStatusService extends ChangeNotifier {
     final wasAdmin = _firestoreSub != null;
     _firestoreSub?.cancel();
     _firestoreSub = null;
-    if (!firebaseAuthService.isAdminDevice) {
+    if (!_auth.isAdminDevice) {
       if (!wasAdmin) return;
       // After an admin signs out, strangers' names, phones and locations must
       // not stay behind on this phone.
@@ -361,7 +371,31 @@ class SafetyStatusService extends ChangeNotifier {
     try {
       final json = await OnlineChoice.forCoordinators(r.toJson());
       if (json == null) return;
-      await _firestore.collection(_collection).doc(r.id).set(withOwnerUid(json));
+      _untold = json;
+      await _retell();
+    } catch (e) {
+      debugPrint('SafetyStatusService: Firestore submit failed: $e');
+    }
+  }
+
+  /// The last word for the coordinators while this phone has no account yet:
+  /// it never had internet. Afterwards Firestore itself keeps what waits.
+  Map<String, dynamic>? _untold;
+
+  Future<void> _retell() async {
+    final json = _untold;
+    if (json == null) return;
+    if (!await _auth.signedIn()) {
+      Timer(retry, () => unawaited(_retell()));
+      return;
+    }
+    if (!identical(json, _untold)) return; // a newer one goes on its own
+    _untold = null;
+    try {
+      await _firestore
+          .collection(_collection)
+          .doc(json['id'] as String)
+          .set(withOwnerUid(json, auth: _auth));
     } catch (e) {
       debugPrint('SafetyStatusService: Firestore submit failed: $e');
     }

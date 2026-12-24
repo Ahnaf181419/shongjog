@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -14,6 +15,7 @@ import 'package:shongjog/core/firebase_auth_service.dart';
 import 'package:shongjog/core/local_notification_service.dart';
 import 'package:shongjog/features/community/community_report_models.dart';
 import 'package:shongjog/features/damage_scanner/damage_scan_service.dart';
+import 'package:shongjog/features/places/places_screen.dart';
 import 'package:shongjog/features/places/places_store.dart';
 
 import '../fake_admin_auth.dart';
@@ -110,6 +112,42 @@ void main() {
       expect(shown.single, startsWith('সিলেট'));
     });
 
+    // These towns are closer to the middle of a neighbouring district.
+    for (final (town, lat, lon, district) in [
+      ('Teknaf', 20.86, 92.30, "Cox's Bazar"),
+      ('St Martin', 20.62, 92.32, "Cox's Bazar"),
+      ('Kuakata', 21.82, 90.12, 'Patuakhali'),
+      ('Hatiya', 22.29, 91.10, 'Noakhali'),
+      ('Banshkhali', 22.03, 91.95, 'Chattogram'),
+      ('Mathbaria', 22.29, 89.96, 'Pirojpur'),
+    ]) {
+      test('a phone that found itself in $town gets the one for $district',
+          () async {
+        await PlacesStore.save([await placeAt(lat, lon)]);
+        final phone = AdminBroadcastService(firestore: cloud, auth: citizen);
+        await phone.initialize();
+        await settle();
+        await broadcast('here', areas: [district]);
+        await broadcast('far', areas: ['Rangpur']);
+        await settle();
+        expect(phone.messages.map((m) => m.id), ['here']);
+        expect(shown, hasLength(1));
+      });
+    }
+
+    test('one that was refused while the app was closed is not listed',
+        () async {
+      final auth = await admin();
+      File('${dir.path}/admin_broadcasts.json').writeAsStringSync(jsonEncode([
+        AdminMessage(id: 'lost', text: 'x', timestamp: DateTime.now()).toJson()
+      ]));
+      await broadcast('sent');
+      final console = AdminBroadcastService(firestore: cloud, auth: auth);
+      await console.initialize();
+      await settle();
+      expect(console.messages.map((m) => m.id), ['sent']);
+    });
+
     test('a broadcast goes out with its areas and a log entry', () async {
       final console =
           AdminBroadcastService(firestore: cloud, auth: await admin());
@@ -193,11 +231,11 @@ void main() {
           AdminBroadcastService(firestore: cloud, auth: await admin());
       await console.addMessage('Flood', phones: 1000);
       final sent = (await cloud.collection('broadcasts').get()).docs.single;
-      expect(sent.data()['oneIn'], 5);
+      expect(sent.data()['oneIn'], 40);
       final receipts = sent.reference.collection('receipts');
       await receipts.doc('a').set({'seen': true});
       await receipts.doc('b').set({'seen': false});
-      expect(await console.reach(sent.id), (delivered: 10, seen: 5));
+      expect(await console.reach(sent.id), (delivered: 80, seen: 40));
 
       // A phone that is not one in a million stays silent.
       await broadcast('b1');
@@ -228,6 +266,18 @@ void main() {
       expect(doc['ownerUid'], 'anon-1');
       expect(await mine.photo('r1'), photo);
       expect(await mine.photo('none'), isNull);
+    });
+
+    test('without an account nothing is promised', () async {
+      final account = FakeAdminAuth(hasClaim: false)..offline = true;
+      await account.signOut();
+      final mine = CommunityReportService(
+          firestore: cloud, auth: FirebaseAuthService(auth: account));
+      expect(await mine.submit(report, photo: photo),
+          (report: WriteResult.failed, photo: null));
+      expect(mine.reports, isEmpty, reason: 'the form still holds it');
+      account.offline = false;
+      expect((await mine.submit(report)).report, WriteResult.sent);
     });
 
     test('a refused photo does not take the report with it', () async {

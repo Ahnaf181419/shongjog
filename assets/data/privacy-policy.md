@@ -36,7 +36,7 @@
 - ক্ষয়ক্ষতির রিপোর্ট পাঠালে: ধরন, জায়গা, আপনার লেখা, আহতের সংখ্যা, সাহায্য লাগবে কি না ও সময়। আপনি ছবি যোগ করলে সেটিও যায়; ছবির ভেতরে লেখা জায়গা ও সময় আগে মুছে ফেলা হয়। নাম যায় না। ছবি শুধু আপনি ও সমন্বয়কারীরা দেখতে পান।
 - ত্রাণের অনুরোধ পাঠালে: ধরন, জায়গা, আপনার লেখা ও সময়। অনুমোদন হলে জায়গা ও লেখা অ্যাপের সবাই মানচিত্রে দেখতে পায়।
 - AI উত্তর নিয়ে অভিযোগ পাঠালে: আপনার প্রশ্ন, সেই উত্তর, কারণ ও সময়।
-- সমন্বয়কারীদের ঘোষণা কত ফোনে পৌঁছেছে ও পড়া হয়েছে, তা গুনতে কিছু ফোন জানায় যে ঘোষণাটি এসেছে বা পড়া হয়েছে। তাতে নাম বা জায়গা থাকে না।
+- সমন্বয়কারীদের ঘোষণা কত ফোনে পৌঁছেছে ও পড়া হয়েছে, তা গুনতে কিছু ফোন জানায় যে ঘোষণাটি এসেছে বা পড়া হয়েছে। তাতে নাম বা জায়গা থাকে না। এই খবর অ্যাপ থেকে মোছা যায় না।
 
 প্রতিটির সাথে অ্যাপের একটি এলোমেলো নম্বর থাকে। অ্যাপ প্রথমবার ইন্টারনেট পেলে Google এই নম্বর দেয়। ঘোষণা পেতে এটি লাগে। ফোনের ইন্টারনেট ঠিকানা (IP) Google দেখতে পায়।
 
@@ -146,7 +146,7 @@ This is kept on Google’s Firebase servers. The people who run the app, and tho
 - When you send a damage report: kind, place, your words, number of injured, whether help is needed, and time. If you add a picture, that too; the place and time stored inside it are removed first. No name. Only you and the coordinators can see the picture.
 - When you send a relief request: kind, place, your words and time. Once approved, everyone who uses the app can see the place and the words on the map.
 - When you report an AI answer: your question, that answer, the reason and the time.
-- To count how many phones an announcement reached, some phones report that it arrived or was read. This holds no name and no place.
+- To count how many phones an announcement reached, some phones report that it arrived or was read. This holds no name and no place. The app cannot delete it.
 
 Each of these carries a random number for this app. Google gives out that number when the app first has internet. It is needed to receive announcements. Google can see the phone’s internet address (IP).
 

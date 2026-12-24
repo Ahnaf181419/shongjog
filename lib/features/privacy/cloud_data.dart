@@ -71,9 +71,9 @@ class CloudData {
           refused: refused,
           interrupted: interrupted,
         );
+    bool? before;
+    var off = false;
     try {
-      // Or the next start of the app would list the name again.
-      await OnlineChoice.save(coordinators: false);
       final user = _auth.currentUser;
       if (user == null) return result(interrupted: true);
       // A report still waiting on this phone would arrive after its deletion.
@@ -118,6 +118,11 @@ class CloudData {
         }
       }
 
+      // Or the next start of the app would list the name again. Not earlier: a
+      // run that fails must not leave "in danger" switched off.
+      before = (await OnlineChoice.read()).coordinators;
+      await OnlineChoice.setCoordinators(false);
+      off = true;
       final row = _store.collection('users').doc(user.uid);
       if ((await row
               .get(const GetOptions(source: Source.server))
@@ -151,6 +156,7 @@ class CloudData {
       return result();
     } catch (e) {
       debugPrint('[CloudData] stopped: ${e.runtimeType}');
+      if (off) await OnlineChoice.setCoordinators(before);
       return result(interrupted: true);
     }
   }

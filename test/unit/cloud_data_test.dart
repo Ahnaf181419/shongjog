@@ -126,6 +126,7 @@ void main() {
     store.cutAt = 'campaigns';
     final first = await data.deleteMine();
     expect(first.interrupted, isTrue);
+    expect((await OnlineChoice.read()).coordinators, isTrue);
     expect(first.deleted, 4);
     expect(auth.currentUser?.uid, 'me', reason: 'or the rest is orphaned');
     store.cutAt = null;
@@ -139,6 +140,8 @@ void main() {
     store.offline = true;
     final r = await data.deleteMine();
     expect((r.deleted, r.interrupted), (0, true));
+    expect((await OnlineChoice.read()).coordinators, isTrue,
+        reason: 'or "in danger" would silently stop reaching anybody');
     expect(left(), contains('safety_reports/me'));
   });
 

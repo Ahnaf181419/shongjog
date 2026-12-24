@@ -12,6 +12,8 @@ import '../my_data/my_data.dart';
 import '../safe_beacon/safety_status_service.dart';
 import 'admin_widgets.dart';
 
+final _phone = RegExp(r'^0\d{6,}$');
+
 /// A CSV file that Excel opens as UTF-8.
 ///
 /// People typed much of this, and a spreadsheet runs a cell that starts with
@@ -22,6 +24,10 @@ Uint8List csvBytes(List<List<Object?>> rows) {
   String cell(Object? value) {
     if (value is num) return '$value';
     var text = '${value ?? ''}';
+    // Excel would read a phone number as a number and drop its first 0.
+    if (_phone.hasMatch(text)) {
+      text = '${text.substring(0, 5)}-${text.substring(5)}';
+    }
     if (risky.hasMatch(text)) text = "'$text";
     return '"${text.replaceAll('"', '""')}"';
   }
