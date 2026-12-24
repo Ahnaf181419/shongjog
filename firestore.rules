@@ -1,7 +1,8 @@
 // Firestore security rules for Shongjog's admin-panel backend.
 //
-// Scope: config, users/{uid}, campaigns, campaign_contacts, broadcasts,
-// safety_reports, community_reports. See docs/firebase-backend-plan.md for
+// Scope: config, users/{uid}, campaigns, campaign_contacts, broadcasts and
+// their receipts, safety_reports, community_reports, report_photos,
+// answer_reports, audit_log. See docs/firebase-backend-plan.md for
 // the (unimplemented) full superset this is scoped down from.
 //
 // Auth model: every device signs in anonymously (no SMS/OTP), so
@@ -20,7 +21,8 @@
 // character is often two or three of them, so they sit well above the limits
 // the app's own text fields show.
 //
-// Manually paste this into the Firebase console: Firestore Database → Rules.
+// Tests: test/rules/ (local emulator only). Steps to put this live:
+// docs/operations/admin-access.md.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -91,6 +93,15 @@ service cloud.firestore {
              request.resource.data[field] <= limit;
     }
 
+    // An admin decision only counts together with its entry in audit_log,
+    // written in the same commit: `at` is pinned to the commit time, so an
+    // older entry cannot stand in for it.
+    function logged(entry, actions, target) {
+      let log = getAfter(/databases/$(database)/documents/audit_log/$(entry)).data;
+      return log.at == request.time && log.action in actions
+             && log.target == target;
+    }
+
     function optionalCoordinate(field, limit) {
       return !(field in request.resource.data) || coordinate(field, limit);
     }
@@ -133,11 +144,11 @@ service cloud.firestore {
       allow update: if validDevice()
                     && request.resource.data.diff(resource.data)
                            .affectedKeys().hasOnly(['uid', 'name', 'lastSeen']);
-      allow delete: if false;
+      allow delete: if isSignedIn() && request.auth.uid == uid;
     }
 
     // Reading the whole collection is admin-only; a normal device may only
-    // read APPROVED campaigns, which is all it ever renders (the relief-camp
+    // read its own and APPROVED campaigns, which is all it ever renders (the relief-camp
     // markers on the shelter map). Firestore rejects a query it cannot prove
     // is fully readable, so the client asks for
     // `where('status', == approved)` — see
@@ -161,7 +172,8 @@ service cloud.firestore {
     // unremovable by any client.
     match /campaigns/{id} {
       allow read: if isAdmin() ||
-                     (isSignedIn() && resource.data.status == 1);
+                     (isSignedIn() && resource.data.status == 1) ||
+                     ownsExisting();
       allow create: if ownsIncoming() && claimsOwnIdentity()
                     && onlyKeys(['id', 'userId', 'ownerUid', 'type',
                                  'latitude', 'longitude', 'address',
@@ -183,10 +195,14 @@ service cloud.firestore {
                                                     'userPhone'])
                     && !('userName' in request.resource.data)
                     && !('userPhone' in request.resource.data)
-                    && inRange('status', 0, 2)
+                    && inRange('status', 1, 2)
                     && sane('adminNotes', 4000)
-                    && sane('reviewedAt', 40);
-      allow delete: if false;
+                    && text('reviewedAt', 40)
+                    && logged(id + '_' + request.resource.data.reviewedAt,
+                              [request.resource.data.status == 1
+                                   ? 'campaign_approved'
+                                   : 'campaign_rejected'], id);
+      allow delete: if ownsExisting();
     }
 
     // Who submitted a campaign and how to reach them. Written in the same
@@ -207,45 +223,62 @@ service cloud.firestore {
                          getAfter(/databases/$(database)/documents/campaigns/$(id))
                            .data.ownerUid == request.auth.uid));
       allow update: if isAdmin() && validContact();
-      allow delete: if false;
+      allow delete: if ownsExisting();
     }
 
     // Only an admin device may send a broadcast; every signed-in device
-    // reads the broadcast feed.
+    // reads the broadcast feed. `areas` holds district names; without it the
+    // broadcast is for the whole country.
     match /broadcasts/{id} {
       allow read: if isSignedIn();
       allow create: if isAdmin()
-                    && onlyKeys(['id', 'text', 'ts', 'isRead'])
+                    && onlyKeys(['id', 'text', 'ts', 'isRead', 'areas'])
                     && request.resource.data.id == id
                     && text('text', 2000)
                     && request.resource.data.text.size() > 0
                     && text('ts', 40)
-                    && request.resource.data.isRead == false;
+                    && request.resource.data.isRead == false
+                    && (!('areas' in request.resource.data) ||
+                        (request.resource.data.areas is list &&
+                         request.resource.data.areas.size() > 0 &&
+                         request.resource.data.areas.size() <= 64))
+                    && logged(id, ['broadcast'], id);
       allow update, delete: if false;
+
+      // One document per person who got the broadcast, so that an admin can
+      // count them. The id is a hash of the broadcast and the caller's uid:
+      // nobody can add a second one, and the list does not say who they are.
+      // `seen` can only go from false to true.
+      match /receipts/{receipt} {
+        function mine() {
+          return isSignedIn() && receipt ==
+              hashing.sha256(id + ':' + request.auth.uid).toHexString().lower();
+        }
+        function validReceipt() {
+          return onlyKeys(['seen']) && request.resource.data.seen is bool;
+        }
+        allow read: if isAdmin();
+        allow create: if mine() && validReceipt() &&
+            exists(/databases/$(database)/documents/broadcasts/$(id));
+        allow update: if mine() && validReceipt() &&
+            (request.resource.data.seen || !resource.data.seen);
+        allow delete: if false;
+      }
     }
 
     // The most sensitive collection in the app: every document is a real
     // name, a phone number and live GPS for someone who has just declared
-    // themselves in danger. Read is ADMIN-ONLY. It used to be open to any
-    // signed-in device, which made that set enumerable by anyone who could
-    // install the APK — and nothing outside the admin screens ever reads it
-    // (see SafetyStatusService._subscribeFirestore).
+    // themselves in danger. Only an admin may read it, and the person their
+    // own.
     //
-    // `update` used to be `if isSignedIn()`, which let any anonymous device
-    // rewrite ANY report — flipping every "danger" to "safe" was a two-line
-    // script against exactly the data an admin uses to decide who gets
-    // rescued. Nothing in the app ever updates a report: each submission
-    // gets a fresh unique id (`safe-<microseconds>`), so every legitimate
-    // write is a create. Update is therefore admin-only, for triage — with
-    // no owner clause, which an earlier revision of this file granted while
-    // its own comment claimed otherwise.
+    // Nothing ever updates a report: each submission gets a fresh id
+    // (`safe-<microseconds>`). So nobody may, not even an admin: turning a
+    // "danger" into "safe" must not be possible.
     //
     // Create requires BOTH ids to be the caller. `ownerUid` alone was not
-    // enough: the app dedupes on `userId` (see claimsOwnIdentity above), so
-    // binding only the former left the forgery fully open through a document
-    // the attacker legitimately owned.
+    // enough: the app dedupes on `userId` (see claimsOwnIdentity above).
     match /safety_reports/{id} {
-      allow read: if isAdmin();
+      allow read: if isAdmin() || ownsExisting();
       allow create: if ownsIncoming() && claimsOwnIdentity()
                     && onlyKeys(['id', 'userId', 'ownerUid', 'userName',
                                  'userPhone', 'status', 'dangerType', 'note',
@@ -260,8 +293,8 @@ service cloud.firestore {
                     && optionalCoordinate('lon', 180)
                     && text('timestamp', 40)
                     && inRange('hopCount', 0, 100);
-      allow update: if isAdmin();
-      allow delete: if false;
+      allow update: if false;
+      allow delete: if ownsExisting();
     }
 
     // Citizen-submitted damage reports (Phase 5 — the community layer).
@@ -304,13 +337,74 @@ service cloud.firestore {
       allow update: if isAdmin()
                     && request.resource.data.status in ['approved', 'rejected']
                     && request.resource.data.diff(resource.data)
-                           .affectedKeys().hasOnly(['status']);
+                           .affectedKeys().hasOnly(['status', 'reviewedAt'])
+                    && text('reviewedAt', 40)
+                    && logged(id + '_' + request.resource.data.reviewedAt,
+                              ['report_' + request.resource.data.status], id);
       // The owner may still correct their own report while it is pending.
       // The status must not move and the report must not change hands: the
       // review is the coordinator's.
       allow update: if validReport() && ownsExisting()
                     && resource.data.status == 'pending';
-      allow delete: if false;
+      allow delete: if ownsExisting();
+    }
+
+    // The one photo a report may have, under the report's own id. Apart from
+    // the report, so that a photo can never hold the report up.
+    match /report_photos/{id} {
+      allow read: if isAdmin() || ownsExisting();
+      allow create: if ownsIncoming()
+                    && onlyKeys(['ownerUid', 'jpeg'])
+                    && request.resource.data.jpeg is bytes
+                    && request.resource.data.jpeg.size() > 0
+                    && request.resource.data.jpeg.size() <= 500000
+                    && getAfter(/databases/$(database)/documents/community_reports/$(id))
+                           .data.ownerUid == request.auth.uid;
+      allow update: if false;
+      allow delete: if ownsExisting();
+    }
+
+    // "This AI answer is wrong or harmful". It holds what the person asked,
+    // so nobody but them and an admin may read it.
+    match /answer_reports/{id} {
+      allow read: if isAdmin() || ownsExisting();
+      allow create: if ownsIncoming()
+                    && onlyKeys(['ownerUid', 'question', 'answer', 'reason',
+                                 'createdAt'])
+                    && text('question', 500)
+                    && text('answer', 4000)
+                    && request.resource.data.answer.size() > 0
+                    && request.resource.data.reason in
+                           ['wrong', 'dangerous', 'offensive', 'other']
+                    && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin()
+                    && request.resource.data.diff(resource.data)
+                           .affectedKeys().hasOnly(['reviewedAt'])
+                    && text('reviewedAt', 40)
+                    && logged(id + '_' + request.resource.data.reviewedAt,
+                              ['answer_reviewed'], id);
+      allow delete: if ownsExisting();
+    }
+
+    // Who did what in the admin console, and when. Add only: no client can
+    // change or remove an entry. Granting and removing admin rights happens
+    // outside the app, and tools/admin_access.py writes those entries.
+    match /audit_log/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+                    && onlyKeys(['actorUid', 'actor', 'action', 'target',
+                                 'detail', 'at'])
+                    && request.resource.data.actorUid == request.auth.uid
+                    && request.resource.data.actor ==
+                           request.auth.token.get('email', '')
+                    && request.resource.data.action in
+                           ['broadcast', 'campaign_approved',
+                            'campaign_rejected', 'report_approved',
+                            'report_rejected', 'answer_reviewed', 'export']
+                    && text('target', 200)
+                    && sane('detail', 500)
+                    && request.resource.data.at == request.time;
+      allow update, delete: if false;
     }
   }
 }
