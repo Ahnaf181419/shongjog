@@ -223,22 +223,27 @@ class _TriageWizardScreenState extends State<TriageWizardScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          // The question is carried by the answer buttons' labels
-          // ("হ্যাঁ — ব্যক্তি কি সচেতন?"), so a screen reader knows what
-          // it is answering at the moment it answers. Announcing it here
-          // as well would make TalkBack read the same sentence twice.
-          ExcludeSemantics(
-            child: Text(
-              question,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.w600,
-                height: 1.4,
+          // Scrolls at large text; the answers stay in place.
+          Expanded(
+            child: SingleChildScrollView(
+              // The question is carried by the answer buttons' labels
+              // ("হ্যাঁ — ব্যক্তি কি সচেতন?"), so a screen reader knows what
+              // it is answering at the moment it answers. Announcing it here
+              // as well would make TalkBack read the same sentence twice.
+              child: ExcludeSemantics(
+                child: Text(
+                  question,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.w600,
+                    height: 1.4,
+                  ),
+                ),
               ),
             ),
           ),
-          const Spacer(),
+          const SizedBox(height: 16),
           Row(
             children: [
               Expanded(

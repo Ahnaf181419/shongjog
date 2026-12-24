@@ -279,6 +279,38 @@ void main() {
     expect(find.text('৯৯৯ কল করুন').hitTestable(), findsOneWidget);
   });
 
+  testWidgets('every question and result fits a small phone at double text',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Widget app() => localizedApp(MediaQuery(
+          data: const MediaQueryData(
+              size: Size(360, 640), textScaler: TextScaler.linear(2)),
+          child: TriageWizardScreen(key: UniqueKey()),
+        ));
+    // Every way through the tree ends in a result.
+    var ways = <List<bool>>[[]];
+    while (ways.isNotEmpty) {
+      final longer = <List<bool>>[];
+      for (final way in ways) {
+        await tester.pumpWidget(app());
+        for (final yes in way) {
+          await tester.tap(find.text(yes ? 'হ্যাঁ' : 'না').hitTestable());
+          await tester.pumpAndSettle();
+        }
+        expect(tester.takeException(), isNull, reason: '$way');
+        if (find.text('হ্যাঁ').evaluate().isNotEmpty) {
+          longer.addAll([[...way, true], [...way, false]]);
+        } else {
+          expect(find.text('৯৯৯ কল করুন').hitTestable(), findsOneWidget,
+              reason: '$way');
+        }
+      }
+      ways = longer;
+    }
+  });
+
   // ── Cycle 5 (E): TTS auto-read on each new question ─────────────────
   testWidgets('TTS speaks only when an adapter is provided', (tester) async {
     final tts = FakeTriageTts();
