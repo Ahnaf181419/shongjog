@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/app/router.dart';
 import 'package:shongjog/features/emergency/sos_composer_screen.dart';
 import 'package:shongjog/features/quick_cards/quick_card_detail_screen.dart';
@@ -13,6 +14,7 @@ import 'test_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() => SharedPreferences.setMockInitialValues({}));
 
   setUpAll(() async {
     final cards = await loadQuickCards('bn');
@@ -98,55 +100,56 @@ void main() {
   });
 
   // ── Cycle 1 (A): View Card CTA actually opens a QuickCard ──────────
-  testWidgets('view-card CTA on cpr route opens a cpr card',
+  testWidgets('step-by-step CTA on cpr route opens a cpr card',
       (tester) async {
     await _driveToCprTerminal(tester);
-    expect(find.text('কার্ড দেখুন'), findsOneWidget);
-    await tester.tap(find.text('কার্ড দেখুন'));
+    expect(find.text('ধাপে ধাপে দেখান'), findsOneWidget);
+    await tester.tap(find.text('ধাপে ধাপে দেখান'));
     await tester.pumpAndSettle();
     expect(find.textContaining('সিপিআর'), findsWidgets);
     expect(find.text('রক্তপাত বন্ধ'), findsNothing);
   });
 
-  testWidgets('view-card CTA on bleeding route opens bleeding card',
+  testWidgets('step-by-step CTA on bleeding route opens bleeding card',
       (tester) async {
     await _driveToTerminal(tester, taps: const ['হ্যাঁ', 'হ্যাঁ', 'হ্যাঁ']);
-    await tester.tap(find.text('কার্ড দেখুন'));
+    await tester.tap(find.text('ধাপে ধাপে দেখান'));
     await tester.pumpAndSettle();
     expect(find.text('রক্তপাত বন্ধ'), findsOneWidget);
   });
 
-  testWidgets('view-card CTA on drowning route opens drowning card',
+  testWidgets('step-by-step CTA on drowning route opens drowning card',
       (tester) async {
     await _driveToTerminal(tester,
         taps: const ['হ্যাঁ', 'হ্যাঁ', 'না', 'হ্যাঁ']);
-    await tester.tap(find.text('কার্ড দেখুন'));
+    await tester.tap(find.text('ধাপে ধাপে দেখান'));
     await tester.pumpAndSettle();
     expect(find.text('ডুবে যাওয়া ব্যক্তি'), findsOneWidget);
   });
 
-  testWidgets('view-card CTA on snakebite route opens snakebite card',
+  testWidgets('step-by-step CTA on snakebite route opens snakebite card',
       (tester) async {
     await _driveToTerminal(tester,
         taps: const ['হ্যাঁ', 'হ্যাঁ', 'না', 'না', 'হ্যাঁ']);
-    await tester.tap(find.text('কার্ড দেখুন'));
+    await tester.tap(find.text('ধাপে ধাপে দেখান'));
     await tester.pumpAndSettle();
     expect(find.text('সাপের কামড়'), findsOneWidget);
   });
 
-  testWidgets('view-card CTA on escalation route opens escalation card',
+  testWidgets('step-by-step CTA on escalation route opens escalation card',
       (tester) async {
     await _driveToTerminal(tester,
         taps: const ['হ্যাঁ', 'হ্যাঁ', 'না', 'না', 'না', 'না', 'হ্যাঁ']);
-    await tester.tap(find.text('কার্ড দেখুন'));
+    await tester.tap(find.text('ধাপে ধাপে দেখান'));
     await tester.pumpAndSettle();
     expect(find.text('৯৯৯ কিভাবে কল করবেন'), findsOneWidget);
-    expect(find.text('৯৯৯ কল করুন'), findsNothing);
+    // The guide keeps 999 on screen as well.
+    expect(find.text('৯৯৯ কল করুন'), findsOneWidget);
   });
 
   testWidgets('quick card detail has a close button', (tester) async {
     await _driveToCprTerminal(tester);
-    await tester.tap(find.text('কার্ড দেখুন'));
+    await tester.tap(find.text('ধাপে ধাপে দেখান'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('ফিরে যান'), findsOneWidget);
     await tester.tap(find.byTooltip('ফিরে যান'));
@@ -157,9 +160,9 @@ void main() {
   testWidgets('quick card detail renders numbered steps in Bangla',
       (tester) async {
     await _driveToCprTerminal(tester);
-    await tester.tap(find.text('কার্ড দেখুন'));
+    await tester.tap(find.text('ধাপে ধাপে দেখান'));
     await tester.pumpAndSettle();
-    expect(find.text('১'), findsOneWidget);
+    expect(find.text('ধাপ ১ / ৭'), findsOneWidget);
   });
 
   // ── Cycle 2 (B): new triage routes via the wizard ───────────────────
@@ -167,7 +170,7 @@ void main() {
       (tester) async {
     await _driveToTerminal(tester, taps: const ['না', 'হ্যাঁ']);
     expect(find.text('রিকভারি পজিশনে রাখুন'), findsOneWidget);
-    await tester.tap(find.text('কার্ড দেখুন'));
+    await tester.tap(find.text('ধাপে ধাপে দেখান'));
     await tester.pumpAndSettle();
     expect(find.text('রিকভারি পজিশন'), findsOneWidget);
   });
@@ -178,7 +181,7 @@ void main() {
       taps: const ['হ্যাঁ', 'হ্যাঁ', 'না', 'না', 'না', 'হ্যাঁ'],
     );
     expect(find.text('গুরুতর পোড়া — ঠাণ্ডা পানি দিন'), findsOneWidget);
-    await tester.tap(find.text('কার্ড দেখুন'));
+    await tester.tap(find.text('ধাপে ধাপে দেখান'));
     await tester.pumpAndSettle();
     expect(find.text('গুরুতর পোড়া'), findsOneWidget);
   });
@@ -190,7 +193,7 @@ void main() {
     );
     expect(find.text('গলায় কিছু আটকেছে — আগে পিঠে ৫ বার আঘাত করুন'),
         findsOneWidget);
-    await tester.tap(find.text('কার্ড দেখুন'));
+    await tester.tap(find.text('ধাপে ধাপে দেখান'));
     await tester.pumpAndSettle();
     expect(find.text('শ্বাসরোধ (আটকে যাওয়া)'), findsOneWidget);
   });
@@ -201,7 +204,7 @@ void main() {
       taps: const ['হ্যাঁ', 'হ্যাঁ', 'না', 'না', 'না', 'না', 'হ্যাঁ'],
     );
     expect(find.text('জরুরি সহায়তা প্রয়োজন'), findsOneWidget);
-    await tester.tap(find.text('কার্ড দেখুন'));
+    await tester.tap(find.text('ধাপে ধাপে দেখান'));
     await tester.pumpAndSettle();
     expect(find.text('৯৯৯ কিভাবে কল করবেন'), findsOneWidget);
   });
@@ -350,6 +353,7 @@ void main() {
 
   testWidgets('tapping ৯৯৯ কে জানান pushes SosComposerScreen with triage summary',
       (tester) async {
+    mockNoLocation();
     await _driveToTerminal(tester, taps: const ['হ্যাঁ', 'হ্যাঁ', 'হ্যাঁ']);
     // Scroll the 999 handoff button into view — the terminal screen
     // has many stacked buttons that overflow the test viewport.
@@ -365,7 +369,7 @@ void main() {
         tester.widget<TextField>(find.byType(TextField).first);
     final text = textField.controller!.text;
     expect(text, isNotEmpty);
-    expect(text, contains('ট্রায়াজ:'));
+    expect(text, contains('কী হয়েছে:'));
   });
 
   // ── AppBar: calm, stable chrome — never errorContainer, title in slot ─

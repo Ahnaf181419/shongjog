@@ -775,9 +775,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get triageNo => 'না';
 
   @override
-  String get triageViewCard => 'কার্ড দেখুন';
-
-  @override
   String get triageCall999 => '৯৯৯ কল করুন';
 
   @override
@@ -909,7 +906,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get chatPathDevice => 'ডিভাইস';
 
   @override
-  String get chatPathCorpus => 'কোরপাস';
+  String get chatPathCorpus => 'যাচাই করা তথ্য';
 
   @override
   String get chatPathCanned => '৯৯৯';
@@ -1771,7 +1768,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get triageStateUnknown => 'অজানা';
 
   @override
-  String get triageSummaryPrefix => 'ট্রায়াজ:';
+  String get triageSummaryPrefix => 'জরুরি সহায়ক:';
 
   @override
   String get triageSummaryTime => 'সময়:';
@@ -1801,7 +1798,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get triageRouteNameSnakebite => 'সাপে কামড়';
 
   @override
-  String get triageRouteNameRecovery => 'রিকভারি পজিশন';
+  String get triageRouteNameRecovery =>
+      'রিকভারি পজিশন (পাশ ফিরিয়ে শুইয়ে দিন)';
 
   @override
   String get triageRouteNameBurn => 'গুরুতর পোড়া';
@@ -1820,7 +1818,7 @@ class AppLocalizationsBn extends AppLocalizations {
     String yes,
     String no,
   ) {
-    return 'ট্রায়াজ: $route\nসময়: $time\nপ্রশ্ন: $count (হ্যাঁ $yes / না $no)';
+    return 'কী হয়েছে: $route\nসময়: $time\nপ্রশ্ন: $count (হ্যাঁ $yes / না $no)';
   }
 
   @override
@@ -1831,7 +1829,7 @@ class AppLocalizationsBn extends AppLocalizations {
     String yes,
     String no,
   ) {
-    return 'ট্রায়াজ: $route\nসময়: $time\nপ্রশ্ন: $count (হ্যাঁ $yes / না $no)';
+    return 'কী হয়েছে: $route\nসময়: $time\nপ্রশ্ন: $count (হ্যাঁ $yes / না $no)';
   }
 
   @override
@@ -4037,4 +4035,73 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get pairMyPhoneMissing =>
       'কোডে আপনার ফোন নম্বর নেই, তাই তারা এখান থেকে কল করতে পারবেন না। আগে নম্বর যোগ করুন।';
+
+  @override
+  String get guideStart => 'ধাপে ধাপে দেখান';
+
+  @override
+  String guideStep(String num, String total) {
+    return 'ধাপ $num / $total';
+  }
+
+  @override
+  String get guideDone => 'হয়েছে';
+
+  @override
+  String get guideCant => 'পারছি না';
+
+  @override
+  String get guideStuck =>
+      'এই ধাপটাই আবার চেষ্টা করুন। তবুও না পারলে এখনই ৯৯৯ এ কল করুন।';
+
+  @override
+  String get guidePrevious => 'আগের ধাপ';
+
+  @override
+  String get guideReadAgain => 'আবার পড়ে শোনান';
+
+  @override
+  String get guideAll => 'সব ধাপ একসাথে';
+
+  @override
+  String get guideSoundOn => 'শব্দ চালু করুন';
+
+  @override
+  String get guideSoundOff => 'শব্দ বন্ধ করুন';
+
+  @override
+  String get guideContinued => 'আগে যেখানে ছিলেন, সেখান থেকেই শুরু হলো।';
+
+  @override
+  String get guideRestart => 'প্রথম ধাপ থেকে শুরু';
+
+  @override
+  String get guideEnd => 'এই কার্ডে আর ধাপ নেই।';
+
+  @override
+  String get guideBeatStart => 'তাল শুরু করুন';
+
+  @override
+  String get guideBeatStop => 'তাল থামান';
+
+  @override
+  String guideBeatRate(String rate, String beat) {
+    return 'কার্ডে লেখা: মিনিটে $rate বার। এই তাল মিনিটে $beat বার।';
+  }
+
+  @override
+  String get guideVoiceCheck =>
+      'লেখাটা ঠিক আছে কি না দেখুন, তারপর পাঠান চাপুন।';
+
+  @override
+  String get guideMicStop => 'শোনা থামান';
+
+  @override
+  String get guideStop => 'থামান';
+
+  @override
+  String get guideStopped => 'থামানো হয়েছে।';
+
+  @override
+  String get guideAiWrote => 'এআই লিখেছে। ভুল হতে পারে।';
 }

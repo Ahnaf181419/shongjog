@@ -334,7 +334,6 @@
   "triageQuestion": "Question {num} / {total}",
   "triageYes": "Yes",
   "triageNo": "No",
-  "triageViewCard": "View Card",
   "triageCall999": "Call 999",
   "triageCalling999": "Call 999 — Dialing in phone app",
   "shelterTitle": "Shelter and map",
@@ -382,7 +381,7 @@
   "chatReadAloud": "Read",
   "chatPathCloud": "Cloud",
   "chatPathDevice": "Device",
-  "chatPathCorpus": "Corpus",
+  "chatPathCorpus": "Verified information",
   "chatPathCanned": "999",
   "meshDeleteChatHistory": "Delete chat history?",
   "@meshDeleteChatBody": {
@@ -1935,5 +1934,28 @@
       }
     }
   },
-  "pairMyPhoneMissing": "Your phone number is not in the code, so they cannot call you from it. Add it first."
+  "pairMyPhoneMissing": "Your phone number is not in the code, so they cannot call you from it. Add it first.",
+  "guideStart": "Show me step by step",
+  "guideStep": "Step {num} of {total}",
+  "@guideStep": {"placeholders": {"num": {"type": "String"}, "total": {"type": "String"}}},
+  "guideDone": "Done",
+  "guideCant": "I can't",
+  "guideStuck": "Try this same step again. If you still can't, call 999 now.",
+  "guidePrevious": "Previous step",
+  "guideReadAgain": "Read it again",
+  "guideAll": "All steps together",
+  "guideSoundOn": "Turn sound on",
+  "guideSoundOff": "Turn sound off",
+  "guideContinued": "Continuing from where you were.",
+  "guideRestart": "Start from the first step",
+  "guideEnd": "There are no more steps on this card.",
+  "guideBeatStart": "Start the beat",
+  "guideBeatStop": "Stop the beat",
+  "guideBeatRate": "The card says {rate} per minute. This beat is {beat} per minute.",
+  "@guideBeatRate": {"placeholders": {"rate": {"type": "String"}, "beat": {"type": "String"}}},
+  "guideVoiceCheck": "Check the words, then press Send.",
+  "guideMicStop": "Stop listening",
+  "guideStop": "Stop",
+  "guideStopped": "Stopped.",
+  "guideAiWrote": "Written by AI. It can be wrong."
 }
