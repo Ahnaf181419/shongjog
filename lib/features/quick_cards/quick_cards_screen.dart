@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
 
+import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../core/locale_controller.dart';
 import 'cards_data.dart';
@@ -209,6 +210,13 @@ class _CardTileState extends State<_CardTile> {
           collapsedIconColor: ShongjogTheme.bodySecondary(context),
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           children: [
+            FilledButton.icon(
+              onPressed: () => Navigator.pushNamed(
+                  context, AppRoutes.quickCardDetail,
+                  arguments: card.id),
+              icon: const Icon(Icons.play_arrow_rounded),
+              label: Text(AppLocalizations.of(context).guideStart),
+            ),
             ...card.steps.asMap().entries.map((e) => Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Row(

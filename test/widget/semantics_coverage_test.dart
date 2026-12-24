@@ -181,7 +181,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.bySemanticsLabel('কার্ড দেখুন — জরুরি সহায়তা কার্ড'),
+        find.bySemanticsLabel('ধাপে ধাপে দেখান'),
         findsOneWidget,
       );
       expect(

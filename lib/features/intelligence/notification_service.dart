@@ -92,7 +92,7 @@ extension NotificationServiceBanglaFallback on NotificationService {
     if (insights.isEmpty) {
       insights.add(const ProactiveInsight(
         title: 'অফলাইন AI প্রস্তুত',
-        message: 'ইন্টারনেট ছাড়াই শঙ্গ্যোগ আপনার প্রশ্নের উত্তর দিতে পারে।',
+        message: 'ইন্টারনেট ছাড়াই সংযোগ আপনার প্রশ্নের উত্তর দিতে পারে।',
         route: '/',
       ));
     }

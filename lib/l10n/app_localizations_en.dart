@@ -417,7 +417,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'All guidance in Shongjog is collected and verified from the trusted sources below. The app never diagnoses or prescribes — it only provides general assistance.';
+      'The guidance in Shongjog is taken from the sources below. A health professional has not checked it yet. The app never diagnoses or prescribes. It only gives general help.';
 
   @override
   String get aboutEmergencyNote =>
@@ -779,9 +779,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get triageNo => 'No';
 
   @override
-  String get triageViewCard => 'View Card';
-
-  @override
   String get triageCall999 => 'Call 999';
 
   @override
@@ -913,7 +910,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatPathDevice => 'Device';
 
   @override
-  String get chatPathCorpus => 'Corpus';
+  String get chatPathCorpus => 'From a named source';
 
   @override
   String get chatPathCanned => '999';
@@ -934,11 +931,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get meshSendMessageFailed =>
-      'Could not send message — check if peer is connected';
+      'The message could not be sent. Check that the other phone is still connected.';
 
   @override
   String get meshSendMediaFailed =>
-      'Could not send media — check if peer is connected';
+      'The photo or recording could not be sent. Check that the other phone is still connected.';
 
   @override
   String get meshCallTooltip => 'Voice Call';
@@ -1150,7 +1147,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminStatOffline => 'Offline Sessions';
 
   @override
-  String get adminStatMesh => 'Mesh Peers';
+  String get adminStatMesh => 'Nearby phones';
 
   @override
   String get adminNoDevices => 'No connected devices';
@@ -1599,8 +1596,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminDashboardTitle => 'System Overview';
 
   @override
-  String get adminDashboardSubtitle =>
-      'Real-time state of mesh peers and campaigns';
+  String get adminDashboardSubtitle => 'Nearby phones and campaigns, right now';
 
   @override
   String get adminQuickActions => 'Quick Actions';
@@ -4037,4 +4033,111 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pairMyPhoneMissing =>
       'Your phone number is not in the code, so they cannot call you from it. Add it first.';
+
+  @override
+  String get weatherCredit => 'Weather data by Open-Meteo.com';
+
+  @override
+  String readyAll(String total) {
+    return 'All $total things are done.';
+  }
+
+  @override
+  String get guideStart => 'Show me step by step';
+
+  @override
+  String guideStep(String num, String total) {
+    return 'Step $num of $total';
+  }
+
+  @override
+  String get guideDone => 'Done';
+
+  @override
+  String get guideCant => 'I can\'t';
+
+  @override
+  String get guideStuck =>
+      'Try this same step again. If you still can\'t, call 999 now.';
+
+  @override
+  String get guidePrevious => 'Previous step';
+
+  @override
+  String get guideReadAgain => 'Read it again';
+
+  @override
+  String get guideAll => 'All steps together';
+
+  @override
+  String get guideSoundOn => 'Turn sound on';
+
+  @override
+  String get guideSoundOff => 'Turn sound off';
+
+  @override
+  String get guideContinued => 'Continuing from where you were.';
+
+  @override
+  String get guideRestart => 'Start from the first step';
+
+  @override
+  String get guideEnd => 'There are no more steps on this card.';
+
+  @override
+  String get guideBeatStart => 'Start the beat';
+
+  @override
+  String get guideBeatStop => 'Stop the beat';
+
+  @override
+  String guideBeatRate(String rate, String beat) {
+    return 'The card says $rate per minute. This beat is $beat per minute.';
+  }
+
+  @override
+  String get guideVoiceCheck => 'Check the words, then press Send.';
+
+  @override
+  String get guideMicStop => 'Stop listening';
+
+  @override
+  String get guideStop => 'Stop';
+
+  @override
+  String get guideStopped => 'Stopped.';
+
+  @override
+  String get guideAiWrote => 'Written by AI. It can be wrong.';
+
+  @override
+  String get answerNotFound =>
+      'This app has no sourced information on that. If it is urgent, call 999, or look at the first-aid cards.';
+
+  @override
+  String get answerCardLabel => 'First-aid card';
+
+  @override
+  String get answerCut => 'The rest of this answer is missing.';
+
+  @override
+  String get answerOthers => 'Not what you meant? These are close too:';
+
+  @override
+  String answerAbout(String question) {
+    return 'About your earlier question: $question';
+  }
+
+  @override
+  String get answerNoPosition =>
+      'The phone does not know where you are, so it cannot say which shelter is nearest. Turn on location, or look at the map.';
+
+  @override
+  String get answerOpenMap => 'Open the map';
+
+  @override
+  String get answerLooking => 'Finding where you are';
+
+  @override
+  String get chatHint => 'Type your question';
 }

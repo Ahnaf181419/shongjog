@@ -12,6 +12,7 @@ import '../../core/model_manager.dart';
 import '../admin/campaign_request.dart';
 import '../chat/chat_repository.dart';
 import 'cached_tile_provider.dart';
+import 'map_credit.dart';
 import 'nearest_shelter.dart';
 import 'shelter_brief_builder.dart';
 import 'shelter_constants.dart';
@@ -395,7 +396,7 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
             TileLayer(
               urlTemplate:
                   'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              userAgentPackageName: 'com.shongjog.app',
+              userAgentPackageName: 'dev.hackathon.shongjog',
               tileProvider: tileCacheProvider,
             ),
             if (_vm.routePoints.isNotEmpty)
@@ -475,6 +476,7 @@ class _ShelterMapScreenState extends State<ShelterMapScreen>
             ),
           ],
         ),
+        const MapCredit(),
         if (!_vm.isOnline) const OfflineBanner(),
         // ── Zoom controls ──
         Positioned(

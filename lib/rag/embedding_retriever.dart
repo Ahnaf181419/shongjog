@@ -9,15 +9,10 @@ import 'types.dart';
 
 /// Semantic retriever over an on-device [Embedder] (EmbeddingGemma 300M).
 ///
-/// Owns the corpus-side vector index that the bundled `vectors.bin`
-/// cannot provide: those vectors were built offline with mpnet
-/// (`tools/build_kb.py`), and an EmbeddingGemma *query* vector is not
-/// cosine-compatible with an mpnet *document* vector — different models,
-/// different vector spaces. So the first time this retriever runs it
-/// re-embeds all 48 corpus chunks with the same on-device embedder
-/// (document task type), L2-normalized, and persists the result to a
-/// private cache file. Later launches load the cache in ~1 ms and never
-/// touch the embedder until the corpus changes.
+/// The first time it runs it embeds every passage with the same on-device
+/// embedder that embeds the question (document task type), L2-normalized, and
+/// saves the result to a private cache file. Later launches load the cache and
+/// never touch the embedder until the corpus changes.
 ///
 /// Retrieval itself is delegated to the existing [BruteForceRetriever]
 /// (pure Dart, sub-millisecond at N=48 × 768 dims).
@@ -120,8 +115,6 @@ class EmbeddingRetriever {
     return true;
   }
 
-  /// Mirrors `tools/build_kb.py` so offline (Colab) and on-device indexes
-  /// embed byte-identical text.
   static String _documentText(Chunk c) =>
       'Topic: ${c.topic}. ${c.text} ${c.keywordsBn.join(' ')}';
 

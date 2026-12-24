@@ -122,13 +122,13 @@ void main() {
       // (The title also labels the Dashboard tile, so it may appear 2x.)
       expect(find.text('সিস্টেম সারসংক্ষেপ'), findsAtLeastNWidgets(2));
       expect(
-          find.text('মেশ পিয়ার এবং অভিযানের রিয়েল-টাইম অবস্থা'),
+          find.text('কাছের ফোন ও অভিযানের এখনকার অবস্থা'),
           findsOneWidget);
 
       // Stat row labels — each exactly once on the entry screen.
       expect(find.text('মোট ব্যবহারকারী'), findsOneWidget);
       expect(find.text('অফলাইন সেশন'), findsOneWidget);
-      expect(find.text('মেশ পিয়ার'), findsOneWidget);
+      expect(find.text('কাছের ফোন'), findsOneWidget);
 
       // Quick Actions section header.
       expect(find.text('দ্রুত অ্যাকশন'), findsOneWidget);

@@ -22,6 +22,9 @@ class ChatInput extends StatefulWidget {
   final VoidCallback onMicPressed;
   final bool isListening;
 
+  /// Set while an answer is being written: Send becomes Stop.
+  final VoidCallback? onStop;
+
   /// Bypass mode for tests / contexts where STT isn't available.
   final bool voiceInputEnabled;
 
@@ -30,6 +33,7 @@ class ChatInput extends StatefulWidget {
     required this.onSubmit,
     required this.onMicPressed,
     this.isListening = false,
+    this.onStop,
     this.voiceInputEnabled = true,
   });
 
@@ -80,7 +84,7 @@ class ChatInputState extends State<ChatInput>
     super.dispose();
   }
 
-  /// Public for chat screen — STT partials drop into the text field.
+  /// Public for chat screen: what the microphone heard, to be corrected.
   void setText(String text) {
     _ctrl.text = text;
     _ctrl.selection = TextSelection.fromPosition(
@@ -92,7 +96,8 @@ class ChatInputState extends State<ChatInput>
 
   void _submit() {
     final v = _ctrl.text.trim();
-    if (v.isEmpty) return;
+    // While an answer is being written a new question would be dropped.
+    if (v.isEmpty || widget.onStop != null) return;
     HapticService.lightTap();
     widget.onSubmit(v);
     _ctrl.clear();
@@ -144,9 +149,14 @@ class ChatInputState extends State<ChatInput>
                     shape: const CircleBorder(),
                     clipBehavior: Clip.antiAlias,
                     elevation: widget.isListening ? 6 : 2,
-                    child: InkWell(
-                      onTap: _handleMic,
-                      customBorder: const CircleBorder(),
+                    child: Semantics(
+                      button: true,
+                      label: widget.isListening
+                          ? l10n.guideMicStop
+                          : l10n.voiceInputDesc,
+                      child: InkWell(
+                        onTap: _handleMic,
+                        customBorder: const CircleBorder(),
                         child: Container(
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
@@ -172,6 +182,7 @@ class ChatInputState extends State<ChatInput>
                             ),
                           ),
                         ),
+                      ),
                     ),
                   );
                 },
@@ -194,7 +205,7 @@ class ChatInputState extends State<ChatInput>
                       height: 1.4,
                     ),
                     decoration: InputDecoration(
-                      hintText: l10n.chatEmptyPrompt,
+                      hintText: l10n.chatHint,
                       contentPadding:
                           EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     ),
@@ -209,7 +220,7 @@ class ChatInputState extends State<ChatInput>
               height: 64,
               width: 80,
               child: FilledButton(
-                onPressed: _submit,
+                onPressed: widget.onStop ?? _submit,
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(0, 0),
                   backgroundColor: cs.primary,
@@ -220,7 +231,11 @@ class ChatInputState extends State<ChatInput>
                   textStyle: ShongjogTheme.buttonText(
                       ShongjogTheme.bodyFloor, FontWeight.w600),
                 ),
-                child: Text(l10n.chatSend),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                      widget.onStop == null ? l10n.chatSend : l10n.guideStop),
+                ),
               ),
             ),
           ],

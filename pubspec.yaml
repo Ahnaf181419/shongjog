@@ -108,7 +108,6 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
-    - assets/kb/
     - assets/shelter/
     - assets/sound/chime.wav
     - assets/sound/knock.wav

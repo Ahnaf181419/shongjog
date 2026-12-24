@@ -188,7 +188,7 @@
   "aboutTitle": "Sources",
   "aboutBrand": "Shongjog",
   "aboutTagline": "Offline Emergency Help — in Bangla",
-  "aboutDescription": "All guidance in Shongjog is collected and verified from the trusted sources below. The app never diagnoses or prescribes — it only provides general assistance.",
+  "aboutDescription": "The guidance in Shongjog is taken from the sources below. A health professional has not checked it yet. The app never diagnoses or prescribes. It only gives general help.",
   "aboutEmergencyNote": "In emergencies, always call 999 or go to the nearest hospital.",
   "contactsTitle": "Emergency Contacts",
   "panicHeroTitle": "Emergency Call (999)",
@@ -334,7 +334,6 @@
   "triageQuestion": "Question {num} / {total}",
   "triageYes": "Yes",
   "triageNo": "No",
-  "triageViewCard": "View Card",
   "triageCall999": "Call 999",
   "triageCalling999": "Call 999 — Dialing in phone app",
   "shelterTitle": "Shelter and map",
@@ -382,7 +381,7 @@
   "chatReadAloud": "Read",
   "chatPathCloud": "Cloud",
   "chatPathDevice": "Device",
-  "chatPathCorpus": "Corpus",
+  "chatPathCorpus": "From a named source",
   "chatPathCanned": "999",
   "meshDeleteChatHistory": "Delete chat history?",
   "@meshDeleteChatBody": {
@@ -395,8 +394,8 @@
   "meshDeleteChatBody": "All messages with \"{peer}\" will be deleted. This cannot be undone.",
   "meshDeleteChatDone": "Chat history deleted",
   "meshDeleteChatButton": "Delete",
-  "meshSendMessageFailed": "Could not send message — check if peer is connected",
-  "meshSendMediaFailed": "Could not send media — check if peer is connected",
+  "meshSendMessageFailed": "The message could not be sent. Check that the other phone is still connected.",
+  "meshSendMediaFailed": "The photo or recording could not be sent. Check that the other phone is still connected.",
   "meshCallTooltip": "Voice Call",
   "meshDeleteChatMenu": "Delete chat history",
   "@meshEmptyChat": {
@@ -485,7 +484,7 @@
   "adminTabBroadcast": "Message Broadcast",
   "adminStatUsers": "Total Users",
   "adminStatOffline": "Offline Sessions",
-  "adminStatMesh": "Mesh Peers",
+  "adminStatMesh": "Nearby phones",
   "adminNoDevices": "No connected devices",
   "adminUnknownDevice": "Unknown Device",
   "adminDeviceOnline": "Online",
@@ -645,7 +644,7 @@
   "campaignStatusRejected": "Rejected",
   "chatSend": "Send",
   "adminDashboardTitle": "System Overview",
-  "adminDashboardSubtitle": "Real-time state of mesh peers and campaigns",
+  "adminDashboardSubtitle": "Nearby phones and campaigns, right now",
   "adminQuickActions": "Quick Actions",
   "adminReviewCampaigns": "Review Campaigns",
   "adminApprove": "Approve",
@@ -1935,5 +1934,71 @@
       }
     }
   },
-  "pairMyPhoneMissing": "Your phone number is not in the code, so they cannot call you from it. Add it first."
+  "pairMyPhoneMissing": "Your phone number is not in the code, so they cannot call you from it. Add it first.",
+  "weatherCredit": "Weather data by Open-Meteo.com",
+  "readyAll": "All {total} things are done.",
+  "@readyAll": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "guideStart": "Show me step by step",
+  "guideStep": "Step {num} of {total}",
+  "@guideStep": {
+    "placeholders": {
+      "num": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "guideDone": "Done",
+  "guideCant": "I can't",
+  "guideStuck": "Try this same step again. If you still can't, call 999 now.",
+  "guidePrevious": "Previous step",
+  "guideReadAgain": "Read it again",
+  "guideAll": "All steps together",
+  "guideSoundOn": "Turn sound on",
+  "guideSoundOff": "Turn sound off",
+  "guideContinued": "Continuing from where you were.",
+  "guideRestart": "Start from the first step",
+  "guideEnd": "There are no more steps on this card.",
+  "guideBeatStart": "Start the beat",
+  "guideBeatStop": "Stop the beat",
+  "guideBeatRate": "The card says {rate} per minute. This beat is {beat} per minute.",
+  "@guideBeatRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "beat": {
+        "type": "String"
+      }
+    }
+  },
+  "guideVoiceCheck": "Check the words, then press Send.",
+  "guideMicStop": "Stop listening",
+  "guideStop": "Stop",
+  "guideStopped": "Stopped.",
+  "guideAiWrote": "Written by AI. It can be wrong.",
+  "answerNotFound": "This app has no sourced information on that. If it is urgent, call 999, or look at the first-aid cards.",
+  "answerCardLabel": "First-aid card",
+  "answerCut": "The rest of this answer is missing.",
+  "answerOthers": "Not what you meant? These are close too:",
+  "answerAbout": "About your earlier question: {question}",
+  "answerNoPosition": "The phone does not know where you are, so it cannot say which shelter is nearest. Turn on location, or look at the map.",
+  "answerOpenMap": "Open the map",
+  "answerLooking": "Finding where you are",
+  "@answerAbout": {
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "chatHint": "Type your question"
 }

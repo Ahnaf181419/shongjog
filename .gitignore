@@ -72,7 +72,7 @@ xcuserdata/
 **/windows/flutter/ephemeral/
 **/linux/flutter/ephemeral/
 
-# ─── Python (tools/ venv for build_kb.py) ───────────────────
+# ─── Python (tools/, eval/) ───────────────────
 __pycache__/
 *.py[cod]
 *$py.class

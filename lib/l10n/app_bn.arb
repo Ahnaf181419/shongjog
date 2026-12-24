@@ -188,7 +188,7 @@
   "aboutTitle": "তথ্যসূত্র",
   "aboutBrand": "সংযোগ",
   "aboutTagline": "অফলাইন জরুরি সহায়তা — বাংলায়",
-  "aboutDescription": "শঙ্গ্যোগ-এর সমস্ত নির্দেশিকা নিচের প্রতিষ্ঠিত উৎস থেকে সংগৃহীত ও যাচাইকৃত। অ্যাপ কখনো রোগ নির্ণয় করে না বা ওষুধ দেয় না — শুধু সাধারণ সহায়তা দেয়।",
+  "aboutDescription": "সংযোগ-এর নির্দেশিকা নিচের উৎস থেকে নেওয়া। কোনো স্বাস্থ্য পেশাদার এখনো এটি যাচাই করেননি। অ্যাপ রোগ নির্ণয় করে না, ওষুধও দেয় না। শুধু সাধারণ সহায়তা দেয়।",
   "aboutEmergencyNote": "জরুরি হলে সর্বদা ৯৯৯ নম্বরে কল করুন বা নিকটস্থ হাসপাতালে যান।",
   "contactsTitle": "জরুরি পরিচিতি",
   "panicHeroTitle": "জরুরি কল করুন (৯৯৯)",
@@ -334,7 +334,6 @@
   },
   "triageYes": "হ্যাঁ",
   "triageNo": "না",
-  "triageViewCard": "কার্ড দেখুন",
   "triageCall999": "৯৯৯ কল করুন",
   "triageCalling999": "৯৯৯ কল করুন — ফোন অ্যাপে ডায়াল করুন",
   "shelterTitle": "আশ্রয় ও মানচিত্র",
@@ -382,7 +381,7 @@
   "chatReadAloud": "পড়ুন",
   "chatPathCloud": "ক্লাউড",
   "chatPathDevice": "ডিভাইস",
-  "chatPathCorpus": "কোরপাস",
+  "chatPathCorpus": "উৎস থেকে নেওয়া তথ্য",
   "chatPathCanned": "৯৯৯",
   "meshDeleteChatHistory": "চ্যাট ইতিহাস মুছুন?",
   "meshDeleteChatBody": "\"{peer}\" এর সাথে সব মেসেজ মুছে ফেলা হবে। এই কাজ পূর্বাবস্থায় ফেরানো যাবে না।",
@@ -395,8 +394,8 @@
   },
   "meshDeleteChatDone": "চ্যাট ইতিহাস মুছে ফেলা হয়েছে",
   "meshDeleteChatButton": "মুছুন",
-  "meshSendMessageFailed": "মেসেজ পাঠানো যায়নি — পিয়ার সংযুক্ত আছে কিনা দেখুন",
-  "meshSendMediaFailed": "মিডিয়া পাঠানো যায়নি — পিয়ার সংযুক্ত আছে কিনা দেখুন",
+  "meshSendMessageFailed": "মেসেজ পাঠানো যায়নি। অন্য ফোনটি এখনো যুক্ত আছে কি না দেখুন।",
+  "meshSendMediaFailed": "ছবি বা রেকর্ডিং পাঠানো যায়নি। অন্য ফোনটি এখনো যুক্ত আছে কি না দেখুন।",
   "meshCallTooltip": "ভয়েস কল",
   "meshDeleteChatMenu": "চ্যাট ইতিহাস মুছুন",
   "meshEmptyChat": "কোনো মেসেজ নেই\n\"{peer}\" এর সাথে কথা বলুন",
@@ -485,7 +484,7 @@
   "adminTabBroadcast": "বার্তা ব্রডকাস্ট",
   "adminStatUsers": "মোট ব্যবহারকারী",
   "adminStatOffline": "অফলাইন সেশন",
-  "adminStatMesh": "মেশ পিয়ার",
+  "adminStatMesh": "কাছের ফোন",
   "adminNoDevices": "কোনো সংযুক্ত ডিভাইস নেই",
   "adminUnknownDevice": "অজ্ঞাত ডিভাইস",
   "adminDeviceOnline": "অনলাইন",
@@ -645,7 +644,7 @@
   "campaignStatusRejected": "প্রত্যাখ্যান",
   "chatSend": "পাঠান",
   "adminDashboardTitle": "সিস্টেম সারসংক্ষেপ",
-  "adminDashboardSubtitle": "মেশ পিয়ার এবং অভিযানের রিয়েল-টাইম অবস্থা",
+  "adminDashboardSubtitle": "কাছের ফোন ও অভিযানের এখনকার অবস্থা",
   "adminQuickActions": "দ্রুত অ্যাকশন",
   "adminReviewCampaigns": "অভিযান পর্যালোচনা",
   "adminApprove": "অনুমোদন",
@@ -698,7 +697,7 @@
   "triageStepEscalation": "৯৯৯ কল করুন বা পরিবার/প্রতিবেশীদের সাহায্য নিন।",
   "triageStateOngoing": "চলমান",
   "triageStateUnknown": "অজানা",
-  "triageSummaryPrefix": "ট্রায়াজ:",
+  "triageSummaryPrefix": "জরুরি সহায়ক:",
   "triageSummaryTime": "সময়:",
   "triageSummaryQuestions": "প্রশ্ন:",
   "triageSummaryYes": "হ্যাঁ",
@@ -708,12 +707,12 @@
   "triageRouteNameBleeding": "রক্তপাত",
   "triageRouteNameDrowning": "ডুবে যাওয়া",
   "triageRouteNameSnakebite": "সাপে কামড়",
-  "triageRouteNameRecovery": "রিকভারি পজিশন",
+  "triageRouteNameRecovery": "রিকভারি পজিশন (পাশ ফিরিয়ে শুইয়ে দিন)",
   "triageRouteNameBurn": "গুরুতর পোড়া",
   "triageRouteNameChoking": "শ্বাসরোধ",
   "triageRouteNameEscalation": "সাধারণ জরুরি",
-  "triageSummarySos": "ট্রায়াজ: {route}\nসময়: {time}\nপ্রশ্ন: {count} (হ্যাঁ {yes} / না {no})",
-  "triageShareableSos": "ট্রায়াজ: {route}\nসময়: {time}\nপ্রশ্ন: {count} (হ্যাঁ {yes} / না {no})",
+  "triageSummarySos": "কী হয়েছে: {route}\nসময়: {time}\nপ্রশ্ন: {count} (হ্যাঁ {yes} / না {no})",
+  "triageShareableSos": "কী হয়েছে: {route}\nসময়: {time}\nপ্রশ্ন: {count} (হ্যাঁ {yes} / না {no})",
   "modelRamLabel": "আপনার RAM: {ram}",
   "modelRamLow": "৪GB বা কম",
   "modelRamMid": "৬-৮GB",
@@ -722,17 +721,17 @@
   "modelTierMedium": "মাঝারি",
   "modelTierPowerful": "শক্তিশালী",
   "modelStorageUsed": "ডাউনলোড করা: {size}",
-  "modelSemanticTitle": "সেমান্টিক সার্চ (EmbeddingGemma)",
+  "modelSemanticTitle": "অর্থ বুঝে খোঁজা (EmbeddingGemma)",
   "modelSemanticActive": "চালু",
   "modelSemanticAbsent": "বন্ধ — কীওয়ার্ড সার্চ চলছে",
   "embedderInstallButton": "ইনস্টল",
-  "embedderInstallTitle": "সেমান্টিক সার্চ ইনস্টল করুন",
+  "embedderInstallTitle": "অর্থ বুঝে খোঁজা ইনস্টল করুন",
   "embedderInstallBody": "EmbeddingGemma-এর HuggingFace রিপোজিটরি লাইসেন্স-গেটেড। google/embeddinggemma-300m অ্যাক্সেস দেওয়া একটি HF টোকেন পেস্ট করুন — তাহলে স্মার্ট মাল্টিলিংগুয়াল সার্চ চালু হবে।",
   "embedderTokenLabel": "HF অ্যাক্সেস টোকেন",
   "embedderTokenHint": "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
   "embedderInstallCancel": "বাতিল",
   "embedderInstallProgress": "এমবেডার মডেল ডাউনলোড হচ্ছে…",
-  "embedderInstallSuccess": "সেমান্টিক সার্চ এখন চালু।",
+  "embedderInstallSuccess": "অর্থ বুঝে খোঁজা এখন চালু।",
   "embedderInstallFailed": "ইনস্টল ব্যর্থ: {error}",
   "modelBadgeExpected": "✅ প্রত্যাশিত",
   "modelBadgeAdvanced": "⚠️ উন্নত",
@@ -1116,7 +1115,7 @@
   "insightMedicalTitle": "চিকিৎসা সহায়তা",
   "insightMedicalBody": "ORS তৈরির নিয়ম এবং জরুরি যোগাযোগ প্রস্তুত রাখুন।",
   "insightOfflineTitle": "অফলাইন AI প্রস্তুত",
-  "insightOfflineBody": "ইন্টারনেট ছাড়াই শঙ্গ্যোগ আপনার প্রশ্নের উত্তর দিতে পারে।",
+  "insightOfflineBody": "ইন্টারনেট ছাড়াই সংযোগ আপনার প্রশ্নের উত্তর দিতে পারে।",
   "@insightMedicalTitle": {
     "description": "Proactive notification when medical interest detected"
   },
@@ -1989,5 +1988,71 @@
       }
     }
   },
-  "pairMyPhoneMissing": "কোডে আপনার ফোন নম্বর নেই, তাই তারা এখান থেকে কল করতে পারবেন না। আগে নম্বর যোগ করুন।"
+  "pairMyPhoneMissing": "কোডে আপনার ফোন নম্বর নেই, তাই তারা এখান থেকে কল করতে পারবেন না। আগে নম্বর যোগ করুন।",
+  "weatherCredit": "আবহাওয়ার তথ্য: Open-Meteo.com",
+  "readyAll": "{total}টি কাজের সবই শেষ।",
+  "@readyAll": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "guideStart": "ধাপে ধাপে দেখান",
+  "guideStep": "ধাপ {num} / {total}",
+  "@guideStep": {
+    "placeholders": {
+      "num": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "guideDone": "হয়েছে",
+  "guideCant": "পারছি না",
+  "guideStuck": "এই ধাপটাই আবার চেষ্টা করুন। তবুও না পারলে এখনই ৯৯৯ এ কল করুন।",
+  "guidePrevious": "আগের ধাপ",
+  "guideReadAgain": "আবার পড়ে শোনান",
+  "guideAll": "সব ধাপ একসাথে",
+  "guideSoundOn": "শব্দ চালু করুন",
+  "guideSoundOff": "শব্দ বন্ধ করুন",
+  "guideContinued": "আগে যেখানে ছিলেন, সেখান থেকেই শুরু হলো।",
+  "guideRestart": "প্রথম ধাপ থেকে শুরু",
+  "guideEnd": "এই কার্ডে আর ধাপ নেই।",
+  "guideBeatStart": "তাল শুরু করুন",
+  "guideBeatStop": "তাল থামান",
+  "guideBeatRate": "কার্ডে লেখা: মিনিটে {rate} বার। এই তাল মিনিটে {beat} বার।",
+  "@guideBeatRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "beat": {
+        "type": "String"
+      }
+    }
+  },
+  "guideVoiceCheck": "লেখাটা ঠিক আছে কি না দেখুন, তারপর পাঠান চাপুন।",
+  "guideMicStop": "শোনা থামান",
+  "guideStop": "থামান",
+  "guideStopped": "থামানো হয়েছে।",
+  "guideAiWrote": "এআই লিখেছে। ভুল হতে পারে।",
+  "answerNotFound": "এ বিষয়ে অ্যাপে উৎস থেকে নেওয়া কোনো তথ্য নেই। জরুরি হলে ৯৯৯ এ কল করুন, অথবা প্রাথমিক চিকিৎসার কার্ড দেখুন।",
+  "answerCardLabel": "প্রাথমিক চিকিৎসার কার্ড",
+  "answerCut": "উত্তরের বাকি অংশ আসেনি।",
+  "answerOthers": "এটা চাননি? এগুলোও কাছাকাছি:",
+  "answerAbout": "আপনার আগের প্রশ্ন নিয়ে: {question}",
+  "answerNoPosition": "ফোন জানে না আপনি কোথায় আছেন, তাই কোন আশ্রয়কেন্দ্র সবচেয়ে কাছে তা বলা যাচ্ছে না। লোকেশন চালু করুন, অথবা মানচিত্রে দেখুন।",
+  "answerOpenMap": "মানচিত্র খুলুন",
+  "answerLooking": "আপনি কোথায় আছেন দেখছি",
+  "@answerAbout": {
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "chatHint": "প্রশ্ন লিখুন"
 }

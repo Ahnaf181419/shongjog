@@ -80,8 +80,7 @@ permits — they're valuable but not demo-critical.
 | `text` | string | **60–120 words** of simple Bangla; see §4 authoring checklist |
 | `keywords_bn` | string[] | 5–10 Bangla keywords that should match this chunk even with imperfect STT |
 
-The `id` is the stable join key across `corpus.json` and `vectors.bin`. Never rename an
-`id` after build — embeddings would silently desync.
+Never rename an `id`: tests and saved indexes refer to it.
 
 ---
 
@@ -143,10 +142,10 @@ Ahnaf edits Bangla phrasing, checks medical accuracy, verifies source
 Ahnaf marks chunk approved (remove // REVIEW comment)
         |
         v
-Ahnaf runs tools/build_kb.py → assets/kb/{corpus.json, vectors.bin}
+Copy tools/corpus.json over assets/data/corpus.json
         |
         v
-Ahnaf runs tools/verify_kb.py → all 7 test queries must be OK
+dart run eval/run_eval.dart, then test/unit/offline_search_test.dart
         |
         v
 Commit to main at IC-2
@@ -155,53 +154,19 @@ Commit to main at IC-2
 **Hard rules:**
 
 - No chunk ships without Ahnaf's sign-off.
-- No chunk ships without a passing `verify_kb.py`.
-- If `verify_kb.py` returns `BAD` for a query, fix the chunk's `text` or `keywords_bn` —
-  do not lower the test bar.
+- No chunk ships without a passing `offline_search_test.dart`.
+- If a question misses, fix `keywords_bn` or `assets/data/search_words.json`; do not
+  lower the test bar, and never tune on `eval/test_set.json`.
 
 ---
 
-## 7. Build & Verify Scripts
+## 7. Check the search
 
-### `tools/build_kb.py`
-
-Reads `tools/corpus.json`, embeds each chunk's `(text + topic prefix + keywords_bn)`
-with `paraphrase-multilingual-mpnet-base-v2` (via `sentence-transformers`), L2-normalizes
-the vectors, and writes:
-
-- `assets/kb/corpus.json` — a copy of the source (shipped for transparency).
-- `assets/kb/vectors.bin` — `float32`, row-major, shape `[N, 768]`.
-- `assets/kb/meta.json` — build metadata (chunk count, embed dim, build timestamp).
-
-Run from the `tools/` directory after activating the venv:
+There is nothing to build: the app indexes the passages when it starts.
 
 ```bash
-cd tools
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python3 build_kb.py
+dart run eval/run_eval.dart eval/dev_set.json --misses
 ```
-
-### `tools/verify_kb.py`
-
-Runs 7 hand-authored Bangla queries through the built index and asserts the top-1
-`topic` matches expectation. Exits non-zero on any `BAD`. Run after every corpus change:
-
-```bash
-python3 tools/verify_kb.py
-```
-
-The 7 test queries:
-
-1. "আমার বাচ্চার ডায়রিয়া হয়েছে, কি করবো" → `diarrhea`
-2. "সাপে কামড়েছে" → `snakebite`
-3. "ORS কিভাবে বানাবো" → `ors`
-4. "বিশুদ্ধ পানি কিভাবে বানাবো" → `water`
-5. "রক্তপাত বন্ধ হচ্ছে না" → `bleeding`
-6. "ঝড়ের সময় কোথায় যাবো" → `cyclone`
-7. "পানিতে ডুবে যাওয়া ব্যক্তি" → `drowning`
-
-Add test queries as the corpus grows, but never remove the original 7.
 
 ---
 
@@ -209,9 +174,6 @@ Add test queries as the corpus grows, but never remove the original 7.
 
 - `corpus.json` has an implicit version = the git commit it ships from. No semantic
   version needed for the hackathon.
-- `build_kb.py` writes a `corpus_meta.json` alongside the outputs recording the chunk
-  count, embed dim, and build timestamp. This helps debug "why did the answer change?"
-  regressions.
 - Never rename a chunk `id` after it's been built — embeddings would desync. If a chunk
   is wrong, edit its `text` in place and rebuild.
 
