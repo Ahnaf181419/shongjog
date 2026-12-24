@@ -3524,7 +3524,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myDataIntro =>
-      'What you entered is kept on this phone. Some of it also goes online: your name, number and location when you say you are safe or in danger, and your questions to the online assistant. Keep a copy to get it back if you lose or change the phone.';
+      'What you entered is kept on this phone. Some of it can also go online: Settings, Privacy shows what, and you choose. Keep a copy to get it back if you lose or change the phone.';
 
   @override
   String get myDataBackup => 'Keep a copy';
@@ -4305,4 +4305,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideAiWrote => 'Written by AI. It can be wrong.';
+
+  @override
+  String get trustCloudPartPhotos => 'Photos sent with damage reports';
+
+  @override
+  String get trustCloudPartAnswers => 'AI answers you reported';
 }

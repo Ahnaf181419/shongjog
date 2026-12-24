@@ -10,9 +10,12 @@ import 'online_choice.dart';
 /// comes last: it is the only proof that the rest belongs to this person.
 enum CloudPart {
   statuses('safety_reports'),
+  // Before its report: what is most personal goes first.
+  photos('report_photos'),
   damage('community_reports'),
   contacts('campaign_contacts'),
   campaigns('campaigns'),
+  answers('answer_reports'),
   listing('users'),
   account(null);
 

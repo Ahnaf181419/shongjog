@@ -60,9 +60,11 @@ class _CloudDeleteScreenState extends State<CloudDeleteScreen> {
 
   String _name(CloudPart p, AppLocalizations l10n) => switch (p) {
         CloudPart.statuses => l10n.trustCloudPartStatuses,
+        CloudPart.photos => l10n.trustCloudPartPhotos,
         CloudPart.damage => l10n.trustCloudPartDamage,
         CloudPart.contacts => l10n.trustCloudPartContacts,
         CloudPart.campaigns => l10n.trustCloudPartCampaigns,
+        CloudPart.answers => l10n.trustCloudPartAnswers,
         CloudPart.listing => l10n.trustCloudPartListing,
         CloudPart.account => l10n.trustCloudPartAccount,
       };

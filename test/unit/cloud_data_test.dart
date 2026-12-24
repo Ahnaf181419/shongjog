@@ -60,6 +60,7 @@ void main() {
         patience: const Duration(milliseconds: 200));
     for (final c in [
       'safety_reports', 'community_reports', 'campaign_contacts', 'campaigns', //
+      'report_photos', 'answer_reports',
     ]) {
       for (final owner in ['me', 'other']) {
         await store.collection(c).doc(owner).set({
@@ -81,11 +82,12 @@ void main() {
   test('deletes all of this person’s and nothing of anybody else’s', () async {
     await fill();
     final r = await data.deleteMine();
-    expect((r.deleted, r.interrupted), (6, false));
+    expect((r.deleted, r.interrupted), (8, false));
     expect(r.refused, isEmpty);
     expect(left(), {
       'safety_reports/other', 'community_reports/other', //
       'campaign_contacts/other', 'campaigns/other',
+      'report_photos/other', 'answer_reports/other',
     });
     expect(auth.currentUser, isNull);
     expect((await OnlineChoice.read()).coordinators, isFalse);
@@ -124,11 +126,11 @@ void main() {
     store.cutAt = 'campaigns';
     final first = await data.deleteMine();
     expect(first.interrupted, isTrue);
-    expect(first.deleted, 3);
+    expect(first.deleted, 4);
     expect(auth.currentUser?.uid, 'me', reason: 'or the rest is orphaned');
     store.cutAt = null;
     final second = await data.deleteMine();
-    expect((second.deleted, second.interrupted), (3, false));
+    expect((second.deleted, second.interrupted), (4, false));
     expect(left().where((d) => d.endsWith('/me')), isEmpty);
   });
 

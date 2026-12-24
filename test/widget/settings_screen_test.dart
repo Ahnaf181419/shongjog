@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/app/router.dart';
 import 'package:shongjog/features/settings/settings_screen.dart';
+import 'package:shongjog/l10n/app_localizations.dart';
 
 import 'test_app.dart';
 
@@ -93,15 +94,27 @@ void main() {
       await tester.pumpWidget(wrapSettings());
       await tester.pumpAndSettle();
 
-      final sw = find.widgetWithText(
-          SwitchListTile, 'ক্লাউড সহায়ককে পরিবারের তথ্য দিন');
-      await tester.scrollUntilVisible(sw, 200);
-      await tester.ensureVisible(sw);
-      await tester.pumpAndSettle();
+      Future<void> tap(Finder f) async {
+        await tester.scrollUntilVisible(f, 200,
+            scrollable: find.byType(Scrollable).last);
+        await tester.ensureVisible(f);
+        await tester.pumpAndSettle();
+        await tester.tap(f);
+        await tester.pumpAndSettle();
+      }
+
+      final l10n = lookupAppLocalizations(const Locale('bn'));
+      await tap(find.text(l10n.trustTitle));
+      await tap(find.text(l10n.trustOnlineTitle));
+      // Without the online AI there is nobody to share it with.
+      final sw =
+          find.widgetWithText(SwitchListTile, l10n.privacyCloudHousehold);
+      expect(sw, findsNothing);
+      await tap(find.widgetWithText(SwitchListTile, l10n.trustAiTitle));
       expect(tester.widget<SwitchListTile>(sw).value, isFalse);
 
-      await tester.tap(sw);
-      await tester.pumpAndSettle();
+      await tap(sw);
+      await tap(find.text(l10n.trustSave));
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getBool('pref_cloud_household'), isTrue);
     });

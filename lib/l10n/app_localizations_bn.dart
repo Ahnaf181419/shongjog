@@ -3531,7 +3531,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get myDataIntro =>
-      'আপনার লেখা তথ্য এই ফোনে থাকে। কিছু তথ্য ইন্টারনেটেও যায়: নিরাপদ বা বিপদে আছেন জানালে আপনার নাম, নম্বর ও অবস্থান, আর অনলাইন সহায়ককে করা প্রশ্ন। ফোন হারালে বা বদলালে তথ্য ফিরে পেতে একটি কপি রাখুন।';
+      'আপনার লেখা তথ্য এই ফোনে থাকে। কিছু তথ্য ইন্টারনেটেও যেতে পারে: কী যাবে তা সেটিংসের গোপনীয়তা পাতায় আপনি ঠিক করেন। ফোন হারালে বা বদলালে তথ্য ফিরে পেতে একটি কপি রাখুন।';
 
   @override
   String get myDataBackup => 'কপি রাখুন';
@@ -4305,4 +4305,10 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get guideAiWrote => 'এআই লিখেছে। ভুল হতে পারে।';
+
+  @override
+  String get trustCloudPartPhotos => 'ক্ষয়ক্ষতির রিপোর্টের সাথে পাঠানো ছবি';
+
+  @override
+  String get trustCloudPartAnswers => 'আপনি যেসব AI উত্তর নিয়ে অভিযোগ করেছেন';
 }

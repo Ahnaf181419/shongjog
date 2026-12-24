@@ -15,7 +15,7 @@ import '../../l10n/app_localizations.dart';
 import '../admin/map_picker_screen.dart';
 import '../audio/sound_service.dart';
 import '../chat/chat_store.dart';
-import '../household/household_store.dart';
+import '../privacy/privacy_screen.dart';
 import '../mesh_comm/mesh_service.dart';
 import '../profile/profile_screen.dart';
 import '../my_data/my_data_screen.dart';
@@ -41,7 +41,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _autoRead = true;
   bool _voiceInput = true;
   bool _soundEnabled = true;
-  bool _cloudHousehold = false;
   bool _meshAutoSaveMedia = false;
   String? _kbVersion;
   UserProfileData _profile = UserProfileData.empty;
@@ -61,8 +60,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         _autoRead = prefs.getBool('pref_auto_read') ?? false;
         _voiceInput = prefs.getBool('pref_voice_input') ?? true;
         _soundEnabled = prefs.getBool('pref_sound_enabled') ?? true;
-        _cloudHousehold =
-            prefs.getBool(HouseholdStore.prefCloudHousehold) ?? false;
         _meshAutoSaveMedia =
             prefs.getBool(MeshService.prefAutoSaveMeshMedia) ?? false;
         _kbVersion = prefs.getString('kb_version') ?? 'v1.0';
@@ -122,19 +119,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               SoundService.instance.setEnabled(v);
             },
           ),
-          // Default OFF: age and health details leave the phone only if the
-          // user says so. The chat code reads the same key.
-          SwitchListTile(
-            secondary: const Icon(Icons.privacy_tip_rounded),
-            title: Text(AppLocalizations.of(context).privacyCloudHousehold),
-            subtitle:
-                Text(AppLocalizations.of(context).privacyCloudHouseholdDesc),
-            value: _cloudHousehold,
-            onChanged: (v) async {
-              setState(() => _cloudHousehold = v);
-              final prefs = await SharedPreferences.getInstance();
-              await prefs.setBool(HouseholdStore.prefCloudHousehold, v);
-            },
+          ListTile(
+            leading: const Icon(Icons.privacy_tip_rounded),
+            title: Text(AppLocalizations.of(context).trustTitle),
+            subtitle: Text(AppLocalizations.of(context).trustTileDesc),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => openPrivacy(context),
           ),
           // Default OFF, deliberately. Mesh media arrives from whoever is in
           // range and accepted a connection — copying it into the user's
@@ -483,6 +473,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       maxLines: 3,
                     ),
+                    const SizedBox(height: 12),
+                    Text(AppLocalizations.of(context).trustCampaignNotice),
                   ],
                 ),
               ),

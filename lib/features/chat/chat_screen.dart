@@ -26,6 +26,7 @@ import '../../rag/urgency_classifier.dart';
 import '../audio/sound_service.dart';
 import '../cloud_ai/api_key_ring.dart';
 import '../cloud_ai/cloud_ai_service.dart';
+import '../privacy/online_choice.dart';
 import '../emergency/emergency_sheet.dart';
 import '../shelter/shelter_model.dart';
 import '../shelter/shelter_repository.dart';
@@ -657,7 +658,9 @@ class _ChatScreenState extends State<ChatScreen> {
             Builder(builder: (context) {
               final l10n = AppLocalizations.of(context);
               final isDark = Theme.of(context).brightness == Brightness.dark;
-              final hasCloud = _repo?.cloudAi != null && connectivityProvider.isOnline;
+              final hasCloud = _repo?.cloudAi != null &&
+                  connectivityProvider.isOnline &&
+                  OnlineChoice.aiOn.value;
               // Show "অফলাইন এআই" whenever the offline model is *available*,
               // not only after initialize() has run. Before this fix, the
               // appbar falsely showed "অফলাইন (তথ্যকোষ)" on a freshly-launched

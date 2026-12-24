@@ -1634,7 +1634,7 @@
   "pairLockFailed": "Could not show the card. Check that notifications for this app are on in the phone’s settings.",
   "myDataTitle": "My data",
   "myDataTileDesc": "Keep a copy, bring it back or delete it",
-  "myDataIntro": "What you entered is kept on this phone. Some of it also goes online: your name, number and location when you say you are safe or in danger, and your questions to the online assistant. Keep a copy to get it back if you lose or change the phone.",
+  "myDataIntro": "What you entered is kept on this phone. Some of it can also go online: Settings, Privacy shows what, and you choose. Keep a copy to get it back if you lose or change the phone.",
   "myDataBackup": "Keep a copy",
   "myDataBackupDesc": "Family, places, contacts, preparations and settings go into one file, locked with a password.",
   "myDataNotInside": "Not in the file: pictures, chats with nearby phones, this phone’s secret code and API keys. On a new phone you need to connect with your family again.",
@@ -2054,5 +2054,7 @@
   "guideMicStop": "Stop listening",
   "guideStop": "Stop",
   "guideStopped": "Stopped.",
-  "guideAiWrote": "Written by AI. It can be wrong."
+  "guideAiWrote": "Written by AI. It can be wrong.",
+  "trustCloudPartPhotos": "Photos sent with damage reports",
+  "trustCloudPartAnswers": "AI answers you reported"
 }

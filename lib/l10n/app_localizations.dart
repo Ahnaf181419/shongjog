@@ -6500,7 +6500,7 @@ abstract class AppLocalizations {
   /// No description provided for @myDataIntro.
   ///
   /// In bn, this message translates to:
-  /// **'আপনার লেখা তথ্য এই ফোনে থাকে। কিছু তথ্য ইন্টারনেটেও যায়: নিরাপদ বা বিপদে আছেন জানালে আপনার নাম, নম্বর ও অবস্থান, আর অনলাইন সহায়ককে করা প্রশ্ন। ফোন হারালে বা বদলালে তথ্য ফিরে পেতে একটি কপি রাখুন।'**
+  /// **'আপনার লেখা তথ্য এই ফোনে থাকে। কিছু তথ্য ইন্টারনেটেও যেতে পারে: কী যাবে তা সেটিংসের গোপনীয়তা পাতায় আপনি ঠিক করেন। ফোন হারালে বা বদলালে তথ্য ফিরে পেতে একটি কপি রাখুন।'**
   String get myDataIntro;
 
   /// No description provided for @myDataBackup.
@@ -7840,6 +7840,18 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'এআই লিখেছে। ভুল হতে পারে।'**
   String get guideAiWrote;
+
+  /// No description provided for @trustCloudPartPhotos.
+  ///
+  /// In bn, this message translates to:
+  /// **'ক্ষয়ক্ষতির রিপোর্টের সাথে পাঠানো ছবি'**
+  String get trustCloudPartPhotos;
+
+  /// No description provided for @trustCloudPartAnswers.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনি যেসব AI উত্তর নিয়ে অভিযোগ করেছেন'**
+  String get trustCloudPartAnswers;
 }
 
 class _AppLocalizationsDelegate

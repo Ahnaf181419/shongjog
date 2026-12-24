@@ -23,7 +23,7 @@ Options: set the target age to 18 and over and use the paid service; or ship wit
 
 ## AI-generated content
 
-Google asks chat apps built on AI to let people report a bad answer [without leaving the app](https://support.google.com/googleplay/android-developer/answer/13985936). **The app has no such button yet.** Add it before release.
+Google asks chat apps built on AI to let people report a bad answer [without leaving the app](https://support.google.com/googleplay/android-developer/answer/13985936). The app has this under every AI answer in the assistant. Reports arrive in the admin console, where someone has to read them.
 
 ## SEND_SMS
 
@@ -85,8 +85,8 @@ General questions:
 | Approximate location | yes | yes, see below | yes | App functionality | weather and air quality |
 | Health info | yes | no, if Google acts for you | yes | App functionality | family facts for the online AI; number of injured in a damage report |
 | Other in-app messages | yes | no, if Google acts for you | yes | App functionality | questions to the online AI |
-| Photos | yes | no, if Google acts for you | yes | App functionality | damage photo for the online AI |
-| Other user-generated content | yes | no | yes | App functionality | text of reports and requests |
+| Photos | yes | no, if Google acts for you | yes | App functionality | damage photo for the online AI, photo with a damage report |
+| Other user-generated content | yes | no | yes | App functionality | text of reports and requests, reported AI answers |
 | In-app search history | yes | yes, see below | yes | App functionality | place names typed in the map |
 | Crash logs, diagnostics | no | no | | | kept on the phone |
 | SMS, contacts, calendar, files, finance, browsing, ads ID | no | no | | | numbers of family members go only into the SMS network |
