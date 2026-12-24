@@ -143,8 +143,8 @@ class CloudData {
           refused.add(CloudPart.account);
           return result();
         }
-        await _auth.signOut();
       }
+      await _auth.signOut();
       return result();
     } catch (e) {
       debugPrint('[CloudData] stopped: ${e.runtimeType}');

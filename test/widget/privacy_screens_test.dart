@@ -53,7 +53,7 @@ void main() {
         [false, false]);
 
     // Going back is not an answer.
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect((await OnlineChoice.read()).coordinators, isNull);
     expect(find.text(l10n.trustAskTitle), findsOneWidget);
