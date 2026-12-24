@@ -41,7 +41,7 @@ void main() {
       isUser: false,
       path: GenerationPath.corpus,
     )));
-    expect(find.text('কোরপাস'), findsOneWidget);
+    expect(find.text('উৎস থেকে নেওয়া তথ্য'), findsOneWidget);
   });
 
   testWidgets('renders path chip for canned 999 fallback', (tester) async {
@@ -60,7 +60,7 @@ void main() {
     )));
     expect(find.text('ক্লাউড'), findsNothing);
     expect(find.text('ডিভাইস'), findsNothing);
-    expect(find.text('কোরপাস'), findsNothing);
+    expect(find.text('উৎস থেকে নেওয়া তথ্য'), findsNothing);
     expect(find.text('৯৯৯'), findsNothing);
   });
 

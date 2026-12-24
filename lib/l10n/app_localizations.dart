@@ -848,7 +848,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutDescription.
   ///
   /// In bn, this message translates to:
-  /// **'শঙ্গ্যোগ-এর সমস্ত নির্দেশিকা নিচের প্রতিষ্ঠিত উৎস থেকে সংগৃহীত ও যাচাইকৃত। অ্যাপ কখনো রোগ নির্ণয় করে না বা ওষুধ দেয় না — শুধু সাধারণ সহায়তা দেয়।'**
+  /// **'সংযোগ-এর নির্দেশিকা নিচের উৎস থেকে নেওয়া। কোনো স্বাস্থ্য পেশাদার এখনো এটি যাচাই করেননি। অ্যাপ রোগ নির্ণয় করে না, ওষুধও দেয় না। শুধু সাধারণ সহায়তা দেয়।'**
   String get aboutDescription;
 
   /// No description provided for @aboutEmergencyNote.
@@ -1517,12 +1517,6 @@ abstract class AppLocalizations {
   /// **'না'**
   String get triageNo;
 
-  /// No description provided for @triageViewCard.
-  ///
-  /// In bn, this message translates to:
-  /// **'কার্ড দেখুন'**
-  String get triageViewCard;
-
   /// No description provided for @triageCall999.
   ///
   /// In bn, this message translates to:
@@ -1766,7 +1760,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatPathCorpus.
   ///
   /// In bn, this message translates to:
-  /// **'কোরপাস'**
+  /// **'উৎস থেকে নেওয়া তথ্য'**
   String get chatPathCorpus;
 
   /// No description provided for @chatPathCanned.
@@ -1802,13 +1796,13 @@ abstract class AppLocalizations {
   /// No description provided for @meshSendMessageFailed.
   ///
   /// In bn, this message translates to:
-  /// **'মেসেজ পাঠানো যায়নি — পিয়ার সংযুক্ত আছে কিনা দেখুন'**
+  /// **'মেসেজ পাঠানো যায়নি। অন্য ফোনটি এখনো যুক্ত আছে কি না দেখুন।'**
   String get meshSendMessageFailed;
 
   /// No description provided for @meshSendMediaFailed.
   ///
   /// In bn, this message translates to:
-  /// **'মিডিয়া পাঠানো যায়নি — পিয়ার সংযুক্ত আছে কিনা দেখুন'**
+  /// **'ছবি বা রেকর্ডিং পাঠানো যায়নি। অন্য ফোনটি এখনো যুক্ত আছে কি না দেখুন।'**
   String get meshSendMediaFailed;
 
   /// No description provided for @meshCallTooltip.
@@ -2216,7 +2210,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminStatMesh.
   ///
   /// In bn, this message translates to:
-  /// **'মেশ পিয়ার'**
+  /// **'কাছের ফোন'**
   String get adminStatMesh;
 
   /// No description provided for @adminNoDevices.
@@ -3092,7 +3086,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminDashboardSubtitle.
   ///
   /// In bn, this message translates to:
-  /// **'মেশ পিয়ার এবং অভিযানের রিয়েল-টাইম অবস্থা'**
+  /// **'কাছের ফোন ও অভিযানের এখনকার অবস্থা'**
   String get adminDashboardSubtitle;
 
   /// No description provided for @adminQuickActions.
@@ -3410,7 +3404,7 @@ abstract class AppLocalizations {
   /// No description provided for @triageSummaryPrefix.
   ///
   /// In bn, this message translates to:
-  /// **'ট্রায়াজ:'**
+  /// **'জরুরি সহায়ক:'**
   String get triageSummaryPrefix;
 
   /// No description provided for @triageSummaryTime.
@@ -3470,7 +3464,7 @@ abstract class AppLocalizations {
   /// No description provided for @triageRouteNameRecovery.
   ///
   /// In bn, this message translates to:
-  /// **'রিকভারি পজিশন'**
+  /// **'রিকভারি পজিশন (পাশ ফিরিয়ে শুইয়ে দিন)'**
   String get triageRouteNameRecovery;
 
   /// No description provided for @triageRouteNameBurn.
@@ -3494,7 +3488,7 @@ abstract class AppLocalizations {
   /// No description provided for @triageSummarySos.
   ///
   /// In bn, this message translates to:
-  /// **'ট্রায়াজ: {route}\nসময়: {time}\nপ্রশ্ন: {count} (হ্যাঁ {yes} / না {no})'**
+  /// **'কী হয়েছে: {route}\nসময়: {time}\nপ্রশ্ন: {count} (হ্যাঁ {yes} / না {no})'**
   String triageSummarySos(
     String route,
     String time,
@@ -3506,7 +3500,7 @@ abstract class AppLocalizations {
   /// No description provided for @triageShareableSos.
   ///
   /// In bn, this message translates to:
-  /// **'ট্রায়াজ: {route}\nসময়: {time}\nপ্রশ্ন: {count} (হ্যাঁ {yes} / না {no})'**
+  /// **'কী হয়েছে: {route}\nসময়: {time}\nপ্রশ্ন: {count} (হ্যাঁ {yes} / না {no})'**
   String triageShareableSos(
     String route,
     String time,
@@ -3566,7 +3560,7 @@ abstract class AppLocalizations {
   /// No description provided for @modelSemanticTitle.
   ///
   /// In bn, this message translates to:
-  /// **'সেমান্টিক সার্চ (EmbeddingGemma)'**
+  /// **'অর্থ বুঝে খোঁজা (EmbeddingGemma)'**
   String get modelSemanticTitle;
 
   /// No description provided for @modelSemanticActive.
@@ -3590,7 +3584,7 @@ abstract class AppLocalizations {
   /// No description provided for @embedderInstallTitle.
   ///
   /// In bn, this message translates to:
-  /// **'সেমান্টিক সার্চ ইনস্টল করুন'**
+  /// **'অর্থ বুঝে খোঁজা ইনস্টল করুন'**
   String get embedderInstallTitle;
 
   /// No description provided for @embedderInstallBody.
@@ -3626,7 +3620,7 @@ abstract class AppLocalizations {
   /// No description provided for @embedderInstallSuccess.
   ///
   /// In bn, this message translates to:
-  /// **'সেমান্টিক সার্চ এখন চালু।'**
+  /// **'অর্থ বুঝে খোঁজা এখন চালু।'**
   String get embedderInstallSuccess;
 
   /// No description provided for @embedderInstallFailed.
@@ -4820,7 +4814,7 @@ abstract class AppLocalizations {
   /// Default insight body for offline AI
   ///
   /// In bn, this message translates to:
-  /// **'ইন্টারনেট ছাড়াই শঙ্গ্যোগ আপনার প্রশ্নের উত্তর দিতে পারে।'**
+  /// **'ইন্টারনেট ছাড়াই সংযোগ আপনার প্রশ্নের উত্তর দিতে পারে।'**
   String get insightOfflineBody;
 
   /// No description provided for @proximityAlertTitle.
@@ -7708,6 +7702,144 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'মোছা যায়নি। আবার চেষ্টা করুন।'**
   String get trustCrashDeleteFailed;
+
+  /// No description provided for @weatherCredit.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবহাওয়ার তথ্য: Open-Meteo.com'**
+  String get weatherCredit;
+
+  /// No description provided for @readyAll.
+  ///
+  /// In bn, this message translates to:
+  /// **'{total}টি কাজের সবই শেষ।'**
+  String readyAll(String total);
+
+  /// No description provided for @guideStart.
+  ///
+  /// In bn, this message translates to:
+  /// **'ধাপে ধাপে দেখান'**
+  String get guideStart;
+
+  /// No description provided for @guideStep.
+  ///
+  /// In bn, this message translates to:
+  /// **'ধাপ {num} / {total}'**
+  String guideStep(String num, String total);
+
+  /// No description provided for @guideDone.
+  ///
+  /// In bn, this message translates to:
+  /// **'হয়েছে'**
+  String get guideDone;
+
+  /// No description provided for @guideCant.
+  ///
+  /// In bn, this message translates to:
+  /// **'পারছি না'**
+  String get guideCant;
+
+  /// No description provided for @guideStuck.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ধাপটাই আবার চেষ্টা করুন। তবুও না পারলে এখনই ৯৯৯ এ কল করুন।'**
+  String get guideStuck;
+
+  /// No description provided for @guidePrevious.
+  ///
+  /// In bn, this message translates to:
+  /// **'আগের ধাপ'**
+  String get guidePrevious;
+
+  /// No description provided for @guideReadAgain.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবার পড়ে শোনান'**
+  String get guideReadAgain;
+
+  /// No description provided for @guideAll.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব ধাপ একসাথে'**
+  String get guideAll;
+
+  /// No description provided for @guideSoundOn.
+  ///
+  /// In bn, this message translates to:
+  /// **'শব্দ চালু করুন'**
+  String get guideSoundOn;
+
+  /// No description provided for @guideSoundOff.
+  ///
+  /// In bn, this message translates to:
+  /// **'শব্দ বন্ধ করুন'**
+  String get guideSoundOff;
+
+  /// No description provided for @guideContinued.
+  ///
+  /// In bn, this message translates to:
+  /// **'আগে যেখানে ছিলেন, সেখান থেকেই শুরু হলো।'**
+  String get guideContinued;
+
+  /// No description provided for @guideRestart.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রথম ধাপ থেকে শুরু'**
+  String get guideRestart;
+
+  /// No description provided for @guideEnd.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই কার্ডে আর ধাপ নেই।'**
+  String get guideEnd;
+
+  /// No description provided for @guideBeatStart.
+  ///
+  /// In bn, this message translates to:
+  /// **'তাল শুরু করুন'**
+  String get guideBeatStart;
+
+  /// No description provided for @guideBeatStop.
+  ///
+  /// In bn, this message translates to:
+  /// **'তাল থামান'**
+  String get guideBeatStop;
+
+  /// No description provided for @guideBeatRate.
+  ///
+  /// In bn, this message translates to:
+  /// **'কার্ডে লেখা: মিনিটে {rate} বার। এই তাল মিনিটে {beat} বার।'**
+  String guideBeatRate(String rate, String beat);
+
+  /// No description provided for @guideVoiceCheck.
+  ///
+  /// In bn, this message translates to:
+  /// **'লেখাটা ঠিক আছে কি না দেখুন, তারপর পাঠান চাপুন।'**
+  String get guideVoiceCheck;
+
+  /// No description provided for @guideMicStop.
+  ///
+  /// In bn, this message translates to:
+  /// **'শোনা থামান'**
+  String get guideMicStop;
+
+  /// No description provided for @guideStop.
+  ///
+  /// In bn, this message translates to:
+  /// **'থামান'**
+  String get guideStop;
+
+  /// No description provided for @guideStopped.
+  ///
+  /// In bn, this message translates to:
+  /// **'থামানো হয়েছে।'**
+  String get guideStopped;
+
+  /// No description provided for @guideAiWrote.
+  ///
+  /// In bn, this message translates to:
+  /// **'এআই লিখেছে। ভুল হতে পারে।'**
+  String get guideAiWrote;
 }
 
 class _AppLocalizationsDelegate

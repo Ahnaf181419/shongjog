@@ -118,7 +118,7 @@ class TriageState {
       final routeText = route == null
           ? _unknownLabel(l10n)
           : _routeNameBnL10n(route!, _fallbackL10n());
-      return 'ট্রায়াজ: $routeText\n'
+      return 'কী হয়েছে: $routeText\n'
           'সময়: $since\n'
           'প্রশ্ন: ${banglaNumber(answers.length)} '
           '(হ্যাঁ ${banglaNumber(yes)} / না ${banglaNumber(no)})';

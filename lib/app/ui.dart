@@ -274,3 +274,24 @@ class CallAction extends StatelessWidget {
     );
   }
 }
+
+/// A tick that settles into place: something that matters really happened.
+/// Still when the phone has animations turned off.
+class DoneTick extends StatelessWidget {
+  const DoneTick({super.key, required this.color, this.size = 28});
+
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0.6, end: 1),
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : ShongjogTheme.durSlow,
+        curve: Curves.easeOutBack,
+        builder: (_, scale, child) =>
+            Transform.scale(scale: scale, child: child),
+        child: Icon(Icons.check_circle_rounded, color: color, size: size),
+      );
+}

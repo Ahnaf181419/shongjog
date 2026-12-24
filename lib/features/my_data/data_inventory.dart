@@ -60,6 +60,7 @@ const dataKeys = <String, DataKey>{
   // An emergency going on right now; it ends within two days
   'sos_session': DataKey.stays('an SOS that is on'),
   'ask_ok': DataKey.stays('answers to "are you OK?"'),
+  'pref_guide_place': DataKey.stays('the open first-aid step, for an hour'),
 
   // Contacts
   'pref_custom_contacts': DataKey(DataGroup.contacts, String),

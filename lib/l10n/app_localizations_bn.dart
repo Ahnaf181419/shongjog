@@ -414,7 +414,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'শঙ্গ্যোগ-এর সমস্ত নির্দেশিকা নিচের প্রতিষ্ঠিত উৎস থেকে সংগৃহীত ও যাচাইকৃত। অ্যাপ কখনো রোগ নির্ণয় করে না বা ওষুধ দেয় না — শুধু সাধারণ সহায়তা দেয়।';
+      'সংযোগ-এর নির্দেশিকা নিচের উৎস থেকে নেওয়া। কোনো স্বাস্থ্য পেশাদার এখনো এটি যাচাই করেননি। অ্যাপ রোগ নির্ণয় করে না, ওষুধও দেয় না। শুধু সাধারণ সহায়তা দেয়।';
 
   @override
   String get aboutEmergencyNote =>
@@ -775,9 +775,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get triageNo => 'না';
 
   @override
-  String get triageViewCard => 'কার্ড দেখুন';
-
-  @override
   String get triageCall999 => '৯৯৯ কল করুন';
 
   @override
@@ -909,7 +906,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get chatPathDevice => 'ডিভাইস';
 
   @override
-  String get chatPathCorpus => 'কোরপাস';
+  String get chatPathCorpus => 'উৎস থেকে নেওয়া তথ্য';
 
   @override
   String get chatPathCanned => '৯৯৯';
@@ -930,11 +927,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get meshSendMessageFailed =>
-      'মেসেজ পাঠানো যায়নি — পিয়ার সংযুক্ত আছে কিনা দেখুন';
+      'মেসেজ পাঠানো যায়নি। অন্য ফোনটি এখনো যুক্ত আছে কি না দেখুন।';
 
   @override
   String get meshSendMediaFailed =>
-      'মিডিয়া পাঠানো যায়নি — পিয়ার সংযুক্ত আছে কিনা দেখুন';
+      'ছবি বা রেকর্ডিং পাঠানো যায়নি। অন্য ফোনটি এখনো যুক্ত আছে কি না দেখুন।';
 
   @override
   String get meshCallTooltip => 'ভয়েস কল';
@@ -1146,7 +1143,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminStatOffline => 'অফলাইন সেশন';
 
   @override
-  String get adminStatMesh => 'মেশ পিয়ার';
+  String get adminStatMesh => 'কাছের ফোন';
 
   @override
   String get adminNoDevices => 'কোনো সংযুক্ত ডিভাইস নেই';
@@ -1598,8 +1595,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminDashboardTitle => 'সিস্টেম সারসংক্ষেপ';
 
   @override
-  String get adminDashboardSubtitle =>
-      'মেশ পিয়ার এবং অভিযানের রিয়েল-টাইম অবস্থা';
+  String get adminDashboardSubtitle => 'কাছের ফোন ও অভিযানের এখনকার অবস্থা';
 
   @override
   String get adminQuickActions => 'দ্রুত অ্যাকশন';
@@ -1771,7 +1767,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get triageStateUnknown => 'অজানা';
 
   @override
-  String get triageSummaryPrefix => 'ট্রায়াজ:';
+  String get triageSummaryPrefix => 'জরুরি সহায়ক:';
 
   @override
   String get triageSummaryTime => 'সময়:';
@@ -1801,7 +1797,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get triageRouteNameSnakebite => 'সাপে কামড়';
 
   @override
-  String get triageRouteNameRecovery => 'রিকভারি পজিশন';
+  String get triageRouteNameRecovery =>
+      'রিকভারি পজিশন (পাশ ফিরিয়ে শুইয়ে দিন)';
 
   @override
   String get triageRouteNameBurn => 'গুরুতর পোড়া';
@@ -1820,7 +1817,7 @@ class AppLocalizationsBn extends AppLocalizations {
     String yes,
     String no,
   ) {
-    return 'ট্রায়াজ: $route\nসময়: $time\nপ্রশ্ন: $count (হ্যাঁ $yes / না $no)';
+    return 'কী হয়েছে: $route\nসময়: $time\nপ্রশ্ন: $count (হ্যাঁ $yes / না $no)';
   }
 
   @override
@@ -1831,7 +1828,7 @@ class AppLocalizationsBn extends AppLocalizations {
     String yes,
     String no,
   ) {
-    return 'ট্রায়াজ: $route\nসময়: $time\nপ্রশ্ন: $count (হ্যাঁ $yes / না $no)';
+    return 'কী হয়েছে: $route\nসময়: $time\nপ্রশ্ন: $count (হ্যাঁ $yes / না $no)';
   }
 
   @override
@@ -1863,7 +1860,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get modelSemanticTitle => 'সেমান্টিক সার্চ (EmbeddingGemma)';
+  String get modelSemanticTitle => 'অর্থ বুঝে খোঁজা (EmbeddingGemma)';
 
   @override
   String get modelSemanticActive => 'চালু';
@@ -1875,7 +1872,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get embedderInstallButton => 'ইনস্টল';
 
   @override
-  String get embedderInstallTitle => 'সেমান্টিক সার্চ ইনস্টল করুন';
+  String get embedderInstallTitle => 'অর্থ বুঝে খোঁজা ইনস্টল করুন';
 
   @override
   String get embedderInstallBody =>
@@ -1894,7 +1891,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get embedderInstallProgress => 'এমবেডার মডেল ডাউনলোড হচ্ছে…';
 
   @override
-  String get embedderInstallSuccess => 'সেমান্টিক সার্চ এখন চালু।';
+  String get embedderInstallSuccess => 'অর্থ বুঝে খোঁজা এখন চালু।';
 
   @override
   String embedderInstallFailed(String error) {
@@ -2542,7 +2539,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get insightOfflineBody =>
-      'ইন্টারনেট ছাড়াই শঙ্গ্যোগ আপনার প্রশ্নের উত্তর দিতে পারে।';
+      'ইন্টারনেট ছাড়াই সংযোগ আপনার প্রশ্নের উত্তর দিতে পারে।';
 
   @override
   String proximityAlertTitle(String type) {
@@ -4231,4 +4228,81 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get trustCrashDeleteFailed => 'মোছা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get weatherCredit => 'আবহাওয়ার তথ্য: Open-Meteo.com';
+
+  @override
+  String readyAll(String total) {
+    return '$totalটি কাজের সবই শেষ।';
+  }
+
+  @override
+  String get guideStart => 'ধাপে ধাপে দেখান';
+
+  @override
+  String guideStep(String num, String total) {
+    return 'ধাপ $num / $total';
+  }
+
+  @override
+  String get guideDone => 'হয়েছে';
+
+  @override
+  String get guideCant => 'পারছি না';
+
+  @override
+  String get guideStuck =>
+      'এই ধাপটাই আবার চেষ্টা করুন। তবুও না পারলে এখনই ৯৯৯ এ কল করুন।';
+
+  @override
+  String get guidePrevious => 'আগের ধাপ';
+
+  @override
+  String get guideReadAgain => 'আবার পড়ে শোনান';
+
+  @override
+  String get guideAll => 'সব ধাপ একসাথে';
+
+  @override
+  String get guideSoundOn => 'শব্দ চালু করুন';
+
+  @override
+  String get guideSoundOff => 'শব্দ বন্ধ করুন';
+
+  @override
+  String get guideContinued => 'আগে যেখানে ছিলেন, সেখান থেকেই শুরু হলো।';
+
+  @override
+  String get guideRestart => 'প্রথম ধাপ থেকে শুরু';
+
+  @override
+  String get guideEnd => 'এই কার্ডে আর ধাপ নেই।';
+
+  @override
+  String get guideBeatStart => 'তাল শুরু করুন';
+
+  @override
+  String get guideBeatStop => 'তাল থামান';
+
+  @override
+  String guideBeatRate(String rate, String beat) {
+    return 'কার্ডে লেখা: মিনিটে $rate বার। এই তাল মিনিটে $beat বার।';
+  }
+
+  @override
+  String get guideVoiceCheck =>
+      'লেখাটা ঠিক আছে কি না দেখুন, তারপর পাঠান চাপুন।';
+
+  @override
+  String get guideMicStop => 'শোনা থামান';
+
+  @override
+  String get guideStop => 'থামান';
+
+  @override
+  String get guideStopped => 'থামানো হয়েছে।';
+
+  @override
+  String get guideAiWrote => 'এআই লিখেছে। ভুল হতে পারে।';
 }
