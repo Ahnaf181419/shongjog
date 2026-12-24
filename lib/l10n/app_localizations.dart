@@ -7504,6 +7504,18 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'এআই লিখেছে। ভুল হতে পারে।'**
   String get guideAiWrote;
+
+  /// No description provided for @answerNotFound.
+  ///
+  /// In bn, this message translates to:
+  /// **'এটি অ্যাপের যাচাই করা তথ্যে নেই। জরুরি হলে ৯৯৯ এ কল করুন, অথবা প্রাথমিক চিকিৎসার কার্ড দেখুন।'**
+  String get answerNotFound;
+
+  /// No description provided for @answerCardLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রাথমিক চিকিৎসার কার্ড'**
+  String get answerCardLabel;
 }
 
 class _AppLocalizationsDelegate

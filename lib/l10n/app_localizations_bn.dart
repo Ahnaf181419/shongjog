@@ -4111,4 +4111,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get guideAiWrote => 'এআই লিখেছে। ভুল হতে পারে।';
+
+  @override
+  String get answerNotFound =>
+      'এটি অ্যাপের যাচাই করা তথ্যে নেই। জরুরি হলে ৯৯৯ এ কল করুন, অথবা প্রাথমিক চিকিৎসার কার্ড দেখুন।';
+
+  @override
+  String get answerCardLabel => 'প্রাথমিক চিকিৎসার কার্ড';
 }

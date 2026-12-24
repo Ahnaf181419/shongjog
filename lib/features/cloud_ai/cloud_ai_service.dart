@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../../core/connectivity_provider.dart';
 import '../rag/persona_loader.dart';
+import '../../rag/answer_text.dart';
 import '../../rag/types.dart';
 import 'api_key_ring.dart';
 
@@ -30,11 +31,10 @@ import 'api_key_ring.dart';
 /// quota of zero. All three models below were verified live against the
 /// project's own keys before being set here.
 ///
-/// **Role in the chat chain.** Cloud AI is Tier-1 of `ChatRepository`'s
-/// answer chain on connected devices (Cloud → On-device Gemma → Corpus →
-/// canned "৯৯৯"). The on-device Gemma 4 E2B/E4B in `modelManager` is the
-/// offline primary — this service never touches it. The full tier policy
-/// lives in `docs/prd.md` §13.
+/// **Role in the chat chain.** Cloud AI writes the text under the verified
+/// answer in `ChatRepository` on connected devices. The on-device Gemma 4
+/// E2B/E4B in `modelManager` does it offline; this service never touches it.
+/// The full tier policy lives in `docs/prd.md` §13.
 class CloudAiService {
   static const String primaryModelId = 'gemini-3.1-flash-lite';
   static const String fallbackModelId = 'gemini-3.1-flash-lite-preview';
@@ -82,11 +82,27 @@ class CloudAiService {
 
   Future<bool> get isOnline async => connectivityProvider.isOnline;
 
+  /// [onText] gets the whole text so far, each time more arrives. It starts
+  /// again from the beginning when the next model takes over. The last-resort
+  /// model never reports here, because its notes come before its answer.
+  ///
+  /// Completing [abort] closes the connection and starts no other attempt.
   Future<String> generateWithHistory({
     required String userMessage,
     required List<ChatTurn> history,
     String? locale,
+    void Function(String soFar)? onText,
+    Future<void>? abort,
   }) async {
+    var aborted = false;
+    unawaited(abort?.then((_) => aborted = true));
+    Future<String?> attempt(String modelId, List<Map<String, Object?>> contents,
+        String systemInstruction) async {
+      if (aborted) throw CloudAiUnavailableException('Stopped');
+      return _generate(modelId, contents, systemInstruction,
+          onText: _isGemma(modelId) ? null : onText, abort: abort);
+    }
+
     // Defense in depth: ChatRepository already gates on connectivity, but a
     // direct caller in airplane mode should fail fast, not after a 10s
     // timeout per model in the chain.
@@ -123,7 +139,7 @@ class CloudAiService {
     //    full lap of four keys costs far less than one 10s timeout.
     while (true) {
       try {
-        final text = await _generate(primaryModelId, contents, systemInstruction);
+        final text = await attempt(primaryModelId, contents, systemInstruction);
         if (text != null) return text;
         break; // reached the model but got nothing usable — try the fallback
       } catch (e) {
@@ -143,7 +159,7 @@ class CloudAiService {
           debugPrint('All keys rate limited, retrying in 2s...');
           await Future.delayed(const Duration(seconds: 2));
           try {
-            final retry = await _generate(primaryModelId, contents, systemInstruction);
+            final retry = await attempt(primaryModelId, contents, systemInstruction);
             if (retry != null) return retry;
           } catch (retryError) {
             debugPrint('Retry failed: $retryError');
@@ -155,7 +171,7 @@ class CloudAiService {
 
     // 2. Auto-switch to fallback model, on whichever key we ended up holding.
     try {
-      final text = await _generate(fallbackModelId, contents, systemInstruction);
+      final text = await attempt(fallbackModelId, contents, systemInstruction);
       if (text != null) return text;
       debugPrint('Fallback ($fallbackModelId) returned nothing usable');
     } catch (e) {
@@ -164,12 +180,14 @@ class CloudAiService {
 
     // 3. Both Gemini models are gone. Gemma is slow and only sometimes
     //    salvageable, but the alternative at this point is no answer at all.
-    return _generateOrThrow(
-      lastResortModelId,
-      contents,
-      _lastResortFallback(locale),
-      locale,
-    );
+    try {
+      final text =
+          await attempt(lastResortModelId, contents, systemInstruction);
+      if (text != null) return text;
+    } catch (e) {
+      debugPrint('Last-resort model ($lastResortModelId) also failed: $e');
+    }
+    throw CloudAiUnavailableException();
   }
 
   Future<String> generate(String prompt, {String? locale}) async {
@@ -178,15 +196,6 @@ class CloudAiService {
       history: const [],
       locale: locale,
     );
-  }
-
-  /// Localized last-resort string for the cloud tier when every model
-  /// returns nothing usable.
-  static String _lastResortFallback(String? locale) {
-    if (locale != null && locale.toLowerCase().startsWith('bn')) {
-      return 'কোনো উত্তর পাওয়া যায়নি।';
-    }
-    return 'No answer available.';
   }
 
   /// Whether [e] means *this key* is finished, as opposed to the request
@@ -320,9 +329,12 @@ class CloudAiService {
   Future<String?> _generate(
     String modelId,
     List<Map<String, Object?>> contents,
-    String systemInstruction,
-  ) async {
-    final uri = Uri.parse('$_baseUrl/models/$modelId:generateContent');
+    String systemInstruction, {
+    void Function(String soFar)? onText,
+    Future<void>? abort,
+  }) async {
+    final uri = Uri.parse('$_baseUrl/models/$modelId:'
+        '${onText == null ? 'generateContent' : 'streamGenerateContent?alt=sse'}');
     final body = jsonEncode({
       'contents': contents,
       'systemInstruction': {
@@ -338,54 +350,83 @@ class CloudAiService {
       },
     });
 
-    final response = await _http
-        .post(uri, headers: {
-          'x-goog-api-key': _keys.activeKey,
-          'Content-Type': 'application/json',
-        }, body: body)
-        .timeout(timeoutFor(modelId));
-
-    if (response.statusCode >= 400) {
-      throw Exception('HTTP ${response.statusCode}: ${response.body}');
+    // Ends the connection on Stop, on a timeout and when we are done, so
+    // nothing keeps downloading unseen.
+    final close = Completer<void>();
+    void end() {
+      if (!close.isCompleted) close.complete();
     }
 
-    final json = jsonDecode(response.body) as Map<String, Object?>;
-    // Raw bodies can contain user medical queries — never log in release.
-    if (kDebugMode) debugPrint('RAW[$modelId]: ${response.body}');
+    unawaited(abort?.then((_) => end()));
+    final request =
+        http.AbortableRequest('POST', uri, abortTrigger: close.future)
+          ..headers.addAll({
+            'x-goog-api-key': _keys.activeKey,
+            'Content-Type': 'application/json',
+          })
+          ..body = body;
 
-    final text = _extractText(json);
-    if (text == null) return null;
+    final text = StringBuffer();
+    String? finish;
+    void take(Object? json) {
+      if (json is! Map<String, Object?>) return;
+      text.write(_extractText(json) ?? '');
+      finish = _finishReason(json) ?? finish;
+    }
+
+    var streamed = false;
+    try {
+      final limit = timeoutFor(modelId);
+      final response = await _http.send(request).timeout(limit);
+      final plain = StringBuffer();
+      // The limit now is for silence between two pieces, not for the whole.
+      final lines = response.stream
+          .timeout(limit)
+          .transform(utf8.decoder)
+          .transform(const LineSplitter());
+      await for (final line in lines) {
+        if (onText == null || !line.startsWith('data:')) {
+          plain.writeln(line);
+          continue;
+        }
+        streamed = true;
+        take(jsonDecode(line.substring(5)));
+        if (text.isNotEmpty) onText(text.toString());
+      }
+      if (response.statusCode >= 400) {
+        throw Exception('HTTP ${response.statusCode}: $plain');
+      }
+      if (!streamed) take(jsonDecode(plain.toString()));
+    } finally {
+      end();
+    }
+
+    // Anything but a normal end (length limit, safety stop, lost connection)
+    // may have cut a sentence in half.
+    final whole = finish == 'STOP' || (finish == null && !streamed);
+    final answer = whole ? text.toString() : completeSentences('$text');
+    if (answer.trim().isEmpty) return null;
 
     // Models without thinkingConfig support leak their planning notes into
     // the answer, so recover the answer alone. A null here means the
     // scratchpad could not be separated out, and the caller falls through to
     // the fallback model — never show the user raw reasoning.
     if (!supportsThinkingConfig(modelId)) {
-      final cleaned = stripGemmaReasoning(text);
+      final cleaned = stripGemmaReasoning(answer);
       if (cleaned == null) {
         debugPrint('[$modelId] reasoning scratchpad unrecoverable — '
             'falling through to fallback model');
       }
       return cleaned;
     }
-    return text;
+    return answer;
   }
 
-  Future<String> _generateOrThrow(
-    String modelId,
-    List<Map<String, Object?>> contents, [
-    String fallback = 'No answer available.',
-    String? locale,
-  ]) async {
-    final persona = await loadPersona(locale);
-    final systemInstruction = persona.systemInstruction;
-    try {
-      final text = await _generate(modelId, contents, systemInstruction);
-      return text ?? fallback;
-    } catch (e) {
-      debugPrint('Last-resort model ($modelId) also failed: $e');
-      throw CloudAiUnavailableException();
-    }
+  static String? _finishReason(Map<String, Object?> json) {
+    final candidates = json['candidates'];
+    if (candidates is! List || candidates.isEmpty) return null;
+    return (candidates.first as Map<String, Object?>)['finishReason']
+        as String?;
   }
 
   static String? _extractText(Map<String, Object?> json) {

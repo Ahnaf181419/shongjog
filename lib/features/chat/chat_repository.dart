@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
 
 import '../../knowledge/kb_loader.dart';
+import '../../rag/answer_text.dart';
 import '../../rag/embedding_retriever.dart';
 import '../../rag/prompt_builder.dart';
 import '../../rag/rumour_checker.dart';
@@ -20,22 +21,101 @@ import '../shelter/shelter_tool_dispatcher.dart';
 import '../shelter/shelter_tool_result_formatter.dart';
 import 'local_llm.dart';
 
-/// Orchestrates a single RAG query via a connectivity-gated tier chain:
+/// Text the app can vouch for: a sourced passage or a first-aid card, word
+/// for word.
+class VerifiedAnswer {
+  VerifiedAnswer.of(Chunk chunk, String localeCode)
+      : text = chunk.displayText(localeCode),
+        title = chunk.displayTitle(localeCode),
+        source = chunk.isCard ? null : chunk.source,
+        cardId = chunk.cardId;
+
+  final String text;
+
+  /// The card's title; empty for a passage.
+  final String title;
+
+  /// Who published the passage. Null for a first-aid card: cards have no
+  /// source on record, and the screen must not suggest one.
+  final String? source;
+
+  /// Set when [text] is a first-aid card, so the screen can open it.
+  final String? cardId;
+
+  bool get isCard => cardId != null;
+
+  /// What to call it in a list: the title, or the words a passage puts
+  /// before its first colon.
+  String get heading => title.isNotEmpty ? title : text.split(':').first;
+}
+
+enum AiState {
+  /// No AI text, and none is being written.
+  none,
+  writing,
+  done,
+
+  /// The connection or the length limit cut it short; [ChatAnswer.ai] holds
+  /// the complete sentences received until then.
+  cut,
+}
+
+/// What the screen shows for one question, from top to bottom: 999 first if
+/// [emergency], then [verified] (or "not in the verified information" if
+/// [notFound]), then [shelters], then [ai] with its AI label.
+class ChatAnswer {
+  const ChatAnswer({
+    this.emergency = false,
+    this.verified,
+    this.others = const [],
+    this.shelters,
+    this.ai = '',
+    this.aiPath,
+    this.aiState = AiState.none,
+  });
+
+  final bool emergency;
+  final VerifiedAnswer? verified;
+
+  /// Up to two more verified texts that also match, for "did you mean". The
+  /// search does not always put the right one first.
+  final List<VerifiedAnswer> others;
+
+  /// The nearest shelters, computed on the phone. Null unless asked for.
+  final String? shelters;
+
+  /// Written by AI. Never carries a source badge.
+  final String ai;
+  final GenerationPath? aiPath;
+  final AiState aiState;
+
+  /// Show `answerNotFound`, the 999 button and the way to the cards.
+  bool get notFound => verified == null && shelters == null;
+
+  ChatAnswer _with({
+    String? shelters,
+    String? ai,
+    GenerationPath? aiPath,
+    AiState? aiState,
+  }) =>
+      ChatAnswer(
+        emergency: emergency,
+        verified: verified,
+        others: others,
+        shelters: shelters ?? this.shelters,
+        ai: ai ?? this.ai,
+        aiPath: aiPath ?? this.aiPath,
+        aiState: aiState ?? this.aiState,
+      );
+}
+
+/// Answers one question. The verified text comes first and needs nothing but
+/// the phone; AI text may follow under it.
 ///
-/// TIER 1: Cloud AI — tried when `cloudAi != null` AND the device is online.
-/// TIER 2: On-device Gemma 4 (E2B/E4B) — offline fallback; also tried when
-///         online but Cloud has no key / fails / times out.
-/// TIER 3: RAG corpus — always available.
-/// TIER 4: Canned "৯৯৯" message — absolute last resort.
-///
-/// Cloud is tried first on connected devices because it answers faster
-/// (~2.5s vs. ~5-10s cold-start for on-device Gemma, plus 30-90s per
-/// generation) and produces higher-quality, non-degenerate responses. The
-/// on-device model is still the offline thesis of the app — it is the
-/// safety net when the network is down, when no API key is configured, or
-/// when Cloud AI fails (quota spent, key blocked, request times out).
-///
-/// See `docs/prd.md` §13 for the corresponding policy statement.
+/// AI order: cloud when online (faster and better), otherwise the on-device
+/// model. AI is only asked when there is verified text to work from, or when
+/// the question is clearly small talk. A health question the app has no
+/// verified text for gets no AI advice.
 class ChatRepository {
   final KnowledgeBase kb;
 
@@ -80,178 +160,190 @@ class ChatRepository {
   });
 
 
-  /// Run a full query and return the Bangla answer without throwing exceptions
-  /// to the UI. It gracefully falls back through the tiers.
+  /// The answer to [query], updated as more of it arrives. The first event
+  /// comes from the phone alone, before any network, model or GPS. The stream
+  /// closes when nothing more will come.
   ///
-  /// [history] is the prior conversation turns (oldest first).
-  ///
-  /// [onSource] receives the provenance of the answer — the `source` of the
-  /// top retrieval hit (e.g. "WHO") that grounded the prompt (corpus/device)
-  /// or supplied the retrieval context to the cloud prompt. Null when the
-  /// answer has no grounded provenance (canned fallback, empty retrieval,
-  /// shelter tool path). Called exactly once, just before the answer is
-  /// returned, mirroring [onPath].
-  Future<String> ask(Locale? locale,
+  /// Stop = cancel the subscription. That ends the cloud request or the
+  /// on-device generation; the last event stays valid.
+  Stream<ChatAnswer> answer(
+    Locale? locale,
+    String query, {
+    List<ChatTurn> history = const [],
+  }) {
+    final stop = Completer<void>();
+    // Not an async* generator: one that waits on a dead connection cannot be
+    // cancelled.
+    late final StreamController<ChatAnswer> out;
+    out = StreamController<ChatAnswer>(
+      onListen: () async {
+        try {
+          await _answer(locale, query, history, out.add, stop);
+        } catch (e) {
+          debugPrint('[ChatRepo] AI part failed: ${e.runtimeType}');
+        } finally {
+          unawaited(out.close());
+        }
+      },
+      onCancel: () {
+        if (!stop.isCompleted) stop.complete();
+      },
+    );
+    return out.stream;
+  }
+
+  Future<void> _answer(
+    Locale? locale,
+    String query,
+    List<ChatTurn> history,
+    void Function(ChatAnswer) emit,
+    Completer<void> stop,
+  ) async {
+    final localeCode = locale?.languageCode ?? 'bn';
+    final hits = _search(query, history);
+    final found = [for (final h in hits) VerifiedAnswer.of(h.chunk, localeCode)];
+    var answer = ChatAnswer(
+      emergency:
+          UrgencyClassifier.classify(query).level == UrgencyLevel.critical ||
+              kb.keywordRetriever.isEmergency(query),
+      verified: found.firstOrNull,
+      others: found.skip(1).toList(),
+    );
+    void show(ChatAnswer next) {
+      answer = next;
+      if (!stop.isCompleted) emit(next);
+    }
+
+    show(answer);
+
+    // Never AI for this one: it would make shelters up.
+    if (ShelterIntentDetector.isShelterQuery(query)) {
+      final shelters = await _nearestShelters(query, localeCode);
+      if (shelters != null) show(answer._with(shelters: shelters));
+      return;
+    }
+    if (hits.isEmpty && !kb.keywordRetriever.isSmallTalk(query)) return;
+
+    final persona = await loadPersona(locale?.languageCode);
+    final household = await _loadHousehold();
+    final context = await _aiContext(query, hits, localeCode);
+    final guard = hits.isEmpty ? kNotVerifiedGuard : kVerifiedShownGuard;
+
+    if (cloudAi != null && !stop.isCompleted && await cloudAi!.isOnline) {
+      show(answer._with(aiPath: GenerationPath.cloud, aiState: AiState.writing));
+      try {
+        final message = buildUserMessage(
+          query: query,
+          hits: context,
+          persona: persona,
+          localeCode: localeCode,
+          household: await _cloudMayUseHousehold() ? household : null,
+        );
+        final text = await cloudAi!.generateWithHistory(
+          userMessage: '$guard\n\n$message',
+          history: history,
+          locale: locale?.languageCode,
+          abort: stop.future,
+          onText: (soFar) => show(answer._with(ai: completeSentences(soFar))),
+        );
+        show(answer._with(ai: text, aiState: AiState.done));
+        return;
+      } catch (e) {
+        debugPrint('[ChatRepo] cloud failed: ${e.runtimeType}');
+        if (answer.ai.isNotEmpty) {
+          show(answer._with(aiState: AiState.cut));
+          return;
+        }
+      }
+    }
+
+    final llm = model;
+    if (llm != null &&
+        !stop.isCompleted &&
+        (llm.isReady || await llm.isAnyOnDisk())) {
+      show(
+          answer._with(aiPath: GenerationPath.device, aiState: AiState.writing));
+      final isRumour =
+          await isRumourQuery(query, locale: locale?.languageCode);
+      final prompt = isRumour
+          ? buildRumourCheckPrompt(
+              query: query, hits: context, history: history, locale: localeCode)
+          : buildPrompt(
+              query: query,
+              hits: context,
+              history: history,
+              persona: persona,
+              localeCode: localeCode,
+              household: household,
+            );
+      final guarded = '$guard\n\n$prompt';
+      llm.setThinkingMode(UrgencyClassifier.classify(query).enableThinking);
+      try {
+        if (stop.isCompleted) return;
+        unawaited(stop.future.then((_) => llm.stop(guarded)));
+        final raw = await llm.generate(guarded);
+        // The engine does not say whether it ran into its length limit, so an
+        // unfinished last sentence is dropped. Empty means only control
+        // tokens came out.
+        final text = withoutCutOff(truncateAtTurnMarker(raw));
+        if (text.trim().isNotEmpty) {
+          show(answer._with(ai: text, aiState: AiState.done));
+          return;
+        }
+      } catch (e) {
+        debugPrint('[ChatRepo] device model failed: ${e.runtimeType}');
+      }
+    }
+    if (answer.aiState == AiState.writing) {
+      show(ChatAnswer(
+          emergency: answer.emergency,
+          verified: answer.verified,
+          others: answer.others));
+    }
+  }
+
+  /// One text for callers that cannot show an answer in parts: the shelters,
+  /// else the verified text (at once, AI is not waited for), else that nothing
+  /// verified was found, with any AI text after it.
+  Future<String> ask(
+    Locale? locale,
     String userQuery, {
     List<ChatTurn> history = const [],
     void Function(GenerationPath path)? onPath,
     void Function(String? source)? onSource,
   }) async {
-    // ── Option 1: conversational shelter search ─────────────────────
-    // If the query looks shelter-shaped AND we have shelters + a user
-    // location, answer it with the pure-Dart haversine ranker and the
-    // Bangla map-result formatter — no model involved at any point.
-    //
-    // This runs before every other tier because it is both the fastest
-    // path (microseconds, no inference, no network) and the most
-    // reliable: nothing here can time out, hallucinate, or come back
-    // empty. Falls through on any failure.
-    if (ShelterIntentDetector.isShelterQuery(userQuery) &&
-        shelterProvider != null &&
-        userLocationProvider != null) {
-      try {
-        final shelterAnswer = await _tryShelterToolPath(userQuery, locale: locale);
-        if (shelterAnswer != null) {
-          if (onPath != null) onPath(GenerationPath.device);
-          if (onSource != null) onSource(null);
-          return shelterAnswer;
-        }
-      } catch (e) {
-        debugPrint('[ChatRepo/ShelterPath] failed, falling through: $e');
-      }
+    var last = const ChatAnswer();
+    final waitForShelters = ShelterIntentDetector.isShelterQuery(userQuery);
+    await for (last in answer(locale, userQuery, history: history)) {
+      if (last.verified != null && !waitForShelters) break;
     }
-
-    final localeCode = locale?.languageCode ?? 'bn';
-    final hits = await _retrieve(userQuery, localeCode: localeCode);
-    // Provenance of whichever tier ends up answering: the source of the
-    // chunk that grounded the prompt / the corpus answer itself. Null when
-    // retrieval found nothing (cloud/device may still answer ungrounded).
-    final topSource = hits.isEmpty ? null : hits.first.chunk.source;
-
-    // Persona bundle — load once per `ask()`. Source of truth for the
-    // chat-tier chain's prompt text lives in assets/prompts/persona.json
-    // via lib/features/rag/persona_loader.dart.
-    final persona = await loadPersona(locale?.languageCode);
-
-    // Household facts — also once per `ask()`, feeding the personalized
-    // context block in both prompt builders.
-    final household = await _loadHousehold();
-
-    // TIER 1: Cloud AI — primary when `cloudAi` is configured and the device
-    // is online. We check `isOnline` here (not just key availability) so a
-    // phone in airplane mode skips Cloud entirely and goes straight to
-    // on-device Gemma — no wasted 10s timeout per model in the fallback chain.
-    if (cloudAi != null && await cloudAi!.isOnline) {
-      debugPrint('[ChatRepo/Tier1] cloud path entered for q="${userQuery.substring(0, userQuery.length.clamp(0, 40))}…"');
-      try {
-        final userMessage = buildUserMessage(
-          query: userQuery,
-          hits: hits,
-          persona: persona,
-          localeCode: localeCode,
-          household: await _cloudMayUseHousehold() ? household : null,
-        );
-        final answer = await cloudAi!.generateWithHistory(
-          userMessage: userMessage,
-          history: history,
-          locale: locale?.languageCode,
-        );
-        debugPrint('[ChatRepo/Tier1] cloud path success len=${answer.length}');
-        if (onPath != null) onPath(GenerationPath.cloud);
-        if (onSource != null) onSource(topSource);
-        return answer;
-      } catch (e, st) {
-        debugPrint('[ChatRepo/Tier1] cloud path FAILED: $e');
-        debugPrint('[ChatRepo/Tier1] stack: $st');
-        // Silent fallthrough to the on-device tier. Better UX than a hard
-        // error bubble — the user gets *something* useful and can retry or
-        // call 999.
-      }
+    final verified = last.shelters == null ? last.verified : null;
+    onPath?.call(last.notFound
+        ? last.aiPath ?? GenerationPath.canned
+        : GenerationPath.corpus);
+    onSource?.call(verified?.source);
+    if (last.shelters != null) return last.shelters!;
+    if (verified != null) {
+      return [verified.title, verified.text]
+          .where((s) => s.isNotEmpty)
+          .join('\n');
     }
-
-    // TIER 2: On-device Gemma 4 (E2B/E4B) — offline fallback. Reached when
-    // Cloud has no key, the device is offline, or Cloud failed above.
-    // Route rumour-check queries through a dedicated prompt that asks
-    // the model to verify the claim against the corpus.
-    final isRumour = await isRumourQuery(userQuery, locale: locale?.languageCode);
-    final prompt = isRumour
-        ? buildRumourCheckPrompt(
-            query: userQuery, hits: hits, history: history, locale: localeCode)
-        : buildPrompt(
-            query: userQuery,
-            hits: hits,
-            history: history,
-            persona: persona,
-            localeCode: localeCode,
-            household: household,
-          );
-
-    // Adaptive thinking mode — classify urgency before generation.
-    // Critical emergencies get thinking OFF (reflex, max speed); complex
-    // queries get thinking ON (deliberation).
-    final urgency = UrgencyClassifier.classify(userQuery);
-    model?.setThinkingMode(urgency.enableThinking);
-
-    if (model != null) {
-      // Tagged logging for runtime triage — `debugPrint` is filtered out
-      // in release by default; consumers can enable `-v` or wire
-      // `debugPrint` into a file logger to read these on a phone.
-      debugPrint('[ChatRepo/Tier2] entered for q="${userQuery.substring(0, userQuery.length.clamp(0, 40))}…" isReady=${model!.isReady}');
-      try {
-        final shouldTryDevice = model!.isReady || await model!.isAnyOnDisk();
-        debugPrint('[ChatRepo/Tier2] shouldTryDevice=$shouldTryDevice');
-        if (shouldTryDevice) {
-          final rawAnswer = await model!.generate(prompt);
-          // Post-process: the SDK has no stopStrings API on the
-          // .litertlm path, so after a valid answer the model can
-          // emit a second "User:" turn and start rambling. Truncate
-          // at the first turn-marker artifact.
-          final answer = ChatRepository.truncateAtTurnMarker(rawAnswer);
-          // A cleaned-to-nothing answer means the model produced only
-          // control tokens (e.g. a `<|channel|>thought …` leak starting at
-          // index 0, which truncateAtTurnMarker correctly cuts entirely).
-          // Returning it here would render a blank bubble and look like a
-          // crash. Fall through to the corpus instead — a grounded corpus
-          // answer is strictly better than empty.
-          if (answer.trim().isEmpty) {
-            debugPrint(
-                '[ChatRepo/Tier2] device path produced no usable text '
-                '(raw ${rawAnswer.length} chars, all control tokens) '
-                '— falling through to corpus');
-          } else {
-            debugPrint('[ChatRepo/Tier2] device path success len=${answer.length} (raw ${rawAnswer.length})');
-            if (onPath != null) onPath(GenerationPath.device);
-            if (onSource != null) onSource(topSource);
-            return answer;
-          }
-        }
-      } catch (e, st) {
-        debugPrint('[ChatRepo/Tier2] device path FAILED: $e');
-        debugPrint('[ChatRepo/Tier2] stack: $st');
-        // Fall through to the corpus tier. Silently degrading is better
-        // UX than a hard error bubble — the user gets *something* useful
-        // and can retry or call 999.
-      }
-    }
-
-    // TIER 3: RAG corpus (always available)
-    if (hits.isNotEmpty) {
-      if (onPath != null) onPath(GenerationPath.corpus);
-      if (onSource != null) onSource(hits.first.chunk.source);
-      return hits.first.chunk.displayText(localeCode);
-    }
-
-    // Absolute fallback — localized via ARB.
-    if (onPath != null) onPath(GenerationPath.canned);
-    if (onSource != null) onSource(null);
-    final code = locale?.languageCode ?? 'bn';
-    final l10n = await AppLocalizations.delegate.load(Locale(code));
-    return l10n.chatNoAnswer;
+    final l10n = await AppLocalizations.delegate
+        .load(Locale(locale?.languageCode ?? 'bn'));
+    return [l10n.answerNotFound, if (last.ai.isNotEmpty) last.ai].join('\n\n');
   }
 
-  /// Household facts for the personalized prompt block. Never throws and
-  /// never blocks: any failure means "no household context", and the
-  /// answer proceeds unpersonalized.
+  /// The passages and cards that answer [query]. "How much for a child?" says
+  /// nothing by itself, so a question made only of words the passages know is
+  /// tried again together with the one before it.
+  List<RetrievalHit> _search(String query, List<ChatTurn> history) {
+    final search = kb.keywordRetriever;
+    final hits = search.topK(query);
+    if (hits.isNotEmpty || !search.knowsAllWords(query)) return hits;
+    final before = history.where((t) => t.isUser).lastOrNull;
+    return before == null ? hits : search.topK('${before.text} $query');
+  }
+
   /// Names, ages and illnesses leave the phone only if the user switched it
   /// on in Settings. Any doubt means no.
   static Future<bool> _cloudMayUseHousehold() async {
@@ -263,85 +355,68 @@ class ChatRepository {
     }
   }
 
+  /// Any failure means "no household context"; the answer goes on without it.
   Future<HouseholdProfile?> _loadHousehold() async {
     try {
       return await (householdProvider ?? HouseholdStore.load)();
     } catch (e) {
-      debugPrint('[ChatRepo/Household] load failed, answering without it: $e');
+      debugPrint('[ChatRepo] household not loaded: ${e.runtimeType}');
       return null;
     }
   }
 
-  /// Retrieve relevant chunks: semantic-first when an embedder is wired,
-  /// keyword fallback otherwise (and on any embedding failure — a broken
-  /// embedder must never take the corpus path down with it).
-  Future<List<RetrievalHit>> _retrieve(String query, {String localeCode = 'bn'}) async {
+  /// What the AI may work from: the verified text the person sees, then up to
+  /// two more passages. The embedder, where there is one, only helps to choose
+  /// those two; it never decides what is shown as verified.
+  Future<List<RetrievalHit>> _aiContext(
+      String query, List<RetrievalHit> hits, String localeCode) async {
     final semantic = embedding;
-    // The on-device embedding index is bn-only; only the keyword retriever
-    // is locale-aware today. Skip the embedding path in en mode.
-    if (semantic != null && localeCode != 'en') {
-      try {
-        if (await semantic.ensureIndex()) {
-          final hits = await semantic.topK(query, k: 3);
-          if (hits.isNotEmpty) return hits;
+    // The embedding index holds only the Bangla text.
+    if (hits.isEmpty || semantic == null || localeCode == 'en') return hits;
+    try {
+      if (await semantic.ensureIndex()) {
+        final shown = hits.first.chunk.id;
+        final more = await semantic.topK(query, k: 3);
+        if (more.isNotEmpty) {
+          return [
+            hits.first,
+            ...more.where((h) => h.chunk.id != shown).take(2),
+          ];
         }
-      } catch (e) {
-        debugPrint(
-            '[ChatRepo/Embedding] semantic retrieval failed, falling back to keywords: $e');
       }
+    } catch (e) {
+      debugPrint('[ChatRepo] embedder failed, keyword hits only: '
+          '${e.runtimeType}');
     }
-    final keywordHits =
-        kb.keywordRetriever.topK(query, k: 5, localeCode: localeCode);
-    return keywordHits.take(3).toList();
+    return hits;
   }
 
-  /// Option 1 path: run the `find_nearest_shelter` tool directly and format
-  /// a Bangla map-result message. Returns null to signal "fall through to
-  /// the normal tiers" (no GPS fix, or no shelters loaded).
-  ///
-  /// **This used to invoke the model, and no longer does.** The old flow
-  /// loaded the model, opened a session, and ran a full generation to have
-  /// it emit a `find_nearest_shelter` tool call — whose only payload the
-  /// dispatcher ever read was an optional integer `count`, clamped to 1–10
-  /// and defaulting to 3. [ShelterIntentDetector.isShelterQuery] had already
-  /// established the intent deterministically before we got here, and both
-  /// the ranking (haversine) and the formatting are pure Dart. So the entire
-  /// inference existed to extract one small number.
-  ///
-  /// It was also worse than a no-op when it missed: if the model answered in
-  /// prose rather than emitting a tool call, this returned null and [ask]
-  /// went on to run a *second* full generation — two complete inferences,
-  /// 30–50s on a mid-range phone, to answer "where is the nearest shelter",
-  /// which is the single most time-critical question this app fields.
-  ///
-  /// [ShelterToolDispatcher.parseRequestedCount] reads the count off the
-  /// query directly, in microseconds, and cannot fail to produce an answer.
-  /// The tool schema stays exported for the model-facing paths that still
-  /// use it and for the dispatcher's envelope tests.
-  Future<String?> _tryShelterToolPath(String userQuery, {Locale? locale}) async {
-    final shelters = await shelterProvider!();
-    if (shelters.isEmpty) {
-      // Say so. Falling through would let the model make one up.
-      return ShelterToolResultFormatter.toMessage(
-        const [],
-        localeCode: locale?.languageCode ?? 'bn',
+  /// The nearest shelters as text, ranked in plain Dart. Null when there is
+  /// no position or no shelter list to rank.
+  Future<String?> _nearestShelters(String query, String localeCode) async {
+    if (shelterProvider == null || userLocationProvider == null) return null;
+    try {
+      final shelters = await shelterProvider!();
+      if (shelters.isEmpty) {
+        return ShelterToolResultFormatter.toMessage(const [],
+            localeCode: localeCode);
+      }
+      final pos = await userLocationProvider!();
+      if (pos == null) return null;
+      final count = ShelterToolDispatcher.parseRequestedCount(query);
+      final ranked = ShelterToolDispatcher.dispatch(
+        args: count == null ? const {} : {'count': count},
+        userLat: pos.lat,
+        userLon: pos.lon,
+        shelters: shelters,
       );
+      if (ranked.isEmpty) return null;
+      return ShelterToolResultFormatter.toMessage(ranked,
+          localeCode: localeCode);
+    } catch (e) {
+      debugPrint('[ChatRepo] shelter search failed: ${e.runtimeType}');
+      return null;
     }
-    final pos = await userLocationProvider!();
-    if (pos == null) return null;
-
-    final count = ShelterToolDispatcher.parseRequestedCount(userQuery);
-    final ranked = ShelterToolDispatcher.dispatch(
-      args: count == null ? const {} : {'count': count},
-      userLat: pos.lat,
-      userLon: pos.lon,
-      shelters: shelters,
-    );
-    if (ranked.isEmpty) return null;
-    return ShelterToolResultFormatter.toMessage(
-      ranked,
-      localeCode: locale?.languageCode ?? 'bn',
-    );
   }
 
   /// Clean the raw model output of internal-control tokens that should

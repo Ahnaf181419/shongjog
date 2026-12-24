@@ -40,12 +40,10 @@ The dataset comprises **179 high-fidelity training examples** structured as JSON
 
 The evaluation harness rigorously validates retrieval accuracy and model generation quality before any update is accepted into the main app.
 
-### A. Retrieval Evaluation (`eval/run_eval.py`)
+### A. Retrieval Evaluation (`dart run eval/run_eval.dart`)
 - **Evaluation Set**: `eval/test_set.json` (50 held-out query-chunk pairs spanning all 22 topics).
-- **Metrics Tracked**:
-  - **Recall@1**: Frequency with which the single top-ranked retrieved chunk is the correct ground-truth chunk.
-  - **Recall@3**: Frequency with which the correct chunk appears within the top 3 retrieved results.
-  - **Latency**: Mean retrieval execution time in milliseconds.
+- **Tuning Set**: `eval/dev_set.json`. Never tune on the held-out set.
+- **Metrics**: right topic first, right topic in the top three, off-topic questions refused.
 
 ### B. Generative LLM-as-a-Judge (`eval/run_gen_eval.py`)
 - **Test Set**: `eval/gen_test_set.jsonl` (60 KB) containing 50 complex emergency scenarios across 5 categories:

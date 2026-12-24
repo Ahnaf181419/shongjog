@@ -320,9 +320,9 @@ void main() {
         householdProvider: () async => _smallHousehold,
       );
 
-      final answer = await repo.ask(null, 'ORS কিভাবে বানাবো');
+      final answer = await repo.answer(null, 'ORS কিভাবে বানাবো').last;
 
-      expect(answer, 'device answer');
+      expect(answer.ai, 'device answer');
       expect(captured, contains('=== পরিবারের তথ্য'));
       expect(captured, contains('সদস্য: ৪ জন'));
       expect(captured, isNot(contains('রাহাত')));
@@ -336,12 +336,10 @@ void main() {
         householdProvider: () async => throw StateError('storage is gone'),
       );
 
-      final paths = <GenerationPath>[];
-      final answer =
-          await repo.ask(null, 'ORS কিভাবে বানাবো', onPath: paths.add);
+      final answer = await repo.answer(null, 'ORS কিভাবে বানাবো').last;
 
-      expect(answer, 'device answer');
-      expect(paths, [GenerationPath.device]);
+      expect(answer.ai, 'device answer');
+      expect(answer.aiPath, GenerationPath.device);
       expect(captured, isNot(contains('পরিবারের তথ্য')));
     });
 
@@ -352,7 +350,7 @@ void main() {
         model: _CapturingLlm((p) => captured = p),
       );
 
-      await repo.ask(null, 'ORS কিভাবে বানাবো');
+      await repo.answer(null, 'ORS কিভাবে বানাবো').last;
 
       expect(captured, isNot(contains('পরিবারের তথ্য')));
       expect(captured, isNot(contains('Household facts')));

@@ -45,6 +45,9 @@ class _FakeLlm implements LocalLlm {
   void setThinkingMode(bool? enable) {}
 
   @override
+  void stop(String prompt) {}
+
+  @override
   Future<String> generate(String prompt) async {
     onGenerate?.call(prompt);
     if (generateError != null) throw generateError!;
@@ -58,6 +61,11 @@ class _FakeLlm implements LocalLlm {
   }) async =>
       null;
 }
+
+/// The AI part once everything has arrived.
+Future<ChatAnswer> _finished(ChatRepository repo, String query,
+        {List<ChatTurn> history = const []}) =>
+    repo.answer(null, query, history: history).last;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -155,7 +163,6 @@ void main() {
     test(
         'reports device path when local model generates successfully '
         '(regression guard for GREEN)', () async {
-      final paths = <GenerationPath>[];
       final repo = ChatRepository(
         kb: testKb,
         model: _FakeLlm(
@@ -163,19 +170,16 @@ void main() {
           generateResult: 'device answer',
         ),
       );
-      final answer = await repo.ask(
-        null, 'ORS কিভাবে বানাবো',
-        onPath: paths.add,
-      );
-      expect(answer, 'device answer');
-      expect(paths, [GenerationPath.device]);
+      final answer = await _finished(repo, 'ORS কিভাবে বানাবো');
+      expect(answer.ai, 'device answer');
+      expect(answer.verified?.text, contains('ORS'));
+      expect(answer.aiPath, GenerationPath.device);
     });
 
     test(
         'when the local model says it is ready but generate() throws, '
         'ChatRepository falls through to the corpus tier instead of '
         'showing an error bubble', () async {
-      final paths = <GenerationPath>[];
       final repo = ChatRepository(
         kb: testKb,
         model: _FakeLlm(
@@ -184,10 +188,10 @@ void main() {
           generateError: StateError('Gemma runtime died'),
         ),
       );
-      final answer = await repo.ask(null, 'ORS কিভাবে বানাবো', onPath: paths.add);
+      final answer = await _finished(repo, 'ORS কিভাবে বানাবো');
       // Falls through to corpus — the ORS chunk text.
-      expect(answer, contains('ORS'));
-      expect(paths, [GenerationPath.corpus]);
+      expect(answer.verified?.text, contains('ORS'));
+      expect(answer.aiState, AiState.none);
     });
 
     // ══════════════════════════════════════════════════════════════
@@ -206,7 +210,6 @@ void main() {
     test(
         'when the model emits only control tokens, the device tier falls '
         'through to corpus instead of returning a blank bubble', () async {
-      final paths = <GenerationPath>[];
       final repo = ChatRepository(
         kb: testKb,
         model: _FakeLlm(
@@ -217,17 +220,15 @@ void main() {
               '<|channel|>thought\n Process<channel|>',
         ),
       );
-      final answer = await repo.ask(null, 'ORS কিভাবে বানাবো', onPath: paths.add);
-      expect(answer.trim(), isNotEmpty,
-          reason: 'a blank bubble must never reach the user');
-      expect(answer, contains('ORS'));
-      expect(paths, [GenerationPath.corpus]);
+      final answer = await _finished(repo, 'ORS কিভাবে বানাবো');
+      expect(answer.ai, isEmpty);
+      expect(answer.verified?.text, contains('ORS'));
+      expect(answer.aiState, AiState.none);
     });
 
     test(
         'a real answer followed by a channel leak still reports the device '
         'path (the guard must not over-trigger)', () async {
-      final paths = <GenerationPath>[];
       final repo = ChatRepository(
         kb: testKb,
         model: _FakeLlm(
@@ -237,9 +238,10 @@ void main() {
               'ORS বানাতে ১ লিটার পানি নিন।\n<|channel|>thought leak',
         ),
       );
-      final answer = await repo.ask(null, 'ORS কিভাবে বানাবো', onPath: paths.add);
-      expect(answer, 'ORS বানাতে ১ লিটার পানি নিন।');
-      expect(paths, [GenerationPath.device]);
+      final answer = await _finished(repo, 'ORS কিভাবে বানাবো');
+      expect(answer.ai, 'ORS বানাতে ১ লিটার পানি নিন।');
+      expect(answer.verified?.text, contains('ORS'));
+      expect(answer.aiPath, GenerationPath.device);
     });
   });
 
@@ -255,9 +257,9 @@ void main() {
           onGenerate: (prompt) => capturedPrompt = prompt,
         ),
       );
-      await repo.ask(
-        null,
-        'আবার বলো',
+      await _finished(
+        repo,
+        'ORS আবার বলো',
         history: const [
           ChatTurn(text: 'তোমার নাম কি', isUser: true),
           ChatTurn(text: 'শঞ্জোগ', isUser: false),
@@ -265,7 +267,7 @@ void main() {
       );
       expect(capturedPrompt, contains('User: তোমার নাম কি'));
       expect(capturedPrompt, contains('Assistant: শঞ্জোগ'));
-      expect(capturedPrompt, contains('User: আবার বলো'));
+      expect(capturedPrompt, contains('User: ORS আবার বলো'));
     });
   });
 
@@ -292,8 +294,8 @@ void main() {
           onGenerate: (p) => capturedPrompt = p,
         ),
       );
-      final answer = await repo.ask(null, 'ডায়রিয়ায় কী করবো');
-      expect(answer, 'semantic answer');
+      final answer = await _finished(repo, 'ডায়রিয়া হলে কী করবো');
+      expect(answer.ai, 'semantic answer');
       // The ORS chunk (nearest to the fake query vector) is the context.
       expect(capturedPrompt, contains('[Source: WHO] ORS তৈরির সহজ উপায়'));
     });
@@ -346,7 +348,6 @@ void main() {
         'online + cloud configured → Cloud is tried first, on-device model '
         'is never invoked, no cloud failure surfaces', () async {
       final cloud = cloudAiWithAnswer('cloud answer');
-      final paths = <GenerationPath>[];
       final repo = ChatRepository(
         kb: testKb,
         cloudAi: cloud.service,
@@ -359,10 +360,10 @@ void main() {
           generateResult: 'device answer',
         ),
       );
-      final answer =
-          await repo.ask(null, 'ORS কিভাবে বানাবো', onPath: paths.add);
-      expect(answer, 'cloud answer');
-      expect(paths, [GenerationPath.cloud]);
+      final answer = await _finished(repo, 'ORS কিভাবে বানাবো');
+      expect(answer.ai, 'cloud answer');
+      expect(answer.verified?.text, contains('ORS'));
+      expect(answer.aiPath, GenerationPath.cloud);
       expect(cloud.requestCount(), 1,
           reason: 'online + key configured → exactly one Cloud request');
     });
@@ -371,7 +372,6 @@ void main() {
         'online + cloud throws → falls through to on-device when device '
         'is ready', () async {
       final cloud = cloudAiThrowingWithError();
-      final paths = <GenerationPath>[];
       final repo = ChatRepository(
         kb: testKb,
         cloudAi: cloud,
@@ -381,26 +381,24 @@ void main() {
           generateResult: 'device answer',
         ),
       );
-      final answer =
-          await repo.ask(null, 'ORS কিভাবে বানাবো', onPath: paths.add);
-      expect(answer, 'device answer');
-      expect(paths, [GenerationPath.device]);
+      final answer = await _finished(repo, 'ORS কিভাবে বানাবো');
+      expect(answer.ai, 'device answer');
+      expect(answer.verified?.text, contains('ORS'));
+      expect(answer.aiPath, GenerationPath.device);
     });
 
     test(
         'online + cloud throws + device not ready → falls through to '
         'corpus', () async {
       final cloud = cloudAiThrowingWithError();
-      final paths = <GenerationPath>[];
       final repo = ChatRepository(
         kb: testKb,
         cloudAi: cloud,
         // No model — Tier 2 skipped.
       );
-      final answer =
-          await repo.ask(null, 'ORS কিভাবে বানাবো', onPath: paths.add);
-      expect(answer, contains('ORS'));
-      expect(paths, [GenerationPath.corpus]);
+      final answer = await _finished(repo, 'ORS কিভাবে বানাবো');
+      expect(answer.verified?.text, contains('ORS'));
+      expect(answer.aiState, AiState.none);
     });
 
     test(
@@ -408,7 +406,6 @@ void main() {
         '(no wasted network request on an airplane-mode phone)', () async {
       connectivityProvider.debugSetOnline(false);
       final cloud = cloudAiWithAnswer('cloud answer');
-      final paths = <GenerationPath>[];
       final repo = ChatRepository(
         kb: testKb,
         cloudAi: cloud.service,
@@ -418,10 +415,10 @@ void main() {
           generateResult: 'device answer',
         ),
       );
-      final answer =
-          await repo.ask(null, 'ORS কিভাবে বানাবো', onPath: paths.add);
-      expect(answer, 'device answer');
-      expect(paths, [GenerationPath.device]);
+      final answer = await _finished(repo, 'ORS কিভাবে বানাবো');
+      expect(answer.ai, 'device answer');
+      expect(answer.verified?.text, contains('ORS'));
+      expect(answer.aiPath, GenerationPath.device);
       expect(cloud.requestCount(), 0,
           reason: 'offline devices must not waste a Cloud request');
     });
@@ -431,22 +428,19 @@ void main() {
         'network call', () async {
       connectivityProvider.debugSetOnline(false);
       final cloud = cloudAiWithAnswer('cloud answer');
-      final paths = <GenerationPath>[];
       final repo = ChatRepository(
         kb: testKb,
         cloudAi: cloud.service,
         // No model.
       );
-      final answer =
-          await repo.ask(null, 'ORS কিভাবে বানাবো', onPath: paths.add);
-      expect(answer, contains('ORS'));
-      expect(paths, [GenerationPath.corpus]);
+      final answer = await _finished(repo, 'ORS কিভাবে বানাবো');
+      expect(answer.verified?.text, contains('ORS'));
+      expect(answer.aiState, AiState.none);
       expect(cloud.requestCount(), 0);
     });
 
     test(
         'online + no cloudAi configured → falls straight to on-device', () async {
-      final paths = <GenerationPath>[];
       final repo = ChatRepository(
         kb: testKb,
         // No cloudAi.
@@ -456,22 +450,20 @@ void main() {
           generateResult: 'device answer',
         ),
       );
-      final answer =
-          await repo.ask(null, 'ORS কিভাবে বানাবো', onPath: paths.add);
-      expect(answer, 'device answer');
-      expect(paths, [GenerationPath.device]);
+      final answer = await _finished(repo, 'ORS কিভাবে বানাবো');
+      expect(answer.ai, 'device answer');
+      expect(answer.verified?.text, contains('ORS'));
+      expect(answer.aiPath, GenerationPath.device);
     });
 
     test(
         'offline + no cloudAi + no device → corpus (the existing no-model '
         'baseline must still work)', () async {
       connectivityProvider.debugSetOnline(false);
-      final paths = <GenerationPath>[];
       final repo = ChatRepository(kb: testKb);
-      final answer =
-          await repo.ask(null, 'ORS কিভাবে বানাবো', onPath: paths.add);
-      expect(answer, contains('ORS'));
-      expect(paths, [GenerationPath.corpus]);
+      final answer = await _finished(repo, 'ORS কিভাবে বানাবো');
+      expect(answer.verified?.text, contains('ORS'));
+      expect(answer.aiState, AiState.none);
     });
   });
 
@@ -481,10 +473,7 @@ void main() {
       addTearDown(() => connectivityProvider.debugSetOnline(false));
       var body = '';
       final repo = ChatRepository(
-        kb: KnowledgeBase(
-          chunks: const [],
-          keywordRetriever: const KeywordRetriever(chunks: []),
-        ),
+        kb: testKb,
         householdProvider: () async => const HouseholdProfile(members: [
           HouseholdMember(
               name: 'করিম', relation: 'বাবা', medicalNotes: 'ডায়াবেটিস'),
@@ -497,7 +486,7 @@ void main() {
           }),
         ),
       );
-      await repo.ask(null, 'বন্যায় কী করব');
+      await _finished(repo, 'ORS কিভাবে বানাবো');
       expect(body, isNotEmpty);
       return body;
     }

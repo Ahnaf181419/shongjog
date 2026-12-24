@@ -59,7 +59,7 @@ Gate 6: Plaintext Secret Audit        ──► Scans libapp.so with grep to ens
 Gate 7: POST_NOTIFICATIONS Permission ──► Verifies Android 13+ notification runtime permission.
 Gate 8: Package Visibility <queries>  ──► Ensures Speech Recognizer, TTS & Camera visible to app.
 Gate 9: Res Shrinking Icon Guard      ──► Verifies app & notification icons survived R8 shrinkage.
-Gate 10: Asset Bundle Integrity       ──► Verifies corpus.json, vectors.bin & GeoJSON bundled intact.
+Gate 10: Asset Bundle Integrity       ──► Verifies corpus.json & GeoJSON bundled intact.
 ```
 
 > **Why Gate 8 is Critical:**  

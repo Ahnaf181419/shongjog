@@ -52,14 +52,14 @@ lib/
 ├── core/               ← Cross-cutting singletons: modelManager, themeController
 ├── features/           ← Self-contained feature modules (chat, voice, shelter, …)
 ├── rag/                ← Retrieval core (retriever, keyword_retriever, prompt_builder)
-└── knowledge/          ← KB loader (reads assets/kb/{corpus.json, vectors.bin})
+└── knowledge/          ← KB loader (reads assets/data/{corpus,cards,search_words}.json)
 assets/
-├── kb/                 ← Build-time embedded corpus + vectors
+├── data/               ← Passages, first-aid cards, search words
 ├── shelter/            ← GeoJSON
 ├── fonts/              ← AnekBangla (Bangla) + Manrope (Latin fallback)
 ├── sound/              ← chime.wav, knock.wav
 └── vosk/               ← Offline STT model (when ready)
-tools/                  ← Python: build_kb.py, verify_kb.py, corpus.json, .venv/
+tools/                  ← corpus.json (source of the passages) and small scripts
 test/
 ├── unit/               ← pure-Dart correctness
 ├── widget/             ← in-app UI behavior
@@ -103,20 +103,16 @@ flutter analyze                # → "No issues found!"
 flutter test                   # → 878 pass, 1 skip
 ```
 
-### 3. (Optional) Rebuild the KB from source
+### 3. (Optional) Change the passages or the search words
 
-Only needed if you're changing `tools/corpus.json`:
+Edit `tools/corpus.json`, copy it over `assets/data/corpus.json`, then check
+that questions still find the right passage:
 
 ```bash
-cd tools
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python3 build_kb.py            # ~5 min on first run, downloads mpnet model
-
-cd ..
-python3 tools/verify_kb.py     # → all "OK"
+dart run eval/run_eval.dart eval/dev_set.json --misses
 ```
+
+Tune on `dev_set.json` only. `eval/test_set.json` is held out.
 
 ### 4. (Optional) Run the app without the model
 

@@ -290,7 +290,7 @@ void main() {
 
   test('tools/corpus.json is an exact mirror, so a KB rebuild keeps the fixes',
       () {
-    // tools/build_kb.py copies tools/corpus.json over the app's corpus.
+    // Passages are edited in tools/ and copied over the app's corpus.
     expect(File('tools/corpus.json').readAsStringSync(),
         File('assets/data/corpus.json').readAsStringSync());
   });

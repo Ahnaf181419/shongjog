@@ -16,6 +16,18 @@ import 'types.dart';
 
 const int kMaxHistoryTurns = 4;
 
+/// Put before the prompt when the person already sees a verified text.
+const kVerifiedShownGuard =
+    'The app already shows the first verified text to the person, above your '
+    'reply. Never contradict it. Add no treatment, medicine, dose or number '
+    'that is not in the verified context.';
+
+/// Put before the prompt when nothing verified was found (small talk only).
+const kNotVerifiedGuard =
+    'The app has no verified information on this. If it touches health, '
+    'injury or safety, give no advice: say it is not in the verified '
+    'information and to call 999.';
+
 /// A member changes the guidance only when they are an infant or young
 /// child (ORS dosing, drowning risk), cannot move unaided (evacuation,
 /// shelter choice), or carry medical notes (allergies, medication).
@@ -179,7 +191,7 @@ String buildUserMessage({
     buf
       ..writeln(persona.verifiedContextHeader)
       ..writeln(hits
-          .map((h) => '[${h.chunk.source}] ${h.chunk.displayText(localeCode)}')
+          .map((h) => '[${h.chunk.citation}] ${h.chunk.displayText(localeCode)}')
           .join('\n\n'))
       ..writeln();
   }
@@ -221,7 +233,7 @@ String buildPrompt({
       ..writeln(persona.verifiedContextHeaderWithCitation)
       ..writeln(hits
           .map(
-              (h) => '[Source: ${h.chunk.source}] ${h.chunk.displayText(localeCode)}')
+              (h) => '[Source: ${h.chunk.citation}] ${h.chunk.displayText(localeCode)}')
           .join('\n\n'))
       ..writeln();
   }

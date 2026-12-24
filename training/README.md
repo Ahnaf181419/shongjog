@@ -37,9 +37,8 @@ instructions for training a LoRA adapter on Gemma 4 E2B.
 
 5. **Re-run eval:**
    ```bash
-   python3 eval/run_eval.py --report finetuned
+   python3 eval/run_gen_eval.py
    ```
-   Compare `eval/results/base_report.md` vs `eval/results/finetuned_report.md`.
 
 ## Dataset Format
 
