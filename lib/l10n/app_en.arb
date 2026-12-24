@@ -334,7 +334,6 @@
   "triageQuestion": "Question {num} / {total}",
   "triageYes": "Yes",
   "triageNo": "No",
-  "triageViewCard": "View Card",
   "triageCall999": "Call 999",
   "triageCalling999": "Call 999 — Dialing in phone app",
   "shelterTitle": "Shelter and map",
@@ -382,7 +381,7 @@
   "chatReadAloud": "Read",
   "chatPathCloud": "Cloud",
   "chatPathDevice": "Device",
-  "chatPathCorpus": "Corpus",
+  "chatPathCorpus": "From a named source",
   "chatPathCanned": "999",
   "meshDeleteChatHistory": "Delete chat history?",
   "@meshDeleteChatBody": {
@@ -395,8 +394,8 @@
   "meshDeleteChatBody": "All messages with \"{peer}\" will be deleted. This cannot be undone.",
   "meshDeleteChatDone": "Chat history deleted",
   "meshDeleteChatButton": "Delete",
-  "meshSendMessageFailed": "Could not send message — check if peer is connected",
-  "meshSendMediaFailed": "Could not send media — check if peer is connected",
+  "meshSendMessageFailed": "The message could not be sent. Check that the other phone is still connected.",
+  "meshSendMediaFailed": "The photo or recording could not be sent. Check that the other phone is still connected.",
   "meshCallTooltip": "Voice Call",
   "meshDeleteChatMenu": "Delete chat history",
   "@meshEmptyChat": {
@@ -485,7 +484,7 @@
   "adminTabBroadcast": "Message Broadcast",
   "adminStatUsers": "Total Users",
   "adminStatOffline": "Offline Sessions",
-  "adminStatMesh": "Mesh Peers",
+  "adminStatMesh": "Nearby phones",
   "adminNoDevices": "No connected devices",
   "adminUnknownDevice": "Unknown Device",
   "adminDeviceOnline": "Online",
@@ -645,7 +644,7 @@
   "campaignStatusRejected": "Rejected",
   "chatSend": "Send",
   "adminDashboardTitle": "System Overview",
-  "adminDashboardSubtitle": "Real-time state of mesh peers and campaigns",
+  "adminDashboardSubtitle": "Nearby phones and campaigns, right now",
   "adminQuickActions": "Quick Actions",
   "adminReviewCampaigns": "Review Campaigns",
   "adminApprove": "Approve",
@@ -1944,5 +1943,46 @@
         "type": "String"
       }
     }
-  }
+  },
+  "guideStart": "Show me step by step",
+  "guideStep": "Step {num} of {total}",
+  "@guideStep": {
+    "placeholders": {
+      "num": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "guideDone": "Done",
+  "guideCant": "I can't",
+  "guideStuck": "Try this same step again. If you still can't, call 999 now.",
+  "guidePrevious": "Previous step",
+  "guideReadAgain": "Read it again",
+  "guideAll": "All steps together",
+  "guideSoundOn": "Turn sound on",
+  "guideSoundOff": "Turn sound off",
+  "guideContinued": "Continuing from where you were.",
+  "guideRestart": "Start from the first step",
+  "guideEnd": "There are no more steps on this card.",
+  "guideBeatStart": "Start the beat",
+  "guideBeatStop": "Stop the beat",
+  "guideBeatRate": "The card says {rate} per minute. This beat is {beat} per minute.",
+  "@guideBeatRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "beat": {
+        "type": "String"
+      }
+    }
+  },
+  "guideVoiceCheck": "Check the words, then press Send.",
+  "guideMicStop": "Stop listening",
+  "guideStop": "Stop",
+  "guideStopped": "Stopped.",
+  "guideAiWrote": "Written by AI. It can be wrong."
 }

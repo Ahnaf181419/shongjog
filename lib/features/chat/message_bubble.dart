@@ -36,6 +36,12 @@ class MessageBubble extends StatelessWidget {
   /// flag as false so subsequent rebuilds don't re-trigger the animation.
   final VoidCallback? onAnimateComplete;
 
+  /// Shows the 999 row above the answer, for a question about a life in danger.
+  final bool urgent;
+
+  /// Offered when the app has no answer: the way to the first-aid cards.
+  final VoidCallback? onCards;
+
   const MessageBubble({
     super.key,
     required this.text,
@@ -45,7 +51,12 @@ class MessageBubble extends StatelessWidget {
     this.path,
     this.source,
     this.onAnimateComplete,
+    this.urgent = false,
+    this.onCards,
   });
+
+  bool get _byAi =>
+      path == GenerationPath.cloud || path == GenerationPath.device;
 
   /// Open the SMS composer with the answer (plus its source line)
   /// prefilled — the same quiet canLaunch/launch pattern as
@@ -53,8 +64,11 @@ class MessageBubble extends StatelessWidget {
   /// path, so failure stays silent.
   Future<void> _share(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    final body =
-        source == null ? text : '$text\n${l10n.answerSourceWith(source!)}';
+    final body = [
+      text,
+      if (_byAi) l10n.guideAiWrote,
+      if (source != null) l10n.answerSourceWith(source!),
+    ].join('\n');
     // queryParameters would encode spaces as '+' (form-style), which the
     // Android SMS composer keeps as a literal '+'. Percent-encode instead.
     final uri =
@@ -71,6 +85,18 @@ class MessageBubble extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final isDark = cs.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context);
+    // Verified text says so before it is read; anything else, after.
+    final verified = path == GenerationPath.corpus;
+    final provenance = Wrap(
+      spacing: 8,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (verified) _PathChip(path: path!),
+        if (source != null) _SourceChip(source: source!),
+        if (path != null && !verified) _PathChip(path: path!),
+      ],
+    );
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
@@ -95,7 +121,23 @@ class MessageBubble extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (!isUser && animate)
+            if (!isUser && urgent) ...[
+              _callRow(context, l10n),
+              const SizedBox(height: 10),
+            ],
+            if (!isUser && verified) ...[
+              provenance,
+              const SizedBox(height: 10),
+            ],
+            if (!isUser && _byAi)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(l10n.guideAiWrote,
+                    style: Theme.of(context).textTheme.labelMedium),
+              ),
+            if (!isUser &&
+                animate &&
+                !MediaQuery.disableAnimationsOf(context))
               TypewriterText(
                 text: text,
                 style: TextStyle(
@@ -115,97 +157,80 @@ class MessageBubble extends StatelessWidget {
                 ),
               ),
             if (!isUser) ...[
-              // Provenance row — the verified-source moment: where the
-              // answer came from (source badge) and how it was generated
-              // (path chip), under the answer text.
-              if (source != null || path != null) ...[
+              if (!verified && (source != null || path != null)) ...[
                 const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    if (source != null) _SourceChip(source: source!),
-                    if (path != null) _PathChip(path: path!),
-                  ],
-                ),
+                provenance,
               ],
               const SizedBox(height: 8),
-              Row(
+              Wrap(
+                spacing: 8,
                 children: [
                   TextButton.icon(
                     onPressed: () => _share(context),
                     icon: const Icon(Icons.share_rounded, size: 18),
                     label: Text(l10n.answerShare),
-                    style: TextButton.styleFrom(
-                      foregroundColor: cs.primary,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                    ),
                   ),
-                  if (onSpeak != null) ...[
-                    const Spacer(),
+                  if (onSpeak != null)
                     TextButton.icon(
                       onPressed: onSpeak,
                       icon: const Icon(Icons.volume_up_rounded, size: 18),
                       label: Text(l10n.chatReadAloud),
-                      style: TextButton.styleFrom(
-                        foregroundColor: cs.primary,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        minimumSize: const Size(0, 32),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
                     ),
-                  ],
+                  if (onCards != null)
+                    TextButton.icon(
+                      onPressed: onCards,
+                      icon: const Icon(Icons.style_rounded, size: 18),
+                      label: Text(l10n.chatQuickCards),
+                    ),
                 ],
               ),
-              // Persistent 999 escape hatch — the same emergency sheet the
-              // chat appbar opens, kept one tap away from every answer.
-              InkWell(
-                onTap: () => EmergencySheet.show(context),
-                borderRadius: BorderRadius.circular(ShongjogTheme.radiusSm),
-                child: Container(
-                  width: double.infinity,
-                  alignment: Alignment.centerLeft,
-                  constraints: const BoxConstraints(minHeight: 48),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration:
-                      ShongjogTheme.toneChip(context, SemanticTone.danger),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.call_rounded,
-                        size: 16,
-                        color: ShongjogTheme.toneInk(
-                            context, SemanticTone.danger),
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          l10n.chatFallback999,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: ShongjogTheme.fontFamily,
-                            fontFamilyFallback: ShongjogTheme.fontFallback,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: ShongjogTheme.toneInk(
-                                context, SemanticTone.danger),
-                            height: 1.2,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              if (!urgent) _callRow(context, l10n),
             ],
           ],
         ),
       ),
     );
   }
+
+  /// The emergency sheet, one tap away from every answer.
+  Widget _callRow(BuildContext context, AppLocalizations l10n) => InkWell(
+      onTap: () => EmergencySheet.show(context),
+      borderRadius: BorderRadius.circular(ShongjogTheme.radiusSm),
+      child: Container(
+        width: double.infinity,
+        alignment: Alignment.centerLeft,
+        constraints: const BoxConstraints(minHeight: 48),
+        padding:
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration:
+            ShongjogTheme.toneChip(context, SemanticTone.danger),
+        child: Row(
+          children: [
+            Icon(
+              Icons.call_rounded,
+              size: 16,
+              color: ShongjogTheme.toneInk(
+                  context, SemanticTone.danger),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                l10n.chatFallback999,
+                style: TextStyle(
+                  fontFamily: ShongjogTheme.fontFamily,
+                  fontFamilyFallback: ShongjogTheme.fontFallback,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: ShongjogTheme.toneInk(
+                      context, SemanticTone.danger),
+                  height: 1.2,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
 }
 
 /// Tinted source ("Source: …") provenance badge — the verified-source

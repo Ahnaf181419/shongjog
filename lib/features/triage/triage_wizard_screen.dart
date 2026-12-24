@@ -223,22 +223,27 @@ class _TriageWizardScreenState extends State<TriageWizardScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          // The question is carried by the answer buttons' labels
-          // ("হ্যাঁ — ব্যক্তি কি সচেতন?"), so a screen reader knows what
-          // it is answering at the moment it answers. Announcing it here
-          // as well would make TalkBack read the same sentence twice.
-          ExcludeSemantics(
-            child: Text(
-              question,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.w600,
-                height: 1.4,
+          // Scrolls at large text; the answers stay in place.
+          Expanded(
+            child: SingleChildScrollView(
+              // The question is carried by the answer buttons' labels
+              // ("হ্যাঁ — ব্যক্তি কি সচেতন?"), so a screen reader knows what
+              // it is answering at the moment it answers. Announcing it here
+              // as well would make TalkBack read the same sentence twice.
+              child: ExcludeSemantics(
+                child: Text(
+                  question,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.w600,
+                    height: 1.4,
+                  ),
+                ),
               ),
             ),
           ),
-          const Spacer(),
+          const SizedBox(height: 16),
           Row(
             children: [
               Expanded(
@@ -305,10 +310,16 @@ class _TriageWizardScreenState extends State<TriageWizardScreen> {
             const SizedBox(height: 12),
             _RecapChip(state: _state),
             const SizedBox(height: 16),
-            _InlineSteps(
-              cardId: _cardIdFor(route),
-              onViewCard: () => _openMatchingCard(context, route),
+            FilledButton.icon(
+              onPressed: () => _openMatchingCard(context, route),
+              icon: const Icon(Icons.play_arrow_rounded),
+              label: Text(l10n.guideStart),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(64),
+              ),
             ),
+            const SizedBox(height: 16),
+            _InlineSteps(cardId: _cardIdFor(route)),
             const SizedBox(height: 24),
             Semantics(
               button: true,
@@ -364,8 +375,8 @@ class _TriageWizardScreenState extends State<TriageWizardScreen> {
     }
   }
 
-  /// Maps a [TriageRoute] to a [QuickCard] id and pushes the
-  /// full-screen card detail. The mapping is hand-rolled — the
+  /// Maps a [TriageRoute] to a [QuickCard] id and opens that card's
+  /// step-by-step guide. The mapping is hand-rolled — the
   /// decision tree is a medical/UX artifact, the card catalog is a
   /// content artifact, and the two can drift; the unit test in
   /// `triage_wizard_test.dart` covers every current route.
@@ -552,12 +563,11 @@ class _RecapChipState extends State<_RecapChip> {
 
 /// "Act now" list on the terminal screen — renders every step of the
 /// matching [QuickCard] inline. A cut-off list is dangerous: the later
-/// steps carry the warnings (infants, when to start CPR). The full card
-/// is still one tap away via the "View Card" CTA in the header.
+/// steps carry the warnings (infants, when to start CPR). The button above
+/// walks through the same card one step at a time.
 class _InlineSteps extends StatelessWidget {
   final String cardId;
-  final VoidCallback onViewCard;
-  const _InlineSteps({required this.cardId, required this.onViewCard});
+  const _InlineSteps({required this.cardId});
 
   @override
   Widget build(BuildContext context) {
@@ -567,8 +577,7 @@ class _InlineSteps extends StatelessWidget {
       future: loadQuickCards(l10n.localeName),
       builder: (context, snap) {
         final card = _InlineStepsLookup._findCard(cardId, snap.data, l10n);
-        return _InlineStepsBody(
-            card: card, l10n: l10n, cs: cs, onViewCard: onViewCard);
+        return _InlineStepsBody(card: card, l10n: l10n, cs: cs);
       },
     );
   }
@@ -578,12 +587,10 @@ class _InlineStepsBody extends StatelessWidget {
   final QuickCardEntry card;
   final AppLocalizations l10n;
   final ColorScheme cs;
-  final VoidCallback onViewCard;
   const _InlineStepsBody({
     required this.card,
     required this.l10n,
     required this.cs,
-    required this.onViewCard,
   });
 
   @override
@@ -610,24 +617,6 @@ class _InlineStepsBody extends StatelessWidget {
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: cs.onPrimaryContainer,
-                  ),
-                ),
-              ),
-              // main_shell pattern (audit F13): the label names the action
-              // AND its destination. The inner button keeps handling
-              // sighted taps.
-              Semantics(
-                button: true,
-                enabled: true,
-                label: '${l10n.triageViewCard} — ${l10n.quickCardsTitle}',
-                onTap: onViewCard,
-                child: ExcludeSemantics(
-                  child: TextButton(
-                    onPressed: onViewCard,
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(48, 48),
-                    ),
-                    child: Text(l10n.triageViewCard),
                   ),
                 ),
               ),

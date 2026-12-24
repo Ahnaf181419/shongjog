@@ -13,7 +13,6 @@ import '../../l10n/app_localizations.dart';
 import '../../app/main_shell.dart';
 import '../../core/quick_location.dart';
 import '../../core/api_key_store.dart';
-import '../../core/locale_controller.dart';
 import '../../core/connectivity_provider.dart';
 import '../../core/embedder_service.dart';
 import '../../core/haptics.dart';
@@ -23,6 +22,7 @@ import '../../knowledge/kb_loader.dart';
 import '../../rag/embedding_retriever.dart';
 import '../../rag/keyword_retriever.dart';
 import '../../rag/types.dart';
+import '../../rag/urgency_classifier.dart';
 import '../audio/sound_service.dart';
 import '../cloud_ai/api_key_ring.dart';
 import '../cloud_ai/cloud_ai_service.dart';
@@ -37,6 +37,30 @@ import 'chat_repository.dart';
 import 'chat_store.dart';
 import 'message_bubble.dart';
 
+/// Why the microphone gave nothing, in words that say what to do instead.
+/// "Try again" is only for causes where trying again can work.
+@visibleForTesting
+String voiceProblem(
+  AppLocalizations l10n,
+  SttFailure? failure, {
+  required bool missingBangla,
+  required bool bangla,
+  required bool online,
+}) {
+  if (missingBangla) return l10n.chatSttNoBangla;
+  return switch (failure) {
+    SttFailure.languageUnavailable =>
+      bangla ? l10n.chatSttNoBangla : l10n.chatSttUnavailable,
+    SttFailure.networkRequired => l10n.chatSttNetwork,
+    SttFailure.permissionDenied => l10n.chatMicPermission,
+    SttFailure.engineUnavailable => l10n.chatSttUnavailable,
+    // Offline, many phones report "nothing heard" or no reason at all.
+    _ when !online => l10n.chatSttNetwork,
+    SttFailure.noMatch => l10n.chatSttNoSpeech,
+    _ => l10n.chatTryAgain,
+  };
+}
+
 /// Chat screen — voice-first Bangla emergency assistant.
 ///
 /// Uses keyword-based RAG retrieval (always offline) to find relevant
@@ -46,7 +70,13 @@ import 'message_bubble.dart';
 ///
 /// Messages are persisted via [ChatStore] and survive app restarts.
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key});
+  const ChatScreen({super.key, this.repository, this.stt});
+
+  /// Tests only: the app builds its own.
+  @visibleForTesting
+  final ChatRepository? repository;
+  @visibleForTesting
+  final SttService? stt;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -64,9 +94,17 @@ class _Msg {
   /// rendered as the source badge on the answer card. Ephemeral: never
   /// persisted (ChatStore stays text-only), so restored messages are null.
   final String? source;
+
+  /// The question was about a life in danger: 999 comes before the answer.
+  final bool urgent;
+
+  /// The person stopped it. Like an error it can be tried again.
+  final bool isStopped;
   _Msg(this.text, this.isUser,
       {this.isThinking = false,
       this.isError = false,
+      this.isStopped = false,
+      this.urgent = false,
       this.animate = false,
       this.path,
       this.source});
@@ -75,12 +113,18 @@ class _Msg {
 class _ChatScreenState extends State<ChatScreen> {
   final List<_Msg> _messages = [];
   final _tts = TtsService();
-  final _stt = SttService();
+  late final _stt = widget.stt ?? SttService();
   final _sound = SoundService.instance;
   final _store = ChatStore();
   final _inputKey = GlobalKey<ChatInputState>();
   ChatRepository? _repo;
   bool _busy = false;
+
+  /// Counts the questions. An answer to a stopped one is thrown away.
+  int _run = 0;
+
+  /// What to do with the text the microphone gave, or why it gave none.
+  String? _voiceNote;
   bool _listening = false;
   // Bug-fix: the chat screen used to read PendingChatPrompt once
   // during initState, so any prompt requested after the screen was
@@ -95,8 +139,6 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _voiceInputEnabled = true;
   bool _sttReady = false;
   String? _lastQuery;
-  GenerationPath? _lastPath;
-  String? _lastSource;
 
   /// Cached result of `modelManager.isAnyOnDisk()` evaluated once at
   /// first app-bar build. Used so the chat-screen status chip can
@@ -115,6 +157,8 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
+    _repo = widget.repository;
+    if (_repo != null) return;
     _sound.init();
     // Read the weights while the person is still typing.
     unawaited(modelManager.warmUp());
@@ -385,8 +429,10 @@ class _ChatScreenState extends State<ChatScreen> {
     _lastQuery = q;
     setState(() {
       _busy = true;
+      _voiceNote = null;
       _messages.insert(0, _Msg(q, true));
-      _messages.insert(0, _Msg(AppLocalizations.of(context).chatThinking, false, isThinking: true));
+      _messages.insert(0, _Msg(AppLocalizations.of(context).chatThinking, false,
+          isThinking: true, urgent: _isUrgent));
     });
     await _tryGenerate();
   }
@@ -395,18 +441,31 @@ class _ChatScreenState extends State<ChatScreen> {
     if (_lastQuery == null || _busy) return;
     setState(() {
       _busy = true;
-      _messages.insert(0, _Msg(AppLocalizations.of(context).chatThinking, false, isThinking: true));
+      _messages.removeWhere((m) => m.isError || m.isStopped);
+      _messages.insert(0, _Msg(AppLocalizations.of(context).chatThinking, false,
+          isThinking: true, urgent: _isUrgent));
     });
     await _tryGenerate();
   }
 
+  bool get _isUrgent =>
+      UrgencyClassifier.classify(_lastQuery ?? '').level ==
+      UrgencyLevel.critical;
+
+  /// The one place that talks to the repository. When it can hand over the
+  /// verified passage before the AI text, insert that here as a message of its
+  /// own, with path [GenerationPath.corpus], under the "thinking" one: it is
+  /// then drawn first, badged, saved, and left alone by [_stop].
   Future<void> _tryGenerate() async {
+    final run = ++_run;
+    GenerationPath? path;
+    String? source;
     try {
       // Build conversation history for cloud AI (prior turns only, oldest first).
       final history = <ChatTurn>[];
       for (var i = _messages.length - 1; i >= 2; i--) {
         final m = _messages[i];
-        if (!m.isThinking) {
+        if (!m.isThinking && !m.isError && !m.isStopped) {
           history.add(ChatTurn(text: m.text, isUser: m.isUser));
         }
       }
@@ -415,23 +474,23 @@ class _ChatScreenState extends State<ChatScreen> {
         Localizations.localeOf(context),
         _lastQuery!,
         history: history,
-        onPath: (path) {
-          _lastPath = path;
-        },
-        onSource: (source) {
-          _lastSource = source;
-        },
+        onPath: (p) => path = p,
+        onSource: (s) => source = s,
       );
-      if (!mounted) return;
+      if (!mounted || run != _run) return;
       setState(() => _messages[0] = _Msg(answer, false,
-          animate: true, path: _lastPath, source: _lastSource));
+          // Verified text is there at once; only AI text is "written".
+          animate: path != GenerationPath.corpus,
+          path: path,
+          source: source,
+          urgent: _isUrgent));
       HapticService.success();
       _sound.chime();
       if (_autoRead) _tts.speak(answer);
       _persist();
     } catch (e) {
-      debugPrint('ChatScreen _tryGenerate error: $e');
-      if (!mounted) return;
+      debugPrint('ChatScreen _tryGenerate error: ${e.runtimeType}');
+      if (!mounted || run != _run) return;
       setState(() {
         _messages[0] = _Msg(
           AppLocalizations.of(context).chatError,
@@ -440,7 +499,7 @@ class _ChatScreenState extends State<ChatScreen> {
         );
       });
     } finally {
-      if (mounted) {
+      if (mounted && run == _run) {
         setState(() => _busy = false);
         // Drain any prompt that arrived while we were generating.
         // _drainPendingPrompt is a no-op when _repo is null.
@@ -449,8 +508,22 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
+  /// Gives the screen back at once. The repository cannot be cancelled yet, so
+  /// the work itself runs on unseen; when it can, cancel it here.
+  void _stop() {
+    _run++;
+    unawaited(HapticService.lightTap());
+    setState(() {
+      _busy = false;
+      _messages[0] = _Msg(AppLocalizations.of(context).guideStopped, false,
+          isStopped: true);
+    });
+    _drainPendingPrompt();
+  }
+
   void _persist() {
     final storeMsgs = _messages.reversed
+        .where((m) => !m.isThinking && !m.isError && !m.isStopped)
         .map((m) => ChatMessage(
               text: m.text,
               isUser: m.isUser,
@@ -499,6 +572,7 @@ class _ChatScreenState extends State<ChatScreen> {
       );
       return;
     }
+    setState(() => _voiceNote = null);
     if (_listening) {
       HapticService.warn();
       await _stt.stop();
@@ -529,9 +603,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (!mounted) return;
 
       if (micStatus.isGranted) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(l10n.chatSttUnavailable)),
-        );
+        setState(() => _voiceNote = l10n.chatSttUnavailable);
       } else {
         messenger.showSnackBar(
           SnackBar(
@@ -547,39 +619,31 @@ class _ChatScreenState extends State<ChatScreen> {
     }
     HapticService.lightTap();
     setState(() => _listening = true);
-    final sttLocaleId =
-        localeController.isBangla ? 'bn-BD' : 'en-US';
-    final transcript = await _stt.listen(localeId: sttLocaleId);
-    if (!mounted) return;
-    setState(() => _listening = false);
-    if (transcript != null && transcript.trim().isNotEmpty) {
-      _onSubmit(transcript.trim());
-      return;
-    }
-    // A null transcript has several causes that need different things from
-    // the user. "Try again" was shown for all of them, including the ones
-    // where trying again cannot possibly work — a missing Bangla voice pack
-    // fails identically every time, forever.
-    debugPrint(_stt.diagnostics);
     final l10n = AppLocalizations.of(context);
-    final isBn = localeController.isBangla;
-    final String message;
-    if (isBn && !_stt.hasLanguage('bn') && _stt.availableLocales.isNotEmpty) {
-      message = l10n.chatSttNoBangla;
-    } else {
-      message = switch (_stt.lastFailure) {
-        SttFailure.languageUnavailable =>
-          isBn ? l10n.chatSttNoBangla : l10n.chatSttUnavailable,
-        SttFailure.networkRequired => l10n.chatSttNetwork,
-        SttFailure.permissionDenied => l10n.chatMicPermission,
-        SttFailure.engineUnavailable => l10n.chatSttUnavailable,
-        SttFailure.noMatch => l10n.chatSttNoSpeech,
-        _ => l10n.chatTryAgain,
-      };
-    }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), duration: const Duration(seconds: 6)),
-    );
+    final bangla = l10n.localeName == 'bn';
+    final heard =
+        (await _stt.listen(localeId: bangla ? 'bn-BD' : 'en-US'))?.trim() ?? '';
+    if (!mounted) return;
+    if (heard.isEmpty) debugPrint(_stt.diagnostics);
+    setState(() {
+      _listening = false;
+      _voiceNote = heard.isNotEmpty
+          ? l10n.guideVoiceCheck
+          : voiceProblem(
+              l10n,
+              _stt.lastFailure,
+              missingBangla: bangla &&
+                  _stt.availableLocales.isNotEmpty &&
+                  !_stt.hasLanguage('bn'),
+              bangla: bangla,
+              online: connectivityProvider.isOnline,
+            );
+    });
+    if (heard.isEmpty) return;
+    // Voice mishears. The words wait in the box, after anything already
+    // typed there, until the person has read them and presses Send.
+    final box = _inputKey.currentState!;
+    box.setText('${box.text} $heard'.trim());
   }
 
   @override
@@ -640,8 +704,18 @@ class _ChatScreenState extends State<ChatScreen> {
                     ? const SizedBox.shrink()
                     : _messageList(),
           ),
+          if (_voiceNote case final note?)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: ShongjogTheme.space4),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(note, style: Theme.of(context).textTheme.bodyMedium),
+              ),
+            ),
           ChatInput(
             key: _inputKey,
+            onStop: _busy ? _stop : null,
             onSubmit: _onSubmit,
             onMicPressed: _onMicPressed,
             isListening: _listening,
@@ -682,8 +756,8 @@ class _ChatScreenState extends State<ChatScreen> {
       itemCount: _messages.length,
       itemBuilder: (_, i) {
         final m = _messages[i];
-        if (m.isError) {
-          return _errorBubble(m);
+        if (m.isError || m.isStopped) {
+          return _failedBubble(m);
         }
         return MessageBubble(
           key: ValueKey('${m.text.hashCode}_${m.isUser}_$i'),
@@ -692,6 +766,8 @@ class _ChatScreenState extends State<ChatScreen> {
           animate: m.animate,
           path: m.path,
           source: m.source,
+          urgent: m.urgent,
+          onCards: m.path == GenerationPath.canned ? _openCards : null,
           onSpeak: m.isUser || m.isThinking ? null : () => _tts.speak(m.text),
           onAnimateComplete: m.animate && !m.isUser
               ? () => _markAnimated(i)
@@ -701,54 +777,38 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  Widget _errorBubble(_Msg m) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        constraints:
-            BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.85),
-        margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.errorContainer,
-          borderRadius: BorderRadius.circular(ShongjogTheme.radius),
-        ),
+  /// An answer that did not come, or was stopped: try again, or call 999.
+  Widget _failedBubble(_Msg m) {
+    final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
+      child: AppCard(
+        color: m.isError ? cs.errorContainer : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Icon(Icons.error_outline_rounded,
-                    color: Theme.of(context).colorScheme.error, size: 20),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    m.text,
-                    style: TextStyle(
-                      fontSize: ShongjogTheme.bodyFloor,
-                      color: Theme.of(context).colorScheme.onErrorContainer,
-                    ),
-                ),
-                ),
-              ],
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                m.text,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: m.isError ? cs.onErrorContainer : cs.onSurface),
+              ),
             ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisSize: MainAxisSize.min,
+            Wrap(
+              spacing: ShongjogTheme.space2,
               children: [
                 TextButton.icon(
                   onPressed: _retry,
-                  icon: const Icon(Icons.refresh_rounded, size: 18),
-                  label: Text(AppLocalizations.of(context).chatRetry),
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(l10n.chatRetry),
                 ),
-                const SizedBox(width: 8),
                 TextButton.icon(
                   onPressed: () => EmergencySheet.show(context),
-                  icon: Icon(Icons.call_rounded,
-                      size: 18, color: Theme.of(context).colorScheme.error),
-                  label: Text(AppLocalizations.of(context).chatCall999,
-                      style: TextStyle(
-                          color: Theme.of(context).colorScheme.error)),
+                  style: TextButton.styleFrom(foregroundColor: cs.error),
+                  icon: const Icon(Icons.call_rounded),
+                  label: Text(l10n.chatCall999),
                 ),
               ],
             ),
@@ -761,7 +821,7 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget _emptyState() {
     final l10n = AppLocalizations.of(context);
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -804,7 +864,7 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
               const SizedBox(height: 20),
               TextButton.icon(
-                onPressed: () => MainShell.goToTab(context, AppTab.help),
+                onPressed: _openCards,
                 icon: const Icon(Icons.style_outlined, size: 18),
                 label: Text(AppLocalizations.of(context).chatQuickCards),
               ),
@@ -814,6 +874,8 @@ class _ChatScreenState extends State<ChatScreen> {
       ),
     );
   }
+
+  void _openCards() => MainShell.goToTab(context, AppTab.help);
 
   Widget _suggestion(String label) {
     return ActionChip(

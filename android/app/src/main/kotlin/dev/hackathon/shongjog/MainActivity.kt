@@ -2,6 +2,7 @@ package dev.hackathon.shongjog
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -12,6 +13,7 @@ class MainActivity : FlutterActivity() {
     private val AUDIO_CHANNEL = "dev.hackathon.shongjog/audio_track"
     private val LAUNCH_CHANNEL = "dev.hackathon.shongjog/launch"
     private val FILES_CHANNEL = "dev.hackathon.shongjog/files"
+    private val SCREEN_CHANNEL = "dev.hackathon.shongjog/screen"
 
     private val smsSender by lazy { SmsSender(applicationContext) }
     private val personalFiles by lazy { PersonalFiles(this) }
@@ -75,6 +77,19 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        // First aid is read with both hands busy: the screen must not go dark.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SCREEN_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                if (call.method == "keepOn") {
+                    val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                    if (call.arguments == true) window.addFlags(flag)
+                    else window.clearFlags(flag)
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SMS_CHANNEL)
             .setMethodCallHandler { call, result ->
