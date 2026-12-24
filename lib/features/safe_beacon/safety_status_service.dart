@@ -311,6 +311,17 @@ class SafetyStatusService extends ChangeNotifier {
           .collection(_collection)
           .snapshots()
           .listen((snap) {
+        // The person deleted their own report. An older one of theirs, if
+        // there is one, comes back in the loop below.
+        final gone = snap.docChanges
+            .where((c) => c.type == DocumentChangeType.removed);
+        for (final c in gone) {
+          _byUser.removeWhere((_, byAuthor) {
+            if (byAuthor[_net]?.id == c.doc.id) byAuthor.remove(_net);
+            return byAuthor.isEmpty;
+          });
+        }
+        if (gone.isNotEmpty) notifyListeners();
         for (final doc in snap.docs) {
           // Per-doc guard: `fromJson` casts `lat`/`lon`/`hopCount` without
           // checking types, so one malformed document would otherwise throw

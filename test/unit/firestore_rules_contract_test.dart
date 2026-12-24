@@ -2,8 +2,11 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shongjog/core/admin_broadcast_service.dart';
+import 'package:shongjog/core/answer_report_service.dart';
+import 'package:shongjog/core/audit_log.dart';
 import 'package:shongjog/features/admin/campaign_request.dart';
 import 'package:shongjog/features/community/community_report_models.dart';
+import 'package:shongjog/features/community/report_photo.dart';
 import 'package:shongjog/features/damage_scanner/damage_scan_service.dart';
 import 'package:shongjog/features/safe_beacon/safety_status_service.dart';
 
@@ -36,7 +39,8 @@ void main() {
         description: '',
         timestamp: now,
       ).toPublicJson(),
-      'broadcasts': AdminMessage(id: '1', text: 't', timestamp: now).toJson(),
+      'broadcasts': AdminMessage(id: '1', text: 't', timestamp: now, areas: ['Khulna'])
+              .toJson(),
       'safety_reports': SafetyReport(
         id: '1',
         userId: 'u',
@@ -61,6 +65,19 @@ void main() {
       };
       expect(allowedKeys(collection), keys, reason: collection);
     });
+  });
+
+  test('the rules and the app agree on names and sizes', () {
+    for (final a in AuditAction.values) {
+      expect(rules.contains("'${a.wire}'"),
+          // Those two are written by the owner's tool only.
+          !a.name.startsWith('role'),
+          reason: a.wire);
+    }
+    for (final r in AnswerReportService.reasons) {
+      expect(rules, contains("'$r'"));
+    }
+    expect(rules, contains('jpeg.size() <= $maxPhotoBytes'));
   });
 
   test('admin comes from the token claim, and role is not writable', () {

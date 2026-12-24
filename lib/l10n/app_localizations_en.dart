@@ -4109,4 +4109,191 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideAiWrote => 'Written by AI. It can be wrong.';
+
+  @override
+  String consoleAreasMore(String names, String count) {
+    return '$names and $count more';
+  }
+
+  @override
+  String get consoleAreasTitle => 'Who gets it';
+
+  @override
+  String get consoleAreasAll => 'The whole country';
+
+  @override
+  String get consoleAreasPick => 'Choose districts';
+
+  @override
+  String get consoleAreasNote =>
+      'People with a saved place in these districts see it, and people who have not chosen any place. Old versions of the app show it to everyone.';
+
+  @override
+  String get consoleAreasSendTitle => 'Send to these districts?';
+
+  @override
+  String consoleAreasFor(String areas) {
+    return 'For: $areas';
+  }
+
+  @override
+  String get consoleNoRecall => 'A sent message cannot be recalled.';
+
+  @override
+  String consoleReach(String delivered, String seen) {
+    return 'Reached $delivered phones, read on $seen';
+  }
+
+  @override
+  String get consoleReachNote =>
+      'Phones without internet and phones with an old version of the app are not counted. A phone can count twice if the app was installed again.';
+
+  @override
+  String get consoleReachUnknown =>
+      'Cannot tell now how many phones it reached';
+
+  @override
+  String get consoleReachRefresh => 'Count again';
+
+  @override
+  String get consoleExport => 'Save to a file (CSV)';
+
+  @override
+  String get consoleExportTitle => 'Save personal data to a file?';
+
+  @override
+  String consoleExportBody(String count) {
+    return 'The file holds $count reports. They can contain people’s names, phone numbers and locations. Anyone who gets the file can read all of it. Keep it safe and delete it when you are done. The admin log records this export.';
+  }
+
+  @override
+  String get consoleExportSave => 'Save file';
+
+  @override
+  String get consoleExportSaved =>
+      'File saved. It holds personal data, keep it safe.';
+
+  @override
+  String get consoleExportNot => 'The file was not saved';
+
+  @override
+  String get consoleExportRefused =>
+      'Nothing was saved, because the admin log could not be written.';
+
+  @override
+  String get consoleLogTitle => 'Admin log';
+
+  @override
+  String get consoleLogEmpty => 'Nothing logged yet';
+
+  @override
+  String get consoleLoadFailed =>
+      'Cannot show this now. Check the internet and the admin sign-in.';
+
+  @override
+  String get consoleLogUnknown => 'Other action';
+
+  @override
+  String get consoleDidBroadcast => 'Sent a broadcast';
+
+  @override
+  String get consoleDidCampaignApprove => 'Approved a campaign';
+
+  @override
+  String get consoleDidCampaignReject => 'Rejected a campaign';
+
+  @override
+  String get consoleDidReportApprove => 'Approved a damage report';
+
+  @override
+  String get consoleDidReportReject => 'Rejected a damage report';
+
+  @override
+  String get consoleDidAnswer => 'Reviewed an AI answer report';
+
+  @override
+  String get consoleDidExport => 'Exported data to a file';
+
+  @override
+  String get consoleDidRoleGrant => 'Gave admin rights';
+
+  @override
+  String get consoleDidRoleRevoke => 'Took admin rights away';
+
+  @override
+  String consoleReviewedBy(String who, String when) {
+    return 'Reviewed by $who, $when';
+  }
+
+  @override
+  String consoleReviewedWhen(String when) {
+    return 'Reviewed $when';
+  }
+
+  @override
+  String get consoleDecisionFailed => 'Not saved. The server refused it.';
+
+  @override
+  String get consoleDecisionQueued =>
+      'Not on the server yet. It will be saved when the internet is back.';
+
+  @override
+  String get consoleReportQueued =>
+      'Not delivered yet. The report will go by itself when the internet is back.';
+
+  @override
+  String get consolePhotoAdd => 'Add one photo';
+
+  @override
+  String get consolePhotoNote =>
+      'A photo is optional. Only you and the admins can see it. Location data stored inside the photo is removed.';
+
+  @override
+  String get consolePhotoBad =>
+      'This photo cannot be used. Take a new one or choose another.';
+
+  @override
+  String get consolePhotoNotSent =>
+      'The report was sent, but the photo was not.';
+
+  @override
+  String get consolePhotoLater =>
+      'The report was sent. The photo will follow by itself.';
+
+  @override
+  String get consolePhotoLabel => 'Photo with the report';
+
+  @override
+  String get consolePhotoError => 'The photo cannot be shown';
+
+  @override
+  String get consoleAnswersTitle => 'Reported AI answers';
+
+  @override
+  String get consoleAnswersEmpty => 'No reports';
+
+  @override
+  String consoleAnswerQuestion(String text) {
+    return 'Question: $text';
+  }
+
+  @override
+  String consoleAnswerText(String text) {
+    return 'AI answer: $text';
+  }
+
+  @override
+  String get consoleAnswerReviewed => 'Mark as reviewed';
+
+  @override
+  String get consoleReasonWrong => 'Wrong';
+
+  @override
+  String get consoleReasonDangerous => 'Dangerous';
+
+  @override
+  String get consoleReasonOffensive => 'Offensive';
+
+  @override
+  String get consoleReasonOther => 'Other reason';
 }

@@ -11,7 +11,9 @@ class _Broadcasts extends AdminBroadcastService {
   final BroadcastResult result;
 
   @override
-  Future<BroadcastResult> addMessage(String text) async => result;
+  Future<BroadcastResult> addMessage(String text,
+          {List<String> areas = const []}) async =>
+      result;
 }
 
 /// Guards the outcomes of the admin design audit — the behaviours that are

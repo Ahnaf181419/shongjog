@@ -1984,5 +1984,123 @@
   "guideMicStop": "Stop listening",
   "guideStop": "Stop",
   "guideStopped": "Stopped.",
-  "guideAiWrote": "Written by AI. It can be wrong."
+  "guideAiWrote": "Written by AI. It can be wrong.",
+  "consoleAreasMore": "{names} and {count} more",
+  "@consoleAreasMore": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleAreasTitle": "Who gets it",
+  "consoleAreasAll": "The whole country",
+  "consoleAreasPick": "Choose districts",
+  "consoleAreasNote": "People with a saved place in these districts see it, and people who have not chosen any place. Old versions of the app show it to everyone.",
+  "consoleAreasSendTitle": "Send to these districts?",
+  "consoleAreasFor": "For: {areas}",
+  "@consoleAreasFor": {
+    "placeholders": {
+      "areas": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleNoRecall": "A sent message cannot be recalled.",
+  "consoleReach": "Reached {delivered} phones, read on {seen}",
+  "@consoleReach": {
+    "placeholders": {
+      "delivered": {
+        "type": "String"
+      },
+      "seen": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleReachNote": "Phones without internet and phones with an old version of the app are not counted. A phone can count twice if the app was installed again.",
+  "consoleReachUnknown": "Cannot tell now how many phones it reached",
+  "consoleReachRefresh": "Count again",
+  "consoleExport": "Save to a file (CSV)",
+  "consoleExportTitle": "Save personal data to a file?",
+  "consoleExportBody": "The file holds {count} reports. They can contain people’s names, phone numbers and locations. Anyone who gets the file can read all of it. Keep it safe and delete it when you are done. The admin log records this export.",
+  "@consoleExportBody": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleExportSave": "Save file",
+  "consoleExportSaved": "File saved. It holds personal data, keep it safe.",
+  "consoleExportNot": "The file was not saved",
+  "consoleExportRefused": "Nothing was saved, because the admin log could not be written.",
+  "consoleLogTitle": "Admin log",
+  "consoleLogEmpty": "Nothing logged yet",
+  "consoleLoadFailed": "Cannot show this now. Check the internet and the admin sign-in.",
+  "consoleLogUnknown": "Other action",
+  "consoleDidBroadcast": "Sent a broadcast",
+  "consoleDidCampaignApprove": "Approved a campaign",
+  "consoleDidCampaignReject": "Rejected a campaign",
+  "consoleDidReportApprove": "Approved a damage report",
+  "consoleDidReportReject": "Rejected a damage report",
+  "consoleDidAnswer": "Reviewed an AI answer report",
+  "consoleDidExport": "Exported data to a file",
+  "consoleDidRoleGrant": "Gave admin rights",
+  "consoleDidRoleRevoke": "Took admin rights away",
+  "consoleReviewedBy": "Reviewed by {who}, {when}",
+  "@consoleReviewedBy": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleReviewedWhen": "Reviewed {when}",
+  "@consoleReviewedWhen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleDecisionFailed": "Not saved. The server refused it.",
+  "consoleDecisionQueued": "Not on the server yet. It will be saved when the internet is back.",
+  "consoleReportQueued": "Not delivered yet. The report will go by itself when the internet is back.",
+  "consolePhotoAdd": "Add one photo",
+  "consolePhotoNote": "A photo is optional. Only you and the admins can see it. Location data stored inside the photo is removed.",
+  "consolePhotoBad": "This photo cannot be used. Take a new one or choose another.",
+  "consolePhotoNotSent": "The report was sent, but the photo was not.",
+  "consolePhotoLater": "The report was sent. The photo will follow by itself.",
+  "consolePhotoLabel": "Photo with the report",
+  "consolePhotoError": "The photo cannot be shown",
+  "consoleAnswersTitle": "Reported AI answers",
+  "consoleAnswersEmpty": "No reports",
+  "consoleAnswerQuestion": "Question: {text}",
+  "@consoleAnswerQuestion": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleAnswerText": "AI answer: {text}",
+  "@consoleAnswerText": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleAnswerReviewed": "Mark as reviewed",
+  "consoleReasonWrong": "Wrong",
+  "consoleReasonDangerous": "Dangerous",
+  "consoleReasonOffensive": "Offensive",
+  "consoleReasonOther": "Other reason"
 }

@@ -76,6 +76,9 @@ class CommunityReport {
   /// The reporter's auth uid — the identity a Firestore rule can verify.
   final String reporterUid;
 
+  /// When an admin decided. Who did is only in the admins' log.
+  final DateTime? reviewedAt;
+
   const CommunityReport({
     required this.id,
     required this.damageType,
@@ -88,6 +91,7 @@ class CommunityReport {
     required this.createdAt,
     this.status = CommunityReportStatus.pending,
     this.reporterUid = '',
+    this.reviewedAt,
   });
 
   /// Whether the citizen pinned an exact point.
@@ -105,6 +109,7 @@ class CommunityReport {
     'createdAt': createdAt.toIso8601String(),
     'status': status.wire,
     'reporterUid': reporterUid,
+    'reviewedAt': ?reviewedAt?.toIso8601String(),
   };
 
   /// Tolerant decode — every field falls back rather than throwing.
@@ -127,6 +132,7 @@ class CommunityReport {
         createdAt: DateTime.tryParse(_str(json['createdAt'])) ?? DateTime.now(),
         status: CommunityReportStatus.fromWire(_str(json['status'])),
         reporterUid: _str(json['reporterUid']),
+        reviewedAt: DateTime.tryParse(_str(json['reviewedAt'])),
       );
 
   CommunityReport copyWith({
@@ -141,6 +147,7 @@ class CommunityReport {
     DateTime? createdAt,
     CommunityReportStatus? status,
     String? reporterUid,
+    DateTime? reviewedAt,
   }) => CommunityReport(
     id: id ?? this.id,
     damageType: damageType ?? this.damageType,
@@ -153,6 +160,7 @@ class CommunityReport {
     createdAt: createdAt ?? this.createdAt,
     status: status ?? this.status,
     reporterUid: reporterUid ?? this.reporterUid,
+    reviewedAt: reviewedAt ?? this.reviewedAt,
   );
 
   static String _str(Object? value) => value is String ? value : '';
