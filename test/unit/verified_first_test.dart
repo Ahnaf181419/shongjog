@@ -110,6 +110,9 @@ void main() {
         contains(first.verified!.text),
         reason: 'word for word',
       );
+      expect(first.others.map((o) => o.text), isNot(contains(first.verified!.text)));
+      expect(first.others, isNotEmpty);
+      expect(first.verified!.heading.length, lessThan(60));
       expect(first.emergency, isTrue);
       expect(first.aiState, AiState.none);
     });

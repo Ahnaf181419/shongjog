@@ -43,6 +43,10 @@ class VerifiedAnswer {
   final String? cardId;
 
   bool get isCard => cardId != null;
+
+  /// What to call it in a list: the title, or the words a passage puts
+  /// before its first colon.
+  String get heading => title.isNotEmpty ? title : text.split(':').first;
 }
 
 enum AiState {
@@ -63,6 +67,7 @@ class ChatAnswer {
   const ChatAnswer({
     this.emergency = false,
     this.verified,
+    this.others = const [],
     this.shelters,
     this.ai = '',
     this.aiPath,
@@ -71,6 +76,10 @@ class ChatAnswer {
 
   final bool emergency;
   final VerifiedAnswer? verified;
+
+  /// Up to two more verified texts that also match, for "did you mean". The
+  /// search does not always put the right one first.
+  final List<VerifiedAnswer> others;
 
   /// The nearest shelters, computed on the phone. Null unless asked for.
   final String? shelters;
@@ -92,6 +101,7 @@ class ChatAnswer {
       ChatAnswer(
         emergency: emergency,
         verified: verified,
+        others: others,
         shelters: shelters ?? this.shelters,
         ai: ai ?? this.ai,
         aiPath: aiPath ?? this.aiPath,
@@ -191,12 +201,13 @@ class ChatRepository {
   ) async {
     final localeCode = locale?.languageCode ?? 'bn';
     final hits = _search(query, history);
+    final found = [for (final h in hits) VerifiedAnswer.of(h.chunk, localeCode)];
     var answer = ChatAnswer(
       emergency:
           UrgencyClassifier.classify(query).level == UrgencyLevel.critical ||
               kb.keywordRetriever.isEmergency(query),
-      verified:
-          hits.isEmpty ? null : VerifiedAnswer.of(hits.first.chunk, localeCode),
+      verified: found.firstOrNull,
+      others: found.skip(1).toList(),
     );
     void show(ChatAnswer next) {
       answer = next;
@@ -284,7 +295,10 @@ class ChatRepository {
       }
     }
     if (answer.aiState == AiState.writing) {
-      show(ChatAnswer(emergency: answer.emergency, verified: answer.verified));
+      show(ChatAnswer(
+          emergency: answer.emergency,
+          verified: answer.verified,
+          others: answer.others));
     }
   }
 

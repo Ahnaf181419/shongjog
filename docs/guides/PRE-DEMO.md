@@ -39,9 +39,7 @@ git tag hackathon-final vX.Y.Z         # tag the demo build
 ### Repo artifacts to verify
 
 - [ ] `lib/` has no commented-out code or TODO comments in critical paths
-- [ ] `assets/kb/corpus.json` is current (48 chunks)
-- [ ] `assets/kb/vectors.bin` is current (matches corpus via tools/verify_kb.py)
-- [ ] `assets/kb/meta.json` reflects the same build
+- [ ] `assets/data/corpus.json` is current (48 chunks, same as `tools/corpus.json`)
 - [ ] `assets/shelter/cyclone_shelters.geojson` spot-checked
 - [ ] `assets/fonts/AnekBangla.ttf` + `assets/fonts/Manrope.ttf` bundled
 - [ ] `assets/sound/chime.wav` and `knock.wav` present (auto-no-op if missing — check

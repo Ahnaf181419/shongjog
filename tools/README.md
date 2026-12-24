@@ -39,6 +39,6 @@
 2. Add `// REVIEW: <question>` comment where unsure
 3. Ahnaf edits Bangla phrasing, checks medical accuracy
 4. Ahnaf marks chunk approved (remove // REVIEW comment)
-5. Ahnaf runs build_kb.py → assets/kb/{corpus.json, vectors.bin}
-6. Ahnaf runs verify_kb.py → all 7 test queries must be OK
+5. Copy tools/corpus.json over assets/data/corpus.json (a test compares them)
+6. Run `dart run eval/run_eval.dart` and `flutter test test/unit/offline_search_test.dart`
 7. Commit to main at IC-2

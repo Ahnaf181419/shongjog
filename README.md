@@ -143,7 +143,7 @@ lib/
 ├── app/         MaterialApp, routing, theme, MainShell, startup gate
 ├── core/        singletons — modelManager, connectivity, auth, notifications
 ├── rag/         PURE DART — retrievers, prompt builder, rumour checker
-├── knowledge/   KB loader (corpus.json + vectors.bin)
+├── knowledge/   KB loader (passages, cards, search words)
 └── features/    chat · voice · mesh_comm · shelter · triage · safe_beacon
                  planner · damage_scanner · admin · hazards · weather …
 ```
@@ -202,7 +202,7 @@ For local development only, `.env` / `--dart-define=GEMINI_API_KEY=…` still wo
 | `android/app/proguard-rules.pro` | Load-bearing R8 `-keep` rules for MediaPipe/Protobuf/ODML |
 | `android/app/src/main/AndroidManifest.xml` | 19 permissions + `<queries>` for speech, TTS, camera, pickers |
 | `assets/data/corpus.json` | 48 Bangla chunks, 22 topics |
-| `assets/kb/vectors.bin` | 768-dim L2-normalized fp32 vectors |
+| `assets/data/search_words.json` | Synonyms, stop words and endings for offline search (Bangla, English, Banglish) |
 | `assets/shelter/cyclone_shelters.geojson` | Shelter locations (empty until a verified list is added) |
 | `assets/data/emergency_directory.json` | 22-entry emergency directory |
 | `lib/l10n/app_bn.arb`, `app_en.arb` | UI strings |

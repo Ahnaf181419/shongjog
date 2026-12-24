@@ -60,7 +60,7 @@ Shongjog does not treat AI as a brittle single point of failure. It employs a st
 
 ## 3. Offline RAG Architecture
 
-### The Corpus (`assets/kb/corpus.json`)
+### The Corpus (`assets/data/corpus.json`)
 - **Size**: 48 verified Bangla text chunks covering 22 hazard and first-aid categories.
 - **Bilingual Coverage**: Every chunk contains both `text` (Bangla) and `textEn` (English), with corresponding `keywords` and `keywordsEn`.
 - **Vetted Source Whitelist**: Strict medical and institutional provenance:
@@ -73,14 +73,13 @@ Shongjog does not treat AI as a brittle single point of failure. It employs a st
   - United Nations Children's Fund (UNICEF)
 
 ### Dual-Track Retrieval Engine
-1. **Keyword Retriever (`lib/rag/retriever.dart`)**:
-   - BM25-lite / TF-IDF hybrid scoring.
-   - Handles Bangla morphological variations, transliterations, and emergency abbreviations.
-   - Primary high-speed offline retrieval track.
-2. **Vector Retriever (`lib/rag/embedding_retriever.dart`)**:
-   - 768-dimensional L2-normalized float32 embedding vectors bundled in `assets/kb/vectors.bin`.
-   - Embeddings generated via Google's `EmbeddingGemma`.
-   - Pure-Dart cosine similarity calculation against user query embeddings.
+1. **Keyword Retriever (`lib/rag/keyword_retriever.dart`)** decides what is shown as verified:
+   - BM25 over the passages and the first-aid cards, both languages at once.
+   - Words are mapped to meanings by `assets/data/search_words.json` (Bangla, English, Banglish).
+   - Returns nothing when no passage is really about the question.
+2. **Vector Retriever (`lib/rag/embedding_retriever.dart`)**, optional:
+   - Vectors are made on the phone with `EmbeddingGemma`; none are bundled.
+   - Only adds context for the AI text; it never decides the verified answer.
 
 ---
 
