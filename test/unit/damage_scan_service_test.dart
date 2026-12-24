@@ -80,8 +80,8 @@ void main() {
     });
 
     test('severityColor returns distinct colors', () {
-      expect(Severity.low.color, isNot(Severity.critical.color));
-      expect(Severity.medium.color, isNot(Severity.high.color));
+      expect(Severity.low.tone, isNot(Severity.critical.tone));
+      expect(Severity.medium.tone, isNot(Severity.high.tone));
     });
   });
 

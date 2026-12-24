@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// the number too.
 void main() {
   const limits = <String, int>{
-    r'Color\(0x': 18,
+    r'Color\(0x': 13,
     r'fontSize:\s*\d': 160,
     r'BoxDecoration\(': 87,
   };

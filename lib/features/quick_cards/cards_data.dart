@@ -5,7 +5,7 @@
 
 import 'cards_loader.dart' show QuickCardEntry, loadQuickCards;
 
-export 'cards_loader.dart' show QuickCardEntry, loadQuickCards;
+export 'cards_loader.dart' show CardPicture, QuickCardEntry, loadQuickCards;
 
 /// Synchronous accessor — caches the result of the most recent async load.
 /// Set by [ensureQuickCardsLoaded] before the first build that needs cards.

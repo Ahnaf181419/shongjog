@@ -430,7 +430,7 @@ class _ResultView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sevColor = result.severity.color;
+    final sevColor = ShongjogTheme.toneInk(context, result.severity.tone);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(

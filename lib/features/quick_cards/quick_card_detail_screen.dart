@@ -46,6 +46,9 @@ class _QuickCardDetailScreenState extends State<QuickCardDetailScreen> {
   static const _screen = MethodChannel('dev.hackathon.shongjog/screen');
 
   final _tts = TtsService();
+
+  /// The picture may still be flying in when the card has loaded.
+  final _picture = GlobalKey();
   int _saying = 0;
 
   String? _lang;
@@ -253,7 +256,10 @@ class _QuickCardDetailScreenState extends State<QuickCardDetailScreen> {
         ],
       ),
       body: !_loaded
-          ? const SizedBox.shrink()
+          ? Padding(
+              padding: const EdgeInsets.all(ShongjogTheme.space4),
+              child: CardPicture.ifLoaded(widget.cardId, _lang, key: _picture),
+            )
           : !has
               ? Center(
                   child: Padding(
@@ -304,8 +310,18 @@ class _QuickCardDetailScreenState extends State<QuickCardDetailScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: ShongjogTheme.space3,
         children: [
-          Text(l10n.guideStep(_number(_at + 1), _number(_steps.length)),
-              style: text.titleMedium),
+          Row(
+            spacing: ShongjogTheme.space3,
+            children: [
+              // With a beat, the only heart on the page is the one that beats.
+              if (rate == null) CardPicture(_card!, key: _picture),
+              Expanded(
+                child: Text(
+                    l10n.guideStep(_number(_at + 1), _number(_steps.length)),
+                    style: text.titleMedium),
+              ),
+            ],
+          ),
           if (_continued) ...[
             Text(l10n.guideContinued, style: text.bodyMedium),
             OutlinedButton(
