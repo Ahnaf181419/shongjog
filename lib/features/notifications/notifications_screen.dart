@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 import '../../core/admin_broadcast_service.dart';
 import '../../l10n/app_localizations.dart';
+import '../profile/districts_loader.dart';
 import '../../core/bangla_numerals.dart';
 
 class NotificationsScreen extends StatefulWidget {
@@ -23,6 +26,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   void initState() {
     super.initState();
     adminBroadcastService.addListener(_onChange);
+    unawaited(adminBroadcastService.refreshPlaces());
     if (!_hasMarkedRead) {
       _hasMarkedRead = true;
       adminBroadcastService.markAllAsRead();
@@ -37,6 +41,20 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   void _onChange() {
     if (mounted) setState(() {});
+  }
+
+  /// English district names to the reader's language.
+  Map<String, String> _districts = const {};
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    unawaited(_loadDistricts(AppLocalizations.of(context).localeName));
+  }
+
+  Future<void> _loadDistricts(String locale) async {
+    final names = await districtNames(locale);
+    if (mounted) setState(() => _districts = names);
   }
 
   String _formatTimestamp(BuildContext context, DateTime ts) {
@@ -84,6 +102,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 final msg = messages[index];
                 return _NotificationTile(
                   message: msg,
+                  // A phone with no place chosen gets every broadcast, so it
+                  // has to say where it is for.
+                  area: msg.areas.isEmpty
+                      ? null
+                      : areaLabel(AppLocalizations.of(context), _districts,
+                          msg.areas),
                   timestamp: _formatTimestamp(context, msg.timestamp),
                   // Audit F5: tap to mark the tile as read. The
                   // service persists + notifies; we don't mutate the
@@ -99,6 +123,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 class _NotificationTile extends StatelessWidget {
   final AdminMessage message;
   final String timestamp;
+  final String? area;
 
   /// Audit F5 (2026-09-08): tiles had no onTap — broadcasts were
   /// read-only. Tap toggles isRead on the underlying AdminMessage so
@@ -108,6 +133,7 @@ class _NotificationTile extends StatelessWidget {
   const _NotificationTile({
     required this.message,
     required this.timestamp,
+    this.area,
     this.onTap,
   });
 
@@ -144,6 +170,9 @@ class _NotificationTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (area case final area?)
+                    Text(AppLocalizations.of(context).consoleAreasFor(area),
+                        style: Theme.of(context).textTheme.labelMedium),
                   Text(
                     message.text,
                     style: TextStyle(

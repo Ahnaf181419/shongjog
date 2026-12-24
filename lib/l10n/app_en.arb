@@ -1052,14 +1052,7 @@
     }
   },
   "adminBroadcastConfirmTitle": "Send to everyone?",
-  "adminBroadcastConfirmBody": "{count} registered devices receive this as a notification. A sent message cannot be recalled.",
-  "@adminBroadcastConfirmBody": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
+  "adminBroadcastConfirmBody": "Every phone with this app gets this as a notification when it has internet. A sent message cannot be recalled.",
   "adminBroadcastConfirmAction": "Send now",
   "adminBroadcastCounter": "{used}/{max}",
   "@adminBroadcastCounter": {
@@ -1359,7 +1352,7 @@
   "warnNotifyOpenApp": "App settings",
   "warnNotifyHonest": "Phones can delay or block these alerts, so warnings are not guaranteed. While the app is closed, only your saved places are checked. Keep listening to radio, TV and local announcements too.",
   "imOkAskTitle": "Tell your family you're OK?",
-  "imOkAskBody": "This texts your family and saved contacts, with your location if the phone knows it. Nearby phones with this app get it too, and so do relief coordinators when there is internet.",
+  "imOkAskBody": "This texts your family and saved contacts, with your location if the phone knows it. Nearby phones with this app get it too. Relief coordinators get it only if you allowed that and there is internet.",
   "imOkAskSend": "Send",
   "placeTitle": "My places",
   "placeDesc": "Get warnings for home, village and family",
@@ -1634,7 +1627,7 @@
   "pairLockFailed": "Could not show the card. Check that notifications for this app are on in the phone’s settings.",
   "myDataTitle": "My data",
   "myDataTileDesc": "Keep a copy, bring it back or delete it",
-  "myDataIntro": "What you entered is kept on this phone. Some of it also goes online: your name, number and location when you say you are safe or in danger, and your questions to the online assistant. Keep a copy to get it back if you lose or change the phone.",
+  "myDataIntro": "What you entered is kept on this phone. Some of it can also go online: Settings, Privacy shows what, and you choose. Keep a copy to get it back if you lose or change the phone.",
   "myDataBackup": "Keep a copy",
   "myDataBackupDesc": "Family, places, contacts, preparations and settings go into one file, locked with a password.",
   "myDataNotInside": "Not in the file: pictures, chats with nearby phones, this phone’s secret code and API keys. On a new phone you need to connect with your family again.",
@@ -2000,5 +1993,201 @@
       }
     }
   },
-  "chatHint": "Type your question"
+  "chatHint": "Type your question",
+  "trustTitle": "Privacy",
+  "trustTileDesc": "What goes online, delete it, privacy policy",
+  "trustOnlineTitle": "What goes online",
+  "trustOnlineTileDesc": "Choose who sees what",
+  "trustOnlineIntro": "The app works without any of this. SMS to your family, messages to nearby phones and warnings always work.",
+  "trustCoordTitle": "Let the app’s coordinators see me",
+  "trustCoordDesc": "Your name, phone number and place go to them online when you press “I’m Safe” or “I’m in danger”, so they know who needs help. They also see your name and when you last opened the app.",
+  "trustCoordOff": "If this is off, they do not see you, not even when you press “I’m in danger”. Your family still gets the SMS.",
+  "trustCoordUnasked": "Until you save a choice here, only “I’m in danger” goes to them, so that help is not held up.",
+  "trustAiTitle": "Let the online AI answer",
+  "trustAiDesc": "Your questions, the chat before them and photos of damage go to Google. Google may keep them, and people there may read them. Do not write names or numbers.",
+  "trustAiOff": "If this is off, the phone answers by itself. Photos of damage cannot be checked then.",
+  "trustAlways": "What goes out in any case",
+  "trustAlwaysList": "• Your area, to about 1 km, to get the weather. No name.\n• The part of the map you open, places you search for, and where you are when you ask for a route\n• A random number for this app, so that announcements reach you\n• A damage report or relief request, when you send one yourself\n• A complaint about an AI answer, with your question, when you send one yourself\n• For some announcements, that they arrived on a phone or were read. No name.",
+  "trustSave": "Save my choice",
+  "trustSaved": "Saved",
+  "trustSaveFailed": "Could not save. Try again.",
+  "trustAskTitle": "Choose what goes online",
+  "trustAskDesc": "Until then your name and questions stay on this phone. Only “I’m in danger” goes out.",
+  "trustReportNotice": "The app’s coordinators read this report online. Your name is not in it.",
+  "trustCampaignNotice": "After approval, everyone who uses the app can see this place and text on the map. Do not write a phone number here.",
+  "trustPolicyTitle": "Privacy policy",
+  "trustPolicyTileDesc": "Which data the app uses, and for what",
+  "trustPolicyMissing": "The text could not be opened.",
+  "trustCloudTitle": "Delete my online data",
+  "trustCloudTileDesc": "Reports, name and account on the server",
+  "trustCloudIntro": "This deletes what the app sent to its own server from this phone. You need the internet. What is on the phone stays.",
+  "trustCloudGoesList": "• “I’m Safe” and “I’m in danger” messages\n• Damage reports\n• Relief requests\n• Your name in the list of users\n• The app’s online account\n• Photos sent with damage reports\n• AI answers you reported",
+  "trustCloudStaysList": "• Questions and photos that went to Google\n• SMS, and messages on other people’s phones\n• What a coordinator wrote down elsewhere\n• The note that an announcement arrived on a phone or was read, without a name",
+  "trustCloudDanger": "If you are in danger now, do not delete. The coordinators would no longer see your call for help.",
+  "trustCloudReportsOff": "After deleting, the coordinators do not see you any more, not even when you press “I’m in danger”. You can turn that on again under What goes online.",
+  "trustCloudWorking": "Deleting your online data",
+  "trustCloudInterrupted": "Not finished: no answer from the server. Check the internet and press again. What is already deleted stays deleted.",
+  "trustCloudCount": "Deleted: {count}",
+  "@trustCloudCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "trustCloudEmptied": "Emptied, because deleting was not allowed: {count}",
+  "@trustCloudEmptied": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "trustCloudAllGone": "The app finds nothing of yours on its server any more.",
+  "trustCloudRefused": "Not deleted",
+  "trustCloudRefusedWhy": "The server does not let the app delete these, or show whether there are any. Ask the people who run the app to do it. The privacy policy says how to reach them. Give them this number:",
+  "trustCloudPartStatuses": "“I’m Safe” and “I’m in danger” messages",
+  "trustCloudPartDamage": "Damage reports",
+  "trustCloudPartContacts": "Your contact details for relief requests",
+  "trustCloudPartCampaigns": "Relief requests",
+  "trustCloudPartListing": "Your line in the list of users: the random number and when you last opened the app",
+  "trustCloudPartAccount": "The app’s online account",
+  "trustCloudAccountKept": "The account was kept, because without it the app cannot delete the rest later.",
+  "trustCloudAccountAnyway": "Delete the account too",
+  "trustCloudCopy": "Copy the number",
+  "trustCloudCopied": "Copied",
+  "trustCloudRestart": "Open the app again",
+  "trustCrashTitle": "Errors in the app",
+  "trustCrashTileDesc": "Kept on this phone. You can copy or delete them.",
+  "trustCrashIntro": "When something goes wrong, the app notes the time, its version and the place in its code. Nothing you wrote is in it, and the app never sends it. If you want help, copy it and send it to someone yourself.",
+  "trustCrashNone": "No errors noted.",
+  "trustCrashCopy": "Copy",
+  "trustCrashDelete": "Delete",
+  "trustCrashDeleteFailed": "Could not delete. Try again.",
+  "trustCloudPartPhotos": "Photos sent with damage reports",
+  "trustCloudPartAnswers": "AI answers you reported",
+  "consoleAreasMore": "{names} and {count} more",
+  "@consoleAreasMore": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleAreasTitle": "Who gets it",
+  "consoleAreasAll": "The whole country",
+  "consoleAreasPick": "Choose districts",
+  "consoleAreasNote": "People with a saved place in or near these districts see it, and people who have not chosen any place. Old versions of the app show it to everyone.",
+  "consoleAreasSendTitle": "Send to these districts?",
+  "consoleAreasFor": "For: {areas}",
+  "@consoleAreasFor": {
+    "placeholders": {
+      "areas": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleNoRecall": "A sent message cannot be recalled.",
+  "consoleReach": "Reached about {delivered} phones, read on about {seen}",
+  "@consoleReach": {
+    "placeholders": {
+      "delivered": {
+        "type": "String"
+      },
+      "seen": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleReachNote": "Phones without internet and phones with an old version of the app are not counted. A phone can count twice if the app was installed again. When very many people have the app, only some phones answer and the app works out the total.",
+  "consoleReachUnknown": "Cannot tell now how many phones it reached",
+  "consoleReachRefresh": "Count again",
+  "consoleExport": "Save to a file (CSV)",
+  "consoleExportTitle": "Save personal data to a file?",
+  "consoleExportBody": "The file holds {count} reports. They can contain people’s names, phone numbers and locations. Anyone who gets the file can read all of it. Keep it safe and delete it when you are done. The admin log records this export.",
+  "@consoleExportBody": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleExportSave": "Save file",
+  "consoleExportSaved": "File saved. It holds personal data, keep it safe.",
+  "consoleExportNot": "The file was not saved",
+  "consoleExportRefused": "Nothing was saved, because the admin log could not be written.",
+  "consoleLogTitle": "Admin log",
+  "consoleLogEmpty": "Nothing logged yet",
+  "consoleLoadFailed": "Cannot show this now. Check the internet and the admin sign-in.",
+  "consoleLogUnknown": "Other action",
+  "consoleDidBroadcast": "Sent a broadcast",
+  "consoleDidCampaignApprove": "Approved a campaign",
+  "consoleDidCampaignReject": "Rejected a campaign",
+  "consoleDidReportApprove": "Approved a damage report",
+  "consoleDidReportReject": "Rejected a damage report",
+  "consoleDidAnswer": "Reviewed an AI answer report",
+  "consoleDidExport": "Exported data to a file",
+  "consoleDidRoleGrant": "Gave admin rights",
+  "consoleDidRoleRevoke": "Took admin rights away",
+  "consoleReviewedBy": "Reviewed by {who}, {when}",
+  "@consoleReviewedBy": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleReviewedWhen": "Reviewed {when}",
+  "@consoleReviewedWhen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleDecisionFailed": "Not saved. The server refused it.",
+  "consoleDecisionQueued": "Not on the server yet. It will be saved when the internet is back.",
+  "consoleReportQueued": "Not delivered yet. The report will go by itself when the internet is back.",
+  "consolePhotoAdd": "Add one photo",
+  "consolePhotoNote": "A photo is optional. Only you and the admins can see it. Location data stored inside the photo is removed.",
+  "consolePhotoBad": "This photo cannot be used. Take a new one or choose another.",
+  "consolePhotoNotSent": "The report was sent, but the photo was not.",
+  "consolePhotoLater": "The report was sent. The photo will follow by itself.",
+  "consolePhotoLabel": "Photo with the report",
+  "consolePhotoError": "The photo cannot be shown",
+  "consoleAnswersTitle": "Reported AI answers",
+  "consoleAnswersEmpty": "No reports",
+  "consoleAnswerQuestion": "Question: {text}",
+  "@consoleAnswerQuestion": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleAnswerText": "AI answer: {text}",
+  "@consoleAnswerText": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "consoleAnswerReviewed": "Mark as reviewed",
+  "consoleReasonWrong": "Wrong",
+  "consoleReasonDangerous": "Dangerous",
+  "consoleReasonOffensive": "Offensive",
+  "consoleReasonOther": "Other reason",
+  "reportAnswer": "Report this answer",
+  "reportAnswerTitle": "What is wrong with this answer?",
+  "reportAnswerNote": "Your question and this answer go to the people who run the app. Your name is not added.",
+  "reportAnswerDone": "Thank you. It is sent, or goes by itself when there is internet.",
+  "reportAnswerFailed": "Could not be reported. Try again when there is internet.",
+  "trustDangerOff": "Relief coordinators are not told, because you turned that off. Tap to change it."
 }

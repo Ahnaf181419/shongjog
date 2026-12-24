@@ -6,6 +6,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
+import '../../core/audit_log.dart';
+import '../../core/cloud_write.dart';
 import '../../core/firebase_auth_service.dart';
 
 enum CampaignType {
@@ -158,7 +160,10 @@ class CampaignRequest {
 
 class CampaignRequestService extends ChangeNotifier {
   CampaignRequestService({FirebaseFirestore? firestore})
-      : _injectedFirestore = firestore;
+      : _injectedFirestore = firestore,
+        _log = AuditLog(firestore: firestore);
+
+  final AuditLog _log;
 
   static const _fileName = 'campaign_requests.json';
   static const _collection = 'campaigns';
@@ -345,12 +350,13 @@ class CampaignRequestService extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> submitRequest(CampaignRequest request) async {
+  Future<WriteResult> submitRequest(CampaignRequest request) async {
     await initialize();
+    if (!await firebaseAuthService.signedIn()) return WriteResult.failed;
     _requests.insert(0, request);
     await _save();
     notifyListeners();
-    try {
+    return cloudWrite(() {
       // One batch: the contact is only accepted next to its own campaign.
       final batch = _firestore.batch()
         ..set(_firestore.collection(_collection).doc(request.id),
@@ -361,21 +367,20 @@ class CampaignRequestService extends ChangeNotifier {
               'userName': request.userName,
               'userPhone': request.userPhone,
             }));
-      await batch.commit();
-    } catch (e) {
-      debugPrint('CampaignRequestService: Firestore submit failed: $e');
-    }
+      return batch.commit();
+    });
   }
 
-  Future<void> updateRequestStatus(
+  Future<WriteResult> updateRequestStatus(
     String requestId,
     CampaignStatus status, {
     String? adminNotes,
   }) async {
     await initialize();
     final index = _requests.indexWhere((r) => r.id == requestId);
-    if (index == -1) return;
-    final updated = _requests[index].copyWith(
+    if (index == -1) return WriteResult.failed;
+    final before = _requests[index];
+    final updated = before.copyWith(
       status: status,
       adminNotes: adminNotes,
       reviewedAt: DateTime.now(),
@@ -383,8 +388,17 @@ class CampaignRequestService extends ChangeNotifier {
     _requests[index] = updated;
     await _save();
     notifyListeners();
-    try {
+    return cloudWrite(() {
       final batch = _firestore.batch();
+      final at = updated.reviewedAt!.toIso8601String();
+      // The rules accept a decision only together with its log entry.
+      _log.add(
+          batch,
+          AuditLog.reviewId(requestId, at),
+          status == CampaignStatus.approved
+              ? AuditAction.campaignApproved
+              : AuditAction.campaignRejected,
+          requestId);
       // An old document still has the contact inline, and approving it would
       // publish it. Move it out in the same write.
       if (updated.userName.isNotEmpty || updated.userPhone.isNotEmpty) {
@@ -398,21 +412,26 @@ class CampaignRequestService extends ChangeNotifier {
         'status': updated.status.index,
         // Only when set: the rules reject a null note.
         if (updated.adminNotes != null) 'adminNotes': updated.adminNotes,
-        'reviewedAt': updated.reviewedAt?.toIso8601String(),
+        'reviewedAt': at,
         'userName': FieldValue.delete(),
         'userPhone': FieldValue.delete(),
       });
-      await batch.commit();
-    } catch (e) {
-      debugPrint('CampaignRequestService: Firestore status update failed: $e');
-    }
+      return batch.commit();
+    }, onRefused: () async {
+      // Still waiting for a decision, so it must show up as that.
+      final i = _requests.indexWhere((r) => r.id == requestId);
+      if (i != -1) _requests[i] = before;
+      await _save();
+      notifyListeners();
+    });
   }
 
   Future<void> _save() async {
     try {
       final f = await _file();
       final raw = jsonEncode(_requests.map((r) => r.toJson()).toList());
-      await f.writeAsString(raw);
+      // In one go: two writes at once can leave half a file.
+      f.writeAsStringSync(raw);
     } catch (e) {
       debugPrint('CampaignRequestService save failed: $e');
     }

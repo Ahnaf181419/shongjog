@@ -61,7 +61,7 @@ Shongjog does not treat AI as a brittle single point of failure. It employs a st
 ## 3. Offline RAG Architecture
 
 ### The Corpus (`assets/data/corpus.json`)
-- **Size**: 48 verified Bangla text chunks covering 22 hazard and first-aid categories.
+- **Size**: 48 Bangla passages, each with a named source and not yet reviewed by a clinician, covering 22 hazard and first-aid categories.
 - **Bilingual Coverage**: Every chunk contains both `text` (Bangla) and `textEn` (English), with corresponding `keywords` and `keywordsEn`.
 - **Vetted Source Whitelist**: Strict medical and institutional provenance:
   - World Health Organization (WHO)

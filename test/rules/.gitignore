@@ -1,0 +1,5 @@
+node_modules/
+.npm-cache/
+*-debug.log
+# The exact versions CI installs. The root .gitignore leaves lock files out.
+!package-lock.json

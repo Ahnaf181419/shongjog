@@ -11,12 +11,12 @@ import '../../l10n/app_localizations.dart';
 /// so an AQI chip on the home screen is genuinely actionable for users
 /// with asthma or respiratory conditions. Degrades to null when offline.
 class AirQualityService {
-  /// Current air quality for a point.
+  /// Current air quality for a point, rounded to about 1 km.
   static Uri uri({required double lat, required double lon}) =>
       Uri.parse(
       'https://air-quality-api.open-meteo.com/v1/air-quality'
-      '?latitude=$lat'
-      '&longitude=$lon'
+      '?latitude=${lat.toStringAsFixed(2)}'
+      '&longitude=${lon.toStringAsFixed(2)}'
       '&current=pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,european_aqi'
       '&timezone=auto',
     );

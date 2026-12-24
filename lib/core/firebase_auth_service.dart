@@ -32,6 +32,9 @@ class FirebaseAuthService {
 
   String? get uid => _auth.currentUser?.uid;
 
+  /// Only an admin account has one.
+  String? get email => _auth.currentUser?.email;
+
   /// SharedPreferences key mirroring whether this device holds the admin role.
   static const prefIsAdminDevice = 'pref_is_admin_device';
 
@@ -91,6 +94,20 @@ class FirebaseAuthService {
     } catch (e) {
       debugPrint('FirebaseAuthService: ensureSignedIn failed: $e');
     }
+  }
+
+  /// Whether there is an account to file things under, after one more try if
+  /// the first start had no internet. Without one the server refuses every
+  /// write, so nobody may be told that it will arrive by itself.
+  Future<bool> signedIn() async {
+    try {
+      if (uid != null) return true;
+    } catch (_) {
+      return true; // No Firebase app: the write says so itself.
+    }
+    await ensureSignedIn()
+        .timeout(const Duration(seconds: 8), onTimeout: () {});
+    return uid != null;
   }
 
   /// Sign in with an admin account and confirm it carries the admin claim.

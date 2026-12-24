@@ -2412,9 +2412,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminBroadcastConfirmTitle => 'Send to everyone?';
 
   @override
-  String adminBroadcastConfirmBody(String count) {
-    return '$count registered devices receive this as a notification. A sent message cannot be recalled.';
-  }
+  String get adminBroadcastConfirmBody =>
+      'Every phone with this app gets this as a notification when it has internet. A sent message cannot be recalled.';
 
   @override
   String get adminBroadcastConfirmAction => 'Send now';
@@ -3052,7 +3051,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get imOkAskBody =>
-      'This texts your family and saved contacts, with your location if the phone knows it. Nearby phones with this app get it too, and so do relief coordinators when there is internet.';
+      'This texts your family and saved contacts, with your location if the phone knows it. Nearby phones with this app get it too. Relief coordinators get it only if you allowed that and there is internet.';
 
   @override
   String get imOkAskSend => 'Send';
@@ -3524,7 +3523,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myDataIntro =>
-      'What you entered is kept on this phone. Some of it also goes online: your name, number and location when you say you are safe or in danger, and your questions to the online assistant. Keep a copy to get it back if you lose or change the phone.';
+      'What you entered is kept on this phone. Some of it can also go online: Settings, Privacy shows what, and you choose. Keep a copy to get it back if you lose or change the phone.';
 
   @override
   String get myDataBackup => 'Keep a copy';
@@ -4140,4 +4139,415 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatHint => 'Type your question';
+
+  @override
+  String get trustTitle => 'Privacy';
+
+  @override
+  String get trustTileDesc => 'What goes online, delete it, privacy policy';
+
+  @override
+  String get trustOnlineTitle => 'What goes online';
+
+  @override
+  String get trustOnlineTileDesc => 'Choose who sees what';
+
+  @override
+  String get trustOnlineIntro =>
+      'The app works without any of this. SMS to your family, messages to nearby phones and warnings always work.';
+
+  @override
+  String get trustCoordTitle => 'Let the app’s coordinators see me';
+
+  @override
+  String get trustCoordDesc =>
+      'Your name, phone number and place go to them online when you press “I’m Safe” or “I’m in danger”, so they know who needs help. They also see your name and when you last opened the app.';
+
+  @override
+  String get trustCoordOff =>
+      'If this is off, they do not see you, not even when you press “I’m in danger”. Your family still gets the SMS.';
+
+  @override
+  String get trustCoordUnasked =>
+      'Until you save a choice here, only “I’m in danger” goes to them, so that help is not held up.';
+
+  @override
+  String get trustAiTitle => 'Let the online AI answer';
+
+  @override
+  String get trustAiDesc =>
+      'Your questions, the chat before them and photos of damage go to Google. Google may keep them, and people there may read them. Do not write names or numbers.';
+
+  @override
+  String get trustAiOff =>
+      'If this is off, the phone answers by itself. Photos of damage cannot be checked then.';
+
+  @override
+  String get trustAlways => 'What goes out in any case';
+
+  @override
+  String get trustAlwaysList =>
+      '• Your area, to about 1 km, to get the weather. No name.\n• The part of the map you open, places you search for, and where you are when you ask for a route\n• A random number for this app, so that announcements reach you\n• A damage report or relief request, when you send one yourself\n• A complaint about an AI answer, with your question, when you send one yourself\n• For some announcements, that they arrived on a phone or were read. No name.';
+
+  @override
+  String get trustSave => 'Save my choice';
+
+  @override
+  String get trustSaved => 'Saved';
+
+  @override
+  String get trustSaveFailed => 'Could not save. Try again.';
+
+  @override
+  String get trustAskTitle => 'Choose what goes online';
+
+  @override
+  String get trustAskDesc =>
+      'Until then your name and questions stay on this phone. Only “I’m in danger” goes out.';
+
+  @override
+  String get trustReportNotice =>
+      'The app’s coordinators read this report online. Your name is not in it.';
+
+  @override
+  String get trustCampaignNotice =>
+      'After approval, everyone who uses the app can see this place and text on the map. Do not write a phone number here.';
+
+  @override
+  String get trustPolicyTitle => 'Privacy policy';
+
+  @override
+  String get trustPolicyTileDesc => 'Which data the app uses, and for what';
+
+  @override
+  String get trustPolicyMissing => 'The text could not be opened.';
+
+  @override
+  String get trustCloudTitle => 'Delete my online data';
+
+  @override
+  String get trustCloudTileDesc => 'Reports, name and account on the server';
+
+  @override
+  String get trustCloudIntro =>
+      'This deletes what the app sent to its own server from this phone. You need the internet. What is on the phone stays.';
+
+  @override
+  String get trustCloudGoesList =>
+      '• “I’m Safe” and “I’m in danger” messages\n• Damage reports\n• Relief requests\n• Your name in the list of users\n• The app’s online account\n• Photos sent with damage reports\n• AI answers you reported';
+
+  @override
+  String get trustCloudStaysList =>
+      '• Questions and photos that went to Google\n• SMS, and messages on other people’s phones\n• What a coordinator wrote down elsewhere\n• The note that an announcement arrived on a phone or was read, without a name';
+
+  @override
+  String get trustCloudDanger =>
+      'If you are in danger now, do not delete. The coordinators would no longer see your call for help.';
+
+  @override
+  String get trustCloudReportsOff =>
+      'After deleting, the coordinators do not see you any more, not even when you press “I’m in danger”. You can turn that on again under What goes online.';
+
+  @override
+  String get trustCloudWorking => 'Deleting your online data';
+
+  @override
+  String get trustCloudInterrupted =>
+      'Not finished: no answer from the server. Check the internet and press again. What is already deleted stays deleted.';
+
+  @override
+  String trustCloudCount(String count) {
+    return 'Deleted: $count';
+  }
+
+  @override
+  String trustCloudEmptied(String count) {
+    return 'Emptied, because deleting was not allowed: $count';
+  }
+
+  @override
+  String get trustCloudAllGone =>
+      'The app finds nothing of yours on its server any more.';
+
+  @override
+  String get trustCloudRefused => 'Not deleted';
+
+  @override
+  String get trustCloudRefusedWhy =>
+      'The server does not let the app delete these, or show whether there are any. Ask the people who run the app to do it. The privacy policy says how to reach them. Give them this number:';
+
+  @override
+  String get trustCloudPartStatuses =>
+      '“I’m Safe” and “I’m in danger” messages';
+
+  @override
+  String get trustCloudPartDamage => 'Damage reports';
+
+  @override
+  String get trustCloudPartContacts =>
+      'Your contact details for relief requests';
+
+  @override
+  String get trustCloudPartCampaigns => 'Relief requests';
+
+  @override
+  String get trustCloudPartListing =>
+      'Your line in the list of users: the random number and when you last opened the app';
+
+  @override
+  String get trustCloudPartAccount => 'The app’s online account';
+
+  @override
+  String get trustCloudAccountKept =>
+      'The account was kept, because without it the app cannot delete the rest later.';
+
+  @override
+  String get trustCloudAccountAnyway => 'Delete the account too';
+
+  @override
+  String get trustCloudCopy => 'Copy the number';
+
+  @override
+  String get trustCloudCopied => 'Copied';
+
+  @override
+  String get trustCloudRestart => 'Open the app again';
+
+  @override
+  String get trustCrashTitle => 'Errors in the app';
+
+  @override
+  String get trustCrashTileDesc =>
+      'Kept on this phone. You can copy or delete them.';
+
+  @override
+  String get trustCrashIntro =>
+      'When something goes wrong, the app notes the time, its version and the place in its code. Nothing you wrote is in it, and the app never sends it. If you want help, copy it and send it to someone yourself.';
+
+  @override
+  String get trustCrashNone => 'No errors noted.';
+
+  @override
+  String get trustCrashCopy => 'Copy';
+
+  @override
+  String get trustCrashDelete => 'Delete';
+
+  @override
+  String get trustCrashDeleteFailed => 'Could not delete. Try again.';
+
+  @override
+  String get trustCloudPartPhotos => 'Photos sent with damage reports';
+
+  @override
+  String get trustCloudPartAnswers => 'AI answers you reported';
+
+  @override
+  String consoleAreasMore(String names, String count) {
+    return '$names and $count more';
+  }
+
+  @override
+  String get consoleAreasTitle => 'Who gets it';
+
+  @override
+  String get consoleAreasAll => 'The whole country';
+
+  @override
+  String get consoleAreasPick => 'Choose districts';
+
+  @override
+  String get consoleAreasNote =>
+      'People with a saved place in or near these districts see it, and people who have not chosen any place. Old versions of the app show it to everyone.';
+
+  @override
+  String get consoleAreasSendTitle => 'Send to these districts?';
+
+  @override
+  String consoleAreasFor(String areas) {
+    return 'For: $areas';
+  }
+
+  @override
+  String get consoleNoRecall => 'A sent message cannot be recalled.';
+
+  @override
+  String consoleReach(String delivered, String seen) {
+    return 'Reached about $delivered phones, read on about $seen';
+  }
+
+  @override
+  String get consoleReachNote =>
+      'Phones without internet and phones with an old version of the app are not counted. A phone can count twice if the app was installed again. When very many people have the app, only some phones answer and the app works out the total.';
+
+  @override
+  String get consoleReachUnknown =>
+      'Cannot tell now how many phones it reached';
+
+  @override
+  String get consoleReachRefresh => 'Count again';
+
+  @override
+  String get consoleExport => 'Save to a file (CSV)';
+
+  @override
+  String get consoleExportTitle => 'Save personal data to a file?';
+
+  @override
+  String consoleExportBody(String count) {
+    return 'The file holds $count reports. They can contain people’s names, phone numbers and locations. Anyone who gets the file can read all of it. Keep it safe and delete it when you are done. The admin log records this export.';
+  }
+
+  @override
+  String get consoleExportSave => 'Save file';
+
+  @override
+  String get consoleExportSaved =>
+      'File saved. It holds personal data, keep it safe.';
+
+  @override
+  String get consoleExportNot => 'The file was not saved';
+
+  @override
+  String get consoleExportRefused =>
+      'Nothing was saved, because the admin log could not be written.';
+
+  @override
+  String get consoleLogTitle => 'Admin log';
+
+  @override
+  String get consoleLogEmpty => 'Nothing logged yet';
+
+  @override
+  String get consoleLoadFailed =>
+      'Cannot show this now. Check the internet and the admin sign-in.';
+
+  @override
+  String get consoleLogUnknown => 'Other action';
+
+  @override
+  String get consoleDidBroadcast => 'Sent a broadcast';
+
+  @override
+  String get consoleDidCampaignApprove => 'Approved a campaign';
+
+  @override
+  String get consoleDidCampaignReject => 'Rejected a campaign';
+
+  @override
+  String get consoleDidReportApprove => 'Approved a damage report';
+
+  @override
+  String get consoleDidReportReject => 'Rejected a damage report';
+
+  @override
+  String get consoleDidAnswer => 'Reviewed an AI answer report';
+
+  @override
+  String get consoleDidExport => 'Exported data to a file';
+
+  @override
+  String get consoleDidRoleGrant => 'Gave admin rights';
+
+  @override
+  String get consoleDidRoleRevoke => 'Took admin rights away';
+
+  @override
+  String consoleReviewedBy(String who, String when) {
+    return 'Reviewed by $who, $when';
+  }
+
+  @override
+  String consoleReviewedWhen(String when) {
+    return 'Reviewed $when';
+  }
+
+  @override
+  String get consoleDecisionFailed => 'Not saved. The server refused it.';
+
+  @override
+  String get consoleDecisionQueued =>
+      'Not on the server yet. It will be saved when the internet is back.';
+
+  @override
+  String get consoleReportQueued =>
+      'Not delivered yet. The report will go by itself when the internet is back.';
+
+  @override
+  String get consolePhotoAdd => 'Add one photo';
+
+  @override
+  String get consolePhotoNote =>
+      'A photo is optional. Only you and the admins can see it. Location data stored inside the photo is removed.';
+
+  @override
+  String get consolePhotoBad =>
+      'This photo cannot be used. Take a new one or choose another.';
+
+  @override
+  String get consolePhotoNotSent =>
+      'The report was sent, but the photo was not.';
+
+  @override
+  String get consolePhotoLater =>
+      'The report was sent. The photo will follow by itself.';
+
+  @override
+  String get consolePhotoLabel => 'Photo with the report';
+
+  @override
+  String get consolePhotoError => 'The photo cannot be shown';
+
+  @override
+  String get consoleAnswersTitle => 'Reported AI answers';
+
+  @override
+  String get consoleAnswersEmpty => 'No reports';
+
+  @override
+  String consoleAnswerQuestion(String text) {
+    return 'Question: $text';
+  }
+
+  @override
+  String consoleAnswerText(String text) {
+    return 'AI answer: $text';
+  }
+
+  @override
+  String get consoleAnswerReviewed => 'Mark as reviewed';
+
+  @override
+  String get consoleReasonWrong => 'Wrong';
+
+  @override
+  String get consoleReasonDangerous => 'Dangerous';
+
+  @override
+  String get consoleReasonOffensive => 'Offensive';
+
+  @override
+  String get consoleReasonOther => 'Other reason';
+
+  @override
+  String get reportAnswer => 'Report this answer';
+
+  @override
+  String get reportAnswerTitle => 'What is wrong with this answer?';
+
+  @override
+  String get reportAnswerNote =>
+      'Your question and this answer go to the people who run the app. Your name is not added.';
+
+  @override
+  String get reportAnswerDone =>
+      'Thank you. It is sent, or goes by itself when there is internet.';
+
+  @override
+  String get reportAnswerFailed =>
+      'Could not be reported. Try again when there is internet.';
+
+  @override
+  String get trustDangerOff =>
+      'Relief coordinators are not told, because you turned that off. Tap to change it.';
 }

@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../core/firebase_auth_service.dart';
 import '../household/household_store.dart';
 import '../pairing/identity.dart';
+import '../privacy/online_choice.dart';
 
 /// The type of danger a user is reporting.
 enum DangerType {
@@ -174,8 +175,18 @@ class SafetyReport {
 /// counts (total / safe / danger). The admin dashboard listens to
 /// this via [ChangeNotifier].
 class SafetyStatusService extends ChangeNotifier {
-  SafetyStatusService({FirebaseFirestore? firestore})
-      : _injectedFirestore = firestore;
+  SafetyStatusService({
+    FirebaseFirestore? firestore,
+    FirebaseAuthService? auth,
+    this.retry = const Duration(seconds: 30),
+  })  : _injectedFirestore = firestore,
+        _auth = auth ?? firebaseAuthService;
+
+  final FirebaseAuthService _auth;
+
+  /// How often a phone without an account tries again to get one, while
+  /// something waits for it.
+  final Duration retry;
 
   static const _collection = 'safety_reports';
 
@@ -295,7 +306,7 @@ class SafetyStatusService extends ChangeNotifier {
     final wasAdmin = _firestoreSub != null;
     _firestoreSub?.cancel();
     _firestoreSub = null;
-    if (!firebaseAuthService.isAdminDevice) {
+    if (!_auth.isAdminDevice) {
       if (!wasAdmin) return;
       // After an admin signs out, strangers' names, phones and locations must
       // not stay behind on this phone.
@@ -311,6 +322,17 @@ class SafetyStatusService extends ChangeNotifier {
           .collection(_collection)
           .snapshots()
           .listen((snap) {
+        // The person deleted their own report. An older one of theirs, if
+        // there is one, comes back in the loop below.
+        final gone = snap.docChanges
+            .where((c) => c.type == DocumentChangeType.removed);
+        for (final c in gone) {
+          _byUser.removeWhere((_, byAuthor) {
+            if (byAuthor[_net]?.id == c.doc.id) byAuthor.remove(_net);
+            return byAuthor.isEmpty;
+          });
+        }
+        if (gone.isNotEmpty) notifyListeners();
         for (final doc in snap.docs) {
           // Per-doc guard: `fromJson` casts `lat`/`lon`/`hopCount` without
           // checking types, so one malformed document would otherwise throw
@@ -341,18 +363,39 @@ class SafetyStatusService extends ChangeNotifier {
   void setMyReport(SafetyReport r) {
     _myReport = r;
     ingest(r);
-    // Wrapped in try/catch, not just .catchError: accessing [_firestore]
-    // itself throws SYNCHRONOUSLY (not as a Future rejection) when no
-    // Firebase app has been initialized yet, so a bare .catchError chained
-    // onto .set(...) would never even run — the throw happens before
-    // .set() is reached.
+    unawaited(_tellCoordinators(r));
+  }
+
+  /// Never awaited by the caller: SMS and nearby phones do not wait for this.
+  Future<void> _tellCoordinators(SafetyReport r) async {
     try {
-      _firestore
+      final json = await OnlineChoice.forCoordinators(r.toJson());
+      if (json == null) return;
+      _untold = json;
+      await _retell();
+    } catch (e) {
+      debugPrint('SafetyStatusService: Firestore submit failed: $e');
+    }
+  }
+
+  /// The last word for the coordinators while this phone has no account yet:
+  /// it never had internet. Afterwards Firestore itself keeps what waits.
+  Map<String, dynamic>? _untold;
+
+  Future<void> _retell() async {
+    final json = _untold;
+    if (json == null) return;
+    if (!await _auth.signedIn()) {
+      Timer(retry, () => unawaited(_retell()));
+      return;
+    }
+    if (!identical(json, _untold)) return; // a newer one goes on its own
+    _untold = null;
+    try {
+      await _firestore
           .collection(_collection)
-          .doc(r.id)
-          .set(withOwnerUid(r.toJson()))
-          .catchError((e) =>
-              debugPrint('SafetyStatusService: Firestore submit failed: $e'));
+          .doc(json['id'] as String)
+          .set(withOwnerUid(json, auth: _auth));
     } catch (e) {
       debugPrint('SafetyStatusService: Firestore submit failed: $e');
     }

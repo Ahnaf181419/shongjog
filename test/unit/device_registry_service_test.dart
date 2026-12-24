@@ -6,7 +6,9 @@ import 'package:shongjog/core/device_registry_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  // Listing needs the person's yes (online_choice_test.dart covers the no).
+  const agreed = {'pref_online_coordinators': true};
+  setUp(() => SharedPreferences.setMockInitialValues(agreed));
 
   group('RegisteredDevice', () {
     test('is online while its heartbeat is inside the online window', () {
@@ -54,7 +56,7 @@ void main() {
   group('DeviceRegistryService', () {
     test('registerSelf writes this device into the users collection',
         () async {
-      SharedPreferences.setMockInitialValues({'user_name': 'করিম'});
+      SharedPreferences.setMockInitialValues({...agreed, 'user_name': 'করিম'});
       final fs = FakeFirebaseFirestore();
       final svc = DeviceRegistryService(firestore: fs, uidProvider: () => 'u1');
 

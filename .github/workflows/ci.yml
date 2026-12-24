@@ -53,3 +53,19 @@ jobs:
       # changes, add `flutter gen-l10n` before the test step.
       - name: Test (full suite)
         run: flutter test --reporter compact
+
+  # Who may read and write what in the database, against a local emulator.
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci && npm test
+        working-directory: test/rules

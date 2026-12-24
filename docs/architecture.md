@@ -267,6 +267,8 @@ device. The UI surfaces "AI প্রস্তুত হচ্ছে..." during 
 
 ## 6. Build Pipeline (Python → embedded assets)
 
+> **Removed.** `tools/build_kb.py`, `tools/verify_kb.py` and the bundled vectors are gone; nothing read them. The app loads `assets/data/corpus.json`, `cards.json` and `search_words.json` directly. The rest of this section is history. See [architecture/ai-and-rag.md](architecture/ai-and-rag.md).
+
 The KB is built offline on a dev laptop and shipped inside the APK. Nothing about the
 corpus depends on the phone.
 
@@ -377,7 +379,7 @@ class RankedShelter {
 Coordinates are `[lon, lat]` per the GeoJSON spec — the loader maps them to
 `Shelter(lat: coords[1], lon: coords[0])`.
 
-**Current shelter count:** 263 (across Bangladesh: coastal, major cities, northern districts)
+**Current shelter count:** 0. The earlier 263 were invented and have been removed.
 
 ---
 
@@ -390,7 +392,7 @@ Coordinates are `[lon, lat]` per the GeoJSON spec — the loader maps them to
 | Runtime RAM | under ~2GB | 4-bit quantization + thinking off + `maxTokens` 1024 (reply cap 256) |
 | STT | `speech_to_text` (active, locale-resolved) | offline `vosk` path blocked on AGP 9.x — see §13 |
 | Vosk model | `vosk-model-small-bn-*`, ~50MB | bundled in `assets/vosk/` |
-| KB assets | `corpus.json` (~30KB) + `vectors.bin` (~75KB) | bundled in `assets/kb/` |
+| KB assets | `corpus.json`, `cards.json`, `search_words.json` | bundled in `assets/data/` |
 | Shelter data | `cyclone_shelters.geojson` (variable, target < 1MB) | bundled in `assets/shelter/` |
 | Cold start | ≤ 15s acceptable; UI shows progress | Phase 5 measurement |
 | Steady-state Q→A | ≤ 8s acceptable | Phase 5 measurement |

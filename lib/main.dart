@@ -16,6 +16,7 @@ import 'app/app.dart';
 import 'core/admin_broadcast_service.dart';
 import 'core/connectivity_provider.dart';
 import 'core/community_report_service.dart';
+import 'core/crash_log.dart';
 import 'core/device_registry_service.dart';
 import 'core/firebase_auth_service.dart';
 import 'core/local_notification_service.dart';
@@ -38,15 +39,18 @@ Future<void> main() async {
   // the first frame already renders in the user's chosen language.
   await localeController.ensureLoaded();
 
+  unawaited(crashLog.start());
   // Global error handlers — capture uncaught errors in release mode where
   // debugPrint is a no-op. Without this, errors vanish silently on a
   // real phone with no logcat attached.
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
     debugPrint('[FlutterError] ${details.exceptionAsString()}');
+    crashLog.add(details.exception, details.stack);
   };
   PlatformDispatcher.instance.onError = (error, stack) {
-    debugPrint('[ZoneError] $error\\n$stack');
+    debugPrint('[ZoneError] $error\n$stack');
+    crashLog.add(error, stack);
     return true;
   };
 

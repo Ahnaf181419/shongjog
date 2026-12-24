@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../features/community/community_report_models.dart';
+import 'audit_log.dart';
+import 'cloud_write.dart';
 import 'firebase_auth_service.dart';
 
 /// Firestore-backed store for citizen-submitted damage reports.
@@ -24,10 +26,17 @@ class CommunityReportService extends ChangeNotifier {
     FirebaseFirestore? firestore,
     FirebaseAuthService? auth,
   }) : _injectedFirestore = firestore,
-       _injectedAuth = auth;
+       _injectedAuth = auth,
+       _log = AuditLog(firestore: firestore, auth: auth);
+
+  final AuditLog _log;
 
   /// The collection every damage report lives in.
   static const collection = 'community_reports';
+
+  /// The photo of a report, under the report's own id. Only the reporter and
+  /// admins can read it.
+  static const photos = 'report_photos';
 
   // Resolved lazily, NOT eagerly in the constructor — this service is a
   // top-level global singleton constructed at library load time, before
@@ -66,6 +75,13 @@ class CommunityReportService extends ChangeNotifier {
   /// role, so the panel starts seeing pending reports — and stops — at once.
   void refreshSubscription() {
     _initialized = true;
+    // After an admin signs out, other people's reports must not stay behind.
+    final uid = _currentUid();
+    if (!_auth.isAdminDevice && uid != null) {
+      _reports.removeWhere(
+        (r) => r.reporterUid.isNotEmpty && r.reporterUid != uid,
+      );
+    }
     _subscribeFirestore();
   }
 
@@ -104,6 +120,11 @@ class CommunityReportService extends ChangeNotifier {
   }
 
   void _mergeSnapshot(QuerySnapshot<Map<String, dynamic>> snap) {
+    // Its owner deleted it.
+    for (final change in snap.docChanges) {
+      if (change.type != DocumentChangeType.removed) continue;
+      _reports.removeWhere((r) => r.id == change.doc.id);
+    }
     for (final doc in snap.docs) {
       final CommunityReport incoming;
       try {
@@ -136,32 +157,58 @@ class CommunityReportService extends ChangeNotifier {
     _reports.sort((a, b) => b.createdAt.compareTo(a.createdAt));
   }
 
-  /// File a report. Returns whether it reached Firestore.
+  /// File a report, with at most one [photo] (see `cleanJpeg`), and say what
+  /// became of each.
   ///
   /// The report is stamped with the caller's uid — the only identity a
   /// Firestore rule can verify — and written as `pending`, so a client
   /// cannot file a report that is already approved.
   ///
-  /// Returns `false` when the write failed outright. The report stays in the
-  /// local list either way, so the citizen still sees what they filed.
-  Future<bool> submit(CommunityReport report) async {
+  /// The two are separate writes, the report first: a photo that is too slow
+  /// or refused never takes the words with it. The report stays in the local
+  /// list either way, so the citizen still sees what they filed.
+  Future<({WriteResult report, WriteResult? photo})> submit(
+    CommunityReport report, {
+    Uint8List? photo,
+  }) async {
     await initialize();
+    if (!await _auth.signedIn()) {
+      return (report: WriteResult.failed, photo: null);
+    }
     final uid = _currentUid();
     final stamped = report.copyWith(reporterUid: uid ?? report.reporterUid);
     _reports.removeWhere((r) => r.id == stamped.id);
     _reports.add(stamped);
     _sort();
     notifyListeners();
-    try {
-      await _firestore
+    // Not awaited one after the other: Firestore sends them in this order.
+    final words = cloudWrite(
+      () => _firestore
           .collection(collection)
           .doc(stamped.id)
-          .set(withOwnerUid(stamped.toJson(), auth: _auth));
-      return true;
-    } catch (e) {
-      debugPrint('CommunityReportService: Firestore submit failed: $e');
-      return false;
-    }
+          .set(withOwnerUid(stamped.toJson(), auth: _auth)),
+    );
+    final picture = photo == null
+        ? null
+        : cloudWrite(
+            () => _firestore
+                .collection(photos)
+                .doc(stamped.id)
+                .set(withOwnerUid({'jpeg': Blob(photo)}, auth: _auth)),
+          );
+    return (report: await words, photo: await picture);
+  }
+
+  /// The photo of a report, or null if it has none. Throws when that cannot
+  /// be found out now.
+  Future<Uint8List?> photo(String id) async {
+    final doc = await _firestore
+        .collection(photos)
+        .doc(id)
+        .get()
+        .timeout(const Duration(seconds: 30));
+    final jpeg = doc.data()?['jpeg'];
+    return jpeg is Blob ? jpeg.bytes : null;
   }
 
   /// The caller's own reports — the "my reports" list.
@@ -189,34 +236,68 @@ class CommunityReportService extends ChangeNotifier {
         .toList();
   }
 
+  /// Reports already decided on, the latest decision first — admins only.
+  List<CommunityReport> reviewedReports() {
+    if (!_auth.isAdminDevice) return const [];
+    return _reports
+        .where((r) => r.status != CommunityReportStatus.pending)
+        .toList()
+      ..sort(
+        (a, b) => (b.reviewedAt ?? b.createdAt).compareTo(
+          a.reviewedAt ?? a.createdAt,
+        ),
+      );
+  }
+
   /// How many reports are waiting for review.
   int get pendingCount => pendingReports().length;
 
   /// Mark a report as reviewed and accepted.
-  Future<void> approve(String id) =>
+  Future<WriteResult> approve(String id) =>
       _setStatus(id, CommunityReportStatus.approved);
 
   /// Mark a report as reviewed and declined.
-  Future<void> reject(String id) =>
+  Future<WriteResult> reject(String id) =>
       _setStatus(id, CommunityReportStatus.rejected);
 
-  Future<void> _setStatus(String id, CommunityReportStatus status) async {
+  Future<WriteResult> _setStatus(
+    String id,
+    CommunityReportStatus status,
+  ) async {
     await initialize();
     final index = _reports.indexWhere((r) => r.id == id);
-    if (index == -1) return;
-    _reports[index] = _reports[index].copyWith(status: status);
+    if (index == -1) return WriteResult.failed;
+    final before = _reports[index];
+    final now = DateTime.now().toUtc();
+    _reports[index] = before.copyWith(status: status, reviewedAt: now);
     notifyListeners();
-    try {
-      // Only `status` moves. `firestore.rules` gates the whole update on
-      // `isAdmin()` and on the new status being one of the two decisions —
-      // the server is the real gate here, the client check only shapes which
-      // query this device issues.
-      await _firestore.collection(collection).doc(id).update({
-        'status': status.wire,
-      });
-    } catch (e) {
-      debugPrint('CommunityReportService: Firestore status update failed: $e');
-    }
+    // The rules are the real gate: an admin, one of the two decisions, and
+    // its log entry in the same batch.
+    return cloudWrite(
+      () {
+        final at = now.toIso8601String();
+        final batch = _firestore.batch();
+        _log.add(
+          batch,
+          AuditLog.reviewId(id, at),
+          status == CommunityReportStatus.approved
+              ? AuditAction.reportApproved
+              : AuditAction.reportRejected,
+          id,
+        );
+        batch.update(_firestore.collection(collection).doc(id), {
+          'status': status.wire,
+          'reviewedAt': at,
+        });
+        return batch.commit();
+      },
+      onRefused: () async {
+        // Still waiting for a decision, so it must show up as that.
+        final i = _reports.indexWhere((r) => r.id == id);
+        if (i != -1) _reports[i] = before;
+        notifyListeners();
+      },
+    );
   }
 
   /// The caller's auth uid, or null when there is no Firebase app yet.

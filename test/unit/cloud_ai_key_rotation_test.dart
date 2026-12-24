@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/core/connectivity_provider.dart';
 import 'package:shongjog/features/cloud_ai/api_key_ring.dart';
 import 'package:shongjog/features/cloud_ai/cloud_ai_service.dart';
@@ -13,7 +14,11 @@ import 'package:shongjog/features/cloud_ai/cloud_ai_service.dart';
 /// ring can count.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUp(() => connectivityProvider.debugSetOnline(true));
+  setUp(() {
+    // Questions go out only after a yes (see online_choice_test.dart).
+    SharedPreferences.setMockInitialValues({'pref_online_ai': true});
+    connectivityProvider.debugSetOnline(true);
+  });
   tearDown(() => connectivityProvider.debugSetOnline(false));
 
   // Built via Response.bytes: the String constructor encodes with latin1

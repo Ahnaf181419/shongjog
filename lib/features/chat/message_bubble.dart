@@ -7,6 +7,7 @@ import '../../app/theme.dart';
 import '../emergency/emergency_sheet.dart';
 import '../quick_cards/quick_card_detail_screen.dart';
 import 'chat_repository.dart';
+import 'report_answer.dart';
 import 'typewriter_text.dart';
 
 /// A single chat message. User bubbles right-aligned (ocean blue);
@@ -56,6 +57,9 @@ class MessageBubble extends StatelessWidget {
   /// Offered when the app has no answer: the way to the first-aid cards.
   final VoidCallback? onCards;
 
+  /// What was asked, to go along when somebody reports an AI answer.
+  final String question;
+
   /// Offered with shelters: the way to the map.
   final VoidCallback? onMap;
 
@@ -75,6 +79,7 @@ class MessageBubble extends StatelessWidget {
     this.others = const [],
     this.onCards,
     this.onMap,
+    this.question = '',
   });
 
   bool get _byAi =>
@@ -216,6 +221,7 @@ class MessageBubble extends StatelessWidget {
                       icon: const Icon(Icons.style_rounded, size: 18),
                       label: Text(l10n.chatQuickCards),
                     ),
+                  if (_byAi) ReportAnswerButton(text, question: question),
                 ],
               ),
               if (!urgent && !below) _callRow(context, l10n),

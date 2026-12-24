@@ -29,11 +29,11 @@ lib/
 │   ├── connectivity_provider.dart # Network monitoring & telemetry
 │   └── firebase_auth_service.dart# Anonymous authentication & ownerUid tagging
 ├── knowledge/            # Knowledge Base data models & disk loaders
-│   ├── knowledge_base.dart      # In-memory corpus store (48 verified chunks)
+│   ├── knowledge_base.dart      # In-memory corpus store (48 passages with a source)
 │   └── vector_store.dart        # 768-dim float32 binary embedding vector store
 ├── rag/                  # PURE DART retrieval & prompt engineering pipeline
 │   ├── retriever.dart           # Keyword retriever (BM25-lite / TF-IDF hybrid)
-│   ├── embedding_retriever.dart # Cosine vector similarity search over vectors.bin
+│   ├── embedding_retriever.dart # Optional: cosine search over vectors made on the phone
 │   ├── prompt_builder.dart      # Prompt formatting with safety guardrails
 │   └── rumour_checker.dart      # Local disaster rumor verification logic
 ├── features/             # Feature-specific modules (presentation + local repositories)

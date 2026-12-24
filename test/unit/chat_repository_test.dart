@@ -341,7 +341,10 @@ void main() {
   //  so a failing assertion cannot leak online state into the next group.
   // ════════════════════════════════════════════════════════════════
   group('ChatRepository tier order — Cloud first when online', () {
-    setUp(() => connectivityProvider.debugSetOnline(true));
+    setUp(() {
+      SharedPreferences.setMockInitialValues({'pref_online_ai': true});
+      connectivityProvider.debugSetOnline(true);
+    });
     tearDown(() => connectivityProvider.debugSetOnline(false));
 
     test(
@@ -492,12 +495,13 @@ void main() {
     }
 
     test('stay on the phone unless the user allowed it', () async {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({'pref_online_ai': true});
       expect(await cloudRequestBody(), isNot(contains('ডায়াবেটিস')));
     });
 
     test('are sent once the user allowed it', () async {
-      SharedPreferences.setMockInitialValues({'pref_cloud_household': true});
+      SharedPreferences.setMockInitialValues(
+          {'pref_online_ai': true, 'pref_cloud_household': true});
       expect(await cloudRequestBody(), contains('ডায়াবেটিস'));
     });
   });

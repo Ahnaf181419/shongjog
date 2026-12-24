@@ -2414,9 +2414,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminBroadcastConfirmTitle => 'সবার কাছে পাঠাবেন?';
 
   @override
-  String adminBroadcastConfirmBody(String count) {
-    return '$countটি নিবন্ধিত ডিভাইসে এটি নোটিফিকেশন হিসেবে পৌঁছাবে। পাঠানো বার্তা আর ফেরানো যাবে না।';
-  }
+  String get adminBroadcastConfirmBody =>
+      'ইন্টারনেট পেলে এই অ্যাপ থাকা সব ফোনে এটি নোটিফিকেশন হিসেবে পৌঁছাবে। পাঠানো বার্তা আর ফেরানো যাবে না।';
 
   @override
   String get adminBroadcastConfirmAction => 'এখনই পাঠান';
@@ -3057,7 +3056,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get imOkAskBody =>
-      'পরিবার ও জমা রাখা নম্বরে এসএমএস যাবে। ফোন আপনার জায়গা জানলে সেটাও যাবে। কাছের যেসব ফোনে এই অ্যাপ আছে তারাও পাবে, আর ইন্টারনেট থাকলে ত্রাণকর্মীরাও।';
+      'পরিবার ও জমা রাখা নম্বরে এসএমএস যাবে। ফোন আপনার জায়গা জানলে সেটাও যাবে। কাছের যেসব ফোনে এই অ্যাপ আছে তারাও পাবে। ত্রাণের সমন্বয়কারীরা পাবে শুধু আপনি অনুমতি দিয়ে থাকলে, আর ইন্টারনেট থাকলে।';
 
   @override
   String get imOkAskSend => 'পাঠান';
@@ -3531,7 +3530,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get myDataIntro =>
-      'আপনার লেখা তথ্য এই ফোনে থাকে। কিছু তথ্য ইন্টারনেটেও যায়: নিরাপদ বা বিপদে আছেন জানালে আপনার নাম, নম্বর ও অবস্থান, আর অনলাইন সহায়ককে করা প্রশ্ন। ফোন হারালে বা বদলালে তথ্য ফিরে পেতে একটি কপি রাখুন।';
+      'আপনার লেখা তথ্য এই ফোনে থাকে। কিছু তথ্য ইন্টারনেটেও যেতে পারে: কী যাবে তা সেটিংসের গোপনীয়তা পাতায় আপনি ঠিক করেন। ফোন হারালে বা বদলালে তথ্য ফিরে পেতে একটি কপি রাখুন।';
 
   @override
   String get myDataBackup => 'কপি রাখুন';
@@ -4142,4 +4141,412 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get chatHint => 'প্রশ্ন লিখুন';
+
+  @override
+  String get trustTitle => 'গোপনীয়তা';
+
+  @override
+  String get trustTileDesc => 'অনলাইনে কী যায়, তা মুছুন, গোপনীয়তা নীতি';
+
+  @override
+  String get trustOnlineTitle => 'অনলাইনে কী যাবে';
+
+  @override
+  String get trustOnlineTileDesc => 'কে কী দেখবে, আপনি ঠিক করুন';
+
+  @override
+  String get trustOnlineIntro =>
+      'এগুলো ছাড়াও অ্যাপ চলে। পরিবারকে SMS, কাছের ফোনে মেসেজ আর সতর্কতা সব সময় কাজ করে।';
+
+  @override
+  String get trustCoordTitle => 'অ্যাপের সমন্বয়কারীরা আমাকে দেখুক';
+
+  @override
+  String get trustCoordDesc =>
+      '“আমি নিরাপদ” বা “আমি বিপদে আছি” চাপলে আপনার নাম, ফোন নম্বর ও জায়গা ইন্টারনেটে তাদের কাছে যায়, যাতে তারা জানে কার সাহায্য দরকার। আপনার নাম আর শেষ কবে অ্যাপ খুলেছেন, তা-ও তারা দেখে।';
+
+  @override
+  String get trustCoordOff =>
+      'বন্ধ রাখলে তারা আপনাকে দেখবে না, “আমি বিপদে আছি” চাপলেও না। পরিবার তবু SMS পাবে।';
+
+  @override
+  String get trustCoordUnasked =>
+      'এখানে কিছু ঠিক না করা পর্যন্ত শুধু “আমি বিপদে আছি” তাদের কাছে যায়, যাতে সাহায্য আটকে না থাকে।';
+
+  @override
+  String get trustAiTitle => 'অনলাইন AI উত্তর দিক';
+
+  @override
+  String get trustAiDesc =>
+      'আপনার প্রশ্ন, তার আগের কথাবার্তা আর ক্ষয়ক্ষতির ছবি Google-এর কাছে যায়। Google সেগুলো রেখে দিতে পারে, সেখানকার মানুষ পড়তেও পারে। নাম বা নম্বর লিখবেন না।';
+
+  @override
+  String get trustAiOff =>
+      'বন্ধ রাখলে ফোন নিজেই উত্তর দেয়। তখন ক্ষয়ক্ষতির ছবি দেখা যায় না।';
+
+  @override
+  String get trustAlways => 'যা সব সময় যায়';
+
+  @override
+  String get trustAlwaysList =>
+      '• আবহাওয়া জানতে আপনার এলাকা, প্রায় ১ কিমি পর্যন্ত। নাম যায় না।\n• মানচিত্রের যে অংশ খোলেন, যে জায়গা খোঁজেন, আর পথ জানতে চাইলে আপনি কোথায় আছেন\n• এই অ্যাপের একটি এলোমেলো নম্বর, যাতে ঘোষণা আপনার কাছে পৌঁছায়\n• ক্ষয়ক্ষতির রিপোর্ট বা ত্রাণের অনুরোধ, যখন আপনি নিজে পাঠান\n• AI উত্তর নিয়ে অভিযোগ ও আপনার প্রশ্ন, যখন আপনি নিজে পাঠান\n• কোনো কোনো ঘোষণা ফোনে এসেছে বা পড়া হয়েছে, সেই খবর। নাম যায় না।';
+
+  @override
+  String get trustSave => 'আমার পছন্দ সেভ করুন';
+
+  @override
+  String get trustSaved => 'সেভ হয়েছে';
+
+  @override
+  String get trustSaveFailed => 'সেভ করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get trustAskTitle => 'অনলাইনে কী যাবে, ঠিক করুন';
+
+  @override
+  String get trustAskDesc =>
+      'তার আগে আপনার নাম ও প্রশ্ন এই ফোনেই থাকে। শুধু “আমি বিপদে আছি” বাইরে যায়।';
+
+  @override
+  String get trustReportNotice =>
+      'অ্যাপের সমন্বয়কারীরা এই রিপোর্ট অনলাইনে পড়বে। এতে আপনার নাম থাকে না।';
+
+  @override
+  String get trustCampaignNotice =>
+      'অনুমোদনের পর অ্যাপের সবাই মানচিত্রে এই জায়গা ও লেখা দেখতে পাবে। এখানে ফোন নম্বর লিখবেন না।';
+
+  @override
+  String get trustPolicyTitle => 'গোপনীয়তা নীতি';
+
+  @override
+  String get trustPolicyTileDesc => 'অ্যাপ কোন তথ্য নেয়, কী কাজে লাগায়';
+
+  @override
+  String get trustPolicyMissing => 'লেখাটি খোলা যায়নি।';
+
+  @override
+  String get trustCloudTitle => 'আমার অনলাইন তথ্য মুছুন';
+
+  @override
+  String get trustCloudTileDesc => 'সার্ভারে থাকা রিপোর্ট, নাম ও অ্যাকাউন্ট';
+
+  @override
+  String get trustCloudIntro =>
+      'এই ফোন থেকে অ্যাপের নিজের সার্ভারে যা গেছে, তা মুছে যায়। ইন্টারনেট লাগবে। ফোনে যা আছে, তা থাকবে।';
+
+  @override
+  String get trustCloudGoesList =>
+      '• “আমি নিরাপদ” ও “আমি বিপদে আছি” মেসেজ\n• ক্ষয়ক্ষতির রিপোর্ট\n• ত্রাণের অনুরোধ\n• ব্যবহারকারীর তালিকায় আপনার নাম\n• অ্যাপের অনলাইন অ্যাকাউন্ট\n• ক্ষয়ক্ষতির রিপোর্টের সাথে পাঠানো ছবি\n• আপনি যেসব AI উত্তর নিয়ে অভিযোগ করেছেন';
+
+  @override
+  String get trustCloudStaysList =>
+      '• Google-এর কাছে যাওয়া প্রশ্ন ও ছবি\n• SMS, আর অন্যের ফোনে থাকা মেসেজ\n• কোনো সমন্বয়কারী অন্য কোথাও যা লিখে রেখেছে\n• কোনো ঘোষণা একটি ফোনে এসেছে বা পড়া হয়েছে, নাম ছাড়া সেই খবর';
+
+  @override
+  String get trustCloudDanger =>
+      'এখন বিপদে থাকলে মুছবেন না। সমন্বয়কারীরা আপনার সাহায্যের ডাক আর দেখতে পাবে না।';
+
+  @override
+  String get trustCloudReportsOff =>
+      'মোছার পর সমন্বয়কারীরা আপনাকে আর দেখবে না, “আমি বিপদে আছি” চাপলেও না। “অনলাইনে কী যাবে” থেকে আবার চালু করতে পারবেন।';
+
+  @override
+  String get trustCloudWorking => 'অনলাইন তথ্য মোছা হচ্ছে';
+
+  @override
+  String get trustCloudInterrupted =>
+      'শেষ হয়নি: সার্ভার থেকে উত্তর আসেনি। ইন্টারনেট দেখে আবার চাপুন। যা মুছে গেছে, তা আর ফিরবে না।';
+
+  @override
+  String trustCloudCount(String count) {
+    return 'মুছে গেছে: $countটি';
+  }
+
+  @override
+  String trustCloudEmptied(String count) {
+    return 'মোছার অনুমতি নেই বলে লেখা খালি করা হয়েছে: $countটি';
+  }
+
+  @override
+  String get trustCloudAllGone =>
+      'অ্যাপের সার্ভারে আপনার আর কিছু পাওয়া যায়নি।';
+
+  @override
+  String get trustCloudRefused => 'যা মোছা যায়নি';
+
+  @override
+  String get trustCloudRefusedWhy =>
+      'সার্ভার অ্যাপকে এগুলো মুছতে দেয় না, বা আছে কি না তা দেখায় না। যারা অ্যাপটি চালায়, তাদের মুছতে বলুন। কীভাবে যোগাযোগ করবেন, তা গোপনীয়তা নীতিতে আছে। তাদের এই নম্বরটি দিন:';
+
+  @override
+  String get trustCloudPartStatuses => '“আমি নিরাপদ” ও “আমি বিপদে আছি” মেসেজ';
+
+  @override
+  String get trustCloudPartDamage => 'ক্ষয়ক্ষতির রিপোর্ট';
+
+  @override
+  String get trustCloudPartContacts =>
+      'ত্রাণের অনুরোধে দেওয়া আপনার যোগাযোগের তথ্য';
+
+  @override
+  String get trustCloudPartCampaigns => 'ত্রাণের অনুরোধ';
+
+  @override
+  String get trustCloudPartListing =>
+      'ব্যবহারকারীর তালিকায় আপনার লাইন: এলোমেলো নম্বর আর শেষ কবে অ্যাপ খুলেছেন';
+
+  @override
+  String get trustCloudPartAccount => 'অ্যাপের অনলাইন অ্যাকাউন্ট';
+
+  @override
+  String get trustCloudAccountKept =>
+      'অ্যাকাউন্টটি রাখা হয়েছে, কারণ এটি ছাড়া অ্যাপ পরে বাকিগুলো মুছতে পারবে না।';
+
+  @override
+  String get trustCloudAccountAnyway => 'অ্যাকাউন্টও মুছুন';
+
+  @override
+  String get trustCloudCopy => 'নম্বরটি কপি করুন';
+
+  @override
+  String get trustCloudCopied => 'কপি হয়েছে';
+
+  @override
+  String get trustCloudRestart => 'অ্যাপ আবার খুলুন';
+
+  @override
+  String get trustCrashTitle => 'অ্যাপের ত্রুটি';
+
+  @override
+  String get trustCrashTileDesc => 'এই ফোনেই থাকে। কপি করতে বা মুছতে পারবেন।';
+
+  @override
+  String get trustCrashIntro =>
+      'কিছু ভুল হলে অ্যাপ সময়, নিজের সংস্করণ আর কোডের জায়গাটি লিখে রাখে। আপনার লেখা কিছু এতে থাকে না, অ্যাপ নিজে কোথাও পাঠায় না। সাহায্য চাইলে কপি করে নিজেই কাউকে পাঠান।';
+
+  @override
+  String get trustCrashNone => 'কোনো ত্রুটি লেখা নেই।';
+
+  @override
+  String get trustCrashCopy => 'কপি করুন';
+
+  @override
+  String get trustCrashDelete => 'মুছুন';
+
+  @override
+  String get trustCrashDeleteFailed => 'মোছা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get trustCloudPartPhotos => 'ক্ষয়ক্ষতির রিপোর্টের সাথে পাঠানো ছবি';
+
+  @override
+  String get trustCloudPartAnswers => 'আপনি যেসব AI উত্তর নিয়ে অভিযোগ করেছেন';
+
+  @override
+  String consoleAreasMore(String names, String count) {
+    return '$names ও আরও $countটি';
+  }
+
+  @override
+  String get consoleAreasTitle => 'কারা পাবে';
+
+  @override
+  String get consoleAreasAll => 'সারা দেশ';
+
+  @override
+  String get consoleAreasPick => 'জেলা বাছুন';
+
+  @override
+  String get consoleAreasNote =>
+      'যাঁরা এই জেলার ভেতরের বা কাছের কোনো জায়গা সেভ করেছেন আর যাঁরা কোনো জায়গা বাছেননি, তাঁরা এটি দেখবেন। অ্যাপের পুরোনো সংস্করণে সবাই দেখবেন।';
+
+  @override
+  String get consoleAreasSendTitle => 'এই জেলাগুলোতে পাঠাবেন?';
+
+  @override
+  String consoleAreasFor(String areas) {
+    return 'এলাকা: $areas';
+  }
+
+  @override
+  String get consoleNoRecall => 'পাঠানো বার্তা আর ফেরানো যাবে না।';
+
+  @override
+  String consoleReach(String delivered, String seen) {
+    return 'প্রায় $deliveredটি ফোনে পৌঁছেছে, প্রায় $seenটিতে পড়া হয়েছে';
+  }
+
+  @override
+  String get consoleReachNote =>
+      'যেসব ফোনে ইন্টারনেট নেই বা অ্যাপের পুরোনো সংস্করণ আছে, সেগুলো এই হিসাবে নেই। অ্যাপ মুছে আবার বসালে এক ফোন দুবার গোনা হতে পারে। খুব বেশি মানুষের কাছে অ্যাপ থাকলে কিছু ফোন উত্তর দেয়, বাকিটা অ্যাপ হিসাব করে নেয়।';
+
+  @override
+  String get consoleReachUnknown => 'কত ফোনে পৌঁছেছে, এখন জানা যাচ্ছে না';
+
+  @override
+  String get consoleReachRefresh => 'আবার গুনুন';
+
+  @override
+  String get consoleExport => 'ফাইলে সেভ করুন (CSV)';
+
+  @override
+  String get consoleExportTitle => 'ব্যক্তিগত তথ্য ফাইলে সেভ করবেন?';
+
+  @override
+  String consoleExportBody(String count) {
+    return 'ফাইলে $countটি রিপোর্ট থাকবে। এতে মানুষের নাম, ফোন নম্বর বা ঠিকানা থাকতে পারে। ফাইলটি যে পাবে, সে সব পড়তে পারবে। সাবধানে রাখুন, কাজ শেষে মুছে ফেলুন। এই সেভ করার কথা অ্যাডমিন লগে লেখা থাকবে।';
+  }
+
+  @override
+  String get consoleExportSave => 'সেভ করুন';
+
+  @override
+  String get consoleExportSaved =>
+      'ফাইল সেভ হয়েছে। এতে ব্যক্তিগত তথ্য আছে, সাবধানে রাখুন।';
+
+  @override
+  String get consoleExportNot => 'ফাইল সেভ হয়নি';
+
+  @override
+  String get consoleExportRefused =>
+      'ফাইল সেভ হয়নি, কারণ অ্যাডমিন লগে লেখা যায়নি।';
+
+  @override
+  String get consoleLogTitle => 'অ্যাডমিন লগ';
+
+  @override
+  String get consoleLogEmpty => 'এখনো কিছু লেখা হয়নি';
+
+  @override
+  String get consoleLoadFailed =>
+      'এখন দেখানো যাচ্ছে না। ইন্টারনেট ও অ্যাডমিন লগইন দেখে নিন।';
+
+  @override
+  String get consoleLogUnknown => 'অন্য কাজ';
+
+  @override
+  String get consoleDidBroadcast => 'বার্তা পাঠিয়েছেন';
+
+  @override
+  String get consoleDidCampaignApprove => 'অভিযান অনুমোদন করেছেন';
+
+  @override
+  String get consoleDidCampaignReject => 'অভিযান বাতিল করেছেন';
+
+  @override
+  String get consoleDidReportApprove => 'ক্ষতির রিপোর্ট অনুমোদন করেছেন';
+
+  @override
+  String get consoleDidReportReject => 'ক্ষতির রিপোর্ট বাতিল করেছেন';
+
+  @override
+  String get consoleDidAnswer => 'এআই উত্তরের রিপোর্ট দেখেছেন';
+
+  @override
+  String get consoleDidExport => 'তথ্য ফাইলে সেভ করেছেন';
+
+  @override
+  String get consoleDidRoleGrant => 'অ্যাডমিন অধিকার দিয়েছেন';
+
+  @override
+  String get consoleDidRoleRevoke => 'অ্যাডমিন অধিকার সরিয়েছেন';
+
+  @override
+  String consoleReviewedBy(String who, String when) {
+    return '$who দেখেছেন, $when';
+  }
+
+  @override
+  String consoleReviewedWhen(String when) {
+    return 'দেখা হয়েছে $when';
+  }
+
+  @override
+  String get consoleDecisionFailed => 'সেভ হয়নি। সার্ভার এটি নেয়নি।';
+
+  @override
+  String get consoleDecisionQueued =>
+      'এখনো সার্ভারে পৌঁছায়নি। ইন্টারনেট ফিরলে সেভ হবে।';
+
+  @override
+  String get consoleReportQueued =>
+      'এখনো পৌঁছায়নি। ইন্টারনেট ফিরলে রিপোর্টটি নিজে থেকেই যাবে।';
+
+  @override
+  String get consolePhotoAdd => 'একটি ছবি যোগ করুন';
+
+  @override
+  String get consolePhotoNote =>
+      'ছবি না দিলেও চলবে। আপনি আর অ্যাডমিনরা ছাড়া কেউ এটি দেখতে পাবে না। ছবির ভেতরে থাকা অবস্থানের তথ্য মুছে দেওয়া হয়।';
+
+  @override
+  String get consolePhotoBad =>
+      'এই ছবিটি নেওয়া যাচ্ছে না। নতুন ছবি তুলুন বা অন্যটি বাছুন।';
+
+  @override
+  String get consolePhotoNotSent =>
+      'রিপোর্ট পাঠানো হয়েছে, কিন্তু ছবিটি যায়নি।';
+
+  @override
+  String get consolePhotoLater =>
+      'রিপোর্ট পাঠানো হয়েছে। ছবিটি পরে নিজে থেকেই যাবে।';
+
+  @override
+  String get consolePhotoLabel => 'রিপোর্টের ছবি';
+
+  @override
+  String get consolePhotoError => 'ছবিটি দেখানো যাচ্ছে না';
+
+  @override
+  String get consoleAnswersTitle => 'এআই উত্তর নিয়ে রিপোর্ট';
+
+  @override
+  String get consoleAnswersEmpty => 'কোনো রিপোর্ট নেই';
+
+  @override
+  String consoleAnswerQuestion(String text) {
+    return 'প্রশ্ন: $text';
+  }
+
+  @override
+  String consoleAnswerText(String text) {
+    return 'এআই উত্তর: $text';
+  }
+
+  @override
+  String get consoleAnswerReviewed => 'দেখা হয়েছে';
+
+  @override
+  String get consoleReasonWrong => 'ভুল';
+
+  @override
+  String get consoleReasonDangerous => 'বিপজ্জনক';
+
+  @override
+  String get consoleReasonOffensive => 'আপত্তিকর';
+
+  @override
+  String get consoleReasonOther => 'অন্য কারণ';
+
+  @override
+  String get reportAnswer => 'এই উত্তর নিয়ে অভিযোগ করুন';
+
+  @override
+  String get reportAnswerTitle => 'এই উত্তরে সমস্যা কী?';
+
+  @override
+  String get reportAnswerNote =>
+      'আপনার প্রশ্ন আর এই উত্তর অ্যাপের দায়িত্বে থাকা মানুষদের কাছে যাবে। আপনার নাম যোগ করা হয় না।';
+
+  @override
+  String get reportAnswerDone =>
+      'ধন্যবাদ। অভিযোগ পাঠানো হয়েছে, বা ইন্টারনেট এলে নিজে থেকেই যাবে।';
+
+  @override
+  String get reportAnswerFailed =>
+      'অভিযোগ পাঠানো যায়নি। ইন্টারনেট এলে আবার চেষ্টা করুন।';
+
+  @override
+  String get trustDangerOff =>
+      'ত্রাণের সমন্বয়কারীরা খবর পাবে না, কারণ আপনি তা বন্ধ রেখেছেন। বদলাতে চাপুন।';
 }

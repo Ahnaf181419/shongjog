@@ -4586,8 +4586,8 @@ abstract class AppLocalizations {
   /// No description provided for @adminBroadcastConfirmBody.
   ///
   /// In bn, this message translates to:
-  /// **'{count}টি নিবন্ধিত ডিভাইসে এটি নোটিফিকেশন হিসেবে পৌঁছাবে। পাঠানো বার্তা আর ফেরানো যাবে না।'**
-  String adminBroadcastConfirmBody(String count);
+  /// **'ইন্টারনেট পেলে এই অ্যাপ থাকা সব ফোনে এটি নোটিফিকেশন হিসেবে পৌঁছাবে। পাঠানো বার্তা আর ফেরানো যাবে না।'**
+  String get adminBroadcastConfirmBody;
 
   /// No description provided for @adminBroadcastConfirmAction.
   ///
@@ -5684,7 +5684,7 @@ abstract class AppLocalizations {
   /// No description provided for @imOkAskBody.
   ///
   /// In bn, this message translates to:
-  /// **'পরিবার ও জমা রাখা নম্বরে এসএমএস যাবে। ফোন আপনার জায়গা জানলে সেটাও যাবে। কাছের যেসব ফোনে এই অ্যাপ আছে তারাও পাবে, আর ইন্টারনেট থাকলে ত্রাণকর্মীরাও।'**
+  /// **'পরিবার ও জমা রাখা নম্বরে এসএমএস যাবে। ফোন আপনার জায়গা জানলে সেটাও যাবে। কাছের যেসব ফোনে এই অ্যাপ আছে তারাও পাবে। ত্রাণের সমন্বয়কারীরা পাবে শুধু আপনি অনুমতি দিয়ে থাকলে, আর ইন্টারনেট থাকলে।'**
   String get imOkAskBody;
 
   /// No description provided for @imOkAskSend.
@@ -6500,7 +6500,7 @@ abstract class AppLocalizations {
   /// No description provided for @myDataIntro.
   ///
   /// In bn, this message translates to:
-  /// **'আপনার লেখা তথ্য এই ফোনে থাকে। কিছু তথ্য ইন্টারনেটেও যায়: নিরাপদ বা বিপদে আছেন জানালে আপনার নাম, নম্বর ও অবস্থান, আর অনলাইন সহায়ককে করা প্রশ্ন। ফোন হারালে বা বদলালে তথ্য ফিরে পেতে একটি কপি রাখুন।'**
+  /// **'আপনার লেখা তথ্য এই ফোনে থাকে। কিছু তথ্য ইন্টারনেটেও যেতে পারে: কী যাবে তা সেটিংসের গোপনীয়তা পাতায় আপনি ঠিক করেন। ফোন হারালে বা বদলালে তথ্য ফিরে পেতে একটি কপি রাখুন।'**
   String get myDataIntro;
 
   /// No description provided for @myDataBackup.
@@ -7558,6 +7558,708 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'প্রশ্ন লিখুন'**
   String get chatHint;
+
+  /// No description provided for @trustTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'গোপনীয়তা'**
+  String get trustTitle;
+
+  /// No description provided for @trustTileDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনলাইনে কী যায়, তা মুছুন, গোপনীয়তা নীতি'**
+  String get trustTileDesc;
+
+  /// No description provided for @trustOnlineTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনলাইনে কী যাবে'**
+  String get trustOnlineTitle;
+
+  /// No description provided for @trustOnlineTileDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'কে কী দেখবে, আপনি ঠিক করুন'**
+  String get trustOnlineTileDesc;
+
+  /// No description provided for @trustOnlineIntro.
+  ///
+  /// In bn, this message translates to:
+  /// **'এগুলো ছাড়াও অ্যাপ চলে। পরিবারকে SMS, কাছের ফোনে মেসেজ আর সতর্কতা সব সময় কাজ করে।'**
+  String get trustOnlineIntro;
+
+  /// No description provided for @trustCoordTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপের সমন্বয়কারীরা আমাকে দেখুক'**
+  String get trustCoordTitle;
+
+  /// No description provided for @trustCoordDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'“আমি নিরাপদ” বা “আমি বিপদে আছি” চাপলে আপনার নাম, ফোন নম্বর ও জায়গা ইন্টারনেটে তাদের কাছে যায়, যাতে তারা জানে কার সাহায্য দরকার। আপনার নাম আর শেষ কবে অ্যাপ খুলেছেন, তা-ও তারা দেখে।'**
+  String get trustCoordDesc;
+
+  /// No description provided for @trustCoordOff.
+  ///
+  /// In bn, this message translates to:
+  /// **'বন্ধ রাখলে তারা আপনাকে দেখবে না, “আমি বিপদে আছি” চাপলেও না। পরিবার তবু SMS পাবে।'**
+  String get trustCoordOff;
+
+  /// No description provided for @trustCoordUnasked.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখানে কিছু ঠিক না করা পর্যন্ত শুধু “আমি বিপদে আছি” তাদের কাছে যায়, যাতে সাহায্য আটকে না থাকে।'**
+  String get trustCoordUnasked;
+
+  /// No description provided for @trustAiTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনলাইন AI উত্তর দিক'**
+  String get trustAiTitle;
+
+  /// No description provided for @trustAiDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার প্রশ্ন, তার আগের কথাবার্তা আর ক্ষয়ক্ষতির ছবি Google-এর কাছে যায়। Google সেগুলো রেখে দিতে পারে, সেখানকার মানুষ পড়তেও পারে। নাম বা নম্বর লিখবেন না।'**
+  String get trustAiDesc;
+
+  /// No description provided for @trustAiOff.
+  ///
+  /// In bn, this message translates to:
+  /// **'বন্ধ রাখলে ফোন নিজেই উত্তর দেয়। তখন ক্ষয়ক্ষতির ছবি দেখা যায় না।'**
+  String get trustAiOff;
+
+  /// No description provided for @trustAlways.
+  ///
+  /// In bn, this message translates to:
+  /// **'যা সব সময় যায়'**
+  String get trustAlways;
+
+  /// No description provided for @trustAlwaysList.
+  ///
+  /// In bn, this message translates to:
+  /// **'• আবহাওয়া জানতে আপনার এলাকা, প্রায় ১ কিমি পর্যন্ত। নাম যায় না।\n• মানচিত্রের যে অংশ খোলেন, যে জায়গা খোঁজেন, আর পথ জানতে চাইলে আপনি কোথায় আছেন\n• এই অ্যাপের একটি এলোমেলো নম্বর, যাতে ঘোষণা আপনার কাছে পৌঁছায়\n• ক্ষয়ক্ষতির রিপোর্ট বা ত্রাণের অনুরোধ, যখন আপনি নিজে পাঠান\n• AI উত্তর নিয়ে অভিযোগ ও আপনার প্রশ্ন, যখন আপনি নিজে পাঠান\n• কোনো কোনো ঘোষণা ফোনে এসেছে বা পড়া হয়েছে, সেই খবর। নাম যায় না।'**
+  String get trustAlwaysList;
+
+  /// No description provided for @trustSave.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার পছন্দ সেভ করুন'**
+  String get trustSave;
+
+  /// No description provided for @trustSaved.
+  ///
+  /// In bn, this message translates to:
+  /// **'সেভ হয়েছে'**
+  String get trustSaved;
+
+  /// No description provided for @trustSaveFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'সেভ করা যায়নি। আবার চেষ্টা করুন।'**
+  String get trustSaveFailed;
+
+  /// No description provided for @trustAskTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনলাইনে কী যাবে, ঠিক করুন'**
+  String get trustAskTitle;
+
+  /// No description provided for @trustAskDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'তার আগে আপনার নাম ও প্রশ্ন এই ফোনেই থাকে। শুধু “আমি বিপদে আছি” বাইরে যায়।'**
+  String get trustAskDesc;
+
+  /// No description provided for @trustReportNotice.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপের সমন্বয়কারীরা এই রিপোর্ট অনলাইনে পড়বে। এতে আপনার নাম থাকে না।'**
+  String get trustReportNotice;
+
+  /// No description provided for @trustCampaignNotice.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদনের পর অ্যাপের সবাই মানচিত্রে এই জায়গা ও লেখা দেখতে পাবে। এখানে ফোন নম্বর লিখবেন না।'**
+  String get trustCampaignNotice;
+
+  /// No description provided for @trustPolicyTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'গোপনীয়তা নীতি'**
+  String get trustPolicyTitle;
+
+  /// No description provided for @trustPolicyTileDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপ কোন তথ্য নেয়, কী কাজে লাগায়'**
+  String get trustPolicyTileDesc;
+
+  /// No description provided for @trustPolicyMissing.
+  ///
+  /// In bn, this message translates to:
+  /// **'লেখাটি খোলা যায়নি।'**
+  String get trustPolicyMissing;
+
+  /// No description provided for @trustCloudTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার অনলাইন তথ্য মুছুন'**
+  String get trustCloudTitle;
+
+  /// No description provided for @trustCloudTileDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'সার্ভারে থাকা রিপোর্ট, নাম ও অ্যাকাউন্ট'**
+  String get trustCloudTileDesc;
+
+  /// No description provided for @trustCloudIntro.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ফোন থেকে অ্যাপের নিজের সার্ভারে যা গেছে, তা মুছে যায়। ইন্টারনেট লাগবে। ফোনে যা আছে, তা থাকবে।'**
+  String get trustCloudIntro;
+
+  /// No description provided for @trustCloudGoesList.
+  ///
+  /// In bn, this message translates to:
+  /// **'• “আমি নিরাপদ” ও “আমি বিপদে আছি” মেসেজ\n• ক্ষয়ক্ষতির রিপোর্ট\n• ত্রাণের অনুরোধ\n• ব্যবহারকারীর তালিকায় আপনার নাম\n• অ্যাপের অনলাইন অ্যাকাউন্ট\n• ক্ষয়ক্ষতির রিপোর্টের সাথে পাঠানো ছবি\n• আপনি যেসব AI উত্তর নিয়ে অভিযোগ করেছেন'**
+  String get trustCloudGoesList;
+
+  /// No description provided for @trustCloudStaysList.
+  ///
+  /// In bn, this message translates to:
+  /// **'• Google-এর কাছে যাওয়া প্রশ্ন ও ছবি\n• SMS, আর অন্যের ফোনে থাকা মেসেজ\n• কোনো সমন্বয়কারী অন্য কোথাও যা লিখে রেখেছে\n• কোনো ঘোষণা একটি ফোনে এসেছে বা পড়া হয়েছে, নাম ছাড়া সেই খবর'**
+  String get trustCloudStaysList;
+
+  /// No description provided for @trustCloudDanger.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখন বিপদে থাকলে মুছবেন না। সমন্বয়কারীরা আপনার সাহায্যের ডাক আর দেখতে পাবে না।'**
+  String get trustCloudDanger;
+
+  /// No description provided for @trustCloudReportsOff.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোছার পর সমন্বয়কারীরা আপনাকে আর দেখবে না, “আমি বিপদে আছি” চাপলেও না। “অনলাইনে কী যাবে” থেকে আবার চালু করতে পারবেন।'**
+  String get trustCloudReportsOff;
+
+  /// No description provided for @trustCloudWorking.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনলাইন তথ্য মোছা হচ্ছে'**
+  String get trustCloudWorking;
+
+  /// No description provided for @trustCloudInterrupted.
+  ///
+  /// In bn, this message translates to:
+  /// **'শেষ হয়নি: সার্ভার থেকে উত্তর আসেনি। ইন্টারনেট দেখে আবার চাপুন। যা মুছে গেছে, তা আর ফিরবে না।'**
+  String get trustCloudInterrupted;
+
+  /// No description provided for @trustCloudCount.
+  ///
+  /// In bn, this message translates to:
+  /// **'মুছে গেছে: {count}টি'**
+  String trustCloudCount(String count);
+
+  /// No description provided for @trustCloudEmptied.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোছার অনুমতি নেই বলে লেখা খালি করা হয়েছে: {count}টি'**
+  String trustCloudEmptied(String count);
+
+  /// No description provided for @trustCloudAllGone.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপের সার্ভারে আপনার আর কিছু পাওয়া যায়নি।'**
+  String get trustCloudAllGone;
+
+  /// No description provided for @trustCloudRefused.
+  ///
+  /// In bn, this message translates to:
+  /// **'যা মোছা যায়নি'**
+  String get trustCloudRefused;
+
+  /// No description provided for @trustCloudRefusedWhy.
+  ///
+  /// In bn, this message translates to:
+  /// **'সার্ভার অ্যাপকে এগুলো মুছতে দেয় না, বা আছে কি না তা দেখায় না। যারা অ্যাপটি চালায়, তাদের মুছতে বলুন। কীভাবে যোগাযোগ করবেন, তা গোপনীয়তা নীতিতে আছে। তাদের এই নম্বরটি দিন:'**
+  String get trustCloudRefusedWhy;
+
+  /// No description provided for @trustCloudPartStatuses.
+  ///
+  /// In bn, this message translates to:
+  /// **'“আমি নিরাপদ” ও “আমি বিপদে আছি” মেসেজ'**
+  String get trustCloudPartStatuses;
+
+  /// No description provided for @trustCloudPartDamage.
+  ///
+  /// In bn, this message translates to:
+  /// **'ক্ষয়ক্ষতির রিপোর্ট'**
+  String get trustCloudPartDamage;
+
+  /// No description provided for @trustCloudPartContacts.
+  ///
+  /// In bn, this message translates to:
+  /// **'ত্রাণের অনুরোধে দেওয়া আপনার যোগাযোগের তথ্য'**
+  String get trustCloudPartContacts;
+
+  /// No description provided for @trustCloudPartCampaigns.
+  ///
+  /// In bn, this message translates to:
+  /// **'ত্রাণের অনুরোধ'**
+  String get trustCloudPartCampaigns;
+
+  /// No description provided for @trustCloudPartListing.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যবহারকারীর তালিকায় আপনার লাইন: এলোমেলো নম্বর আর শেষ কবে অ্যাপ খুলেছেন'**
+  String get trustCloudPartListing;
+
+  /// No description provided for @trustCloudPartAccount.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপের অনলাইন অ্যাকাউন্ট'**
+  String get trustCloudPartAccount;
+
+  /// No description provided for @trustCloudAccountKept.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাকাউন্টটি রাখা হয়েছে, কারণ এটি ছাড়া অ্যাপ পরে বাকিগুলো মুছতে পারবে না।'**
+  String get trustCloudAccountKept;
+
+  /// No description provided for @trustCloudAccountAnyway.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাকাউন্টও মুছুন'**
+  String get trustCloudAccountAnyway;
+
+  /// No description provided for @trustCloudCopy.
+  ///
+  /// In bn, this message translates to:
+  /// **'নম্বরটি কপি করুন'**
+  String get trustCloudCopy;
+
+  /// No description provided for @trustCloudCopied.
+  ///
+  /// In bn, this message translates to:
+  /// **'কপি হয়েছে'**
+  String get trustCloudCopied;
+
+  /// No description provided for @trustCloudRestart.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপ আবার খুলুন'**
+  String get trustCloudRestart;
+
+  /// No description provided for @trustCrashTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাপের ত্রুটি'**
+  String get trustCrashTitle;
+
+  /// No description provided for @trustCrashTileDesc.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ফোনেই থাকে। কপি করতে বা মুছতে পারবেন।'**
+  String get trustCrashTileDesc;
+
+  /// No description provided for @trustCrashIntro.
+  ///
+  /// In bn, this message translates to:
+  /// **'কিছু ভুল হলে অ্যাপ সময়, নিজের সংস্করণ আর কোডের জায়গাটি লিখে রাখে। আপনার লেখা কিছু এতে থাকে না, অ্যাপ নিজে কোথাও পাঠায় না। সাহায্য চাইলে কপি করে নিজেই কাউকে পাঠান।'**
+  String get trustCrashIntro;
+
+  /// No description provided for @trustCrashNone.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো ত্রুটি লেখা নেই।'**
+  String get trustCrashNone;
+
+  /// No description provided for @trustCrashCopy.
+  ///
+  /// In bn, this message translates to:
+  /// **'কপি করুন'**
+  String get trustCrashCopy;
+
+  /// No description provided for @trustCrashDelete.
+  ///
+  /// In bn, this message translates to:
+  /// **'মুছুন'**
+  String get trustCrashDelete;
+
+  /// No description provided for @trustCrashDeleteFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোছা যায়নি। আবার চেষ্টা করুন।'**
+  String get trustCrashDeleteFailed;
+
+  /// No description provided for @trustCloudPartPhotos.
+  ///
+  /// In bn, this message translates to:
+  /// **'ক্ষয়ক্ষতির রিপোর্টের সাথে পাঠানো ছবি'**
+  String get trustCloudPartPhotos;
+
+  /// No description provided for @trustCloudPartAnswers.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনি যেসব AI উত্তর নিয়ে অভিযোগ করেছেন'**
+  String get trustCloudPartAnswers;
+
+  /// No description provided for @consoleAreasMore.
+  ///
+  /// In bn, this message translates to:
+  /// **'{names} ও আরও {count}টি'**
+  String consoleAreasMore(String names, String count);
+
+  /// No description provided for @consoleAreasTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'কারা পাবে'**
+  String get consoleAreasTitle;
+
+  /// No description provided for @consoleAreasAll.
+  ///
+  /// In bn, this message translates to:
+  /// **'সারা দেশ'**
+  String get consoleAreasAll;
+
+  /// No description provided for @consoleAreasPick.
+  ///
+  /// In bn, this message translates to:
+  /// **'জেলা বাছুন'**
+  String get consoleAreasPick;
+
+  /// No description provided for @consoleAreasNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'যাঁরা এই জেলার ভেতরের বা কাছের কোনো জায়গা সেভ করেছেন আর যাঁরা কোনো জায়গা বাছেননি, তাঁরা এটি দেখবেন। অ্যাপের পুরোনো সংস্করণে সবাই দেখবেন।'**
+  String get consoleAreasNote;
+
+  /// No description provided for @consoleAreasSendTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই জেলাগুলোতে পাঠাবেন?'**
+  String get consoleAreasSendTitle;
+
+  /// No description provided for @consoleAreasFor.
+  ///
+  /// In bn, this message translates to:
+  /// **'এলাকা: {areas}'**
+  String consoleAreasFor(String areas);
+
+  /// No description provided for @consoleNoRecall.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাঠানো বার্তা আর ফেরানো যাবে না।'**
+  String get consoleNoRecall;
+
+  /// No description provided for @consoleReach.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রায় {delivered}টি ফোনে পৌঁছেছে, প্রায় {seen}টিতে পড়া হয়েছে'**
+  String consoleReach(String delivered, String seen);
+
+  /// No description provided for @consoleReachNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'যেসব ফোনে ইন্টারনেট নেই বা অ্যাপের পুরোনো সংস্করণ আছে, সেগুলো এই হিসাবে নেই। অ্যাপ মুছে আবার বসালে এক ফোন দুবার গোনা হতে পারে। খুব বেশি মানুষের কাছে অ্যাপ থাকলে কিছু ফোন উত্তর দেয়, বাকিটা অ্যাপ হিসাব করে নেয়।'**
+  String get consoleReachNote;
+
+  /// No description provided for @consoleReachUnknown.
+  ///
+  /// In bn, this message translates to:
+  /// **'কত ফোনে পৌঁছেছে, এখন জানা যাচ্ছে না'**
+  String get consoleReachUnknown;
+
+  /// No description provided for @consoleReachRefresh.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবার গুনুন'**
+  String get consoleReachRefresh;
+
+  /// No description provided for @consoleExport.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইলে সেভ করুন (CSV)'**
+  String get consoleExport;
+
+  /// No description provided for @consoleExportTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যক্তিগত তথ্য ফাইলে সেভ করবেন?'**
+  String get consoleExportTitle;
+
+  /// No description provided for @consoleExportBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইলে {count}টি রিপোর্ট থাকবে। এতে মানুষের নাম, ফোন নম্বর বা ঠিকানা থাকতে পারে। ফাইলটি যে পাবে, সে সব পড়তে পারবে। সাবধানে রাখুন, কাজ শেষে মুছে ফেলুন। এই সেভ করার কথা অ্যাডমিন লগে লেখা থাকবে।'**
+  String consoleExportBody(String count);
+
+  /// No description provided for @consoleExportSave.
+  ///
+  /// In bn, this message translates to:
+  /// **'সেভ করুন'**
+  String get consoleExportSave;
+
+  /// No description provided for @consoleExportSaved.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইল সেভ হয়েছে। এতে ব্যক্তিগত তথ্য আছে, সাবধানে রাখুন।'**
+  String get consoleExportSaved;
+
+  /// No description provided for @consoleExportNot.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইল সেভ হয়নি'**
+  String get consoleExportNot;
+
+  /// No description provided for @consoleExportRefused.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইল সেভ হয়নি, কারণ অ্যাডমিন লগে লেখা যায়নি।'**
+  String get consoleExportRefused;
+
+  /// No description provided for @consoleLogTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাডমিন লগ'**
+  String get consoleLogTitle;
+
+  /// No description provided for @consoleLogEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো কিছু লেখা হয়নি'**
+  String get consoleLogEmpty;
+
+  /// No description provided for @consoleLoadFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখন দেখানো যাচ্ছে না। ইন্টারনেট ও অ্যাডমিন লগইন দেখে নিন।'**
+  String get consoleLoadFailed;
+
+  /// No description provided for @consoleLogUnknown.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্য কাজ'**
+  String get consoleLogUnknown;
+
+  /// No description provided for @consoleDidBroadcast.
+  ///
+  /// In bn, this message translates to:
+  /// **'বার্তা পাঠিয়েছেন'**
+  String get consoleDidBroadcast;
+
+  /// No description provided for @consoleDidCampaignApprove.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযান অনুমোদন করেছেন'**
+  String get consoleDidCampaignApprove;
+
+  /// No description provided for @consoleDidCampaignReject.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযান বাতিল করেছেন'**
+  String get consoleDidCampaignReject;
+
+  /// No description provided for @consoleDidReportApprove.
+  ///
+  /// In bn, this message translates to:
+  /// **'ক্ষতির রিপোর্ট অনুমোদন করেছেন'**
+  String get consoleDidReportApprove;
+
+  /// No description provided for @consoleDidReportReject.
+  ///
+  /// In bn, this message translates to:
+  /// **'ক্ষতির রিপোর্ট বাতিল করেছেন'**
+  String get consoleDidReportReject;
+
+  /// No description provided for @consoleDidAnswer.
+  ///
+  /// In bn, this message translates to:
+  /// **'এআই উত্তরের রিপোর্ট দেখেছেন'**
+  String get consoleDidAnswer;
+
+  /// No description provided for @consoleDidExport.
+  ///
+  /// In bn, this message translates to:
+  /// **'তথ্য ফাইলে সেভ করেছেন'**
+  String get consoleDidExport;
+
+  /// No description provided for @consoleDidRoleGrant.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাডমিন অধিকার দিয়েছেন'**
+  String get consoleDidRoleGrant;
+
+  /// No description provided for @consoleDidRoleRevoke.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাডমিন অধিকার সরিয়েছেন'**
+  String get consoleDidRoleRevoke;
+
+  /// No description provided for @consoleReviewedBy.
+  ///
+  /// In bn, this message translates to:
+  /// **'{who} দেখেছেন, {when}'**
+  String consoleReviewedBy(String who, String when);
+
+  /// No description provided for @consoleReviewedWhen.
+  ///
+  /// In bn, this message translates to:
+  /// **'দেখা হয়েছে {when}'**
+  String consoleReviewedWhen(String when);
+
+  /// No description provided for @consoleDecisionFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'সেভ হয়নি। সার্ভার এটি নেয়নি।'**
+  String get consoleDecisionFailed;
+
+  /// No description provided for @consoleDecisionQueued.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো সার্ভারে পৌঁছায়নি। ইন্টারনেট ফিরলে সেভ হবে।'**
+  String get consoleDecisionQueued;
+
+  /// No description provided for @consoleReportQueued.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো পৌঁছায়নি। ইন্টারনেট ফিরলে রিপোর্টটি নিজে থেকেই যাবে।'**
+  String get consoleReportQueued;
+
+  /// No description provided for @consolePhotoAdd.
+  ///
+  /// In bn, this message translates to:
+  /// **'একটি ছবি যোগ করুন'**
+  String get consolePhotoAdd;
+
+  /// No description provided for @consolePhotoNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি না দিলেও চলবে। আপনি আর অ্যাডমিনরা ছাড়া কেউ এটি দেখতে পাবে না। ছবির ভেতরে থাকা অবস্থানের তথ্য মুছে দেওয়া হয়।'**
+  String get consolePhotoNote;
+
+  /// No description provided for @consolePhotoBad.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ছবিটি নেওয়া যাচ্ছে না। নতুন ছবি তুলুন বা অন্যটি বাছুন।'**
+  String get consolePhotoBad;
+
+  /// No description provided for @consolePhotoNotSent.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিপোর্ট পাঠানো হয়েছে, কিন্তু ছবিটি যায়নি।'**
+  String get consolePhotoNotSent;
+
+  /// No description provided for @consolePhotoLater.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিপোর্ট পাঠানো হয়েছে। ছবিটি পরে নিজে থেকেই যাবে।'**
+  String get consolePhotoLater;
+
+  /// No description provided for @consolePhotoLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিপোর্টের ছবি'**
+  String get consolePhotoLabel;
+
+  /// No description provided for @consolePhotoError.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবিটি দেখানো যাচ্ছে না'**
+  String get consolePhotoError;
+
+  /// No description provided for @consoleAnswersTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'এআই উত্তর নিয়ে রিপোর্ট'**
+  String get consoleAnswersTitle;
+
+  /// No description provided for @consoleAnswersEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো রিপোর্ট নেই'**
+  String get consoleAnswersEmpty;
+
+  /// No description provided for @consoleAnswerQuestion.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রশ্ন: {text}'**
+  String consoleAnswerQuestion(String text);
+
+  /// No description provided for @consoleAnswerText.
+  ///
+  /// In bn, this message translates to:
+  /// **'এআই উত্তর: {text}'**
+  String consoleAnswerText(String text);
+
+  /// No description provided for @consoleAnswerReviewed.
+  ///
+  /// In bn, this message translates to:
+  /// **'দেখা হয়েছে'**
+  String get consoleAnswerReviewed;
+
+  /// No description provided for @consoleReasonWrong.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভুল'**
+  String get consoleReasonWrong;
+
+  /// No description provided for @consoleReasonDangerous.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিপজ্জনক'**
+  String get consoleReasonDangerous;
+
+  /// No description provided for @consoleReasonOffensive.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপত্তিকর'**
+  String get consoleReasonOffensive;
+
+  /// No description provided for @consoleReasonOther.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্য কারণ'**
+  String get consoleReasonOther;
+
+  /// No description provided for @reportAnswer.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই উত্তর নিয়ে অভিযোগ করুন'**
+  String get reportAnswer;
+
+  /// No description provided for @reportAnswerTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই উত্তরে সমস্যা কী?'**
+  String get reportAnswerTitle;
+
+  /// No description provided for @reportAnswerNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার প্রশ্ন আর এই উত্তর অ্যাপের দায়িত্বে থাকা মানুষদের কাছে যাবে। আপনার নাম যোগ করা হয় না।'**
+  String get reportAnswerNote;
+
+  /// No description provided for @reportAnswerDone.
+  ///
+  /// In bn, this message translates to:
+  /// **'ধন্যবাদ। অভিযোগ পাঠানো হয়েছে, বা ইন্টারনেট এলে নিজে থেকেই যাবে।'**
+  String get reportAnswerDone;
+
+  /// No description provided for @reportAnswerFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযোগ পাঠানো যায়নি। ইন্টারনেট এলে আবার চেষ্টা করুন।'**
+  String get reportAnswerFailed;
+
+  /// No description provided for @trustDangerOff.
+  ///
+  /// In bn, this message translates to:
+  /// **'ত্রাণের সমন্বয়কারীরা খবর পাবে না, কারণ আপনি তা বন্ধ রেখেছেন। বদলাতে চাপুন।'**
+  String get trustDangerOff;
 }
 
 class _AppLocalizationsDelegate

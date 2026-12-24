@@ -9,6 +9,23 @@ work completed during a build phase or significant milestone.
 
 ---
 
+## [Unreleased] - 2026-12-24
+
+### Added
+- Official warnings of the weather office for up to five places, also with the app closed; widget and quick-settings tile.
+- One household for plan, kit, risk and reminders; "are you OK?" by SMS; family pairing; SOS that repeats until it is ended.
+- Export, restore and delete, on the phone and online. Names and questions go online only after a yes.
+- Guided first aid, one spoken step at a time.
+- Console: warnings to districts, reach, report photos, CSV export, unchangeable log.
+- Tests for the database rules, run by CI.
+
+### Changed
+- The assistant shows the text from a named source first and says when it has none. AI text comes below it and can be reported.
+- An admin is an account with a claim that only the project owner can give.
+
+### Removed
+- 263 invented shelters, the bundled vectors, and the Python tools that made them.
+
 ## [Unreleased] - 2026-09-09
 
 ### Changed

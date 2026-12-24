@@ -10,6 +10,7 @@ import '../household/household_store.dart';
 import 'family_form.dart';
 import 'form_widgets.dart';
 import 'planner_service.dart';
+import '../chat/report_answer.dart';
 import 'risk_prompt_builder.dart';
 import 'risk_service.dart';
 import 'risk_strings_loader.dart';
@@ -131,6 +132,7 @@ class _RiskScreenState extends State<RiskScreen> {
       if (_ai != null) ...[
         const AiLabel(),
         AppCard(child: Text(_ai!, style: body)),
+        ReportAnswerButton(_ai!, question: l10n.homeToolRisk),
       ],
       OutlinedButton.icon(
         onPressed: () => setState(() => _editing = true),

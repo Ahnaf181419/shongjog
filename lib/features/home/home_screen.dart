@@ -20,6 +20,7 @@ import '../profile/profile_screen.dart';
 import '../household/household_card.dart';
 import '../places/my_places.dart';
 import '../places/places_store.dart';
+import '../privacy/online_choice_screen.dart';
 import '../voice/tts_service.dart';
 import '../warnings/warning_screen.dart';
 import 'crisis_mode.dart';
@@ -163,6 +164,8 @@ class _HomeDashboard extends StatelessWidget {
         const SizedBox(height: ShongjogTheme.space3),
         const HouseholdCard(showCheckIn: false),
         const SizedBox(height: ShongjogTheme.space3),
+        // Not while there is a warning to read.
+        if (level == ThreatLevel.peace) const OnlineChoiceCard(),
         const TodayCard(),
       ],
     );

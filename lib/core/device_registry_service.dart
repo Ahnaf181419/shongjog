@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../features/privacy/online_choice.dart';
 import 'firebase_auth_service.dart';
 
 /// One device that has run Shongjog and signed in anonymously.
@@ -122,7 +123,9 @@ class DeviceRegistryService extends ChangeNotifier {
     _initialized = true;
     // Not awaited: offline, a Firestore write completes only when the server
     // answers, which would stall everything that boots after this.
-    unawaited(registerSelf());
+    unawaited(OnlineChoice.takeOver()
+        .catchError((_) => false)
+        .then((updated) => updated ? unlist() : registerSelf()));
     // NOTE: the roster stream is deliberately NOT started here. Every install
     // calls initialize() at boot, and this collection carries every user's
     // real name — subscribing unconditionally meant
@@ -166,8 +169,8 @@ class DeviceRegistryService extends ChangeNotifier {
     }
   }
 
-  /// Write this device's row. Exactly these three keys: `firestore.rules`
-  /// refuses any other.
+  /// Write this device's row, if the person agreed to be listed. Exactly these
+  /// three keys: `firestore.rules` refuses any other.
   ///
   /// Everything is inside the try: reading the uid goes through
   /// `FirebaseAuth.instance`, which *throws synchronously* when no Firebase
@@ -177,6 +180,7 @@ class DeviceRegistryService extends ChangeNotifier {
     try {
       final uid = _uid;
       if (uid == null) return; // anonymous sign-in hasn't landed yet
+      if (!await OnlineChoice.mayListName()) return;
       _lastBeat = DateTime.now();
       final prefs = await SharedPreferences.getInstance();
       final name = prefs.getString('user_name') ?? '';
@@ -187,6 +191,26 @@ class DeviceRegistryService extends ChangeNotifier {
       }, SetOptions(merge: true));
     } catch (e) {
       debugPrint('DeviceRegistryService: registerSelf failed: $e');
+    }
+  }
+
+  /// Take this device off the list. The name first, by an `update`, which
+  /// also works where the rules do not let anybody delete yet, and which gives
+  /// no row to a device that was never listed.
+  Future<void> unlist() async {
+    try {
+      final uid = _uid;
+      if (uid == null) return;
+      final row = _firestore.collection(_collection).doc(uid);
+      // Not awaited one after the other: offline neither answers, and both
+      // have to be waiting for the internet.
+      await Future.wait([
+        for (final write in [row.update({'name': ''}), row.delete()])
+          write.catchError((Object e) => debugPrint(
+              'DeviceRegistryService: unlist refused: ${e.runtimeType}')),
+      ]);
+    } catch (e) {
+      debugPrint('DeviceRegistryService: unlist failed: ${e.runtimeType}');
     }
   }
 

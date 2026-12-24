@@ -7,6 +7,7 @@ class Place {
     required this.lon,
     this.district,
     this.division,
+    this.near = const [],
   });
 
   /// The [id] of wherever the phone is now. Never saved.
@@ -22,6 +23,17 @@ class Place {
   /// English names, to match warnings that name an area but do not draw it.
   final String? district;
   final String? division;
+
+  /// Every district this place may be in, for one found by position: the
+  /// closest middle of a district is often the neighbour's. Empty: [district].
+  final List<String> near;
+
+  /// Whether a message for [districts] may be meant for this place. When in
+  /// doubt, yes.
+  bool mayBeIn(List<String> districts) =>
+      district == null ||
+      districts.contains(district) ||
+      near.any(districts.contains);
 
   /// Spellings BMD still uses, and ours.
   static const _old = {
@@ -49,6 +61,7 @@ class Place {
     final a = _norm(area);
     return a.isNotEmpty &&
         (a == _norm(district ?? '') ||
+            near.any((d) => a == _norm(d)) ||
             a == _norm(division ?? '') ||
             a == 'bangladesh');
   }
@@ -60,6 +73,7 @@ class Place {
         lon: (j['lon'] as num).toDouble(),
         district: j['district'] as String?,
         division: j['division'] as String?,
+        near: (j['near'] as List?)?.cast<String>() ?? const [],
       );
 
   Map<String, dynamic> toJson() => {
@@ -69,5 +83,6 @@ class Place {
         'lon': lon,
         'district': district,
         'division': division,
+        if (near.isNotEmpty) 'near': near,
       };
 }

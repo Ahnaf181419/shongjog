@@ -1,7 +1,9 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shongjog/core/connectivity_provider.dart';
+import 'package:shongjog/features/privacy/online_choice.dart';
 import 'package:shongjog/features/safe_beacon/safety_status_screen.dart';
 
 import 'test_app.dart';
@@ -46,5 +48,42 @@ void main() {
     expect(find.textContaining('কোনো জরুরি যোগাযোগ সেট করা নেই'),
         findsOneWidget);
     expect(find.textContaining('০ জন'), findsNothing);
+  });
+
+  testWidgets('says that coordinators are not told, only when that is off',
+      (tester) async {
+    final note = find.textContaining('সমন্বয়কারীরা খবর পাবে না');
+    for (final (choice, shown) in [
+      (null, findsNothing),
+      (true, findsNothing),
+      (false, findsOneWidget),
+    ]) {
+      await OnlineChoice.setCoordinators(choice);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(localizedApp(const SafetyStatusScreen()));
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(note, shown, reason: '$choice');
+    }
+  });
+
+  testWidgets('both buttons can be reached on a small phone with large text',
+      (tester) async {
+    tester.view
+      ..physicalSize = const Size(320, 480)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await OnlineChoice.setCoordinators(false);
+    await tester.pumpWidget(localizedApp(const SafetyStatusScreen()));
+    await tester.pumpAndSettle();
+    for (final text in ['আমি বিপদে', 'আমি নিরাপদ']) {
+      await tester.scrollUntilVisible(find.textContaining(text).last, 100,
+          scrollable: find.byType(Scrollable).first);
+      await tester.pump();
+      expect(find.textContaining(text).hitTestable(), findsWidgets);
+    }
   });
 }

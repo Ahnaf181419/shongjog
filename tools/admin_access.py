@@ -34,7 +34,14 @@ def contact_of(doc):
     }
 
 
-def set_claim(auth, email, grant, apply):
+def log_entry(email, grant, now):
+    """What the admin log keeps. firestore.rules refuses these from the app."""
+    return {"actorUid": "", "actor": "tools/admin_access.py",
+            "action": "role_granted" if grant else "role_revoked",
+            "target": email, "at": now}
+
+
+def set_claim(auth, firestore, email, grant, apply):
     user = auth.get_user_by_email(email)
     before, after = user.custom_claims or {}, with_admin(user.custom_claims, grant)
     print(f"account found, disabled={user.disabled}")
@@ -43,6 +50,8 @@ def set_claim(auth, email, grant, apply):
         auth.set_custom_user_claims(user.uid, after)
         if not grant:
             auth.revoke_refresh_tokens(user.uid)
+        firestore.client().collection("audit_log").add(
+            log_entry(email, grant, firestore.SERVER_TIMESTAMP))
 
 
 def move_contacts(firestore, apply):
@@ -73,6 +82,7 @@ def self_test():
     assert contact_of({"status": 1}) is None
     assert contact_of({"userId": "u", "userPhone": "1", "userName": None}) == {
         "ownerUid": "u", "userName": "", "userPhone": "1"}
+    assert log_entry("a@b", False, 0)["action"] == "role_revoked"
     print("self-test ok")
 
 
@@ -100,7 +110,7 @@ def main():
     if a.job == "move-contacts":
         move_contacts(firestore, a.apply)
     else:
-        set_claim(auth, a.email, a.job == "grant", a.apply)
+        set_claim(auth, firestore, a.email, a.job == "grant", a.apply)
     print("done" if a.apply else "dry run, nothing written; add --apply to write")
 
 

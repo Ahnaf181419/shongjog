@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 // material.dart is the repo-wide import; the material_ui sweep is a
 // deferred mechanical migration (master plan PHASE 4.5), not something
 // new files should start piecemeal.
 import 'package:flutter/material.dart'; // ignore: deprecated_member_use
 import 'package:latlong2/latlong.dart';
+import 'package:shongjog/core/cloud_write.dart';
 import 'package:shongjog/core/community_report_service.dart';
 import 'package:shongjog/features/damage_scanner/damage_scan_service.dart';
 import 'package:shongjog/l10n/app_localizations.dart';
@@ -13,6 +15,7 @@ import '../admin/map_picker_screen.dart';
 import 'community_report_models.dart';
 import 'community_report_strings_loader.dart';
 import 'community_reports_list.dart';
+import 'report_photo.dart';
 
 /// The citizen's damage report form.
 ///
@@ -48,6 +51,8 @@ class _CommunityReportScreenState extends State<CommunityReportScreen> {
   DamageType? _damageType;
   LatLng? _pin;
   bool _needsHelp = false;
+  Uint8List? _photo;
+  bool _sending = false;
 
   /// Set once the citizen has tried to submit, so the damage-type error
   /// only appears after an attempt rather than on a pristine form.
@@ -99,7 +104,7 @@ class _CommunityReportScreenState extends State<CommunityReportScreen> {
   Future<void> _submit() async {
     setState(() => _attempted = true);
     final valid = _formKey.currentState?.validate() ?? false;
-    if (!valid || _damageType == null) return;
+    if (!valid || _damageType == null || _sending) return;
 
     final report = CommunityReport(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
@@ -113,19 +118,28 @@ class _CommunityReportScreenState extends State<CommunityReportScreen> {
       createdAt: DateTime.now(),
     );
 
-    final sent = await _service.submit(report);
+    setState(() => _sending = true);
+    final sent = await _service.submit(report, photo: _photo);
     if (!mounted) return;
+    setState(() => _sending = false);
     final l10n = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(sent ? l10n.communityReportSent : _strings.submitFailed),
+        content: Text(switch (sent) {
+          (report: WriteResult.failed, photo: _) => _strings.submitFailed,
+          (report: WriteResult.queued, photo: _) => l10n.consoleReportQueued,
+          (report: _, photo: WriteResult.failed) => l10n.consolePhotoNotSent,
+          (report: _, photo: WriteResult.queued) => l10n.consolePhotoLater,
+          _ => l10n.communityReportSent,
+        }),
       ),
     );
-    if (!sent) return;
+    if (sent.report == WriteResult.failed) return;
     // A second report should not have to be typed over the first.
     setState(() {
       _damageType = null;
       _pin = null;
+      _photo = null;
       _needsHelp = false;
       _attempted = false;
       _locationController.clear();
@@ -241,6 +255,11 @@ class _CommunityReportScreenState extends State<CommunityReportScreen> {
                     : null,
               ),
               const SizedBox(height: 8),
+              ReportPhotoField(
+                photo: _photo,
+                onChanged: (photo) => setState(() => _photo = photo),
+              ),
+              const SizedBox(height: 8),
               SwitchListTile(
                 title: Text(l10n.communityNeedHelp),
                 value: _needsHelp,
@@ -263,8 +282,10 @@ class _CommunityReportScreenState extends State<CommunityReportScreen> {
                 },
               ),
               const SizedBox(height: 24),
+              Text(l10n.trustReportNotice, style: tt.bodyMedium),
+              const SizedBox(height: 8),
               FilledButton.icon(
-                onPressed: _submit,
+                onPressed: _sending ? null : _submit,
                 icon: const Icon(Icons.send_rounded),
                 label: Text(l10n.communityReportSubmit),
               ),

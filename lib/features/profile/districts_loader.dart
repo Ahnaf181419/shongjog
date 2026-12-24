@@ -90,6 +90,17 @@ Future<Map<String, List<String>>> loadDistricts(String? activeLocale) async {
   return bn;
 }
 
+/// English district names, as places and broadcasts store them, to the
+/// reader's language.
+Future<Map<String, String>> districtNames(String locale) async {
+  final en = (await loadDistricts('en')).values.toList();
+  final local = (await loadDistricts(locale)).values.toList();
+  return {
+    for (final (i, division) in en.indexed)
+      for (final (j, district) in division.indexed) district: local[i][j],
+  };
+}
+
 /// Build a canonical, locale-independent id for a division/district pair.
 /// Format: `__district_<divIndex>_<distIndex>`. The bn and en blocks have
 /// the same number of divisions and matching district counts per index, so

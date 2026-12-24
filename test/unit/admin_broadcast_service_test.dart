@@ -12,6 +12,17 @@ class _SilentFirestore extends Fake implements FirebaseFirestore {
   @override
   CollectionReference<Map<String, dynamic>> collection(String path) =>
       _SilentCollection();
+
+  @override
+  WriteBatch batch() => _SilentBatch();
+}
+
+class _SilentBatch extends Fake implements WriteBatch {
+  @override
+  void set<T>(DocumentReference<T> document, T data, [SetOptions? options]) {}
+
+  @override
+  Future<void> commit() => Completer<void>().future;
 }
 
 // ignore: subtype_of_sealed_class
@@ -30,11 +41,7 @@ class _SilentCollection extends Fake
 
 // ignore: subtype_of_sealed_class
 class _SilentDoc extends Fake
-    implements DocumentReference<Map<String, dynamic>> {
-  @override
-  Future<void> set(Map<String, dynamic> data, [SetOptions? options]) =>
-      Completer<void>().future;
-}
+    implements DocumentReference<Map<String, dynamic>> {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
