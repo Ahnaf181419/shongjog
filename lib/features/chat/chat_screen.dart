@@ -194,6 +194,7 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
+    ChatStore.cleared.addListener(_onCleared);
     _repo = widget.repository;
     if (_repo != null) return;
     _sound.init();
@@ -206,6 +207,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   void dispose() {
+    ChatStore.cleared.removeListener(_onCleared);
     unawaited(_sub?.cancel());
     _scroll.dispose();
     modelManager.removeListener(_onModelManagerChanged);
@@ -617,6 +619,18 @@ class _ChatScreenState extends State<ChatScreen> {
     setState(() => _busy = false);
     // Drain any prompt that arrived while we were generating.
     _drainPendingPrompt();
+  }
+
+  void _onCleared() {
+    _run++;
+    unawaited(_sub?.cancel());
+    setState(() {
+      _messages.clear();
+      _parts = 0;
+      _answer = null;
+      _lastQuery = null;
+      _busy = false;
+    });
   }
 
   /// Ends the work and gives the screen back. What has arrived stays.

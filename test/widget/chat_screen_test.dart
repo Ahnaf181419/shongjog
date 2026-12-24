@@ -4,6 +4,7 @@ import 'package:flutter/material.dart'; // ignore: deprecated_member_use
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shongjog/features/chat/chat_store.dart';
 import 'package:shongjog/app/theme.dart';
 import 'package:shongjog/features/chat/chat_repository.dart';
 import 'package:shongjog/features/chat/chat_screen.dart';
@@ -471,5 +472,18 @@ void main() {
     unawaited(answers.steps!.close());
     await tester.pump(const Duration(seconds: 1));
     expect(find.text(_l10n.chatSend), findsOneWidget, reason: 'not busy');
+  });
+
+  testWidgets('a deleted history is also gone from the open chat',
+      (tester) async {
+    await open(tester);
+    await send(tester, 'আমার গোপন প্রশ্ন');
+    expect(find.text('আমার গোপন প্রশ্ন'), findsOneWidget);
+    unawaited(ChatStore().clear());
+    await tester.pump();
+    expect(find.text('আমার গোপন প্রশ্ন'), findsNothing);
+    // And the page still works.
+    await send(tester, 'নতুন প্রশ্ন');
+    expect(find.text('নতুন প্রশ্ন'), findsOneWidget);
   });
 }

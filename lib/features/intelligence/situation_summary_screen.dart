@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../app/ui.dart';
 import '../../core/bangla_numerals.dart';
 import '../../l10n/app_localizations.dart';
-import '../chat/chat_store.dart';
 import '../safe_beacon/safety_status_service.dart';
 import 'situation_summary_service.dart';
 
@@ -31,12 +30,11 @@ class _SituationSummaryScreenState extends State<SituationSummaryScreen> {
   late final Future<int> _reportCountFuture;
 
   /// Aggregate the live data sources into a single report list for the
-  /// summarizer. Empty in a fresh install; filled when there is chat
-  /// history or a safety report.
+  /// summarizer. Empty until there is a safety report.
   Future<List<SituationReport>> _collectReports() async {
     final out = <SituationReport>[];
 
-    // 1. Safety reports: my own + every report seen this session.
+    // Safety reports: my own + every report seen this session.
     for (final r in safetyStatusService.all) {
       out.add(SituationReport(
         query: r.status == SafetyReport.dangerStatus
@@ -45,24 +43,6 @@ class _SituationSummaryScreenState extends State<SituationSummaryScreen> {
         source: 'safety',
         when: r.timestamp,
       ));
-    }
-
-    // 2. Recent chat history (user queries only — model answers would
-    // just duplicate the user query).
-    try {
-      final messages = await ChatStore().load();
-      for (final m in messages.reversed.take(10)) {
-        if (m.isUser) {
-          out.add(SituationReport(
-            query: m.text,
-            source: 'chat',
-            when: DateTime.now(),
-          ));
-        }
-      }
-    } catch (_) {
-      // ChatStore failure (no FS, corrupt file, etc.) — keep the safety
-      // reports. Don't fail the whole summary for a chat-history glitch.
     }
 
     return out;

@@ -12,6 +12,7 @@ Future<String?> fetchBody(
   Uri uri, {
   http.Client? client,
   Duration timeout = const Duration(seconds: 10),
+  void Function(Map<String, String> headers)? onHeaders,
 }) async {
   final c = client ?? http.Client();
   try {
@@ -19,6 +20,7 @@ Future<String?> fetchBody(
     // Every feed is UTF-8. `res.body` would read XML sent without a charset as
     // Latin-1 and turn Bangla into noise.
     if (res.statusCode == 200) {
+      onHeaders?.call(res.headers);
       return utf8.decode(res.bodyBytes, allowMalformed: true);
     }
     debugPrint('[http] ${uri.host} answered ${res.statusCode}');

@@ -101,8 +101,10 @@ class _SafetyStatusScreenState extends State<SafetyStatusScreen> {
             // user must know whether contacts were notified now, will
             // be notified on reconnect, or there are none configured.
             content: Text(smsFeedback(l10n, sms)),
-            backgroundColor:
-                ShongjogTheme.toneFill(context, SemanticTone.success),
+            // Green reads as "they know", so only when somebody does.
+            backgroundColor: sms.sent > 0
+                ? ShongjogTheme.toneFill(context, SemanticTone.success)
+                : null,
           ),
         );
       }

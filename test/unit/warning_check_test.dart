@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:shongjog/features/planner/our_plan.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -253,5 +255,70 @@ void main() {
   test('a warning keeps its notification number on every run', () {
     expect(LocalNotificationService.warningNotificationId('a'),
         0xe40c292c & 0x7fffffff);
+  });
+
+  group('with the wrong date on the phone', () {
+    http.Client dated(DateTime server) => MockClient((r) async {
+          final file = await _bmd().get(r.url);
+          return http.Response.bytes(file.bodyBytes, 200,
+              headers: {'date': HttpDate.format(server)});
+        });
+
+    test('nothing is called "no warning"', () async {
+      final prefs = await SharedPreferences.getInstance();
+      final ahead = _now.add(const Duration(days: 30));
+      expect(await background(dated(_now), at: ahead), isFalse);
+      await prefs.reload();
+      expect(prefs.getString('widget_level'), isNot('none'));
+      expect(shown, isEmpty);
+    });
+
+    test('a clock a few minutes off is fine', () async {
+      expect(
+          await background(
+              dated(_now.subtract(const Duration(minutes: 20)))),
+          isTrue);
+      expect(shown, hasLength(1));
+    });
+  });
+
+  test('a closed app does not take away a warning for where the phone was',
+      () async {
+    final prefs = await SharedPreferences.getInstance();
+    await PlacesStore.save(
+        const [Place(id: 'far', name: '', lat: 10, lon: 80)]);
+    await prefs.setString('feed_bmd', '[]');
+    await background(_bmd());
+    await runWarningCheck(
+        at: _now,
+        here: const Place(
+            id: Place.hereId, name: '', lat: 23.772, lon: 90.354));
+    await prefs.reload();
+    expect(prefs.getString('widget_level'), 'prepare');
+    await background(_bmd());
+    await prefs.reload();
+    expect(prefs.getString('widget_level'), 'prepare');
+    // Until it has ended.
+    await background(_bmd(), at: _now.add(const Duration(days: 3)));
+    await prefs.reload();
+    expect(prefs.getString('widget_level'), 'none');
+  });
+
+  test('says once that something in the bag has to be checked, by day only',
+      () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await PlanStore.make(4, {'water', 'medicine'});
+    await PlanStore.update(
+        (p) => p.checking('medicine', _now.subtract(const Duration(days: 1))));
+    await remindPlan(prefs, DateTime(2026, 12, 12, 23));
+    expect(shown, isEmpty);
+    final day = DateTime(2026, 12, 13, 10);
+    await remindPlan(prefs, day);
+    await remindPlan(prefs, day);
+    expect(shown.single.$3, contains('১'));
+    await PlanStore.update((p) => p.checking('water', _now));
+    await remindPlan(prefs, day.add(const Duration(days: 1)));
+    expect(shown, hasLength(2));
   });
 }

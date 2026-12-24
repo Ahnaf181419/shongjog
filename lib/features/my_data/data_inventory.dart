@@ -93,6 +93,9 @@ const dataKeys = <String, DataKey>{
   'pref_online_coordinators': DataKey.stays('consent, so ask again'),
   'pref_online_ai': DataKey.stays('consent, so ask again'),
   'pref_online_known': _phone,
+  'pref_untold_report':
+      DataKey.stays('a report on its way to the coordinators'),
+  'pref_plan_reminded': _phone,
   'pref_online_open_danger':
       DataKey.stays('a danger report sent from this phone'),
   'pref_lock_card': _askAgain,

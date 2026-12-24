@@ -28,6 +28,7 @@ class ShelterSafetyRanker {
     required List<RankedShelter> candidates,
     List<EonetEvent>? hazards,
     List<GdacsAlert>? alerts,
+    bool slow = false,
   }) {
     // No hazards → no AI weighting needed. The caller keeps the
     // distance-only ranking.
@@ -44,6 +45,10 @@ class ShelterSafetyRanker {
     buf.writeln('- Distance from the user (closer is better).');
     buf.writeln('- Proximity to active hazards (farther from storms/floods is better).');
     buf.writeln('- Capacity (larger is better during a surge).');
+    if (slow) {
+      buf.writeln('- The family cannot walk fast (someone needs help moving, or a '
+          'small child): being close matters more than capacity.');
+    }
     buf.writeln();
     buf.writeln('User location: lat $userLat, lon $userLon');
     buf.writeln();

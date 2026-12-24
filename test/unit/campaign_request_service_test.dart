@@ -286,4 +286,18 @@ void main() {
       expect(json['reviewedAt'], isNotNull);
     });
   });
+
+  test('a camp that was withdrawn disappears; my own request stays', () async {
+    final fs = FakeFirebaseFirestore();
+    final camp = fs.collection('campaigns').doc('camp');
+    await camp.set(_req('camp', status: CampaignStatus.approved).toJson());
+    final svc = CampaignRequestService(firestore: fs);
+    await svc.initialize();
+    await svc.submitRequest(_req('mine'));
+    await pumpEventQueue();
+    expect(svc.approvedRequests.map((r) => r.id), ['camp']);
+    await camp.delete();
+    await pumpEventQueue();
+    expect(svc.requests.map((r) => r.id), ['mine']);
+  });
 }

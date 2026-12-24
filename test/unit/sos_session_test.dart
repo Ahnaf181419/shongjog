@@ -1,3 +1,4 @@
+import 'package:shongjog/features/safe_beacon/safety_status_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -305,5 +306,45 @@ void main() {
       expect(smsParts(body), lessThanOrEqualTo(2), reason: body);
       expect(body, contains('সময়: ১৪:০৫, ৩/৫'));
     }
+  });
+
+  /// What an app that was killed right after "send" leaves behind.
+  Future<SosSession> killedAtOnce(DateTime at) async {
+    final r = SosRecord(
+      id: 'sos-1',
+      at: at,
+      name: 'রহিম',
+      family: [(name: 'মা', phone: '01711111111')],
+      where: _dhaka,
+    );
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(SosSession.prefKey, r.encode());
+    final s = session();
+    expect(await s.restore(), isTrue);
+    return s;
+  }
+
+  test('killed before anything was queued: says so, and sends on "resume"',
+      () async {
+    final s = await killedAtOnce(now);
+    expect(s.lateWaiting, isFalse);
+    expect(sent, isEmpty);
+    s.resume();
+    await pumpEventQueue();
+    expect(to('999').single, contains('জরুরি সাহায্য দরকার'));
+    expect(to('01711111111').first, contains('জরুরি সাহায্য দরকার'));
+    expect(s.record!.told, containsAll(['999', '01711111111']));
+  });
+
+  test('is still offered after the clock was set right', () async {
+    expect((await killedAtOnce(DateTime(2010))).interrupted, isTrue);
+  });
+
+  test('"I am safe now" also calls off an earlier "in danger"', () async {
+    final s = session();
+    await s.start(here);
+    await s.finish(safe: true);
+    await pumpEventQueue();
+    expect(safetyStatusService.myReport!.isSafe, isTrue);
   });
 }

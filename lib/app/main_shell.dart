@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../core/haptics.dart';
 import '../core/launch_action.dart';
 import '../core/local_notification_service.dart';
+import '../core/bangla_numerals.dart';
 import '../core/pending_chat_prompt.dart';
+import '../core/pending_sms_service.dart';
 import '../core/threat_state_service.dart';
 import '../features/alerts/alert_controller.dart';
 import '../features/alerts/alert_screen.dart';
@@ -82,6 +84,7 @@ class _MainShellState extends State<MainShell> {
     });
     unawaited(localNotificationService.askPermission());
     unawaited(scheduleWarningCheck());
+    pendingSmsService.addListener(_onSmsChange);
     launchAction.addListener(_onLaunchAction);
     launchAction.pairLink.addListener(_onPairLink);
     unawaited(launchAction.start());
@@ -92,6 +95,7 @@ class _MainShellState extends State<MainShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _openTappedWarning();
       _onPairLink();
+      _onSmsChange();
       unawaited(offerSosSession(context));
     });
   }
@@ -99,12 +103,36 @@ class _MainShellState extends State<MainShell> {
   @override
   void dispose() {
     threatStateService.removeListener(_onThreatChanged);
+    pendingSmsService.removeListener(_onSmsChange);
     launchAction.removeListener(_onLaunchAction);
     launchAction.pairLink.removeListener(_onPairLink);
     localNotificationService.tappedWarningId.removeListener(_openTappedWarning);
     _connectionSub?.cancel();
     _incomingCallSub?.cancel();
     super.dispose();
+  }
+
+  /// A message that waited too long is thrown away. Whoever was promised that
+  /// it would go must hear that it did not.
+  void _onSmsChange() {
+    if (!mounted || pendingSmsService.expired == 0) return;
+    final l10n = AppLocalizations.of(context);
+    final count =
+        numberForLocale(pendingSmsService.takeExpired(), l10n.localeName);
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.smsTooOldTitle),
+        content: Text(l10n.smsTooOldBody(count)),
+        actions: [
+          TextButton(
+            style: ShongjogTheme.dialogAction(),
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.close),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _openTappedWarning() async {

@@ -1,5 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shongjog/core/sms_queue_store.dart';
+import 'package:shongjog/core/pending_sms_service.dart';
 import 'package:shongjog/app/main_shell.dart';
 import 'package:shongjog/app/ui.dart';
 import 'package:shongjog/core/launch_action.dart';
@@ -119,5 +123,28 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text(l10n.imOkAskTitle), findsNothing);
     expect(checkInRunning.value, isFalse);
+  });
+
+  testWidgets('says that a message was given up as too old', (tester) async {
+    final store = MemorySmsQueueStore()
+      ..entries = [
+        jsonEncode({
+          'body': 'help', 'phone': '017', 'reportId': 'sos-1',
+          'queuedAt': DateTime.now()
+              .toUtc()
+              .subtract(const Duration(hours: 30))
+              .toIso8601String(), //
+        }),
+      ];
+    pendingSmsService.useStore(store);
+    await pendingSmsService.waitingFor('sos-1');
+    await tester.pumpWidget(wrapShell());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final l10n = lookupAppLocalizations(const Locale('bn'));
+    expect(find.text(l10n.smsTooOldBody('১')), findsOneWidget);
+    await tester.tap(find.text(l10n.close));
+    await tester.pump();
+    expect(pendingSmsService.expired, 0);
   });
 }

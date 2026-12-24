@@ -130,4 +130,46 @@ void main() {
     await after.drain();
     expect(to, ['other p1']);
   });
+
+  /// As the previous run left it, on a phone whose clock said [at].
+  SmsQueue leftFrom(DateTime at, List<String> sent) => SmsQueue((b, p) async {
+        sent.add(b);
+        return true;
+      }, store: MemorySmsQueueStore()
+        ..entries = [
+        jsonEncode({
+          'body': 'help', 'phone': '017', 'reportId': 'sos-1',
+          'queuedAt': at.toUtc().toIso8601String(), //
+        }),
+      ]);
+
+  test('a call for help survives the clock being set right', () async {
+    // Empty battery: the phone started in 2010 and knew no better.
+    final sent = <String>[];
+    final q = leftFrom(DateTime(2010, 1, 1, 0, 5), sent);
+    expect(await q.waitingFor('sos-1'), {'017'});
+    await q.drain();
+    expect(sent, ['help']);
+    expect(q.expired, 0);
+  });
+
+  test('a message that waited more than a day is counted, not sent', () async {
+    final sent = <String>[];
+    final q = leftFrom(
+        DateTime.now().subtract(const Duration(hours: 25)), sent);
+    await q.restore();
+    await q.drain();
+    expect(sent, isEmpty);
+    expect(q.expired, 1);
+  });
+
+  test('who asks during a running drain hears how it ended', () async {
+    final radio = Completer<bool>();
+    final q = SmsQueue((b, p) => radio.future);
+    q.enqueue('m', '017', reportId: 'r');
+    unawaited(q.drain());
+    final second = q.drain().then((_) => q.wasSent('r', '017'));
+    radio.complete(true);
+    expect(await second, isTrue);
+  });
 }

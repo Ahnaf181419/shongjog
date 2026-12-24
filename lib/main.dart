@@ -196,4 +196,37 @@ Future<void> _initBackendServices() async {
   } catch (e) {
     debugPrint('CommunityReportService init failed: $e');
   }
+  _startOnlineLater();
+}
+
+/// After a first start without internet there is no account, and the server
+/// has cut every listener off. Catch up as soon as there is one.
+void _startOnlineLater() {
+  try {
+    if (firebaseAuthService.uid != null) return;
+  } catch (_) {
+    return; // no Firebase
+  }
+  Timer? timer;
+  var busy = false;
+  Future<void> attempt() async {
+    if (busy || timer == null || !connectivityProvider.isOnline) return;
+    busy = true;
+    try {
+      if (!await firebaseAuthService.signedIn()) return;
+      timer?.cancel();
+      timer = null;
+      adminBroadcastService.resubscribe();
+      campaignRequestService.resubscribe();
+      await deviceRegistryService.registerSelf();
+      await remoteKeyService.syncOrRevoke();
+    } catch (e) {
+      debugPrint('Late start failed: ${e.runtimeType}');
+    } finally {
+      busy = false;
+    }
+  }
+
+  timer = Timer.periodic(const Duration(minutes: 2), (_) => attempt());
+  connectivityProvider.addListener(attempt);
 }

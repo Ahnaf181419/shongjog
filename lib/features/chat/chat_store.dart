@@ -130,7 +130,14 @@ class ChatStore {
   }
 
   /// Delete all stored messages.
-  Future<void> clear() => _inTurn(_clear);
+  Future<void> clear() {
+    cleared.value++;
+    return _inTurn(_clear);
+  }
+
+  /// Ticks when the person deletes the history: an open chat still holds it,
+  /// and would write it back.
+  static final cleared = ValueNotifier<int>(0);
 
   Future<void> _clear() async {
     try {

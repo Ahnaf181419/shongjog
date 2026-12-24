@@ -153,6 +153,7 @@ class DeviceRegistryService extends ChangeNotifier {
     _sub = null;
     try {
       _sub = _firestore.collection(_collection).snapshots().listen((snap) {
+        _byUid.clear(); // or a deleted name would stay on the list
         for (final doc in snap.docs) {
           _byUid[doc.id] = RegisteredDevice.fromJson(doc.id, doc.data());
         }

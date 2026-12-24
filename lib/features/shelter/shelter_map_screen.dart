@@ -11,6 +11,7 @@ import '../../app/ui.dart';
 import '../../core/model_manager.dart';
 import '../admin/campaign_request.dart';
 import '../chat/chat_repository.dart';
+import '../chat/report_answer.dart';
 import 'cached_tile_provider.dart';
 import 'map_credit.dart';
 import 'nearest_shelter.dart';
@@ -856,6 +857,7 @@ class _AiBriefRow extends StatefulWidget {
 
 class _AiBriefRowState extends State<_AiBriefRow> {
   String? _brief;
+  bool _byAi = false;
   bool _loading = true;
 
   @override
@@ -891,6 +893,7 @@ class _AiBriefRowState extends State<_AiBriefRow> {
         if (cleaned.trim().isNotEmpty) {
           setState(() {
             _brief = cleaned;
+            _byAi = true;
             _loading = false;
           });
           return;
@@ -955,6 +958,8 @@ class _AiBriefRowState extends State<_AiBriefRow> {
                     _brief ?? '...',
                     style: TextStyle(fontSize: 14, color: cs.onSurface),
                   ),
+                if (_byAi)
+                  ReportAnswerButton(_brief!, question: widget.shelter.shelter.name),
               ],
             ),
           ),

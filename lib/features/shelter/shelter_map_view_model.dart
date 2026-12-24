@@ -10,6 +10,7 @@ import '../home/home_data.dart';
 import 'nearest_shelter.dart';
 import 'osrm_route_service.dart';
 import 'shelter_constants.dart';
+import '../household/household_store.dart';
 import 'shelter_model.dart';
 import 'shelter_repository.dart';
 import 'shelter_safety_ranker.dart';
@@ -373,12 +374,18 @@ class ShelterMapViewModel extends ChangeNotifier {
     final hazards = homeData.eonet.value;
     final alerts = homeData.gdacs.value;
 
+    final home = await HouseholdStore.tryLoad();
+    if (_disposed || userPosition == null) return;
+
     final prompt = ShelterSafetyRanker.buildPrompt(
       userLat: userPosition!.latitude,
       userLon: userPosition!.longitude,
       candidates: rankedShelters,
       hazards: hazards,
       alerts: alerts,
+      slow: home?.members
+              .any((m) => m.needsHelpMoving || (m.age ?? 99) < 5) ??
+          false,
     );
     // No hazards or only one shelter → keep distance ranking.
     if (prompt == null || model == null) return;

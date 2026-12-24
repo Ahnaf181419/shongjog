@@ -294,6 +294,11 @@ class CampaignRequestService extends ChangeNotifier {
     _subscribeFirestore();
   }
 
+  /// The server cuts off a phone without an account. Call when it has one.
+  void resubscribe() {
+    if (_initialized) _subscribeFirestore();
+  }
+
   void _mergeContacts(QuerySnapshot<Map<String, dynamic>> snap) {
     for (final doc in snap.docs) {
       final name = doc.data()['userName'];
@@ -314,6 +319,15 @@ class CampaignRequestService extends ChangeNotifier {
   }
 
   void _mergeFirestoreSnapshot(QuerySnapshot<Map<String, dynamic>> snap) {
+    if (!snap.metadata.isFromCache && !snap.metadata.hasPendingWrites) {
+      // Withdrawn. Nobody should walk to a camp that is not there. Only an
+      // admin is sent requests that are not approved.
+      final there = {for (final d in snap.docs) d.id};
+      _requests.removeWhere((r) =>
+          !there.contains(r.id) &&
+          (firebaseAuthService.isAdminDevice ||
+              r.status == CampaignStatus.approved));
+    }
     for (final doc in snap.docs) {
       // Per-doc try/catch, NOT one around the loop.
       //
@@ -353,6 +367,13 @@ class CampaignRequestService extends ChangeNotifier {
   Future<WriteResult> submitRequest(CampaignRequest request) async {
     await initialize();
     if (!await firebaseAuthService.signedIn()) return WriteResult.failed;
+    try {
+      // Filled in before there was an account, it names this phone's own id,
+      // which the rules do not accept.
+      request = request.copyWith(userId: firebaseAuthService.uid);
+    } catch (_) {
+      // No Firebase app.
+    }
     _requests.insert(0, request);
     await _save();
     notifyListeners();

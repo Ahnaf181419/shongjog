@@ -506,7 +506,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String willNotifyOnReconnect(Object count) {
-    return '$count people have not been told yet. We will try again when there is signal.';
+    return '$count people have not been told yet. Keep the app open, we will try again when there is signal.';
   }
 
   @override
@@ -1635,7 +1635,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dangerSmsSummary(Object pending, Object sent) {
-    return '$sent people told, $pending not yet. We will keep trying.';
+    return '$sent people told, $pending not yet. Keep the app open, we will keep trying.';
   }
 
   @override
@@ -3793,7 +3793,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sosPersonSent => 'Sent from this phone';
 
   @override
-  String get sosPersonWaiting => 'Not sent yet. We will try again.';
+  String get sosPersonWaiting =>
+      'Not sent yet. We will try again while the app is open.';
 
   @override
   String get sosPersonSending => 'Sending...';
@@ -4187,7 +4188,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trustAlwaysList =>
-      '• Your area, to about 1 km, to get the weather. No name.\n• The part of the map you open, places you search for, and where you are when you ask for a route\n• A random number for this app, so that announcements reach you\n• A damage report or relief request, when you send one yourself\n• A complaint about an AI answer, with your question, when you send one yourself\n• For some announcements, that they arrived on a phone or were read. No name.';
+      '• Your area, to about 1 km, to get the weather. No name.\n• The part of the map you open, places you search for, and where you are when you ask for a route\n• A random number for this app, so that announcements reach you\n• A damage report or relief request, when you send one yourself\n• A complaint about an AI answer, with your question, when you send one yourself\n• For some announcements, that they arrived on a phone or were read. No name.\n• What you say to the microphone, on phones whose speech service works online';
 
   @override
   String get trustSave => 'Save my choice';
@@ -4550,4 +4551,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get trustDangerOff =>
       'Relief coordinators are not told, because you turned that off. Tap to change it.';
+
+  @override
+  String get sosPersonNotSent =>
+      'Did not go. Turn the SOS on again to send it.';
+
+  @override
+  String get smsTooOldTitle => 'Messages that did not go';
+
+  @override
+  String smsTooOldBody(Object count) {
+    return '$count messages found no signal for a day and were not sent. Call your family, or send them again.';
+  }
 }

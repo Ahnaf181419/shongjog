@@ -48,7 +48,10 @@ class _MeshCallScreenState extends State<MeshCallScreen>
         });
       }
       if (s == CallState.idle) {
-        Navigator.of(context).pop();
+        // An alert or an SOS may lie on top by now, and must stay.
+        final route = ModalRoute.of(context)!;
+        final navigator = Navigator.of(context);
+        route.isCurrent ? navigator.pop() : navigator.removeRoute(route);
       }
     });
 
