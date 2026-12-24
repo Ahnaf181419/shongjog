@@ -263,6 +263,8 @@ class _CommunityReportScreenState extends State<CommunityReportScreen> {
                 },
               ),
               const SizedBox(height: 24),
+              Text(l10n.trustReportNotice, style: tt.bodyMedium),
+              const SizedBox(height: 8),
               FilledButton.icon(
                 onPressed: _submit,
                 icon: const Icon(Icons.send_rounded),

@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../features/privacy/online_choice.dart';
 import 'firebase_auth_service.dart';
 
 /// One device that has run Shongjog and signed in anonymously.
@@ -166,8 +167,8 @@ class DeviceRegistryService extends ChangeNotifier {
     }
   }
 
-  /// Write this device's row. Exactly these three keys: `firestore.rules`
-  /// refuses any other.
+  /// Write this device's row, if the person agreed to be listed. Exactly these
+  /// three keys: `firestore.rules` refuses any other.
   ///
   /// Everything is inside the try: reading the uid goes through
   /// `FirebaseAuth.instance`, which *throws synchronously* when no Firebase
@@ -177,6 +178,7 @@ class DeviceRegistryService extends ChangeNotifier {
     try {
       final uid = _uid;
       if (uid == null) return; // anonymous sign-in hasn't landed yet
+      if (!await OnlineChoice.mayListName()) return;
       _lastBeat = DateTime.now();
       final prefs = await SharedPreferences.getInstance();
       final name = prefs.getString('user_name') ?? '';
@@ -187,6 +189,18 @@ class DeviceRegistryService extends ChangeNotifier {
       }, SetOptions(merge: true));
     } catch (e) {
       debugPrint('DeviceRegistryService: registerSelf failed: $e');
+    }
+  }
+
+  /// Take the name out of the row again. An `update`, so that a device which
+  /// was never listed does not get a row by saying no.
+  Future<void> removeName() async {
+    try {
+      final uid = _uid;
+      if (uid == null) return;
+      await _firestore.collection(_collection).doc(uid).update({'name': ''});
+    } catch (e) {
+      debugPrint('DeviceRegistryService: removeName failed: ${e.runtimeType}');
     }
   }
 

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../../core/connectivity_provider.dart';
+import '../privacy/online_choice.dart';
 import '../rag/persona_loader.dart';
 import '../../rag/types.dart';
 import 'api_key_ring.dart';
@@ -80,7 +81,10 @@ class CloudAiService {
   /// runs on on-device Gemma 4 and the RAG corpus with no cloud tier.
   bool get hasKey => _keys.isNotEmpty;
 
-  Future<bool> get isOnline async => connectivityProvider.isOnline;
+  /// Whether a question may be sent: there is internet, and the person agreed
+  /// that questions go out. Both callers below and ChatRepository ask here.
+  Future<bool> get isOnline async =>
+      connectivityProvider.isOnline && await OnlineChoice.mayUseAi();
 
   Future<String> generateWithHistory({
     required String userMessage,

@@ -9,6 +9,7 @@ import '../../app/theme.dart';
 import '../../core/api_key_store.dart';
 import '../../core/connectivity_provider.dart';
 import '../cloud_ai/cloud_ai_service.dart';
+import '../privacy/online_choice_screen.dart';
 import '../../l10n/app_localizations.dart';
 import 'damage_scan_service.dart';
 import '../../core/bangla_numerals.dart';
@@ -67,6 +68,9 @@ class _DamageScannerScreenState extends State<DamageScannerScreen> {
       });
       return;
     }
+
+    // The photo goes to Google, so first the person has to agree to that.
+    if (!await askBeforeAi(context) || !mounted) return;
 
     // ── Camera permission (gallery needs none on Android 13+).
     if (source == ImageSource.camera) {
