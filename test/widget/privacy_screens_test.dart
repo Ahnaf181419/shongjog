@@ -133,6 +133,36 @@ void main() {
     expect(find.text(l10n.trustCrashNone), findsOneWidget);
   });
 
+  testWidgets('every page fits a small phone with double-size text',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({OnlineChoice.aiKey: true});
+    tester.view
+      ..physicalSize = const Size(320, 568)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    for (final page in [
+      const PrivacyScreen(),
+      const OnlineChoiceScreen(),
+      const PrivacyPolicyScreen(),
+      CloudDeleteScreen(data: _Answers([])),
+      CrashLogScreen(log: CrashLog()),
+    ]) {
+      await tester.pumpWidget(localizedApp(KeyedSubtree(
+          key: ValueKey(page.runtimeType), child: page)));
+      await tester.runAsync(() => Future<void>.delayed(
+          const Duration(milliseconds: 50))); // the policy is read from disk
+      await tester.pumpAndSettle();
+      if (page is PrivacyPolicyScreen) {
+        expect(find.textContaining('সংযোগ অ্যাপের'), findsOneWidget);
+      }
+      await tester.fling(
+          find.byType(Scrollable).first, const Offset(0, -3000), 5000);
+      await tester.pumpAndSettle();
+    }
+  });
+
   test('app and docs carry the same policy, in both languages', () {
     final source = File(policyAsset).readAsStringSync();
     expect(File('docs/privacy/privacy-policy.md').readAsStringSync(), source,

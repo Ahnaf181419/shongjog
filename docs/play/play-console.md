@@ -59,7 +59,13 @@ Checked against the merged manifest of the release build.
 - **Microphone**: speech to text by the phone's own service, and voice messages to nearby phones.
 - **Camera**: damage photos, profile photo, pictures to nearby phones. Pictures from the gallery come through Android's photo picker, so no photo permission is needed.
 
-MERGED
+### Added by libraries
+
+Not in our manifest, but in the built app:
+- `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_SHORT_SERVICE`, and services marked `location` (geolocator), `dataSync` and `shortService` (model download). The app starts none of its own, and lacks the location and dataSync service permissions, so those two cannot run on Android 14 and later. If Play Console asks about the short service, the use is the download of the AI model that the person started. Unsure whether it asks.
+- `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`, `ACCESS_NETWORK_STATE`: for the background warning check. No declaration needed.
+- `READ_GSERVICES`: from a Google library. No declaration known.
+- There is no advertising ID permission. Answer **no** in the advertising ID form.
 
 ## Data safety form
 
@@ -122,7 +128,7 @@ Google's rules for people's content want a way to report and block. The nearby c
 ## Other rules checked
 
 - Target Android version: 36 is [needed since 31 August 2026](https://support.google.com/googleplay/android-developer/answer/11926878). The app has 36.
-- Size: at most [500 MB for the base part](https://support.google.com/googleplay/android-developer/answer/9859372), counted as the compressed download. Above 200 MB people on mobile data get a notice. The AI model is fetched later inside the app.
+- Size on 24 December 2026: APK 32.9 MB, bundle file 69.0 MB. Google allows at most [500 MB for the base part](https://support.google.com/googleplay/android-developer/answer/9859372) of the bundle, counted as the compressed download. Above 200 MB people on mobile data get a notice. The AI model is fetched later inside the app.
 - Personal developer accounts opened after 13 November 2023 need [12 testers for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465) before the public release.
 - The app's id is `dev.hackathon.shongjog`. It can never be changed after the first upload. Decide now.
 - `versionCode` is 1. It must go up with every upload.

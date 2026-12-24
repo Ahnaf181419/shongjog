@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #
-# Build the shippable release APK.
+# Build the shippable release: the APK for direct download, and the app bundle
+# (.aab) for Google Play.
 #
 # Usage:
 #   bash scripts/build_release.sh                         # the one you want
@@ -37,6 +38,7 @@ REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ENV_FILE="$REPO_ROOT/.env"
 PLACEHOLDER="YOUR_GOOGLE_AI_STUDIO_KEY_HERE"
 APK="$REPO_ROOT/build/app/outputs/flutter-apk/app-release.apk"
+AAB="$REPO_ROOT/build/app/outputs/bundle/release/app-release.aab"
 USAGE_TXT="$REPO_ROOT/build/app/outputs/mapping/release/usage.txt"
 
 # The Firebase project every device must sync against. google-services.json is
@@ -197,7 +199,7 @@ strip_dev_plugins
 echo
 
 # 3. Build (arm64-v8a only).
-BUILD_ARGS=(build apk --release --target-platform android-arm64)
+BUILD_ARGS=(--release --target-platform android-arm64)
 
 EMBEDDED_KEY=0
 if [[ -z "$KEY" || "$KEY" == "$PLACEHOLDER" ]]; then
@@ -214,7 +216,10 @@ else
   BUILD_ARGS+=(--dart-define=GEMINI_API_KEY="$KEY")
 fi
 
-flutter "${BUILD_ARGS[@]}"
+flutter build apk "${BUILD_ARGS[@]}"
+# The first build ran pub get, which wrote the dev-only plugins back.
+strip_dev_plugins
+flutter build appbundle "${BUILD_ARGS[@]}"
 
 # ── Post-build verification ────────────────────────────────────────────
 # A green build does NOT mean the on-device model works. Check the artifact.
@@ -425,11 +430,55 @@ else
   fi
 fi
 
+# ── The app bundle ─────────────────────────────────────────────────────
+# Same code and resources as the APK above, so only what can differ is checked.
+if [[ ! -f "$AAB" ]]; then
+  echo "  ✗ App bundle not found at $AAB"
+  FAILED=1
+else
+  AAB_ENTRIES="$(unzip -Z1 "$AAB")"
+  if grep -qiE "^base/lib/arm64-v8a/.*(litert|gemma)" <<<"$AAB_ENTRIES" &&
+     ! grep -qE "^base/lib/(armeabi-v7a|x86|x86_64|mips)/|/lib(Qnn|LiteRtDispatch_Qualcomm)" <<<"$AAB_ENTRIES"; then
+    echo "  ✓ App bundle: arm64-v8a only, engine present"
+  else
+    echo "  ✗ App bundle: engine missing, another ABI, or NPU libraries inside"
+    FAILED=1
+  fi
+
+  # key.properties can exist and still not be used: without a storeFile line
+  # Gradle falls back to the debug key and says nothing. So ask the file
+  # itself. Only the certificate's name is read here, never a key.
+  if ! command -v keytool >/dev/null 2>&1; then
+    echo "  ✗ keytool not found (it comes with Java): cannot tell who signed this"
+    FAILED=1
+  else
+    SIGNER="$(keytool -printcert -jarfile "$AAB" 2>/dev/null | grep -m1 -iE '^ *Owner' || true)"
+    if [[ -n "$SIGNER" && "$SIGNER" != *"Android Debug"* ]]; then
+      echo "  ✓ Signed with a release key"
+    elif [[ "${ALLOW_DEBUG_SIGNING:-0}" == "1" ]]; then
+      echo "  ! Signed with the DEBUG key, or not at all (ALLOW_DEBUG_SIGNING=1)."
+      echo "    Google Play refuses this file. Do not distribute it."
+    else
+      echo "  ✗ Signed with the DEBUG key, or not at all. Check that"
+      echo "    android/key.properties names the keystore (storeFile=...)."
+      FAILED=1
+    fi
+  fi
+fi
+
+BLANKS="$(grep -c 'TO FILL' "$REPO_ROOT/assets/data/privacy-policy.md" || true)"
+if [[ "$BLANKS" -gt 0 ]]; then
+  echo "  ! The privacy policy in this build has $BLANKS lines still [TO FILL]."
+  echo "    Fine for testing, not for publishing."
+fi
+
 echo
 if [[ "$FAILED" -ne 0 ]]; then
   echo "==> BUILD IS NOT DEMO-SAFE — see the ✗ lines above."
   exit 1
 fi
 
-echo "==> OK: $APK ($(du -h "$APK" | cut -f1))"
+mb() { awk -v b="$(wc -c <"$1")" 'BEGIN { printf "%.1f MB", b / 1000000 }'; }
+echo "==> APK: $APK ($(mb "$APK"))"
+echo "==> AAB: $AAB ($(mb "$AAB")), for Google Play only; a phone cannot install it"
 echo "==> Install: adb install -r \"$APK\"   (arm64 phone; the model downloads in-app)"
